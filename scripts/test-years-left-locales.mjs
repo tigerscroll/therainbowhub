@@ -6,7 +6,8 @@ import { localeLanguageTag } from "../lib/localePath.ts";
 const base = new URL(process.env.QUIZ_TEST_URL ?? "http://127.0.0.1:3252");
 assert(["127.0.0.1", "localhost", "[::1]"].includes(base.hostname), "Run against a local export");
 const slug = process.env.QUIZ_TEST_SLUG ?? "years-left";
-assert(["years-left", "memory", "harvard", "cambridge", "oxford"].includes(slug));
+const universitySlugs = ["harvard", "cambridge", "oxford"];
+assert(["years-left", "memory", ...universitySlugs].includes(slug));
 const read = (file) => JSON.parse(fs.readFileSync(`data/quizzes/${slug}/${file}.json`, "utf8"));
 const { activeLocales } = read("quiz");
 const browser = await chromium.launch({
@@ -17,6 +18,11 @@ try {
   const context = await browser.newContext({ viewport: { width: 390, height: 780 }, reducedMotion: "reduce" });
   await context.route("**/*", route => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort());
   const page = await context.newPage();
+  let memoryTitleSize;
+  if (universitySlugs.includes(slug)) {
+    assert.equal((await page.goto(new URL("/memory", base).href)).status(), 200);
+    memoryTitleSize = await page.locator(".quiz-engine__landing h1").evaluate(el => getComputedStyle(el).fontSize);
+  }
   for (const locale of activeLocales) {
     const path = locale === "en" ? `/${slug}` : `/${locale}/${slug}`;
     const copy = read(locale);
@@ -32,6 +38,12 @@ try {
       assert.equal(await page.locator("html").getAttribute("lang"), lang, path);
       assert.equal(await page.locator("html").getAttribute("dir"), direction, path);
       assert.equal((await landing.locator("h1").innerText()).trim(), copy.title, path);
+      const titleStyle = await landing.locator("h1").evaluate(el => {
+        const style = getComputedStyle(el);
+        return { size: style.fontSize, hyphens: style.hyphens };
+      });
+      assert.equal(titleStyle.hyphens, "none", path);
+      if (memoryTitleSize) assert.equal(titleStyle.size, memoryTitleSize, path);
       assert.equal((await button.innerText()).replace(/[→←]/g, "").trim(), copy.landing.cta, path);
       assert.equal(await landing.locator(".quiz-engine__quick-start").count(), 0, path);
       const layout = await landing.evaluate(card => {
