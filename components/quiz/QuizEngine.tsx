@@ -36,6 +36,7 @@ type SavedScreen = Exclude<QuizScreen, "landing">;
 
 const RESULT_PREPARATION_FALLBACK_MS = 1600;
 const RESULT_READY_CTA_DELAY_MS = 600;
+const focusedLandingQuizzes = new Set(["years-left", "memory", "harvard", "cambridge", "oxford"]);
 
 type SavedProgress = {
   version: typeof STORAGE_VERSION;
@@ -447,11 +448,12 @@ export function QuizEngine({ locale, quiz, recommendations, translations, onRead
   }
 
   if (screen === "landing") {
+    const focusedLanding = focusedLandingQuizzes.has(quiz.slug);
     return (
       <>
       <ExperienceLanding
         adNote={quiz.engine.rewarded.start ? translations.ad.startNote : undefined}
-        className={quiz.landing.compact ? "quiz-engine__landing--compact" : undefined}
+        className={focusedLanding ? "quiz-engine__landing--compact quiz-engine__landing--focused" : quiz.landing.compact ? "quiz-engine__landing--compact" : undefined}
         ctaIcon={quiz.landing.compact ? "→" : undefined}
         ctaIconPosition={quiz.landing.compact ? "end" : undefined}
         avatars={quiz.landing.socialAvatars}
@@ -459,7 +461,7 @@ export function QuizEngine({ locale, quiz, recommendations, translations, onRead
         busyLabel={translations.ad.loading}
         ctaLabel={quiz.landing.ctaLabel ?? translations.quiz.start}
         icon={quiz.cardIcon}
-        intro={quiz.landing.quickStartText}
+        intro={focusedLanding ? undefined : quiz.landing.quickStartText}
         href={quiz.engine.interstitials ? quizStepHref(1) : undefined}
         interstitialEligible={quiz.engine.interstitials}
         navigationMode={quiz.engine.interstitials ? "spa" : undefined}

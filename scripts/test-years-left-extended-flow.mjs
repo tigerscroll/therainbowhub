@@ -102,7 +102,8 @@ async function run(width) {
   await landing.waitFor();
   assert.equal(await landing.locator('h1').innerText(), copy.title);
   const intro = landing.locator('.quiz-engine__quick-start');
-  if (copy.landing.intro) assert.equal(await intro.textContent(), copy.landing.intro);
+  const focusedLanding = (await landing.getAttribute('class'))?.includes('quiz-engine__landing--focused');
+  if (!focusedLanding && copy.landing.intro) assert.equal(await intro.textContent(), copy.landing.intro);
   else assert.equal(await intro.count(), 0);
   assert.equal((await landing.locator('.quiz-engine__primary').innerText()).replace(/[→←]/g, '').trim(), copy.landing.cta);
   if (preloadsStart) {

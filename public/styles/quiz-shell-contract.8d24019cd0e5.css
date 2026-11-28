@@ -824,13 +824,13 @@
   transition: filter .16s ease, transform .16s ease, box-shadow .16s ease;
 }
 
-.quiz-theme:is([data-quiz-theme="years-left"], [data-quiz-theme="memory"]) .quiz-engine__landing-copy > .quiz-engine__primary {
+.quiz-theme[data-quiz-flow="continuous"] .quiz-engine__landing--focused .quiz-engine__landing-copy > .quiz-engine__primary {
   --quiz-shell-action-height: 88px;
   --quiz-shell-action-width: 504px;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .quiz-theme:is([data-quiz-theme="years-left"], [data-quiz-theme="memory"]) .quiz-engine__landing-copy > .quiz-engine__primary:not(:disabled):not(:hover):not(:focus-visible):not(:active) {
+  .quiz-theme[data-quiz-flow="continuous"] .quiz-engine__landing--focused .quiz-engine__landing-copy > .quiz-engine__primary:not(:disabled):not(:hover):not(:focus-visible):not(:active) {
     animation: years-start-pulse 1.45s ease-in-out infinite;
   }
 }
@@ -952,7 +952,7 @@
 
 /* Center the whole hero at 45% of the card. The extra bottom inset is 10%
    of the minimum card height; the grid can still grow for larger text. */
-.quiz-theme:is([data-quiz-theme="years-left"], [data-quiz-theme="memory"]) .quiz-engine__flow-container > .quiz-engine__landing--compact:has(> .quiz-engine__landing-copy > h1 + .quiz-engine__primary) {
+.quiz-theme[data-quiz-theme][data-quiz-flow="continuous"] .quiz-engine__flow-container > .quiz-engine__landing--focused {
   --compact-landing-height: clamp(700px, calc(100svh - var(--site-header-height, 40px) - 56px), 840px);
   --compact-landing-inset: clamp(18px, 4svh, 44px);
   min-height: var(--compact-landing-height) !important;
@@ -961,27 +961,39 @@
 }
 
 @media (max-width: 820px) {
-  .quiz-theme:is([data-quiz-theme="years-left"], [data-quiz-theme="memory"]) .quiz-engine__flow-container > .quiz-engine__landing--compact:has(> .quiz-engine__landing-copy > h1 + .quiz-engine__primary) {
+  .quiz-theme[data-quiz-theme][data-quiz-flow="continuous"] .quiz-engine__flow-container > .quiz-engine__landing--focused {
     --compact-landing-height: calc(100svh - var(--site-header-height, 40px) - 12px);
   }
 }
 
 /* Keep the title between the badge and CTA. Let those gaps grow on taller
    screens so the button stays around 55–60%, not up beside the heading. */
-.quiz-theme:is([data-quiz-theme="years-left"], [data-quiz-theme="memory"]) .quiz-engine__landing--compact .quiz-engine__landing-copy:has(> h1 + .quiz-engine__primary) {
+.quiz-theme[data-quiz-theme] .quiz-engine__landing--focused .quiz-engine__landing-copy {
   --compact-title-gap: clamp(22px, calc(var(--compact-landing-height) * .12 - 50px), 64px);
   padding-block-start: 0;
 }
 
-.quiz-theme:is([data-quiz-theme="years-left"], [data-quiz-theme="memory"]) .quiz-engine__landing--compact .quiz-engine__landing-copy:has(> h1 + .quiz-engine__primary) > .quiz-engine__landing-badge {
+.quiz-theme[data-quiz-theme][data-quiz-flow="continuous"] .quiz-engine__landing--focused .quiz-engine__landing-copy > .quiz-engine__landing-badge {
   margin-block-end: var(--compact-title-gap) !important;
 }
 
-.quiz-theme:is([data-quiz-theme="years-left"], [data-quiz-theme="memory"]) .quiz-engine__landing--compact .quiz-engine__landing-copy > h1:has(+ .quiz-engine__primary) {
+.quiz-theme[data-quiz-theme][data-quiz-flow="continuous"] .quiz-engine__landing--focused .quiz-engine__landing-copy > h1 {
   margin-block: 0 !important;
 }
 
-.quiz-theme:is([data-quiz-theme="years-left"], [data-quiz-theme="memory"]) .quiz-engine__landing--compact .quiz-engine__landing-copy > h1 + .quiz-engine__primary {
+/* Entrance-exam titles are longer. Keep the established typography and let
+   their scale fit the same hero without pushing Start down the card. */
+.quiz-theme:is([data-quiz-theme="harvard"], [data-quiz-theme="cambridge"], [data-quiz-theme="oxford"]) .quiz-engine__landing--focused h1 {
+  font-size: clamp(44px, 4.3vw, 54px);
+}
+
+@media (max-width: 820px) {
+  .quiz-theme:is([data-quiz-theme="harvard"], [data-quiz-theme="cambridge"], [data-quiz-theme="oxford"]) .quiz-engine__landing--focused h1 {
+    font-size: clamp(26px, 8.25vw, 43px);
+  }
+}
+
+.quiz-theme[data-quiz-theme][data-quiz-flow="continuous"] .quiz-engine__landing--focused .quiz-engine__landing-copy > .quiz-engine__primary {
   margin-block-start: var(--compact-title-gap) !important;
 }
 

@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import test from 'node:test';
 import type { Quiz } from '../../lib/quizzes.ts';
 import { expandQuizLocale } from '../../scripts/quiz-schema-v2.mjs';
+import { resolveQuizLocaleManifest } from '../../lib/quiz/localeManifest.mjs';
 import { getChapterAnswers } from './engagement.ts';
 import { scoreQuiz } from './scoring.ts';
 
@@ -14,11 +15,13 @@ for (const slug of slugs) {
   const original = read(slug, 'en.json');
   const manifest = read(slug, 'quiz.json');
   const copy = read(slug, 'en.json');
-  const expanded = expandQuizLocale(manifest, copy, 'en');
+  // Test the full authored bank even when the runtime English edition selects
+  // one round; translated editions still use this original structure.
+  const expanded = expandQuizLocale(resolveQuizLocaleManifest(manifest, 'fr'), copy, 'en');
   const questions = expanded.stages.flatMap((stage: { questions: any[] }) => stage.questions);
   const choiceCount = ['nursing', 'midwifery', 'iq'].includes(slug) ? 3 : 4;
 
-  test(`${slug}: English has ten seven-question chapters with its original headline and subtitle`, () => {
+  test(`${slug}: the authored bank has ten seven-question chapters with its original headline and subtitle`, () => {
     assert.equal(copy.title, original.title);
     assert.equal(copy.landing.intro, original.landing.intro);
     assert.equal(copy.landing.cta, 'Start');

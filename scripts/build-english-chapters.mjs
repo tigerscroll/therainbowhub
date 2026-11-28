@@ -20,6 +20,7 @@ for (const slug of args.length ? args : slugs) {
   const dir = path.join(root, 'data/quizzes', slug);
   const manifest = JSON.parse(fs.readFileSync(path.join(dir, 'quiz.json'), 'utf8'));
   const copy = JSON.parse(fs.readFileSync(path.join(dir, 'en.json'), 'utf8'));
+  const hasShortEnglish = Boolean(manifest.localeExtensions?.en?.select);
   const originalTitle = copy.title;
   const originalIntro = copy.landing.intro;
   assert.equal(content.rounds.length, 10, slug);
@@ -27,7 +28,7 @@ for (const slug of args.length ? args : slugs) {
   const weighted = manifest.engine.scoring === 'weighted-profile';
   const categories = manifest.structure.results.dimensions.flatMap(dimension => dimension.categories ?? []);
   manifest.template = 'ten-stage-seven-question-v1';
-  manifest.activeLocales = localizedSlugs.includes(slug) ? activeLocales : ['en'];
+  if (!hasShortEnglish) manifest.activeLocales = localizedSlugs.includes(slug) ? activeLocales : ['en'];
   manifest.engine.localeParity = 'independent';
   manifest.engine.hardRefreshCheckpoints = true;
   manifest.listing.compactLanding = true;
@@ -37,8 +38,10 @@ for (const slug of args.length ? args : slugs) {
   manifest.structure.results.score.showBestRound = false;
   copy.landing.cta = 'Start';
   copy.summary = content.summary;
-  copy.about.body = content.about;
-  copy.about.howToPlay.steps = weighted ? [
+  // A short English edition has its own journey instructions, not the
+  // long-form topic checkpoints used by the rest of the question bank.
+  if (!hasShortEnglish) copy.about.body = content.about;
+  if (!hasShortEnglish) copy.about.howToPlay.steps = weighted ? [
     'Choose the answer that feels most like you. There are no right or wrong answers.',
     'See the country-inspired style leading each topic, then explore another side of yourself.',
     'Reveal your overall country match and optionally explore the preference breakdown.',

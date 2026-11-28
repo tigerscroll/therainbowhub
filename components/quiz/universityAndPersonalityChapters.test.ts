@@ -5,8 +5,38 @@ import test from 'node:test';
 import type {Quiz} from '../../lib/quizzes.ts';
 import {scoreQuiz} from './scoring.ts';
 import {getChapterAnswers} from './engagement.ts';
+import {resolveQuizLocaleManifest, resolveQuizLocaleText} from '../../lib/quiz/localeManifest.mjs';
+import {expandQuizLocale} from '../../scripts/quiz-schema-v2.mjs';
 
 const read = (slug: string, file: string) => JSON.parse(fs.readFileSync(`data/quizzes/${slug}/${file}.json`, 'utf8'));
+
+for (const slug of ['harvard', 'cambridge', 'oxford']) {
+  test(`${slug}: English has one ten-question round; other locales keep the original ten rounds`, () => {
+    const manifest = read(slug, 'quiz'), raw = read(slug, 'en');
+    const effective = resolveQuizLocaleManifest(manifest, 'en');
+    const localized = resolveQuizLocaleText(manifest, raw, 'en');
+    const quiz = expandQuizLocale(manifest, raw, 'en');
+    assert.equal(effective.template, 'single-stage-rewarded-v1');
+    assert.equal(effective.engine.targetRatio, .8);
+    assert.deepEqual(quiz.stages.map((stage: any) => stage.questions.length), [10]);
+    const ids = effective.structure.stages[0].questionIds;
+    assert.equal(new Set(ids).size, 10);
+    for (const [index, id] of ids.entries()) {
+      const stage = manifest.structure.stages[index];
+      assert.ok(stage.questionIds.includes(id), `${id}: one question per topic`);
+      assert.deepEqual(effective.structure.questions[id], manifest.structure.questions[id]);
+      assert.deepEqual(localized.stages['stage-1'].questions[id], raw.stages[stage.id].questions[id]);
+    }
+    assert.deepEqual(quiz.career.stages.map((stage: any) => stage.preAdButton), ['See My Result']);
+    assert.equal(quiz.career.stages[0].next, undefined);
+    assert.doesNotMatch(quiz.about.body, /each checkpoint/i);
+    for (const locale of manifest.activeLocales.filter((locale: string) => locale !== 'en')) {
+      const translation = expandQuizLocale(manifest, read(slug, locale), locale);
+      assert.deepEqual(translation.stages.map((stage: any) => stage.questions.length), Array(10).fill(7), locale);
+    }
+  });
+}
+
 const manifest = read('personality', 'quiz');
 const copy = read('personality', 'en');
 const quiz = {

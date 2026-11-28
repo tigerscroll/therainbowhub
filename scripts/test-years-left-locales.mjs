@@ -6,7 +6,7 @@ import { localeLanguageTag } from "../lib/localePath.ts";
 const base = new URL(process.env.QUIZ_TEST_URL ?? "http://127.0.0.1:3252");
 assert(["127.0.0.1", "localhost", "[::1]"].includes(base.hostname), "Run against a local export");
 const slug = process.env.QUIZ_TEST_SLUG ?? "years-left";
-assert(["years-left", "memory"].includes(slug));
+assert(["years-left", "memory", "harvard", "cambridge", "oxford"].includes(slug));
 const read = (file) => JSON.parse(fs.readFileSync(`data/quizzes/${slug}/${file}.json`, "utf8"));
 const { activeLocales } = read("quiz");
 const browser = await chromium.launch({
