@@ -7,7 +7,20 @@ assert(["localhost", "127.0.0.1", "[::1]"].includes(base.hostname), "Use a local
 const readGallery = filename => JSON.parse(readFileSync(new URL(`../data/galleries/${filename}.json`, import.meta.url), "utf8"));
 const readCopy = slug => JSON.parse(readFileSync(new URL(`../data/${slug}-campaign-copy.json`, import.meta.url), "utf8"));
 const beachEditions = readCopy("beaches");
+const safariEditions = readCopy("safari");
+const safariLocales = ["ar", "de", "es", "fil", "fr", "hi", "id", "nl", "pt", "vi"];
+const safariAlternates = ["/safari", ...safariLocales.map(locale => `/${locale}/safari`)].sort();
 const campaignGalleryLocales = ["ar", "de", "es", "fr", "hi", "id", "it", "nl", "pt"];
+
+assert.deepEqual(Object.keys(safariEditions).sort(), safariLocales);
+const safariSourceKeys = ["babohi", "drives", "lazyHill", "zarafa"];
+for (const [locale, copy] of Object.entries(safariEditions)) {
+  assert.equal(copy.sections.length, 6, locale);
+  assert.deepEqual(Object.keys(copy.linkLabels).sort(), safariSourceKeys, locale);
+  const sourceKeys = copy.sections.flatMap(section => [...section.body.matchAll(/\{([^{}]+)\}/g)].map(match => match[1]));
+  assert.deepEqual(sourceKeys.sort(), safariSourceKeys, locale);
+  assert.ok(copy.sections.every(({ heading, body }) => heading.trim() && body.trim()), locale);
+}
 
 function localizedCampaignGalleryCases(slug, filename, editions) {
   const english = readGallery(filename);
@@ -211,6 +224,32 @@ const guides = [
     sectionCount: 6,
     source: "Virgin Voyages’ minimum-age policy",
   },
+  {
+    path: "/safari",
+    locale: "en",
+    localeAlternates: safariAlternates,
+    popup: "Safari Lodges Strictly Adults Only",
+    labels: { ...defaultLabels, start: "SEE IT" },
+    continueLabel: "See What the Lodge Photos Leave Out",
+    teaser: "The photos show a plunge pool and elephants at sunrise.",
+    actionColor: "rgb(162, 29, 44)",
+    section: "1. Check what “adults only” means on the booking page",
+    sectionCount: 6,
+    source: "The Zarafa’s lodge policy",
+  },
+  ...Object.entries(safariEditions).map(([locale, copy]) => ({
+    path: `/${locale}/safari`,
+    locale,
+    localeAlternates: safariAlternates,
+    popup: copy.title,
+    labels: copy.labels,
+    continueLabel: copy.continueLabel,
+    teaser: copy.campaignIntro,
+    actionColor: "rgb(162, 29, 44)",
+    section: copy.sections[0].heading,
+    sectionCount: copy.sections.length,
+    source: copy.linkLabels.zarafa,
+  })),
   ...localizedCampaignGalleryCases("beaches", "adult-only-beaches", beachEditions),
   ...localizedCampaignGalleryCases("paradise", "adults-only-paradise", readCopy("paradise")),
 ];

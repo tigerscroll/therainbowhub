@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { campaignGuides } from "@/lib/campaignGuides";
+import { campaignGuides, safariGuide } from "@/lib/campaignGuides";
+import { getSafariPath, safariLocales, type SafariLocale } from "@/lib/safariRoutes";
 import { getInfoPage, infoPageSlugs, type InfoPageSlug } from "@/lib/infoPages";
 import { getDefaultLocale, getSiteLocales, type SupportedLocale } from "@/lib/i18n";
 import { getAllGalleries, getGalleryLocales } from "@/lib/galleries";
@@ -48,6 +49,13 @@ export function perfectlyTimedPhotosAlternates(locale: "en" | PhotoLocale) {
       ...languageAlternates(getPerfectlyTimedPhotosPath, perfectlyTimedPhotoLocales),
       "x-default": absoluteUrl(perfectlyTimedPhotos.path),
     },
+  };
+}
+
+export function safariAlternates(locale: SafariLocale) {
+  return {
+    canonical: absoluteUrl(getSafariPath(locale)),
+    languages: { ...languageAlternates(getSafariPath, safariLocales), "x-default": absoluteUrl(safariGuide.path) },
   };
 }
 
@@ -222,6 +230,12 @@ export function getSitemapEntries() {
       lastModified: new Date(guide.publishedAt),
       changeFrequency: "monthly" as const,
       priority: 0.8,
+    })),
+    ...safariLocales.filter(locale => locale !== "en").map(locale => ({
+      url: absoluteUrl(getSafariPath(locale)),
+      lastModified: new Date(safariGuide.publishedAt),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
     })),
   ];
 

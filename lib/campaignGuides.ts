@@ -1,6 +1,7 @@
 import { getPerfectlyTimedPhotosPath, perfectlyTimedPhotoLocales } from "./perfectlyTimedPhotos";
 import localizedBeachCampaigns from "@/data/beaches-campaign-copy.json";
 import localizedParadiseCampaigns from "@/data/paradise-campaign-copy.json";
+import { getSafariPath, safariLocales } from "./safariRoutes";
 
 export type CampaignGuideLabels = {
   start: string;
@@ -170,6 +171,18 @@ export const cruisesGuide = {
   publishedAt: "2026-11-27",
 } as const;
 
+export const safariGuide = {
+  path: "/safari",
+  title: "Safari Lodges Strictly Adults Only",
+  description: "Find adults-only safari stays, check which age rules apply on game drives and compare what’s included before you book.",
+  intro: "A lodge can be strictly adults-only and still put you on a shared safari vehicle. Here’s how to check where the age rule applies, compare different kinds of lodge stays and work out what your booking includes.",
+  campaignIntro: "The photos show a plunge pool and elephants at sunrise. They don’t tell you who’s in the safari vehicle with you, whether the lodge really means 18+, or what you’ll pay for the drive. Check those three details before you put down a deposit.",
+  popupTitle: "Safari Lodges Strictly Adults Only",
+  startLabel: "SEE IT",
+  continueLabel: "See What the Lodge Photos Leave Out",
+  publishedAt: "2026-11-30",
+} as const;
+
 // These galleries retain their original titles, article text and sitemap entries.
 export const campaignGalleryEntries: readonly CampaignGalleryEntry[] = [
   {
@@ -196,7 +209,7 @@ export const campaignGalleryEntries: readonly CampaignGalleryEntry[] = [
   })),
 ];
 
-export const campaignGuides = [dentalGuide, mobilityGuide, retiredGuide, retreatsGuide, resortsGuide, jobsGuide, makeMoneyGuide, governmentHelpGuide, fullyFundedGuide, prostateGuide, tvGuide, datingGuide, escapesGuide, cruisesGuide] as const;
+export const campaignGuides = [dentalGuide, mobilityGuide, retiredGuide, retreatsGuide, resortsGuide, jobsGuide, makeMoneyGuide, governmentHelpGuide, fullyFundedGuide, prostateGuide, tvGuide, datingGuide, escapesGuide, cruisesGuide, safariGuide] as const;
 export const campaignGuideBootAttribute = "data-campaign-guide-boot";
 const campaignParameter = /^utm_.+/i;
 
@@ -206,6 +219,7 @@ export function hasGuideCampaign(search: string) {
 
 const campaignEntryPaths = [
   ...[...campaignGuides, ...campaignGalleryEntries].map(entry => entry.path),
+  ...safariLocales.filter(locale => locale !== "en").map(getSafariPath),
   ...perfectlyTimedPhotoLocales.map(getPerfectlyTimedPhotosPath),
 ];
 

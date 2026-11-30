@@ -39,6 +39,7 @@ const tvDemo = process.argv.includes("--tv-demo");
 const datingDemo = process.argv.includes("--dating-demo");
 const escapesDemo = process.argv.includes("--escapes-demo");
 const cruisesDemo = process.argv.includes("--cruises-demo");
+const safariDemo = process.argv.includes("--safari-demo");
 const mockQuizPaths = new Set(
   ["years-left", "memory"].filter(slug => slug === "years-left" ? yearsLeftDemo : memoryDemo)
     .flatMap(slug => JSON.parse(fs.readFileSync(`data/quizzes/${slug}/quiz.json`, "utf8")).activeLocales
@@ -146,7 +147,8 @@ const server = http.createServer((request, response) => {
     tvDemo && /^\/tv\/?$/.test(pathname) ||
     datingDemo && /^\/dating\/?$/.test(pathname) ||
     escapesDemo && /^\/escapes\/?$/.test(pathname) ||
-    cruisesDemo && /^\/cruises\/?$/.test(pathname)
+    cruisesDemo && /^\/cruises\/?$/.test(pathname) ||
+    safariDemo && /^(?:\/[a-z]{2,3})?\/safari\/?$/.test(pathname)
   );
   response.writeHead(status, {
     "Cache-Control": "no-cache",
@@ -165,7 +167,7 @@ const server = http.createServer((request, response) => {
   else fs.createReadStream(file).pipe(response);
 });
 
-const defaultHost = photoDemo || mockQuizPaths.size || dentalDemo || mobilityDemo || retiredDemo || retreatsDemo || beachesDemo || resortsDemo || jobsDemo || paradiseDemo || makeMoneyDemo || governmentHelpDemo || fullyFundedDemo || eventsDemo || prostateDemo || tvDemo || datingDemo || escapesDemo || cruisesDemo ? "127.0.0.1" : "0.0.0.0";
+const defaultHost = photoDemo || mockQuizPaths.size || dentalDemo || mobilityDemo || retiredDemo || retreatsDemo || beachesDemo || resortsDemo || jobsDemo || paradiseDemo || makeMoneyDemo || governmentHelpDemo || fullyFundedDemo || eventsDemo || prostateDemo || tvDemo || datingDemo || escapesDemo || cruisesDemo || safariDemo ? "127.0.0.1" : "0.0.0.0";
 const host = process.argv.find(arg => arg.startsWith("--host="))?.slice("--host=".length) || defaultHost;
 server.listen(port, host, () => {
   console.log(`Static export ready at http://${host}:${port}`);
