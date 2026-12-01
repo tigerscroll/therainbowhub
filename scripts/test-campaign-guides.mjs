@@ -396,6 +396,10 @@ try {
     const teaser = page.getByText(guide.teaser);
     const section = page.getByRole("heading", { name: guide.section });
     const prerendered = page.locator("[data-campaign-guide-preview]");
+    const sidePadding = () => dialog.evaluate(el => {
+      const style = getComputedStyle(el);
+      return [style.paddingLeft, style.paddingRight];
+    });
     const requests = () => page.evaluate(() => window.guideTest.requests);
     const waitAd = () => page.waitForFunction(() => Boolean(window.guideTest.slot));
 
@@ -418,6 +422,7 @@ try {
       }
       if (campaign) {
         await cta.waitFor();
+        assert.deepEqual(await sidePadding(), ["10px", "10px"]);
         assert.equal(await cta.locator("[data-campaign-cta-arrow]").count(), Number(Boolean(guide.showStartArrow)));
         await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
         assert.equal(await page.locator("html").getAttribute("data-campaign-guide-boot"), "");
@@ -434,6 +439,7 @@ try {
     await prerendered.waitFor({ state: "detached" });
     if (campaign) {
       await cta.waitFor();
+      assert.deepEqual(await sidePadding(), ["10px", "10px"]);
       assert.equal(await page.locator(".hub-header").isVisible(), false);
       assert.equal(await section.isVisible(), false);
       assert.equal(await requests(), 0, "no ad request until opt-in");

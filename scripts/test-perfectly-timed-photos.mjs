@@ -98,6 +98,30 @@ try {
     const gallery = page.getByRole("region", { name: copy.galleryLabel });
     const overlay = page.getByRole("dialog", { name: copy.popupTitle });
     const entry = overlay.getByRole("button", { name: copy.popupStart, exact: true });
+    const heading = overlay.getByRole("heading", { name: copy.popupTitle });
+    const checkLayout = async () => {
+      const layout = await heading.evaluate(node => {
+        const wrapper = node.parentElement;
+        const overlayStyle = getComputedStyle(wrapper.parentElement);
+        const button = wrapper.querySelector("button");
+        const headingBox = node.getBoundingClientRect();
+        const buttonBox = button.getBoundingClientRect();
+        return {
+          background: getComputedStyle(wrapper).backgroundColor,
+          weight: getComputedStyle(node).fontWeight,
+          gap: Math.round(buttonBox.top - headingBox.bottom),
+          aligned: Math.abs(headingBox.left - buttonBox.left) < 1 && Math.abs(headingBox.right - buttonBox.right) < 1,
+          buttonWidth: buttonBox.width,
+          sidePadding: [overlayStyle.paddingLeft, overlayStyle.paddingRight],
+        };
+      });
+      assert.equal(layout.background, "rgba(0, 0, 0, 0)");
+      assert.equal(layout.weight, "800");
+      assert.equal(layout.gap, 24);
+      assert.deepEqual(layout.sidePadding, ["10px", "10px"]);
+      assert(layout.aligned, JSON.stringify(layout));
+      assert.equal(layout.buttonWidth, Math.min(width - 20, 472));
+    };
     const next = gallery.getByRole("button", { name: copy.nextPhoto, exact: true });
     const requests = () => page.evaluate(() => window.sportsTest.requests.length);
     const close = (granted) => page.evaluate(granted => window.sportsTest.close(granted), granted);
@@ -115,6 +139,7 @@ try {
         assert.equal(await page.locator(".site-shell").evaluate(node => getComputedStyle(node).visibility), "hidden");
         assert.equal(await prerendered.evaluate(node => getComputedStyle(node).position), "fixed");
         assert.equal(await prerendered.evaluate(node => getComputedStyle(node).backgroundColor), "rgb(237, 246, 240)");
+        await checkLayout();
         assert.equal(await gallery.getByRole("img").count(), 0);
         assert.equal(await requests(), 0, "first paint does not preload or request a rewarded ad");
       } else {
@@ -131,6 +156,7 @@ try {
       await entry.waitFor();
       assert.equal(await overlay.evaluate(node => getComputedStyle(node).position), "fixed");
       assert.equal(await overlay.evaluate(node => getComputedStyle(node).backgroundColor), "rgb(237, 246, 240)");
+      await checkLayout();
       assert.equal(await overlay.getByRole("button").count(), 1, "only the continue button is shown");
       assert.equal(await page.locator(".hub-header").isVisible(), false);
       const note = overlay.getByText(copy.popupAdNote, { exact: true });
@@ -145,7 +171,7 @@ try {
       await overlay.waitFor({ state: "hidden" });
       await gallery.getByRole("button", { name: copy.reopen }).click();
       await overlay.click({ position: { x: 2, y: 2 } });
-      await overlay.getByRole("heading", { name: copy.popupTitle }).click();
+      await heading.click();
       if (locale === "en" && width === 390 && process.env.PHOTO_DEMO_SCREENSHOT) {
         await page.screenshot({ path: process.env.PHOTO_DEMO_SCREENSHOT, animations: "disabled" });
       }

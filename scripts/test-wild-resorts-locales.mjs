@@ -57,6 +57,10 @@ try {
       await page.waitForFunction(() => !document.querySelector('.gallery-article__entry-preview'));
       const dialog = page.getByRole('dialog');
       await dialog.waitFor();
+      assert.deepEqual(await dialog.evaluate(el => {
+        const style = getComputedStyle(el);
+        return [style.paddingLeft, style.paddingRight];
+      }), ['10px', '10px']);
       assert.equal(await dialog.getByRole('heading', { level: 1 }).innerText(), gallery.landing.popupTitle);
       const button = dialog.getByRole('button', { name: gallery.landing.cta, exact: true });
       assert.equal(await button.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(220, 38, 38)');

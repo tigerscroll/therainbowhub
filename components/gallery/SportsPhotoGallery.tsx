@@ -177,6 +177,7 @@ export function SportsPhotoGallery({
         <CampaignEntryPopup
           title={copy.popupTitle}
           actionTone="red"
+          frameless
           prerendered={!ready}
           busy={busy}
           adUnavailable={adError}

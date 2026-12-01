@@ -14,6 +14,7 @@ export function CampaignEntryPopup({
   loadingLabel = "LOADING...",
   unavailableLabel = "No ad is available right now.",
   actionTone = "green",
+  frameless = false,
 }: {
   title: string;
   prerendered: boolean;
@@ -29,6 +30,7 @@ export function CampaignEntryPopup({
   loadingLabel?: string;
   unavailableLabel?: string;
   actionTone?: CampaignActionTone;
+  frameless?: boolean;
 }) {
   const dialog = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -64,7 +66,7 @@ export function CampaignEntryPopup({
         }
       }}
     >
-      <div className={styles.popup}>
+      <div className={frameless ? `${styles.popup} ${styles.frameless}` : styles.popup}>
         <h2 id={titleId}>{title}</h2>
         <button className={styles.popupAction} type="button" disabled={busy} data-google-interstitial="false" aria-describedby={noteId} onClick={onStart}>
           <span className={actionTone === "red" ? `${styles.actionFace} ${styles.redActionFace}` : styles.actionFace}>
