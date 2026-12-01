@@ -188,6 +188,18 @@ export const safariGuide = {
   publishedAt: "2026-11-30",
 } as const;
 
+export const streamingGuide = {
+  path: "/streaming",
+  title: "Streaming Shows Strictly For Adults",
+  description: "Five mature-audience streaming picks across dark comedy, spy drama, science fiction and horror, with spoiler-free descriptions and official listings.",
+  intro: "A mature rating doesn’t tell you what kind of night you’re in for. These five streaming shows range from a bitter feud played for laughs to a horror story best saved for when you actually want to be unsettled.",
+  campaignIntro: "A petty road-rage incident, a job you can’t remember leaving and a rich family with more secrets than heirs. All three sound like very different nights in, even though the shows carry the same U.S. maturity rating. Here’s how to pick the one you’re actually in the mood for.",
+  popupTitle: "Adult Streaming Shows",
+  startLabel: "See Now",
+  continueLabel: "See What to Watch Next",
+  publishedAt: "2026-12-01",
+} as const;
+
 // These galleries retain their original titles, article text and sitemap entries.
 export const campaignGalleryEntries: readonly CampaignGalleryEntry[] = [
   {
@@ -216,7 +228,7 @@ export const campaignGalleryEntries: readonly CampaignGalleryEntry[] = [
   })),
 ];
 
-export const campaignGuides = [dentalGuide, mobilityGuide, retiredGuide, retreatsGuide, resortsGuide, jobsGuide, makeMoneyGuide, governmentHelpGuide, fullyFundedGuide, prostateGuide, tvGuide, datingGuide, escapesGuide, cruisesGuide, safariGuide] as const;
+export const campaignGuides = [dentalGuide, mobilityGuide, retiredGuide, retreatsGuide, resortsGuide, jobsGuide, makeMoneyGuide, governmentHelpGuide, fullyFundedGuide, prostateGuide, tvGuide, datingGuide, escapesGuide, cruisesGuide, safariGuide, streamingGuide] as const;
 export const campaignGuideBootAttribute = "data-campaign-guide-boot";
 const campaignParameter = /^utm_.+/i;
 
