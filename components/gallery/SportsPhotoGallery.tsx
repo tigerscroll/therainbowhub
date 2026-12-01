@@ -176,12 +176,14 @@ export function SportsPhotoGallery({
       {showPopup && (
         <CampaignEntryPopup
           title={copy.popupTitle}
+          actionTone="red"
           prerendered={!ready}
           busy={busy}
           adUnavailable={adError}
           adNote={copy.popupAdNote}
           noAdLabel={copy.viewWithoutAd}
           continueLabel={copy.popupStart}
+          showArrow
           loadingLabel={copy.popupLoading}
           unavailableLabel={copy.popupUnavailable}
           onStart={() => openWithAd(firstPhoto, true)}

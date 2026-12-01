@@ -13,8 +13,8 @@ assert.deepEqual(Object.keys(localizedCopy).sort(), locales);
 const galleryPath = locale => (locale === "en" ? "" : `/${locale}`) + "/perfectly-timed-photos";
 const allPaths = ["en", ...locales].map(galleryPath).sort();
 const english = {
-  title: "The Timing Of This Was Just Perfect", galleryLabel: "Sports photo gallery", popupTitle: "Perfectly Timed Photos",
-  popupStart: "CONTINUE", popupLoading: "LOADING...", nextPhoto: "Next photo", position: "Photo {number} of {total}",
+  title: "The Timing Of This Was Just Perfect", galleryLabel: "Sports photo gallery", popupTitle: "Wild Perfectly Timed Photos",
+  popupStart: "SEE MORE", popupLoading: "LOADING...", nextPhoto: "Next photo", position: "Photo {number} of {total}",
   popupAdNote: "Watch one short ad to open the gallery.", reopen: "Open Gallery Popup",
   viewWithoutAd: "View without an ad", originalPhoto: "Original photo",
   adError: "No ad is available right now. Please try again shortly.",
@@ -29,7 +29,7 @@ for (const locale of locales) {
     assert(alt.trim() && alt !== photo.alt, `${locale}: untranslated alt text for ${photo.src}`);
   }
   assert(localizedCopy[locale].position.includes("{number}") && localizedCopy[locale].position.includes("{total}"));
-  editions.push([locale, { ...localizedCopy[locale], popupStart: shared[locale].labels.start, popupLoading: shared[locale].labels.startLoading }, captions]);
+  editions.push([locale, { ...localizedCopy[locale], popupStart: shared[locale].startLabel, popupLoading: shared[locale].labels.startLoading }, captions]);
 }
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -108,6 +108,7 @@ try {
       await prerendered.waitFor({ state: "attached" });
       if (campaign) {
         await entry.waitFor();
+        assert.equal(await entry.locator("[data-campaign-cta-arrow]").count(), 1);
         await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
         assert.equal(await page.locator("html").getAttribute("data-campaign-guide-boot"), "");
         assert.equal(await page.locator(".site-shell").evaluate(node => getComputedStyle(node).visibility), "hidden");
@@ -144,9 +145,13 @@ try {
       }
       assert.equal(await requests(), 0);
       assert.equal(await gallery.getByRole("img").count(), 0);
-      const action = overlay.getByRole("button").locator("span");
+      const action = entry.locator(":scope > span");
       const continueFontSize = await action.evaluate(el => getComputedStyle(el).fontSize);
-      assert.equal(await action.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(24, 114, 67)");
+      assert.equal(await action.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(162, 29, 44)");
+      assert(await action.evaluate(el => el.scrollWidth <= el.clientWidth), "localized label and arrow fit");
+      const arrow = entry.locator("[data-campaign-cta-arrow]");
+      assert.equal(await arrow.textContent(), "→");
+      assert.equal(await arrow.evaluate(el => getComputedStyle(el).transform), rtl ? "matrix(-1, 0, 0, 1, 0, 0)" : "none");
       await page.emulateMedia({ reducedMotion: "no-preference" });
       assert.equal(await action.evaluate(el => getComputedStyle(el).animationDuration), "1s");
       if (width === 1240) {

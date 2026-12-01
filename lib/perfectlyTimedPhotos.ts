@@ -5,7 +5,7 @@ export const perfectlyTimedPhotos = {
   slug: "perfectly-timed-photos",
   path: "/perfectly-timed-photos",
   title: "The Timing Of This Was Just Perfect",
-  popupTitle: "Perfectly Timed Photos",
+  popupTitle: "Wild Perfectly Timed Photos",
   description: "Funny moments in women’s sports, captured at just the right time.",
   source: "https://jobs.therainbowhub.com/perfectly-timed",
   publishedAt: "2026-11-25",
@@ -53,15 +53,15 @@ export function getPerfectlyTimedPhotosCopy(locale: "en" | PhotoLocale): PhotoGa
   if (locale === "en") return {
     ...englishCopy,
     loading: "Loading…",
-    popupStart: "CONTINUE",
+    popupStart: "SEE MORE",
     popupLoading: "LOADING...",
     popupUnavailable: "No ad is available right now.",
   };
-  const labels = beachCampaigns[locale].labels;
+  const { labels, startLabel } = beachCampaigns[locale];
   return {
     ...localizedCopy[locale],
     loading: labels.loading,
-    popupStart: labels.start,
+    popupStart: startLabel,
     popupLoading: labels.startLoading,
     popupUnavailable: labels.unavailable,
   };
