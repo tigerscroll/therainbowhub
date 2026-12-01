@@ -437,10 +437,15 @@ try {
       assert.equal(await page.locator(".hub-header").isVisible(), false);
       assert.equal(await section.isVisible(), false);
       assert.equal(await requests(), 0, "no ad request until opt-in");
-      assert.equal((await cta.boundingBox()).height, Math.min(112, Math.max(72, width * .25)));
+      const buttonBox = await cta.boundingBox();
+      assert(buttonBox.height >= Math.min(146, Math.max(96, width * .32)) - 1);
+      assert(buttonBox.width >= Math.min(width - 64, 460), "the CTA uses most of the popup width");
       const face = cta.locator(":scope > span");
-      const pulse = await face.evaluate(el => [getComputedStyle(el).animationDuration, getComputedStyle(el).animationIterationCount]);
-      assert.deepEqual(pulse, ["1s", "infinite"]);
+      const pulse = await face.evaluate(el => {
+        const style = getComputedStyle(el);
+        return [style.animationDuration, style.animationIterationCount, Number(style.getPropertyValue("--action-pulse-min-scale"))];
+      });
+      assert.deepEqual(pulse, ["1s", "infinite", .99]);
       if (guide.showStartArrow) {
         const arrow = cta.locator("[data-campaign-cta-arrow]");
         assert.equal(await arrow.textContent(), "→");
@@ -449,7 +454,15 @@ try {
         assert(await face.evaluate(el => el.scrollWidth <= el.clientWidth), "popup label and arrow must fit");
       }
       const note = dialog.getByText(labels.startNote, { exact: true });
-      assert(await note.evaluate(el => window.innerHeight - el.getBoundingClientRect().bottom < 80), "disclosure sits at the bottom");
+      await note.waitFor();
+      const noteBox = await note.boundingBox();
+      const bottomGap = page.viewportSize().height - noteBox.y - noteBox.height;
+      assert(noteBox.y >= buttonBox.y + buttonBox.height && bottomGap >= 0
+        && bottomGap < 80, "the disclosure sits below the CTA at the bottom of the popup");
+      await note.click();
+      await dialog.getByRole("heading", { name: guide.popup }).click();
+      await page.mouse.click(8, 8);
+      assert.equal(await requests(), 0, "disclosure, heading and backdrop clicks must not request an ad");
       assert.equal(await dialog.getByRole("button").count(), 1, "the default popup has no close button or secondary CTA");
       assert.equal(await dialog.getByRole("link").count(), 0, "the default popup only shows the single CTA and ad note");
       if (width === 390) {
@@ -483,7 +496,8 @@ try {
         await cta.waitFor();
         assert.equal(await section.isVisible(), false, "closing without a reward must not unlock the guide");
         assert.equal(await seeMore.count(), 0);
-        await cta.click();
+        if (width === 390) await cta.press("Enter");
+        else await cta.click();
         await waitAd();
         await page.evaluate(() => window.guideTest.close(true));
         assert.equal(await requests(), 2);

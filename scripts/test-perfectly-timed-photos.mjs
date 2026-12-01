@@ -134,7 +134,12 @@ try {
       assert.equal(await page.locator(".hub-header").isVisible(), false);
       const note = overlay.getByText(copy.popupAdNote, { exact: true });
       await note.waitFor();
-      assert(await note.evaluate(el => innerHeight - el.getBoundingClientRect().bottom < 45));
+      assert(await note.evaluate(el => {
+        const bottom = innerHeight - el.getBoundingClientRect().bottom;
+        return bottom >= 0 && bottom < 45;
+      }));
+      await note.click();
+      assert.equal(await requests(), 0, "the ad disclosure is not an activation target");
       await entry.press("Escape");
       await overlay.waitFor({ state: "hidden" });
       await gallery.getByRole("button", { name: copy.reopen }).click();
@@ -163,7 +168,7 @@ try {
       } else {
         await entry.click();
         await waitForAd();
-        const loading = overlay.getByRole("button", { name: copy.popupLoading, exact: true }).locator("span");
+        const loading = overlay.getByRole("button", { name: copy.popupLoading, exact: true }).locator(":scope > span");
         assert.equal(await loading.evaluate(el => getComputedStyle(el).fontSize), continueFontSize);
         assert.equal(await loading.evaluate(el => getComputedStyle(el).animationName), "none");
         assert(await loading.evaluate(el => el.scrollWidth <= el.clientWidth), "localized loading copy fits");
@@ -171,7 +176,7 @@ try {
         assert.equal(await page.locator("figure img").count(), 0, "closing early must not open the gallery");
         await entry.click();
         await waitForAd();
-        assert.equal(await requests(), 2, "each Continue click requests one ad; tapping the backdrop or heading requests none");
+        assert.equal(await requests(), 2, "each CTA activation requests one ad; tapping the backdrop or heading requests none");
         assert.equal(await page.locator("figure img").count(), 0, "display alone must not open the gallery");
         await close(true);
       }

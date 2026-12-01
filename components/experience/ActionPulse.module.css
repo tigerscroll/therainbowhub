@@ -1,7 +1,7 @@
 .pulse { animation: actionPulse 1s ease-in-out infinite; }
 
 @keyframes actionPulse {
-  0%, 100% { transform: scale(.96); }
+  0%, 100% { transform: scale(var(--action-pulse-min-scale, .96)); }
   50% { transform: scale(1); background: var(--action-pulse-peak); }
 }
 
