@@ -135,7 +135,9 @@ export const tvGuide = {
   description: "Real live-TV weather bloopers, from an impossible Arizona heat map to a forecaster who multiplied on screen and guests who stole the show.",
   intro: "The weather forecast is supposed to be the predictable part of the news. In these five live broadcasts, the graphics or the guests had other plans. Each story links to the original broadcaster’s account or clip.",
   campaignIntro: "One weather map showed impossible heat. Another made the forecaster multiply. Then a surprise guest crawled into a live forecast and grabbed the presenter’s leg. The best part isn’t what went wrong—it’s what each presenter did next.",
-  popupTitle: "Unforgettable Forecast Slip-Ups",
+  popupTitle: "Unforgettable Slip-Ups",
+  startLabel: "SEE MORE",
+  showStartArrow: true,
   continueLabel: "See What Went Wrong",
   publishedAt: "2026-11-27",
 } as const;

@@ -190,7 +190,9 @@ const guides = [
   },
   {
     path: "/tv",
-    popup: "Unforgettable Forecast Slip-Ups",
+    popup: "Unforgettable Slip-Ups",
+    startLabel: "SEE MORE",
+    showStartArrow: true,
     continueLabel: "See What Went Wrong",
     teaser: "One weather map showed impossible heat.",
     actionColor: "rgb(162, 29, 44)",
