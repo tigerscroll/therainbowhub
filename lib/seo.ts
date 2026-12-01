@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { campaignGuides, safariGuide, tvGuide } from "@/lib/campaignGuides";
+import { campaignGuides, mobilityGuide, safariGuide, tvGuide } from "@/lib/campaignGuides";
+import { getMobilityPath, mobilityLocales, type MobilityLocale } from "@/lib/mobilityRoutes";
 import { getSafariPath, safariLocales, type SafariLocale } from "@/lib/safariRoutes";
 import { getTvPath, tvLocales, type TvLocale } from "@/lib/tvRoutes";
 import { getInfoPage, infoPageSlugs, type InfoPageSlug } from "@/lib/infoPages";
@@ -64,6 +65,13 @@ export function tvAlternates(locale: TvLocale) {
   return {
     canonical: absoluteUrl(getTvPath(locale)),
     languages: { ...languageAlternates(getTvPath, tvLocales), "x-default": absoluteUrl(tvGuide.path) },
+  };
+}
+
+export function mobilityAlternates(locale: MobilityLocale) {
+  return {
+    canonical: absoluteUrl(getMobilityPath(locale)),
+    languages: { ...languageAlternates(getMobilityPath, mobilityLocales), "x-default": absoluteUrl(mobilityGuide.path) },
   };
 }
 
@@ -248,6 +256,12 @@ export function getSitemapEntries() {
     ...tvLocales.filter(locale => locale !== "en").map(locale => ({
       url: absoluteUrl(getTvPath(locale)),
       lastModified: new Date(tvGuide.publishedAt),
+      changeFrequency: "monthly" as const,
+      priority: 0.7,
+    })),
+    ...mobilityLocales.filter(locale => locale !== "en").map(locale => ({
+      url: absoluteUrl(getMobilityPath(locale)),
+      lastModified: new Date(mobilityGuide.publishedAt),
       changeFrequency: "monthly" as const,
       priority: 0.7,
     })),

@@ -2,18 +2,20 @@ import { SiteShell } from "@/components/SiteShell";
 import { CampaignGuideEntry } from "@/components/article/CampaignGuideEntry";
 import { mobilityGuide } from "@/lib/campaignGuides";
 import { getDefaultLocale, getTranslations } from "@/lib/i18n";
-import { absoluteUrl, buildMetadata } from "@/lib/seo";
+import { mobilityLocalePaths } from "@/lib/mobilityRoutes";
+import { mobilitySources } from "@/lib/mobilitySources";
+import { buildMetadata, mobilityAlternates } from "@/lib/seo";
 
 export const metadata = buildMetadata({
   ...mobilityGuide,
-  alternates: { canonical: absoluteUrl(mobilityGuide.path) },
+  alternates: mobilityAlternates("en"),
 });
 
 export default function MobilityGuidePage() {
   const locale = getDefaultLocale();
 
   return (
-    <SiteShell availableLocales={[locale]} currentPath={mobilityGuide.path} locale={locale} translations={getTranslations(locale)}>
+    <SiteShell localePaths={mobilityLocalePaths} currentPath={mobilityGuide.path} locale={locale} translations={getTranslations(locale)}>
       <CampaignGuideEntry guide={mobilityGuide}>
         <section>
           <h2>1. Find out what your local programme covers</h2>
@@ -30,10 +32,10 @@ export default function MobilityGuidePage() {
         <section>
           <h2>Official places to start</h2>
           <ul>
-            <li><a href="https://www.medicare.gov/coverage/wheelchairs-scooters">United States: Medicare wheelchair and scooter coverage</a></li>
-            <li><a href="https://www.nhs.uk/social-care-and-support/care-services-equipment-and-care-homes/walking-aids-wheelchairs-and-mobility-scooters/">United Kingdom: NHS mobility scooter and funding information</a></li>
-            <li><a href="https://www.ontario.ca/page/mobility-aids">Canada (Ontario): Assistive Devices Program for mobility aids</a></li>
-            <li><a href="https://ndis.gov.au/participants/assistive-technology/assistive-technology-and-advisors/guide-assistive-technology">Australia: NDIS guide to assistive technology</a></li>
+            <li><a href={mobilitySources.us}>United States: Medicare wheelchair and scooter coverage</a></li>
+            <li><a href={mobilitySources.uk}>United Kingdom: NHS mobility scooter and funding information</a></li>
+            <li><a href={mobilitySources.ontario}>Canada (Ontario): Assistive Devices Program for mobility aids</a></li>
+            <li><a href={mobilitySources.australia}>Australia: NDIS guide to assistive technology</a></li>
           </ul>
           <p>Elsewhere, contact your national health or disability service. This guide is not an application and does not determine eligibility.</p>
         </section>

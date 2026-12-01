@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 import { weatherClipSources } from "../lib/tvSources.ts";
+import { mobilitySources } from "../lib/mobilitySources.ts";
 
 const base = new URL(process.env.CAMPAIGN_GUIDE_TEST_URL ?? "http://localhost:3217");
 assert(["localhost", "127.0.0.1", "[::1]"].includes(base.hostname), "Use a local build only");
@@ -9,6 +10,18 @@ const readGallery = filename => JSON.parse(readFileSync(new URL(`../data/galleri
 const readCopy = slug => JSON.parse(readFileSync(new URL(`../data/${slug}-campaign-copy.json`, import.meta.url), "utf8"));
 const beachEditions = readCopy("beaches");
 const tvEditions = readCopy("tv");
+const mobilityEditions = readCopy("mobility");
+const mobilityLocales = ["ar", "de", "es", "fr", "hi", "it", "nl", "pt"];
+const mobilityAlternates = ["/mobility", ...mobilityLocales.map(locale => `/${locale}/mobility`)].sort();
+const mobilitySourceUrls = Object.values(mobilitySources);
+assert.deepEqual(Object.keys(mobilityEditions).sort(), mobilityLocales);
+for (const [locale, copy] of Object.entries(mobilityEditions)) {
+  assert.equal(copy.sections.length, 3, locale);
+  assert.deepEqual(Object.keys(copy.sourceLabels).sort(), Object.keys(mobilitySources).sort(), locale);
+  const texts = [copy.title, copy.description, copy.intro, copy.campaignIntro, copy.popupTitle, copy.startLabel, copy.startNote,
+    copy.officialHeading, copy.disclaimer, ...Object.values(copy.sourceLabels), ...copy.sections.flatMap(({ heading, body }) => [heading, body])];
+  assert.ok(texts.every(text => typeof text === "string" && text.trim()), locale);
+}
 const tvLocales = ["ar", "de", "es", "fr", "hi", "it", "nl", "pt"];
 const tvAlternates = ["/tv", ...tvLocales.map(locale => `/${locale}/tv`)].sort();
 const tvSourceUrls = Object.values(weatherClipSources);
@@ -85,12 +98,36 @@ const guides = [
   },
   {
     path: "/mobility",
-    popup: "Want A Mobility Scooter?",
+    locale: "en",
+    localeAlternates: mobilityAlternates,
+    languageMenuPaths: mobilityAlternates,
+    title: "How To Claim A Free Mobility Scooter",
+    popup: "Free Mobility Scooter",
+    startLabel: "Claim Now",
+    labels: { ...defaultLabels, startNote: "Short ad first, then continue." },
     teaser: "Before you pay for a mobility scooter, check who might cover it.",
     section: "2. Ask about an assessment before buying",
+    sectionCount: 4,
     source: "United States: Medicare wheelchair and scooter coverage",
+    sourceUrls: mobilitySourceUrls,
     screenshot: process.env.MOBILITY_SCREENSHOT,
   },
+  ...Object.entries(mobilityEditions).map(([locale, copy]) => ({
+    path: `/${locale}/mobility`,
+    locale,
+    localeAlternates: mobilityAlternates,
+    languageMenuPaths: mobilityAlternates,
+    title: copy.title,
+    popup: copy.popupTitle,
+    startLabel: copy.startLabel,
+    labels: { ...beachEditions[locale].labels, startNote: copy.startNote },
+    continueLabel: beachEditions[locale].continueLabel,
+    teaser: copy.campaignIntro,
+    section: copy.sections[1].heading,
+    sectionCount: 4,
+    source: copy.sourceLabels.us,
+    sourceUrls: mobilitySourceUrls,
+  })),
   {
     path: "/retired",
     popup: "Retired? Looking For A Job?",
@@ -373,6 +410,11 @@ try {
         assert.equal(new URL(await page.locator('link[rel="canonical"]').getAttribute("href")).pathname, guide.path);
         const alternates = await page.locator('link[rel="alternate"][hreflang]').evaluateAll(links => links.map(link => new URL(link.href).pathname));
         assert.deepEqual([...new Set(alternates)].sort(), guide.localeAlternates);
+      }
+      if (guide.languageMenuPaths) {
+        const links = await page.locator(".site-menu__language-options a").evaluateAll(links => links.map(link => new URL(link.href).pathname).sort());
+        assert.deepEqual(links, guide.languageMenuPaths);
+        assert.equal(await page.locator('.site-menu__language-options a[aria-current="page"]').getAttribute("href"), guide.path);
       }
       if (campaign) {
         await cta.waitFor();

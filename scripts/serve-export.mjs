@@ -133,7 +133,7 @@ const server = http.createServer((request, response) => {
     photoDemoPaths?.has(pathname.replace(/\/$/, "")) ||
     mockQuizPaths.has(pathname.replace(/\/$/, "")) ||
     dentalDemo && /^\/dental\/?$/.test(pathname) ||
-    mobilityDemo && /^\/mobility\/?$/.test(pathname) ||
+    mobilityDemo && /^(?:\/[a-z]{2,3})?\/mobility\/?$/.test(pathname) ||
     retiredDemo && /^\/retired\/?$/.test(pathname) ||
     retreatsDemo && /^\/retreats\/?$/.test(pathname) ||
     beachesDemoPaths?.has(pathname.replace(/\/$/, "")) ||

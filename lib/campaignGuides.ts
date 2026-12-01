@@ -3,6 +3,7 @@ import localizedBeachCampaigns from "@/data/beaches-campaign-copy.json";
 import localizedParadiseCampaigns from "@/data/paradise-campaign-copy.json";
 import { getSafariPath, safariLocales } from "./safariRoutes";
 import { getTvPath, tvLocales } from "./tvRoutes";
+import { getMobilityPath, mobilityLocales } from "./mobilityRoutes";
 
 export type CampaignGuideLabels = {
   start: string;
@@ -38,11 +39,13 @@ export const dentalGuide = {
 
 export const mobilityGuide = {
   path: "/mobility",
-  title: "A Fully Funded Mobility Scooter",
+  title: "How To Claim A Free Mobility Scooter",
   description: "Find out where to check for mobility scooter funding, what approval may require and which costs you might still need to pay.",
   intro: "Can you get a mobility scooter with no out-of-pocket cost? It depends on where you live, your mobility needs and the rules of the programme. Here’s what to check before you pay or apply.",
   campaignIntro: "Before you pay for a mobility scooter, check who might cover it. The order matters: find out where to ask about funding, what approval you may need before buying, and which costs could still come out of your pocket.",
-  popupTitle: "Want A Mobility Scooter?",
+  popupTitle: "Free Mobility Scooter",
+  startLabel: "Claim Now",
+  startNote: "Short ad first, then continue.",
   publishedAt: "2026-11-25",
 } as const;
 
@@ -240,6 +243,7 @@ const campaignEntryPaths = [
   ...[...campaignGuides, ...campaignGalleryEntries].map(entry => entry.path),
   ...safariLocales.filter(locale => locale !== "en").map(getSafariPath),
   ...tvLocales.filter(locale => locale !== "en").map(getTvPath),
+  ...mobilityLocales.filter(locale => locale !== "en").map(getMobilityPath),
   ...perfectlyTimedPhotoLocales.map(getPerfectlyTimedPhotosPath),
 ];
 
