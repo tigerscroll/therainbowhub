@@ -132,6 +132,20 @@ body:has(.gallery-article__entry-preview[data-gallery-entry="popup"]) {
   box-shadow: 0 6px 14px rgba(185, 28, 28, .28) !important;
 }
 
+.quiz-theme[data-quiz-flow="continuous"] .gallery-article .gallery-article__overlay-scrim .gallery-article__landing:not(.gallery-article__landing--questions) h1 {
+  font-size: var(--article-popup-title-size) !important;
+  overflow-wrap: break-word;
+}
+
+.quiz-theme[data-quiz-flow="continuous"] .gallery-article .gallery-article__overlay-scrim .gallery-article__landing:not(.gallery-article__landing--questions) .quiz-engine__primary {
+  max-width: var(--article-popup-action-width) !important;
+  min-height: var(--article-popup-action-height) !important;
+  border-radius: var(--article-popup-action-radius) !important;
+  font-size: var(--article-popup-action-size) !important;
+  font-weight: 900 !important;
+  line-height: 1.2;
+}
+
 .quiz-theme[data-quiz-flow="continuous"] .gallery-article .gallery-article__overlay-scrim .gallery-article__landing .quiz-engine__ad-note {
   margin-top: 12px !important;
   color: #9ca3af;

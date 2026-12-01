@@ -14,7 +14,7 @@ export function CampaignEntryPopup({
   loadingLabel = "LOADING...",
   unavailableLabel = "No ad is available right now.",
   actionTone = "green",
-  frameless = false,
+  editorialBadge,
 }: {
   title: string;
   prerendered: boolean;
@@ -30,7 +30,7 @@ export function CampaignEntryPopup({
   loadingLabel?: string;
   unavailableLabel?: string;
   actionTone?: CampaignActionTone;
-  frameless?: boolean;
+  editorialBadge?: string;
 }) {
   const dialog = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -42,7 +42,7 @@ export function CampaignEntryPopup({
 
   return (
     <div
-      className={styles.overlay}
+      className={editorialBadge ? `${styles.overlay} ${styles.editorialOverlay}` : styles.overlay}
       data-campaign-guide-preview={prerendered ? "" : undefined}
       ref={dialog}
       role="dialog"
@@ -66,7 +66,14 @@ export function CampaignEntryPopup({
         }
       }}
     >
-      <div className={frameless ? `${styles.popup} ${styles.frameless}` : styles.popup}>
+      <div className={editorialBadge ? `${styles.popup} ${styles.editorialPopup}` : styles.popup}>
+        {editorialBadge ? (
+          <bdi dir="ltr" className={styles.editorialBadge} data-campaign-entry-badge="">
+            {editorialBadge.endsWith("+") ? (
+              <><span>{editorialBadge.slice(0, -1)}</span><span className={styles.editorialBadgePlus}>+</span></>
+            ) : editorialBadge}
+          </bdi>
+        ) : null}
         <h2 id={titleId}>{title}</h2>
         <button className={styles.popupAction} type="button" disabled={busy} data-google-interstitial="false" aria-describedby={noteId} onClick={onStart}>
           <span className={actionTone === "red" ? `${styles.actionFace} ${styles.redActionFace}` : styles.actionFace}>

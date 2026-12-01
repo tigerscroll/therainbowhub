@@ -5,7 +5,7 @@ export const perfectlyTimedPhotos = {
   slug: "perfectly-timed-photos",
   path: "/perfectly-timed-photos",
   title: "The Timing Of This Was Just Perfect",
-  popupTitle: "Wild Perfectly Timed Photos",
+  popupTitle: "These Perfectly Timed Photos Are Wild",
   description: "Funny moments in women’s sports, captured at just the right time.",
   source: "https://jobs.therainbowhub.com/perfectly-timed",
   publishedAt: "2026-11-25",

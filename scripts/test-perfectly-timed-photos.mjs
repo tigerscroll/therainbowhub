@@ -13,7 +13,7 @@ assert.deepEqual(Object.keys(localizedCopy).sort(), locales);
 const galleryPath = locale => (locale === "en" ? "" : `/${locale}`) + "/perfectly-timed-photos";
 const allPaths = ["en", ...locales].map(galleryPath).sort();
 const english = {
-  title: "The Timing Of This Was Just Perfect", galleryLabel: "Sports photo gallery", popupTitle: "Wild Perfectly Timed Photos",
+  title: "The Timing Of This Was Just Perfect", galleryLabel: "Sports photo gallery", popupTitle: "These Perfectly Timed Photos Are Wild",
   popupStart: "SEE NOW", popupLoading: "LOADING...", nextPhoto: "Next photo", position: "Photo {number} of {total}",
   popupAdNote: "Watch one short ad to open the gallery.", reopen: "Open Gallery Popup",
   viewWithoutAd: "View without an ad", originalPhoto: "Original photo",
@@ -104,23 +104,47 @@ try {
         const wrapper = node.parentElement;
         const overlayStyle = getComputedStyle(wrapper.parentElement);
         const button = wrapper.querySelector("button");
+        const badge = wrapper.querySelector("[data-campaign-entry-badge]");
+        const badgeBox = badge.getBoundingClientRect();
+        const badgeStyle = getComputedStyle(badge);
+        const [numerals, plus] = badge.children;
+        const numeralsBox = numerals.getBoundingClientRect();
+        const plusBox = plus.getBoundingClientRect();
+        const adNote = document.getElementById(button.getAttribute("aria-describedby"));
         const headingBox = node.getBoundingClientRect();
         const buttonBox = button.getBoundingClientRect();
         return {
           background: getComputedStyle(wrapper).backgroundColor,
           weight: getComputedStyle(node).fontWeight,
+          headingSize: parseFloat(getComputedStyle(node).fontSize),
           gap: Math.round(buttonBox.top - headingBox.bottom),
+          badge: [badge.textContent, badgeStyle.backgroundColor, badgeStyle.color, badgeStyle.borderTopColor, badgeStyle.borderTopWidth, badgeStyle.borderRadius, badgeStyle.fontSize, badgeBox.width, badgeBox.height],
+          badgePlus: [plus.textContent, getComputedStyle(plus).fontSize, plusBox.left >= numeralsBox.right,
+            Math.abs(plusBox.top + plusBox.height / 2 - numeralsBox.top - numeralsBox.height / 2) <= 1.5],
+          badgeGap: Math.round(headingBox.top - badgeBox.bottom),
+          fonts: [badge, node, button, adNote].map(el => getComputedStyle(el).fontFamily),
           aligned: Math.abs(headingBox.left - buttonBox.left) < 1 && Math.abs(headingBox.right - buttonBox.right) < 1,
           buttonWidth: buttonBox.width,
+          buttonHeight: buttonBox.height,
+          buttonTypeSize: getComputedStyle(button.firstElementChild).fontSize,
           sidePadding: [overlayStyle.paddingLeft, overlayStyle.paddingRight],
         };
       });
       assert.equal(layout.background, "rgba(0, 0, 0, 0)");
-      assert.equal(layout.weight, "800");
-      assert.equal(layout.gap, 24);
+      assert.equal(layout.weight, "850");
+      const headingSize = width <= 700 ? Math.max(35, Math.min(width * .1, 46)) : Math.max(42, Math.min(width * .045, 58));
+      assert(Math.abs(layout.headingSize - headingSize) < .01);
+      assert(layout.gap >= 22 && layout.gap <= 42);
+      assert.deepEqual(layout.badge, ["18+", "rgb(255, 255, 255)", "rgb(32, 32, 32)", "rgb(230, 53, 47)", "6px", "50%", "24px", 64, 64]);
+      assert.deepEqual(layout.badgePlus, ["+", "18px", true, true]);
+      assert.equal(layout.badgeGap, layout.gap);
+      assert.equal(new Set(layout.fonts).size, 1);
+      assert.match(layout.fonts[0], /system-ui/);
       assert.deepEqual(layout.sidePadding, ["10px", "10px"]);
       assert(layout.aligned, JSON.stringify(layout));
-      assert.equal(layout.buttonWidth, Math.min(width - 20, 472));
+      assert.equal(layout.buttonWidth, Math.min(width - 20, width <= 820 ? 480 : 504));
+      assert.equal(layout.buttonHeight, 88);
+      assert.equal(layout.buttonTypeSize, `${Math.max(21, Math.min(width * .025, 24))}px`);
     };
     const next = gallery.getByRole("button", { name: copy.nextPhoto, exact: true });
     const requests = () => page.evaluate(() => window.sportsTest.requests.length);
@@ -135,10 +159,10 @@ try {
         await entry.waitFor();
         assert.equal(await entry.locator("[data-campaign-cta-arrow]").count(), 1);
         await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
-        assert.equal(await page.locator("html").getAttribute("data-campaign-guide-boot"), "");
+        assert.equal(await page.locator("html").getAttribute("data-campaign-guide-boot"), "editorial");
         assert.equal(await page.locator(".site-shell").evaluate(node => getComputedStyle(node).visibility), "hidden");
         assert.equal(await prerendered.evaluate(node => getComputedStyle(node).position), "fixed");
-        assert.equal(await prerendered.evaluate(node => getComputedStyle(node).backgroundColor), "rgb(237, 246, 240)");
+        assert.equal(await prerendered.evaluate(node => getComputedStyle(node).backgroundColor), "rgb(238, 231, 217)");
         await checkLayout();
         assert.equal(await gallery.getByRole("img").count(), 0);
         assert.equal(await requests(), 0, "first paint does not preload or request a rewarded ad");
@@ -155,7 +179,7 @@ try {
     if (campaign) {
       await entry.waitFor();
       assert.equal(await overlay.evaluate(node => getComputedStyle(node).position), "fixed");
-      assert.equal(await overlay.evaluate(node => getComputedStyle(node).backgroundColor), "rgb(237, 246, 240)");
+      assert.equal(await overlay.evaluate(node => getComputedStyle(node).backgroundColor), "rgb(238, 231, 217)");
       await checkLayout();
       assert.equal(await overlay.getByRole("button").count(), 1, "only the continue button is shown");
       assert.equal(await page.locator(".hub-header").isVisible(), false);

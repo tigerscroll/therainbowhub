@@ -239,21 +239,26 @@ export function hasGuideCampaign(search: string) {
   return [...new URLSearchParams(search).keys()].some(key => campaignParameter.test(key));
 }
 
+const editorialPopupPaths = perfectlyTimedPhotoLocales.map(getPerfectlyTimedPhotosPath);
 const campaignEntryPaths = [
   ...[...campaignGuides, ...campaignGalleryEntries].map(entry => entry.path),
   ...safariLocales.filter(locale => locale !== "en").map(getSafariPath),
   ...tvLocales.filter(locale => locale !== "en").map(getTvPath),
   ...mobilityLocales.filter(locale => locale !== "en").map(getMobilityPath),
-  ...perfectlyTimedPhotoLocales.map(getPerfectlyTimedPhotosPath),
+  ...editorialPopupPaths,
 ];
 
-export const campaignGuideBootScript = `if (${JSON.stringify(campaignEntryPaths)}.includes(location.pathname.replace(/\\/$/, "")) &&
-  Array.from(new URLSearchParams(location.search).keys()).some(function(key) { return ${campaignParameter}.test(key); })) {
-  document.documentElement.setAttribute("${campaignGuideBootAttribute}", "");
-}`;
+export const campaignGuideBootScript = `(function () {
+  var path = location.pathname.replace(/\\/$/, "");
+  if (${JSON.stringify(campaignEntryPaths)}.includes(path) &&
+    Array.from(new URLSearchParams(location.search).keys()).some(function(key) { return ${campaignParameter}.test(key); })) {
+    document.documentElement.setAttribute("${campaignGuideBootAttribute}", ${JSON.stringify(editorialPopupPaths)}.includes(path) ? "editorial" : "");
+  }
+})();`;
 
 export const campaignGuideBootStyle = `
   html[${campaignGuideBootAttribute}], html[${campaignGuideBootAttribute}] body { background: #edf6f0; overflow: hidden; }
+  html[${campaignGuideBootAttribute}="editorial"], html[${campaignGuideBootAttribute}="editorial"] body { background: #eee7d9; }
   html[${campaignGuideBootAttribute}] .site-shell { visibility: hidden; }
   html[${campaignGuideBootAttribute}] [data-campaign-guide-preview] { visibility: visible; }
   html:not([${campaignGuideBootAttribute}]) [data-campaign-guide-preview] { display: none; }

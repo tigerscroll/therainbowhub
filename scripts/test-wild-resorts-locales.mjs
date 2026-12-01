@@ -66,6 +66,8 @@ try {
       assert.equal(await button.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(220, 38, 38)');
       const bounds = await button.boundingBox();
       assert(bounds.x >= 0 && bounds.x + bounds.width <= width && bounds.y + bounds.height <= 844);
+      assert.equal(bounds.height, 88);
+      assert.equal(await button.evaluate(el => getComputedStyle(el).fontSize), `${Math.max(21, Math.min(width * .025, 24))}px`);
       assert.equal(await page.locator('html').getAttribute('lang'), locale);
       assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), `https://therainbowhub.com${path}`);
       for (const alternate of ['en', 'de', 'fr'])

@@ -444,9 +444,10 @@ try {
       assert.equal(await section.isVisible(), false);
       assert.equal(await requests(), 0, "no ad request until opt-in");
       const buttonBox = await cta.boundingBox();
-      assert(buttonBox.height >= Math.min(146, Math.max(96, width * .32)) - 1);
+      assert.equal(buttonBox.height, 88, "popup matches the Years Left CTA height");
       assert(buttonBox.width >= Math.min(width - 64, 460), "the CTA uses most of the popup width");
       const face = cta.locator(":scope > span");
+      assert.equal(await face.evaluate(el => getComputedStyle(el).fontSize), `${Math.max(21, Math.min(width * .025, 24))}px`);
       const pulse = await face.evaluate(el => {
         const style = getComputedStyle(el);
         return [style.animationDuration, style.animationIterationCount, Number(style.getPropertyValue("--action-pulse-min-scale"))];
