@@ -144,7 +144,7 @@ const server = http.createServer((request, response) => {
     fullyFundedDemo && /^\/fullyfunded\/?$/.test(pathname) ||
     eventsDemo && /^\/events\/?$/.test(pathname) ||
     prostateDemo && /^\/prostate\/?$/.test(pathname) ||
-    tvDemo && /^\/tv\/?$/.test(pathname) ||
+    tvDemo && /^(?:\/[a-z]{2,3})?\/tv\/?$/.test(pathname) ||
     datingDemo && /^\/dating\/?$/.test(pathname) ||
     escapesDemo && /^\/escapes\/?$/.test(pathname) ||
     cruisesDemo && /^\/cruises\/?$/.test(pathname) ||

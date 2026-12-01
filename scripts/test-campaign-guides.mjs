@@ -1,12 +1,24 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
+import { weatherClipSources } from "../lib/tvSources.ts";
 
 const base = new URL(process.env.CAMPAIGN_GUIDE_TEST_URL ?? "http://localhost:3217");
 assert(["localhost", "127.0.0.1", "[::1]"].includes(base.hostname), "Use a local build only");
 const readGallery = filename => JSON.parse(readFileSync(new URL(`../data/galleries/${filename}.json`, import.meta.url), "utf8"));
 const readCopy = slug => JSON.parse(readFileSync(new URL(`../data/${slug}-campaign-copy.json`, import.meta.url), "utf8"));
 const beachEditions = readCopy("beaches");
+const tvEditions = readCopy("tv");
+const tvLocales = ["ar", "de", "es", "fr", "hi", "it", "nl", "pt"];
+const tvAlternates = ["/tv", ...tvLocales.map(locale => `/${locale}/tv`)].sort();
+const tvSourceUrls = Object.values(weatherClipSources);
+assert.deepEqual(Object.keys(tvEditions).sort(), tvLocales);
+for (const [locale, copy] of Object.entries(tvEditions)) {
+  assert.deepEqual(Object.keys(copy.sections).sort(), Object.keys(weatherClipSources).sort(), locale);
+  for (const section of Object.values(copy.sections)) {
+    assert.ok([section.heading, section.story, section.context, section.sourceLabel].every(text => typeof text === "string" && text.trim()), locale);
+  }
+}
 const safariEditions = readCopy("safari");
 const safariLocales = ["ar", "de", "es", "fil", "fr", "hi", "id", "nl", "pt", "vi"];
 const safariAlternates = ["/safari", ...safariLocales.map(locale => `/${locale}/safari`)].sort();
@@ -190,6 +202,8 @@ const guides = [
   },
   {
     path: "/tv",
+    locale: "en",
+    localeAlternates: tvAlternates,
     popup: "Unforgettable Slip-Ups",
     startLabel: "SEE MORE",
     showStartArrow: true,
@@ -199,8 +213,26 @@ const guides = [
     section: "1. The Arizona heat map that went off the scale",
     sectionCount: 5,
     source: "FOX 9: the original graphics glitch",
+    sourceUrls: tvSourceUrls,
     screenshot: process.env.TV_SCREENSHOT,
   },
+  ...Object.entries(tvEditions).map(([locale, copy]) => ({
+    path: `/${locale}/tv`,
+    locale,
+    localeAlternates: tvAlternates,
+    title: copy.title,
+    popup: copy.popupTitle,
+    startLabel: copy.startLabel,
+    showStartArrow: true,
+    labels: beachEditions[locale].labels,
+    continueLabel: copy.continueLabel,
+    teaser: copy.campaignIntro,
+    actionColor: "rgb(162, 29, 44)",
+    section: copy.sections.arizona.heading,
+    sectionCount: tvSourceUrls.length,
+    source: copy.sections.reflections.sourceLabel,
+    sourceUrls: tvSourceUrls,
+  })),
   {
     path: "/dating",
     popup: "Adults Only Dating",
@@ -436,8 +468,13 @@ try {
     assert.equal(await dialog.count(), 0);
     assert.equal(await seeMore.count(), 0);
     assert.equal(await page.locator("h1").count(), 1);
+    if (guide.title) assert.equal(await page.locator("h1").innerText(), guide.title);
     if (guide.sectionCount) assert.equal(await page.getByRole("region", { name: labels.fullGuide }).locator("section").count(), guide.sectionCount);
     if (guide.source) await page.getByRole("link", { name: guide.source }).waitFor();
+    if (guide.sourceUrls) {
+      const links = await page.getByRole("region", { name: labels.fullGuide }).getByRole("link").evaluateAll(nodes => nodes.map(node => node.href));
+      assert.deepEqual(links, guide.sourceUrls);
+    }
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
     console.log(`${guide.path} ${width}px ${key || "direct"}: passed`);

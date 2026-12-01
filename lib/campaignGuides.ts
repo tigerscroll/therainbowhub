@@ -2,6 +2,7 @@ import { getPerfectlyTimedPhotosPath, perfectlyTimedPhotoLocales } from "./perfe
 import localizedBeachCampaigns from "@/data/beaches-campaign-copy.json";
 import localizedParadiseCampaigns from "@/data/paradise-campaign-copy.json";
 import { getSafariPath, safariLocales } from "./safariRoutes";
+import { getTvPath, tvLocales } from "./tvRoutes";
 
 export type CampaignGuideLabels = {
   start: string;
@@ -226,6 +227,7 @@ export function hasGuideCampaign(search: string) {
 const campaignEntryPaths = [
   ...[...campaignGuides, ...campaignGalleryEntries].map(entry => entry.path),
   ...safariLocales.filter(locale => locale !== "en").map(getSafariPath),
+  ...tvLocales.filter(locale => locale !== "en").map(getTvPath),
   ...perfectlyTimedPhotoLocales.map(getPerfectlyTimedPhotosPath),
 ];
 
