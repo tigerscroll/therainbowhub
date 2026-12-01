@@ -43,6 +43,8 @@ function localizedCampaignGalleryCases(slug, filename, editions) {
       localeAlternates,
       popup: copy.popupTitle,
       continueLabel: copy.continueLabel,
+      startLabel: slug === "beaches" ? copy.startLabel : undefined,
+      showStartArrow: slug === "beaches",
       labels: beachEditions[locale].labels,
       teaser: copy.campaignIntro,
       actionColor: "rgb(162, 29, 44)",
@@ -96,6 +98,8 @@ const guides = [
   {
     path: "/beaches",
     popup: "Adults Only Beaches",
+    startLabel: "SEE MORE",
+    showStartArrow: true,
     teaser: "An adults-only resort doesn’t always mean the beach is adults-only.",
     actionColor: "rgb(162, 29, 44)",
     section: "What Exactly Is An Adults-Only Beach?",
@@ -302,7 +306,7 @@ try {
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     const dialog = page.getByRole("dialog", { name: guide.popup });
-    const cta = dialog.getByRole("button", { name: labels.start, exact: true });
+    const cta = dialog.getByRole("button", { name: guide.startLabel ?? labels.start, exact: true });
     const seeMore = page.getByRole("button", { name: guide.continueLabel ?? "See more", exact: true });
     const teaser = page.getByText(guide.teaser);
     const section = page.getByRole("heading", { name: guide.section });
@@ -324,6 +328,7 @@ try {
       }
       if (campaign) {
         await cta.waitFor();
+        assert.equal(await cta.locator("[data-campaign-cta-arrow]").count(), Number(Boolean(guide.showStartArrow)));
         await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
         assert.equal(await page.locator("html").getAttribute("data-campaign-guide-boot"), "");
         assert.equal(await section.isVisible(), false);
@@ -343,16 +348,24 @@ try {
       assert.equal(await section.isVisible(), false);
       assert.equal(await requests(), 0, "no ad request until opt-in");
       assert.equal((await cta.boundingBox()).height, Math.min(112, Math.max(72, width * .25)));
-      const pulse = await cta.locator("span").evaluate(el => [getComputedStyle(el).animationDuration, getComputedStyle(el).animationIterationCount]);
+      const face = cta.locator(":scope > span");
+      const pulse = await face.evaluate(el => [getComputedStyle(el).animationDuration, getComputedStyle(el).animationIterationCount]);
       assert.deepEqual(pulse, ["1s", "infinite"]);
+      if (guide.showStartArrow) {
+        const arrow = cta.locator("[data-campaign-cta-arrow]");
+        assert.equal(await arrow.textContent(), "→");
+        assert.equal(await arrow.getAttribute("aria-hidden"), "true");
+        assert.equal(await arrow.evaluate(el => getComputedStyle(el).transform), guide.locale === "ar" ? "matrix(-1, 0, 0, 1, 0, 0)" : "none");
+        assert(await face.evaluate(el => el.scrollWidth <= el.clientWidth), "popup label and arrow must fit");
+      }
       const note = dialog.getByText(labels.startNote, { exact: true });
       assert(await note.evaluate(el => window.innerHeight - el.getBoundingClientRect().bottom < 80), "disclosure sits at the bottom");
       assert.equal(await dialog.getByRole("button").count(), 1, "the default popup has no close button or secondary CTA");
       assert.equal(await dialog.getByRole("link").count(), 0, "the default popup only shows the single CTA and ad note");
       if (width === 390) {
         await page.emulateMedia({ reducedMotion: "reduce" });
-        assert.equal(await cta.locator("span").evaluate(el => getComputedStyle(el).animationName), "none");
-        assert.equal(await cta.locator("span").evaluate(el => getComputedStyle(el).backgroundColor), guide.actionColor ?? "rgb(24, 114, 67)");
+        assert.equal(await face.evaluate(el => getComputedStyle(el).animationName), "none");
+        assert.equal(await face.evaluate(el => getComputedStyle(el).backgroundColor), guide.actionColor ?? "rgb(24, 114, 67)");
         if (guide.screenshot) await page.screenshot({ path: guide.screenshot });
         await page.emulateMedia({ reducedMotion: "no-preference" });
         await dialog.press("Escape");
@@ -374,8 +387,8 @@ try {
         await cta.click();
         await waitAd();
         const loading = dialog.getByRole("button", { name: labels.startLoading, exact: true });
-        assert.equal(await loading.locator("span").evaluate(el => getComputedStyle(el).animationName), "none");
-        assert(await loading.locator("span").evaluate(el => el.scrollWidth <= el.clientWidth), "popup loading copy must fit");
+        assert.equal(await loading.locator(":scope > span").evaluate(el => getComputedStyle(el).animationName), "none");
+        assert(await loading.locator(":scope > span").evaluate(el => el.scrollWidth <= el.clientWidth), "popup loading copy must fit");
         await page.evaluate(() => window.guideTest.close(false));
         await cta.waitFor();
         assert.equal(await section.isVisible(), false, "closing without a reward must not unlock the guide");

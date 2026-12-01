@@ -76,6 +76,15 @@
 .popupAction:disabled { cursor: wait; }
 .popupAction:disabled .actionFace { animation: none; opacity: .8; }
 
+.actionLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: .28em;
+  font-size: clamp(25px, 9cqw, 56px);
+  white-space: nowrap;
+}
+.actionArrow:dir(rtl) { transform: scaleX(-1); }
+
 .adNote { margin: 2px 0 0; color: #42584d; font-size: .875rem; line-height: 1.4; }
 .adFooter { grid-row: 3; align-self: end; padding-top: 16px; text-align: center; }
 .secondary {

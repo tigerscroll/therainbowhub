@@ -10,6 +10,7 @@ export function CampaignEntryPopup({
   adNote = "Watch one short ad to open the guide.",
   noAdLabel = "Read without an ad",
   continueLabel = "CONTINUE",
+  showArrow = false,
   loadingLabel = "LOADING...",
   unavailableLabel = "No ad is available right now.",
   actionTone = "green",
@@ -24,6 +25,7 @@ export function CampaignEntryPopup({
   adNote?: string;
   noAdLabel?: string;
   continueLabel?: string;
+  showArrow?: boolean;
   loadingLabel?: string;
   unavailableLabel?: string;
   actionTone?: CampaignActionTone;
@@ -65,7 +67,11 @@ export function CampaignEntryPopup({
       <div className={styles.popup}>
         <h2 id={titleId}>{title}</h2>
         <button className={styles.popupAction} type="button" disabled={busy} data-google-interstitial="false" aria-describedby={noteId} onClick={onStart}>
-          <span className={actionTone === "red" ? `${styles.actionFace} ${styles.redActionFace}` : styles.actionFace}>{busy ? loadingLabel : continueLabel}</span>
+          <span className={actionTone === "red" ? `${styles.actionFace} ${styles.redActionFace}` : styles.actionFace}>
+            {busy ? loadingLabel : showArrow ? (
+              <span className={styles.actionLabel}>{continueLabel} <span aria-hidden="true" className={styles.actionArrow} data-campaign-cta-arrow="">→</span></span>
+            ) : continueLabel}
+          </span>
         </button>
         {adUnavailable ? (
           <>

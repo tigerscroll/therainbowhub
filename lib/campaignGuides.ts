@@ -19,6 +19,8 @@ type CampaignGalleryEntry = {
   path: string;
   popupTitle: string;
   campaignIntro: string;
+  startLabel?: string;
+  showStartArrow?: boolean;
   continueLabel?: string;
   labels?: CampaignGuideLabels;
 };
@@ -188,6 +190,8 @@ export const campaignGalleryEntries: readonly CampaignGalleryEntry[] = [
   {
     path: "/beaches",
     popupTitle: "Adults Only Beaches",
+    startLabel: "SEE MORE",
+    showStartArrow: true,
     campaignIntro: "An adults-only resort doesn’t always mean the beach is adults-only. Before you book, see what’s actually private, what a day pass might not include, and how to tell a quiet escape from a beach party.",
   },
   {
@@ -201,7 +205,7 @@ export const campaignGalleryEntries: readonly CampaignGalleryEntry[] = [
     popupTitle: "Adults Only Events",
     campaignIntro: "The invitation tells you where to go, but not always what to expect. From dress codes and guest lists to phone rules and personal boundaries, here’s what to check before you show up.",
   },
-  ...Object.entries(localizedBeachCampaigns).map(([locale, copy]) => ({ path: `/${locale}/beaches`, ...copy })),
+  ...Object.entries(localizedBeachCampaigns).map(([locale, copy]) => ({ path: `/${locale}/beaches`, ...copy, showStartArrow: true })),
   ...Object.entries(localizedParadiseCampaigns).map(([locale, copy]) => ({
     path: `/${locale}/paradise`,
     ...copy,
