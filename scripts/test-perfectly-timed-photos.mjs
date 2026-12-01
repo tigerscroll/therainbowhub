@@ -14,7 +14,7 @@ const galleryPath = locale => (locale === "en" ? "" : `/${locale}`) + "/perfectl
 const allPaths = ["en", ...locales].map(galleryPath).sort();
 const english = {
   title: "The Timing Of This Was Just Perfect", galleryLabel: "Sports photo gallery", popupTitle: "Wild Perfectly Timed Photos",
-  popupStart: "SEE MORE", popupLoading: "LOADING...", nextPhoto: "Next photo", position: "Photo {number} of {total}",
+  popupStart: "SEE NOW", popupLoading: "LOADING...", nextPhoto: "Next photo", position: "Photo {number} of {total}",
   popupAdNote: "Watch one short ad to open the gallery.", reopen: "Open Gallery Popup",
   viewWithoutAd: "View without an ad", originalPhoto: "Original photo",
   adError: "No ad is available right now. Please try again shortly.",
@@ -29,7 +29,8 @@ for (const locale of locales) {
     assert(alt.trim() && alt !== photo.alt, `${locale}: untranslated alt text for ${photo.src}`);
   }
   assert(localizedCopy[locale].position.includes("{number}") && localizedCopy[locale].position.includes("{total}"));
-  editions.push([locale, { ...localizedCopy[locale], popupStart: shared[locale].startLabel, popupLoading: shared[locale].labels.startLoading }, captions]);
+  assert(localizedCopy[locale].popupStart.trim() && localizedCopy[locale].popupStart !== shared[locale].startLabel, `${locale}: gallery has its own localized CTA`);
+  editions.push([locale, { ...localizedCopy[locale], popupLoading: shared[locale].labels.startLoading }, captions]);
 }
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",

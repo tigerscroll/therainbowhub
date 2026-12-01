@@ -53,15 +53,14 @@ export function getPerfectlyTimedPhotosCopy(locale: "en" | PhotoLocale): PhotoGa
   if (locale === "en") return {
     ...englishCopy,
     loading: "Loading…",
-    popupStart: "SEE MORE",
+    popupStart: "SEE NOW",
     popupLoading: "LOADING...",
     popupUnavailable: "No ad is available right now.",
   };
-  const { labels, startLabel } = beachCampaigns[locale];
+  const { labels } = beachCampaigns[locale];
   return {
     ...localizedCopy[locale],
     loading: labels.loading,
-    popupStart: startLabel,
     popupLoading: labels.startLoading,
     popupUnavailable: labels.unavailable,
   };
