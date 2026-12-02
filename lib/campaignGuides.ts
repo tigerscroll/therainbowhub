@@ -23,9 +23,12 @@ type CampaignGalleryEntry = {
   campaignIntro: string;
   startLabel?: string;
   showStartArrow?: boolean;
+  editorialBadge?: string;
   continueLabel?: string;
   labels?: CampaignGuideLabels;
 };
+
+export const adultEditorialPopupStyle = { editorialBadge: "18+", showStartArrow: true } as const;
 
 export const dentalGuide = {
   path: "/dental",
@@ -60,6 +63,7 @@ export const retiredGuide = {
 } as const;
 
 export const retreatsGuide = {
+  ...adultEditorialPopupStyle,
   path: "/retreats",
   title: "Adults-Only Business Retreats: What to Know Before You Book",
   description: "A short guide to planning an adults-only business retreat, from choosing a venue to building an agenda and comparing quotes.",
@@ -179,10 +183,8 @@ export const cruisesGuide = {
   publishedAt: "2026-11-27",
 } as const;
 
-export const safariPopupStyle = { editorialBadge: "18+", showStartArrow: true } as const;
-
 export const safariGuide = {
-  ...safariPopupStyle,
+  ...adultEditorialPopupStyle,
   path: "/safari",
   title: "Safari Lodges Strictly Adults Only",
   description: "Find adults-only safari stays, check which age rules apply on game drives and compare what’s included before you book.",
@@ -210,9 +212,9 @@ export const streamingGuide = {
 export const campaignGalleryEntries: readonly CampaignGalleryEntry[] = [
   {
     path: "/beaches",
+    ...adultEditorialPopupStyle,
     popupTitle: "Adults Only Beaches",
     startLabel: "SEE MORE",
-    showStartArrow: true,
     campaignIntro: "An adults-only resort doesn’t always mean the beach is adults-only. Before you book, see what’s actually private, what a day pass might not include, and how to tell a quiet escape from a beach party.",
   },
   {
@@ -226,7 +228,7 @@ export const campaignGalleryEntries: readonly CampaignGalleryEntry[] = [
     popupTitle: "Adults Only Events",
     campaignIntro: "The invitation tells you where to go, but not always what to expect. From dress codes and guest lists to phone rules and personal boundaries, here’s what to check before you show up.",
   },
-  ...Object.entries(localizedBeachCampaigns).map(([locale, copy]) => ({ path: `/${locale}/beaches`, ...copy, showStartArrow: true })),
+  ...Object.entries(localizedBeachCampaigns).map(([locale, copy]) => ({ path: `/${locale}/beaches`, ...copy, ...adultEditorialPopupStyle })),
   ...Object.entries(localizedParadiseCampaigns).map(([locale, copy]) => ({
     path: `/${locale}/paradise`,
     ...copy,
@@ -242,7 +244,11 @@ export function hasGuideCampaign(search: string) {
   return [...new URLSearchParams(search).keys()].some(key => campaignParameter.test(key));
 }
 
-const editorialPopupPaths = [...perfectlyTimedPhotoLocales.map(getPerfectlyTimedPhotosPath), ...safariLocales.map(getSafariPath)];
+const editorialPopupPaths = [
+  ...[...campaignGuides, ...campaignGalleryEntries].filter(entry => "editorialBadge" in entry).map(entry => entry.path),
+  ...perfectlyTimedPhotoLocales.map(getPerfectlyTimedPhotosPath),
+  ...safariLocales.filter(locale => locale !== "en").map(getSafariPath),
+];
 const campaignEntryPaths = [...new Set([
   ...[...campaignGuides, ...campaignGalleryEntries].map(entry => entry.path),
   ...tvLocales.filter(locale => locale !== "en").map(getTvPath),

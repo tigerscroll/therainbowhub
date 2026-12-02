@@ -70,6 +70,7 @@ function localizedCampaignGalleryCases(slug, filename, editions) {
       continueLabel: copy.continueLabel,
       startLabel: slug === "beaches" ? copy.startLabel : undefined,
       showStartArrow: slug === "beaches",
+      editorialBadge: slug === "beaches" ? "18+" : undefined,
       labels: beachEditions[locale].labels,
       teaser: copy.campaignIntro,
       actionColor: "rgb(162, 29, 44)",
@@ -139,6 +140,8 @@ const guides = [
   {
     path: "/retreats",
     popup: "Business Retreats Adults Only",
+    editorialBadge: "18+",
+    showStartArrow: true,
     teaser: "An adults-only venue can look perfect online and still be wrong for your team.",
     actionColor: "rgb(162, 29, 44)",
     section: "2. Make sure the venue fits the group",
@@ -147,6 +150,7 @@ const guides = [
   {
     path: "/beaches",
     popup: "Adults Only Beaches",
+    editorialBadge: "18+",
     startLabel: "SEE MORE",
     showStartArrow: true,
     teaser: "An adults-only resort doesn’t always mean the beach is adults-only.",
