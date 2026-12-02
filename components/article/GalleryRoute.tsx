@@ -26,6 +26,7 @@ export function GalleryRoute({ gallery }: { gallery: GalleryManifest }) {
         <CampaignGuideEntry
           guide={{ title: gallery.landing.title, intro: gallery.gallery.introduction.join(" "), ...campaign }}
           labels={campaign.labels}
+          locale={locale}
           actionTone="red"
         >
           {gallery.items.map(item => (

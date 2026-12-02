@@ -9,7 +9,7 @@ export function CampaignEntryPopup({
   title, prerendered, busy, adUnavailable, onStart, onDismiss, onContinueWithoutAd,
   adNote = "Watch one short ad to open the guide.",
   noAdLabel = "Read without an ad",
-  continueLabel = "CONTINUE",
+  continueLabel,
   showArrow = false,
   loadingLabel = "LOADING...",
   unavailableLabel = "No ad is available right now.",
@@ -25,7 +25,7 @@ export function CampaignEntryPopup({
   onContinueWithoutAd: () => void;
   adNote?: string;
   noAdLabel?: string;
-  continueLabel?: string;
+  continueLabel: string;
   showArrow?: boolean;
   loadingLabel?: string;
   unavailableLabel?: string;

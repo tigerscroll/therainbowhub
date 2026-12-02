@@ -8,6 +8,7 @@ const base = new URL(process.env.CAMPAIGN_GUIDE_TEST_URL ?? "http://localhost:32
 assert(["localhost", "127.0.0.1", "[::1]"].includes(base.hostname), "Use a local build only");
 const readGallery = filename => JSON.parse(readFileSync(new URL(`../data/galleries/${filename}.json`, import.meta.url), "utf8"));
 const readCopy = slug => JSON.parse(readFileSync(new URL(`../data/${slug}-campaign-copy.json`, import.meta.url), "utf8"));
+const popupStartLabels = JSON.parse(readFileSync(new URL("../data/article-popup-cta.json", import.meta.url), "utf8"));
 const beachEditions = readCopy("beaches");
 const tvEditions = readCopy("tv");
 const mobilityEditions = readCopy("mobility");
@@ -68,7 +69,6 @@ function localizedCampaignGalleryCases(slug, filename, editions) {
       localeAlternates,
       popup: copy.popupTitle,
       continueLabel: copy.continueLabel,
-      startLabel: slug === "beaches" ? copy.startLabel : undefined,
       showStartArrow: slug === "beaches",
       editorialBadge: slug === "beaches" ? "18+" : undefined,
       labels: beachEditions[locale].labels,
@@ -80,7 +80,7 @@ function localizedCampaignGalleryCases(slug, filename, editions) {
   });
 }
 const defaultLabels = {
-  start: "CONTINUE", startLoading: "LOADING...", loading: "Loading...", startNote: "Watch a short ad to continue",
+  startLoading: "LOADING...", loading: "Loading...", startNote: "Watch a short ad to continue",
   readNote: "Watch one short ad to read the rest.", unavailable: "No ad is available right now.",
   readWithoutAd: "Read without an ad", reopen: "Open Guide Popup", fullGuide: "Full guide",
 };
@@ -151,7 +151,6 @@ const guides = [
     path: "/beaches",
     popup: "Adults Only Beaches",
     editorialBadge: "18+",
-    startLabel: "SEE MORE",
     showStartArrow: true,
     teaser: "An adults-only resort doesn’t always mean the beach is adults-only.",
     actionColor: "rgb(162, 29, 44)",
@@ -246,7 +245,6 @@ const guides = [
     locale: "en",
     localeAlternates: tvAlternates,
     popup: "Unforgettable Slip-Ups",
-    startLabel: "SEE MORE",
     showStartArrow: true,
     continueLabel: "See What Went Wrong",
     teaser: "One weather map showed impossible heat.",
@@ -263,7 +261,6 @@ const guides = [
     localeAlternates: tvAlternates,
     title: copy.title,
     popup: copy.popupTitle,
-    startLabel: copy.startLabel,
     showStartArrow: true,
     labels: beachEditions[locale].labels,
     continueLabel: copy.continueLabel,
@@ -310,7 +307,6 @@ const guides = [
     popup: "Safari Lodges Strictly Adults Only",
     editorialBadge: "18+",
     showStartArrow: true,
-    labels: { ...defaultLabels, start: "SEE IT" },
     continueLabel: "See What the Lodge Photos Leave Out",
     teaser: "The photos show a plunge pool and elephants at sunrise.",
     actionColor: "rgb(162, 29, 44)",
@@ -340,7 +336,6 @@ const guides = [
     localeAlternates: [],
     title: "Streaming Shows Strictly For Adults",
     popup: "Adult Streaming Shows",
-    startLabel: "See Now",
     continueLabel: "See What to Watch Next",
     teaser: "A petty road-rage incident, a job you can’t remember leaving and a rich family with more secrets than heirs.",
     actionColor: "rgb(162, 29, 44)",
@@ -400,7 +395,9 @@ try {
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     const dialog = page.getByRole("dialog", { name: guide.popup });
-    const cta = dialog.getByRole("button", { name: guide.startLabel ?? labels.start, exact: true });
+    const startLabel = guide.startLabel ?? popupStartLabels[guide.locale ?? "en"];
+    assert(startLabel, `${guide.path} has a localized popup CTA`);
+    const cta = dialog.getByRole("button", { name: startLabel, exact: true });
     const seeMore = page.getByRole("button", { name: guide.continueLabel ?? "See more", exact: true });
     const teaser = page.getByText(guide.teaser);
     const section = page.getByRole("heading", { name: guide.section });

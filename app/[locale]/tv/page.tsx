@@ -27,15 +27,16 @@ export async function generateMetadata({ params }: PageProps) {
 export default async function LocalizedTvGuidePage({ params }: PageProps) {
   const { locale } = await params;
   if (!isLocalizedTvLocale(locale)) notFound();
-  const { title, intro, campaignIntro, continueLabel, popupTitle, startLabel, sections } = editions[locale];
+  const { title, intro, campaignIntro, continueLabel, popupTitle, sections } = editions[locale];
   const { labels } = beachesCopy[locale];
 
   return (
     <SiteShell availableLocales={[...tvLocales]} currentPath={getTvPath(locale)} locale={locale} translations={getTranslations(locale)}>
       <CampaignGuideEntry
-        guide={{ title, intro, campaignIntro, continueLabel, popupTitle, startLabel, showStartArrow: true }}
+        guide={{ title, intro, campaignIntro, continueLabel, popupTitle, showStartArrow: true }}
         actionTone="red"
         labels={labels}
+        locale={locale}
       >
         {sourceIds.map(id => {
           const { heading, story, context, sourceLabel } = sections[id];

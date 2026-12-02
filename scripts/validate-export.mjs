@@ -16,12 +16,19 @@ const siteLocales = new Set(fs.readdirSync(path.join(root, "data", "info-pages")
   .filter((file) => file.endsWith(".json"))
   .map((file) => file.slice(0, -5)));
 const errors = [];
+const articlePopupCta = JSON.parse(fs.readFileSync(path.join(root, "data", "article-popup-cta.json"), "utf8"));
 const shellCss = fs.readFileSync(path.join(root, "styles", "quiz-shell-contract.css"), "utf8");
 const shellHash = createHash("sha256").update(shellCss).digest("hex").slice(0, 12);
 const shellHref = `/styles/quiz-shell-contract.${shellHash}.css`;
 
 function addError(message) {
   errors.push(message);
+}
+
+for (const locale of siteLocales) {
+  if (typeof articlePopupCta[locale] !== "string" || !articlePopupCta[locale].trim()) {
+    addError(`Missing article popup CTA for ${locale}.`);
+  }
 }
 
 function routeFile(route) {

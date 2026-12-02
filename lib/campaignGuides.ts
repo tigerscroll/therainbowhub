@@ -6,7 +6,6 @@ import { getTvPath, tvLocales } from "./tvRoutes";
 import { getMobilityPath, mobilityLocales } from "./mobilityRoutes";
 
 export type CampaignGuideLabels = {
-  start: string;
   startLoading: string;
   loading: string;
   startNote: string;
@@ -21,7 +20,6 @@ type CampaignGalleryEntry = {
   path: string;
   popupTitle: string;
   campaignIntro: string;
-  startLabel?: string;
   showStartArrow?: boolean;
   editorialBadge?: string;
   continueLabel?: string;
@@ -144,7 +142,6 @@ export const tvGuide = {
   intro: "The weather forecast is supposed to be the predictable part of the news. In these five live broadcasts, the graphics or the guests had other plans. Each story links to the original broadcaster’s account or clip.",
   campaignIntro: "One weather map showed impossible heat. Another made the forecaster multiply. Then a surprise guest crawled into a live forecast and grabbed the presenter’s leg. The best part isn’t what went wrong—it’s what each presenter did next.",
   popupTitle: "Unforgettable Slip-Ups",
-  startLabel: "SEE MORE",
   showStartArrow: true,
   continueLabel: "See What Went Wrong",
   publishedAt: "2026-11-27",
@@ -191,7 +188,6 @@ export const safariGuide = {
   intro: "A lodge can be strictly adults-only and still put you on a shared safari vehicle. Here’s how to check where the age rule applies, compare different kinds of lodge stays and work out what your booking includes.",
   campaignIntro: "The photos show a plunge pool and elephants at sunrise. They don’t tell you who’s in the safari vehicle with you, whether the lodge really means 18+, or what you’ll pay for the drive. Check those three details before you put down a deposit.",
   popupTitle: "Safari Lodges Strictly Adults Only",
-  startLabel: "SEE IT",
   continueLabel: "See What the Lodge Photos Leave Out",
   publishedAt: "2026-11-30",
 } as const;
@@ -203,7 +199,6 @@ export const streamingGuide = {
   intro: "A mature rating doesn’t tell you what kind of night you’re in for. These five streaming shows range from a bitter feud played for laughs to a horror story best saved for when you actually want to be unsettled.",
   campaignIntro: "A petty road-rage incident, a job you can’t remember leaving and a rich family with more secrets than heirs. All three sound like very different nights in, even though the shows carry the same U.S. maturity rating. Here’s how to pick the one you’re actually in the mood for.",
   popupTitle: "Adult Streaming Shows",
-  startLabel: "See Now",
   continueLabel: "See What to Watch Next",
   publishedAt: "2026-12-01",
 } as const;
@@ -214,7 +209,6 @@ export const campaignGalleryEntries: readonly CampaignGalleryEntry[] = [
     path: "/beaches",
     ...adultEditorialPopupStyle,
     popupTitle: "Adults Only Beaches",
-    startLabel: "SEE MORE",
     campaignIntro: "An adults-only resort doesn’t always mean the beach is adults-only. Before you book, see what’s actually private, what a day pass might not include, and how to tell a quiet escape from a beach party.",
   },
   {

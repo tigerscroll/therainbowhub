@@ -38,7 +38,7 @@ export default async function LocalizedSafariGuidePage({ params }: PageProps) {
 
   return (
     <SiteShell availableLocales={[...safariLocales]} currentPath={getSafariPath(locale)} locale={locale} translations={getTranslations(locale)}>
-      <CampaignGuideEntry guide={{ title, intro, campaignIntro, continueLabel, popupTitle: title, ...adultEditorialPopupStyle }} actionTone="red" labels={edition.labels}>
+      <CampaignGuideEntry guide={{ title, intro, campaignIntro, continueLabel, popupTitle: title, ...adultEditorialPopupStyle }} actionTone="red" labels={edition.labels} locale={locale}>
         {edition.sections.map(({ heading, body }) => (
           <section key={heading}>
             <h2>{heading}</h2>

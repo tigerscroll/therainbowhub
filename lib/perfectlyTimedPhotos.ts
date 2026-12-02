@@ -1,5 +1,6 @@
 import beachCampaigns from "@/data/beaches-campaign-copy.json";
 import localizedCopy from "@/data/media/perfectly-timed-photos-ui.json";
+import { getArticlePopupStartLabel } from "@/lib/articlePopupCopy";
 
 export const perfectlyTimedPhotos = {
   slug: "perfectly-timed-photos",
@@ -53,13 +54,14 @@ export function getPerfectlyTimedPhotosCopy(locale: "en" | PhotoLocale): PhotoGa
   if (locale === "en") return {
     ...englishCopy,
     loading: "Loading…",
-    popupStart: "SEE NOW",
+    popupStart: getArticlePopupStartLabel(locale),
     popupLoading: "LOADING...",
     popupUnavailable: "No ad is available right now.",
   };
   const { labels } = beachCampaigns[locale];
   return {
     ...localizedCopy[locale],
+    popupStart: getArticlePopupStartLabel(locale),
     loading: labels.loading,
     popupLoading: labels.startLoading,
     popupUnavailable: labels.unavailable,

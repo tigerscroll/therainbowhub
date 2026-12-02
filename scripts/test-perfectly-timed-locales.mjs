@@ -6,6 +6,7 @@ import { chromium } from 'playwright-core';
 const base = process.env.ARTICLE_TEST_URL ?? 'http://localhost:3198';
 const entryQuery = process.env.ARTICLE_ENTRY_QUERY ?? 'fbclid=local-locale-test';
 const locales = (process.env.ARTICLE_LOCALES ?? 'th,hi,tr,id,bn,fil,vi,ur,ms,ja').split(',');
+const popupStartLabels = JSON.parse(fs.readFileSync('data/article-popup-cta.json', 'utf8'));
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
 try {
   for (const locale of locales) {
@@ -55,7 +56,7 @@ try {
       assert.equal(await page.evaluate(() => window.articleLocaleTest.requests.length), 0, 'no preload');
       assert.equal(await page.evaluate(() => window.articleLocaleTest.conversions.length), 0, 'popup alone never sends a conversion');
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${locale}: no horizontal overflow`);
-      const button = dialog.getByRole('button', { name: article.landing.cta, exact: true });
+      const button = dialog.getByRole('button', { name: popupStartLabels[locale], exact: true });
       assert(await button.evaluate(node => { const r = node.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight && r.top >= 0; }), `${locale}: CTA fits viewport`);
       if (width === 390) await page.screenshot({ path: `/tmp/perfectly-timed-${locale}-popup.png` });
       await button.click();

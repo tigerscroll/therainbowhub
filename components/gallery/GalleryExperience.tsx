@@ -9,6 +9,7 @@ import { getArticlePopupBootstrapScript, shouldShowArticlePopup } from "@/compon
 import { PopupQuestionPanel } from "@/components/gallery/PopupQuestionPanel";
 import { answerPopupQuestion, createPopupQuestionProgress, getCurrentPopupQuestion, isPopupQuestionProgress, restorePopupQuestionProgress, type PopupQuestionProgress } from "@/components/gallery/popupQuestions";
 import { mountQuizInterstitial } from "@/components/quiz/interstitialAds";
+import { getArticlePopupStartLabel } from "@/lib/articlePopupCopy";
 import type { GalleryManifest } from "@/lib/galleries";
 import { siteConfig } from "@/lib/siteConfig";
 
@@ -223,7 +224,7 @@ export function GalleryExperience({ gallery, loadingLabel, path }: { gallery: Ga
         className={landingClassName}
         ctaIcon="→"
         ctaIconPosition="end"
-        ctaLabel={gallery.landing.cta}
+        ctaLabel={overlayEntry && gallery.slug !== "mobilityscooter" ? getArticlePopupStartLabel(gallery.locale) : gallery.landing.cta}
         ctaOptions={gallery.landing.ctaOptions}
         icon={null}
         intro={gallery.landing.intro}

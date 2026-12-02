@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import { chromium } from 'playwright-core';
 
 const base = process.env.ARTICLE_TEST_URL ?? 'http://localhost:3198';
+const popupStartLabels = JSON.parse(fs.readFileSync('data/article-popup-cta.json', 'utf8'));
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
   headless: true,
@@ -62,7 +63,7 @@ try {
         return [style.paddingLeft, style.paddingRight];
       }), ['10px', '10px']);
       assert.equal(await dialog.getByRole('heading', { level: 1 }).innerText(), gallery.landing.popupTitle);
-      const button = dialog.getByRole('button', { name: gallery.landing.cta, exact: true });
+      const button = dialog.getByRole('button', { name: popupStartLabels[locale], exact: true });
       assert.equal(await button.evaluate(el => getComputedStyle(el).backgroundColor), 'rgb(220, 38, 38)');
       const bounds = await button.boundingBox();
       assert(bounds.x >= 0 && bounds.x + bounds.width <= width && bounds.y + bounds.height <= 844);

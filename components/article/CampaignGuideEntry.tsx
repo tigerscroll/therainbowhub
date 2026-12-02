@@ -3,17 +3,20 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { CampaignEntryPopup, type CampaignActionTone } from "@/components/experience/CampaignEntryPopup";
 import { useRewardedGate } from "@/components/experience/useRewardedGate";
+import { getArticlePopupStartLabel } from "@/lib/articlePopupCopy";
 import { campaignGuideBootAttribute, hasGuideCampaign, type CampaignGuideLabels } from "@/lib/campaignGuides";
+import type { SupportedLocale } from "@/lib/localeConfig";
 import styles from "./CampaignGuideEntry.module.css";
 
 type Entry = "initial" | "prompt" | "dismissed" | "teaser" | "full" | "direct";
 
-export function CampaignGuideEntry({ children, guide, publicNotice, actionTone, labels }: {
+export function CampaignGuideEntry({ children, guide, publicNotice, actionTone, labels, locale = "en" }: {
   children: ReactNode;
   guide: { title: string; intro: string; campaignIntro: string; popupTitle: string; startLabel?: string; startNote?: string; showStartArrow?: boolean; continueLabel?: string; editorialBadge?: string };
   publicNotice?: ReactNode;
   actionTone?: CampaignActionTone;
   labels?: CampaignGuideLabels;
+  locale?: SupportedLocale;
 }) {
   const [entry, setEntry] = useState<Entry>("initial");
   const [adUnavailable, setAdUnavailable] = useState(false);
@@ -98,7 +101,7 @@ export function CampaignGuideEntry({ children, guide, publicNotice, actionTone, 
           busy={busy}
           adUnavailable={adUnavailable}
           adNote={guide.startNote ?? labels?.startNote ?? "Watch a short ad to continue"}
-          continueLabel={guide.startLabel ?? labels?.start}
+          continueLabel={guide.startLabel ?? getArticlePopupStartLabel(locale)}
           showArrow={guide.showStartArrow}
           loadingLabel={labels?.startLoading}
           unavailableLabel={labels?.unavailable}
