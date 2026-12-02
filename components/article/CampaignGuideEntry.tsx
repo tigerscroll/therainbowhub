@@ -10,7 +10,7 @@ type Entry = "initial" | "prompt" | "dismissed" | "teaser" | "full" | "direct";
 
 export function CampaignGuideEntry({ children, guide, publicNotice, actionTone, labels }: {
   children: ReactNode;
-  guide: { title: string; intro: string; campaignIntro: string; popupTitle: string; startLabel?: string; startNote?: string; showStartArrow?: boolean; continueLabel?: string };
+  guide: { title: string; intro: string; campaignIntro: string; popupTitle: string; startLabel?: string; startNote?: string; showStartArrow?: boolean; continueLabel?: string; editorialBadge?: string };
   publicNotice?: ReactNode;
   actionTone?: CampaignActionTone;
   labels?: CampaignGuideLabels;
@@ -93,6 +93,7 @@ export function CampaignGuideEntry({ children, guide, publicNotice, actionTone, 
         <CampaignEntryPopup
           title={guide.popupTitle}
           actionTone={actionTone}
+          editorialBadge={guide.editorialBadge}
           prerendered={entry === "initial"}
           busy={busy}
           adUnavailable={adUnavailable}

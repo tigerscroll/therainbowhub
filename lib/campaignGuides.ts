@@ -179,7 +179,10 @@ export const cruisesGuide = {
   publishedAt: "2026-11-27",
 } as const;
 
+export const safariPopupStyle = { editorialBadge: "18+", showStartArrow: true } as const;
+
 export const safariGuide = {
+  ...safariPopupStyle,
   path: "/safari",
   title: "Safari Lodges Strictly Adults Only",
   description: "Find adults-only safari stays, check which age rules apply on game drives and compare what’s included before you book.",
@@ -239,14 +242,13 @@ export function hasGuideCampaign(search: string) {
   return [...new URLSearchParams(search).keys()].some(key => campaignParameter.test(key));
 }
 
-const editorialPopupPaths = perfectlyTimedPhotoLocales.map(getPerfectlyTimedPhotosPath);
-const campaignEntryPaths = [
+const editorialPopupPaths = [...perfectlyTimedPhotoLocales.map(getPerfectlyTimedPhotosPath), ...safariLocales.map(getSafariPath)];
+const campaignEntryPaths = [...new Set([
   ...[...campaignGuides, ...campaignGalleryEntries].map(entry => entry.path),
-  ...safariLocales.filter(locale => locale !== "en").map(getSafariPath),
   ...tvLocales.filter(locale => locale !== "en").map(getTvPath),
   ...mobilityLocales.filter(locale => locale !== "en").map(getMobilityPath),
   ...editorialPopupPaths,
-];
+])];
 
 export const campaignGuideBootScript = `(function () {
   var path = location.pathname.replace(/\\/$/, "");

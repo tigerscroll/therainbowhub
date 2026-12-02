@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { CampaignGuideEntry } from "@/components/article/CampaignGuideEntry";
 import { SiteShell } from "@/components/SiteShell";
 import editions from "@/data/safari-campaign-copy.json";
+import { safariPopupStyle } from "@/lib/campaignGuides";
 import { getTranslations } from "@/lib/i18n";
 import { getSafariPath, isLocalizedSafariLocale, safariLocales } from "@/lib/safariRoutes";
 import { buildMetadata, safariAlternates } from "@/lib/seo";
@@ -37,7 +38,7 @@ export default async function LocalizedSafariGuidePage({ params }: PageProps) {
 
   return (
     <SiteShell availableLocales={[...safariLocales]} currentPath={getSafariPath(locale)} locale={locale} translations={getTranslations(locale)}>
-      <CampaignGuideEntry guide={{ title, intro, campaignIntro, continueLabel, popupTitle: title }} actionTone="red" labels={edition.labels}>
+      <CampaignGuideEntry guide={{ title, intro, campaignIntro, continueLabel, popupTitle: title, ...safariPopupStyle }} actionTone="red" labels={edition.labels}>
         {edition.sections.map(({ heading, body }) => (
           <section key={heading}>
             <h2>{heading}</h2>

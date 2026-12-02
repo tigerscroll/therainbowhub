@@ -304,6 +304,8 @@ const guides = [
     locale: "en",
     localeAlternates: safariAlternates,
     popup: "Safari Lodges Strictly Adults Only",
+    editorialBadge: "18+",
+    showStartArrow: true,
     labels: { ...defaultLabels, start: "SEE IT" },
     continueLabel: "See What the Lodge Photos Leave Out",
     teaser: "The photos show a plunge pool and elephants at sunrise.",
@@ -311,12 +313,15 @@ const guides = [
     section: "1. Check what “adults only” means on the booking page",
     sectionCount: 6,
     source: "The Zarafa’s lodge policy",
+    screenshot: process.env.SAFARI_SCREENSHOT,
   },
   ...Object.entries(safariEditions).map(([locale, copy]) => ({
     path: `/${locale}/safari`,
     locale,
     localeAlternates: safariAlternates,
     popup: copy.title,
+    editorialBadge: "18+",
+    showStartArrow: true,
     labels: copy.labels,
     continueLabel: copy.continueLabel,
     teaser: copy.campaignIntro,
@@ -396,10 +401,31 @@ try {
     const teaser = page.getByText(guide.teaser);
     const section = page.getByRole("heading", { name: guide.section });
     const prerendered = page.locator("[data-campaign-guide-preview]");
-    const sidePadding = () => dialog.evaluate(el => {
-      const style = getComputedStyle(el);
-      return [style.paddingLeft, style.paddingRight];
-    });
+    const checkPopupLayout = async () => {
+      const layout = await dialog.evaluate(el => {
+        const style = getComputedStyle(el);
+        const badge = el.querySelector("[data-campaign-entry-badge]");
+        const heading = el.querySelector("h2");
+        const button = el.querySelector("button");
+        const note = document.getElementById(button.getAttribute("aria-describedby"));
+        return {
+          padding: [style.paddingLeft, style.paddingRight],
+          background: style.backgroundColor,
+          badge: badge?.textContent ?? null,
+          badgeAboveTitle: badge ? badge.getBoundingClientRect().bottom < heading.getBoundingClientRect().top : false,
+          card: getComputedStyle(heading.parentElement).backgroundColor,
+          fonts: [heading, button, note].map(node => getComputedStyle(node).fontFamily),
+        };
+      });
+      assert.deepEqual(layout.padding, ["10px", "10px"]);
+      assert.equal(layout.badge, guide.editorialBadge ?? null);
+      if (guide.editorialBadge) {
+        assert.equal(layout.background, "rgb(238, 231, 217)");
+        assert.equal(layout.card, "rgba(0, 0, 0, 0)");
+        assert(layout.badgeAboveTitle);
+        assert.equal(new Set(layout.fonts).size, 1);
+      }
+    };
     const requests = () => page.evaluate(() => window.guideTest.requests);
     const waitAd = () => page.waitForFunction(() => Boolean(window.guideTest.slot));
 
@@ -422,10 +448,10 @@ try {
       }
       if (campaign) {
         await cta.waitFor();
-        assert.deepEqual(await sidePadding(), ["10px", "10px"]);
+        await checkPopupLayout();
         assert.equal(await cta.locator("[data-campaign-cta-arrow]").count(), Number(Boolean(guide.showStartArrow)));
         await page.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length > 0);
-        assert.equal(await page.locator("html").getAttribute("data-campaign-guide-boot"), "");
+        assert.equal(await page.locator("html").getAttribute("data-campaign-guide-boot"), guide.editorialBadge ? "editorial" : "");
         assert.equal(await section.isVisible(), false);
       } else {
         assert.equal(await prerendered.isVisible(), false);
@@ -439,7 +465,7 @@ try {
     await prerendered.waitFor({ state: "detached" });
     if (campaign) {
       await cta.waitFor();
-      assert.deepEqual(await sidePadding(), ["10px", "10px"]);
+      await checkPopupLayout();
       assert.equal(await page.locator(".hub-header").isVisible(), false);
       assert.equal(await section.isVisible(), false);
       assert.equal(await requests(), 0, "no ad request until opt-in");
