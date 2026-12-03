@@ -47,6 +47,7 @@ test("redirects preserve bare campaign keys, signed values and old slide fragmen
   assert.equal(trailing.headers.get("location"), main + "/articles/fr/beaches" + flags);
   const alias = await serveArticles(new Request(main + "/articles/fr/old-beaches/slide/2" + flags), env, async request => {
     if (new URL(request.url).pathname.startsWith("/_published-articles/")) return new Response(null, { status: 404 });
+    assert.equal(new URL(request.url).pathname, "/_cms-articles/fr/old-beaches/slide/2");
     return new Response(null, { status: 301, headers: { Location: "/fr/beaches#gallery-title-2" } });
   });
   assert.equal(alias.headers.get("location"), main + "/articles/fr/beaches" + flags + "#gallery-title-2");

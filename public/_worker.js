@@ -48,12 +48,13 @@ export async function serveArticles(request, env, fetchOrigin = fetch) {
     if (result.status === 404 && tail && !file && tail !== "/sitemap.xml") {
       // Existing slug aliases and old slide links remain in the CMS's route table.
       const oldPath = tail.endsWith("/read") ? tail.slice(0, -5) : tail;
-      const old = await upstream(oldPath, new Headers());
+      const old = await upstream("/_cms-articles" + oldPath, new Headers());
       const location = old.headers.get("Location");
       if ([301, 302, 307, 308].includes(old.status) && location) {
         const destination = new URL(location, origin);
-        if (destination.origin === origin && publicPage.test(destination.pathname) && !privateRoot.test(destination.pathname)) {
-          return redirect(source, prefix + destination.pathname.replace(/\/read$/, ""), old.status, destination.search, destination.hash);
+        const path = destination.pathname.replace(/^\/_cms-articles(?=\/)/, "");
+        if (destination.origin === origin && publicPage.test(path) && !privateRoot.test(path)) {
+          return redirect(source, prefix + path.replace(/\/read$/, ""), old.status, destination.search, destination.hash);
         }
       }
       if (old.ok && oldPath !== tail) return redirect(source, prefix + oldPath, 301);
