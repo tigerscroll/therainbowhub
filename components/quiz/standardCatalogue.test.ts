@@ -37,7 +37,7 @@ for (const slug of slugs) test(`${slug}: its normal folder supplies its intended
   const yearsLeft = slug === 'years-left';
   const challenge = slug === 'challenge';
   const memory = slug === 'memory';
-  const short = mobility || yearsLeft || memory;
+  const short = mobility || memory;
   const stageCount = short ? 1 : 10;
   const questionsPerStage = short ? 10 : marry || challenge ? 8 : 7;
   const expectedLocales = manifest.activeLocales ?? locales;

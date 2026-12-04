@@ -3,13 +3,10 @@ import fs from 'node:fs';
 import test from 'node:test';
 import type {Quiz} from '../../lib/quizzes.ts';
 import {expandQuizLocale} from '../../scripts/quiz-schema-v2.mjs';
-import {translateYearsLeft} from '../../scripts/localize-years-left-de-fr.mjs';
 import {scoreQuiz} from './scoring.ts';
-import {baseQuizLocaleText} from '../../lib/quiz/localeManifest.mjs';
 
 const read = (name: string) => JSON.parse(fs.readFileSync(`data/quizzes/years-left/${name}.json`, 'utf8'));
-const manifest = read('quiz'), english = baseQuizLocaleText(read('en'));
-const {localeExtensions: _extensions, ...shortManifest} = manifest;
+const manifest = read('quiz'), english = read('en');
 function leaves(value: any, path = '', output: Record<string, string> = {}) {
   if (typeof value === 'string') output[path] = value;
   else if (value && typeof value === 'object') for (const [key, item] of Object.entries(value)) leaves(item, `${path}/${key}`, output);
@@ -18,39 +15,38 @@ function leaves(value: any, path = '', output: Record<string, string> = {}) {
 }
 const placeholders = (text: string) => [...text.matchAll(/\{[^{}]+\}/g)].map(m => m[0]).sort();
 
-for (const locale of ['ar', 'de', 'es', 'fr', 'hi', 'id', 'it', 'nl', 'pt', 'th']) {
-  test(`Years Left ${locale}: complete, repeatable translation with identical IDs and no missing text`, () => {
+for (const locale of manifest.activeLocales.filter((item: string) => item !== 'en')) {
+  test(`Years Left ${locale}: complete translation with identical IDs and no missing text`, () => {
     const copy = read(locale);
-    assert.deepEqual(copy, translateYearsLeft(locale, english, manifest));
     const sourceLeaves = leaves(english), nativeLeaves = leaves(copy);
     assert.deepEqual(Object.keys(nativeLeaves).sort(), Object.keys(sourceLeaves).sort());
     for (const [path, text] of Object.entries(nativeLeaves)) {
       assert.ok(text.trim(), path);
       assert.deepEqual(placeholders(text), placeholders(sourceLeaves[path]), path);
-      assert.notEqual(text, sourceLeaves[path], `${path}: English has been translated`);
+      assert.doesNotMatch(text, /[⟦⟧]|\bundefined\b/u, `${path}: draft residue`);
     }
     assert.deepEqual(Object.keys(copy.landing), ['cta']);
-    if (locale === 'de') assert.equal(copy.stages['stage-1'].title, 'Deine Lebensuhr');
+    if (locale === 'de') assert.equal(copy.landing.cta, 'Starten');
     if (locale === 'fr') {
       assert.equal(copy.landing.cta, 'Commencer');
       assert.match(copy.title, /\u202f\?/);
     }
     const expanded = expandQuizLocale(manifest, copy, locale);
-    assert.deepEqual(expanded.stages.map((s: any) => s.questions.length), [10]);
+    assert.deepEqual(expanded.stages.map((s: any) => s.questions.length), Array(10).fill(7));
     const nativeQuestions = expanded.stages.flatMap((s: any) => s.questions);
-    const sourceQuestions = expandQuizLocale(shortManifest, english, 'en').stages.flatMap((s: any) => s.questions);
+    const sourceQuestions = expandQuizLocale(manifest, english, 'en').stages.flatMap((s: any) => s.questions);
     assert.deepEqual(nativeQuestions.map((q: any) => [q.id, q.answerIds, Object.values(q.answers), q.calibration]), sourceQuestions.map((q: any) => [q.id, q.answerIds, Object.values(q.answers), q.calibration]));
     assert.equal(nativeQuestions.at(-1).id, 'yl-s10q7');
     for (const stage of Object.values(copy.stages) as any[]) for (const [id, question] of Object.entries(stage.questions) as [string, any][]) {
       assert.deepEqual(Object.keys(question.answers), manifest.structure.questions[id].answerIds);
       assert.equal(new Set(Object.values(question.answers)).size, 4);
-      for (const text of Object.values(question.answers) as string[]) assert.doesNotMatch(text, /\b(?:Je [aeioué]|Ich Ich|Je Je|Je J’)/i);
+      if (locale === 'fr' || locale === 'de') for (const text of Object.values(question.answers) as string[]) assert.doesNotMatch(text, /\b(?:Je [aeioué]|Ich Ich|Je Je|Je J’)/i);
     }
   });
 }
 
 function scoringQuiz(locale: string): Quiz {
-  const data = expandQuizLocale(shortManifest, locale === 'en' ? english : read(locale), locale);
+  const data = expandQuizLocale(manifest, locale === 'en' ? english : read(locale), locale);
   return {
     engine: {scoring: {type: 'weighted-profile'}, estimate: manifest.engine.estimate},
     questions: data.stages.flatMap((s: any, stage: number) => s.questions.map((q: any) => ({id: q.id, stage, choiceWeights: Object.values(q.answers), calibrationValues: q.calibration}))),
@@ -58,13 +54,14 @@ function scoringQuiz(locale: string): Quiz {
   } as Quiz;
 }
 
-test('identical choices produce the same age, profile and consistency across the short editions', () => {
+test('identical choices produce the same age, profile and consistency across all 49 editions', () => {
   const source = scoringQuiz('en');
+  const translated = manifest.activeLocales.filter((locale: string) => locale !== 'en').map((locale: string) => [locale, scoringQuiz(locale)] as const);
   for (let pattern = 0; pattern < 20; pattern++) {
     const answers = Object.fromEntries(source.questions.map((q, i) => [q.id, (i * (pattern + 1) + pattern) % 4]));
     const expected = scoreQuiz(source, answers);
-    for (const locale of manifest.activeLocales.filter((item: string) => item !== 'en')) {
-      const result = scoreQuiz(scoringQuiz(locale), answers);
+    for (const [locale, quiz] of translated) {
+      const result = scoreQuiz(quiz, answers);
       assert.equal(result.profile.id, expected.profile.id, `${locale}/${pattern}`);
       assert.equal(result.estimatedAge, expected.estimatedAge, `${locale}/${pattern}`);
       assert.equal(result.consistency, expected.consistency, `${locale}/${pattern}`);
@@ -75,15 +72,15 @@ test('identical choices produce the same age, profile and consistency across the
 test('Years Left Italian never receives French answer prefixes from shared authoring', () => {
   const copy = read('it');
   assert.equal(copy.landing.cta, 'Inizia');
-  assert.match(copy.stages['stage-1'].questions['yl-s8q1'].question, /martedì/);
-  assert.match(copy.stages['stage-1'].questions['yl-s5q2'].answers.a1, /^Dico sì/);
+  assert.match(copy.stages['stage-8'].questions['yl-s8q1'].question, /martedì/);
+  assert.match(copy.stages['stage-5'].questions['yl-s5q2'].answers.a1, /^Dico sì/);
   assert.doesNotMatch(Object.values(leaves(copy)).join('\n'), /\bJe\b|\bIch\b|\bJ’/u);
 });
 
 test('Years Left Dutch keeps native question wording and translated review actions', () => {
   const copy = read('nl');
   assert.equal(copy.landing.cta, 'Begin');
-  assert.match(copy.stages['stage-1'].questions['yl-s8q1'].question, /dinsdag/);
+  assert.match(copy.stages['stage-8'].questions['yl-s8q1'].question, /dinsdag/);
   assert.equal(copy.results.estimate.reviewUnlock.raisedCopy, 'Deze keuze verhoogde de schatting.');
   assert.equal(copy.results.estimate.reviewUnlock.loweredCopy, 'Deze keuze verlaagde de schatting.');
 });
@@ -93,7 +90,7 @@ test('Years Left Spanish uses consistent international Spanish with complete que
   const visible = Object.values(leaves(copy)).join('\n');
   assert.equal(copy.landing.cta, 'Empezar');
   assert.doesNotMatch(visible, /\b(?:vosotros|vosotras|vos|che|órale|móvil|celular)\b/iu);
-  assert.match(copy.stages['stage-1'].questions['yl-s8q1'].question, /martes/);
+  assert.match(copy.stages['stage-8'].questions['yl-s8q1'].question, /martes/);
   for (const [path, text] of Object.entries(leaves(copy))) {
     assert.equal((text.match(/¿/g) ?? []).length, (text.match(/\?/g) ?? []).length, `${path}: paired Spanish question marks`);
     assert.equal((text.match(/¡/g) ?? []).length, (text.match(/!/g) ?? []).length, `${path}: paired Spanish exclamation marks`);
@@ -104,8 +101,8 @@ test('Years Left Portuguese uses neutral vocabulary and avoids region-specific a
   const copy = read('pt');
   const visible = Object.values(leaves(copy)).join('\n');
   assert.equal(copy.landing.cta, 'Começar');
-  assert.match(copy.stages['stage-1'].questions['yl-s2q1'].question, /primeira refeição do dia/);
-  assert.match(copy.stages['stage-1'].questions['yl-s4q1'].question, /telefone/);
+  assert.match(copy.stages['stage-2'].questions['yl-s2q1'].question, /primeira refeição do dia/);
+  assert.match(copy.stages['stage-4'].questions['yl-s4q1'].question, /telefone/);
   assert.doesNotMatch(visible, /\b(?:telemóvel|celular|frigorífico|geladeira|autocarro|ônibus|comboio|trem|ecrã|tela|fixe|bacana|olhadela|algures|apetecer|planeei|você|tu)\b|pequeno-almoço|café da manhã|\b(?:estou|está|estamos|ando) a\b|\bpara si\b/iu);
   assert.doesNotMatch(visible, /\([^)]*(?:Portugal|Brasil|PT|BR)[^)]*\)/u, 'no paired national variants in the reader-facing copy');
 });

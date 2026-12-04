@@ -1,17 +1,17 @@
 {
   "title": "Gaano ka pa katagal mabubuhay?",
   "eyebrow": "Buhay Mo, Oras Mo",
-  "summary": "Mahilig ka bang magplano o mas gusto mong sumabay sa agos? Alamin kung anong uri ng pamumuhay ang bagay sa iyo at kung anong edad ang lalabas sa resulta, katuwaan lang.",
+  "summary": "Ano ang ipinapakita ng iyong mga gawi at instinct? Sagutin ang pitong tanong sa bawat isa sa sampung yugto upang matuklasan ang iyong profile sa pamumuhay at pagtatantya ng edad para lamang sa kasiyahan.",
   "landing": {
     "cta": "Magsimula"
   },
   "about": {
-    "body": "Sagutin ang sampung mabilis na tanong tungkol sa mga nakasanayan mo, kung paano mo hinaharap ang pressure, at kung paano ka nagpaplano.\n\nAng edad na lalabas ay batay sa mga sagot mo at para lang sa katuwaan. Hindi ito hula. Hindi nito ginagamit ang tunay mong edad, mga rekord na medikal, kasaysayan ng sakit sa pamilya, o pagtatasa sa personal mong panganib.",
+    "body": "Galugarin ang iyong mga umaga, pagkain, mga gawi sa lipunan at mga plano para sa hinaharap. Ang bawat isa sa sampung yugto ay may pitong katanungan. Sa dulo makakakuha ka ng isang profile sa pamumuhay at isang pagtatantya ng edad para lamang sa kasiyahan.\n\nAng edad ay isang marka para sa libangan, hindi isang hula. Hindi ginagamit ng pagsusulit ang iyong aktwal na edad, mga medikal na rekord, kasaysayan ng medikal ng pamilya o isang personal na pagtatasa ng panganib.",
     "howToPlay": {
       "steps": [
-        "Piliin ang pinakamalapit sa gagawin mo talaga. Walang tama o maling sagot.",
-        "Sagutin ang lahat ng sampung tanong tungkol sa mga nakasanayan mo at sa mga biglaan mong reaksyon.",
-        "Tingnan ang uri ng pamumuhay mo, ang edad na lumabas para sa katuwaan, at ang mga sagot na nakaapekto rito."
+        "Piliin ang sagot na pinakamalapit sa kung ano talaga ang gagawin mo. Walang tama o maling sagot.",
+        "Sagutin ang pitong tanong sa bawat isa sa sampung yugto. Ang bawat yugto ay nagsasaliksik ng iba't ibang bahagi ng pang-araw-araw na buhay.",
+        "Pagkatapos ng bawat yugto, tingnan kung aling profile ang pinakaangkop sa iyong mga sagot. Sa dulo, tuklasin ang iyong pangkalahatang profile at pagtatantya ng edad para lang sa kasiyahan."
       ]
     },
     "disclaimer": "Para lang sa katuwaan at pagkilala sa sarili. Hindi hinuhulaan ng quiz na ito ang haba ng buhay, kalusugan, panganib na mamatay, o kalalabasang medikal. Kung may inaalala ka sa kalusugan, kumonsulta sa isang kwalipikadong propesyonal sa kalusugan."
@@ -20,13 +20,103 @@
     "resultProgressLabel": "Resulta ng quiz mo",
     "stages": {
       "stage-1": {
-        "difficulty": "Huling resulta",
-        "preAdTitle": "Handa na ang resulta mo",
-        "preAdCopy": "Nasagot mo na ang lahat. Tingnan ang uri ng pamumuhay mo at kung anong edad ang nakuha mo, katuwaan lang.",
+        "difficulty": "Hectic na umaga",
+        "preAdTitle": "Ang iyong unang clue ay nasa",
+        "preAdCopy": "Magsasabi ba ang iyong mga pagpipilian sa pagkain ng parehong kuwento? Ang profile na pinakaangkop sa iyong mga sagot sa yugtong ito ay: {profile}",
+        "next": {
+          "eyebrow": "Susunod na paparating",
+          "tagline": "Ano ba talaga ang nagbibigay sa iyo ng enerhiya sa araw?"
+        },
+        "preAdButton": "Magpatuloy"
+      },
+      "stage-2": {
+        "difficulty": "Pagnanasa sa pagkain",
+        "preAdTitle": "Ang iyong mga pagpipilian sa pagkain ay nagpapakita ng isang pattern",
+        "preAdCopy": "Susunod, alamin kung mas gusto mong magpahinga o magpatuloy sa paggalaw. Ang profile na pinakaangkop sa iyong mga sagot sa yugtong ito ay: {profile}",
+        "next": {
+          "eyebrow": "Susunod na paparating",
+          "tagline": "Ano ang iyong natural na bilis?"
+        },
+        "preAdButton": "Magpatuloy"
+      },
+      "stage-3": {
+        "difficulty": "Sa paglipat",
+        "preAdTitle": "Ang iyong natural na bilis ay nahuhubog",
+        "preAdCopy": "Ngayon alamin kung ano ang mangyayari kapag oras na upang huminahon. Ang profile na pinakaangkop sa iyong mga sagot sa yugtong ito ay: {profile}",
+        "next": {
+          "eyebrow": "Susunod na paparating",
+          "tagline": "Ano ang hitsura mo bago matulog?"
+        },
+        "preAdButton": "Magpatuloy"
+      },
+      "stage-4": {
+        "difficulty": "Paikot-ikot sa gabi",
+        "preAdTitle": "Ang iyong mga gabi ay nagpapakita ng isa pang palatandaan",
+        "preAdCopy": "Susunod, tingnan kung ano ang madalas mong gawin kapag naka-on ang pressure. Ang profile na pinakaangkop sa iyong mga sagot sa yugtong ito ay: {profile}",
+        "next": {
+          "eyebrow": "Susunod na paparating",
+          "tagline": "Puno na ang araw mo. May humihingi ng pabor. anong ginagawa mo"
+        },
+        "preAdButton": "Magpatuloy"
+      },
+      "stage-5": {
+        "difficulty": "Sa ilalim ng presyon",
+        "preAdTitle": "Ang iyong tugon sa presyon ay nagkakaroon ng hugis",
+        "preAdCopy": "Susunod, tingnan kung ano ang mga pagbabago kapag ang iba ay nasa paligid. Ang profile na pinakaangkop sa iyong mga sagot sa yugtong ito ay: {profile}",
+        "next": {
+          "eyebrow": "Susunod na paparating",
+          "tagline": "Makikilala ba ng iyong mga kaibigan ang mga sagot na ito?"
+        },
+        "preAdButton": "Magpatuloy"
+      },
+      "stage-6": {
+        "difficulty": "Ang iyong sosyal na bahagi",
+        "preAdTitle": "Ang iyong panlipunang pattern ay napupunta sa focus",
+        "preAdCopy": "Susunod, tingnan ang maliliit na gawi na halos hindi mo napapansin. Ang profile na pinakaangkop sa iyong mga sagot sa yugtong ito ay: {profile}",
+        "next": {
+          "eyebrow": "Susunod na paparating",
+          "tagline": "Ano ang ginagawa mo nang hindi iniisip ito?"
+        },
+        "preAdButton": "Magpatuloy"
+      },
+      "stage-7": {
+        "difficulty": "Mga nakasanayang gawain",
+        "preAdTitle": "Ang iyong pang-araw-araw na gawi ay nahuhubog",
+        "preAdCopy": "Ngayon para sa isang bagay na mas magaan: ano ang ginagawang hindi malilimutan ang isang ordinaryong araw? Ang profile na pinakaangkop sa iyong mga sagot sa yugtong ito ay: {profile}",
+        "next": {
+          "eyebrow": "Susunod na paparating",
+          "tagline": "Ano ang pipiliin mo: isang pamilyar na treat o isang bagong pakikipagsapalaran?"
+        },
+        "preAdButton": "Magpatuloy"
+      },
+      "stage-8": {
+        "difficulty": "Ano ang nagpapasaya sa buhay",
+        "preAdTitle": "Isang palatandaan kung ano ang nagpapasaya sa iyo",
+        "preAdCopy": "Susunod, tingnan kung anong uri ng hinaharap ang gusto mong itayo. Ang profile na pinakaangkop sa iyong mga sagot sa yugtong ito ay: {profile}",
+        "next": {
+          "eyebrow": "Susunod na paparating",
+          "tagline": "Ano ang ipagpapasalamat ng iyong sarili sa hinaharap?"
+        },
+        "preAdButton": "Magpatuloy"
+      },
+      "stage-9": {
+        "difficulty": "Ang iyong sarili sa hinaharap",
+        "preAdTitle": "Isang palatandaan tungkol sa hinaharap na gusto mo",
+        "preAdCopy": "Susunod, magtiwala sa iyong mga instinct at tingnan kung paano magkatugma ang lahat ng iyong mga pagpipilian. Ang profile na pinakaangkop sa iyong mga sagot sa yugtong ito ay: {profile}",
+        "next": {
+          "eyebrow": "Susunod na paparating",
+          "tagline": "Ano ang sinasabi sa iyo ng iyong instinct?"
+        },
+        "preAdButton": "Magpatuloy"
+      },
+      "stage-10": {
+        "difficulty": "Ang huling resulta",
+        "preAdTitle": "Handa na ang iyong resulta",
+        "preAdCopy": "Nakumpleto mo na ang lahat ng sampung yugto. Tuklasin ang iyong profile sa pamumuhay, isang pagtatantya ng edad para lamang sa kasiyahan, at ang mga sagot na humubog sa iyong resulta.",
         "preAdChecks": [
-          "Nasuri na ang mga pinili mo",
-          "Natukoy na ang uri ng pamumuhay mo",
-          "Handa na ang edad na nakuha mo"
+          "Araw-araw na mga pagpipilian ay sinusuri",
+          "Ang profile ng pamumuhay ay tumugma",
+          "Ang pagtatantya ng edad ay handa na para sa kasiyahan"
         ],
         "preAdButton": "Tingnan ang resulta ko"
       }
@@ -128,11 +218,11 @@
   },
   "stages": {
     "stage-1": {
-      "title": "Buhay Mo, Oras Mo",
+      "title": "Hectic na umaga",
       "questions": {
         "yl-s1q1": {
           "question": "Tumunog ang alarm mo. Ano ang madalas mong gawin?",
-          "headerLabel": "Kung paano ka magsimula ng umaga",
+          "headerLabel": "Hectic na umaga",
           "answers": {
             "a1": "Ipagpapaliban ko ang alarm para makatulog pa. Tapos uulitin ko.",
             "a2": "Iniisip ko na kung paano sasagot sa mga message ko.",
@@ -140,9 +230,74 @@
             "a4": "Depende kung may kapana-panabik na plano ako ngayong araw."
           }
         },
+        "yl-s1q2": {
+          "question": "Makakahanap ka ng ganap na libreng oras. Saan ito pupunta?",
+          "headerLabel": "Hectic na umaga",
+          "answers": {
+            "a1": "Sa paglalakad na walang partikular na patutunguhan",
+            "a2": "Sa sofa, masaya",
+            "a3": "Kalahati para sa mga gawain, kalahati para sa sarili",
+            "a4": "Sa isang scroll na halos hindi ko na matandaan"
+          }
+        },
+        "yl-s1q3": {
+          "question": "Aalis ka ng bahay. Ano ang nagpapabalik sa iyo sa loob?",
+          "headerLabel": "Hectic na umaga",
+          "answers": {
+            "a1": "Aking mga susi. muli.",
+            "a2": "Wala: lahat ng bagay ay may lugar",
+            "a3": "Isang charger. Ang araw na ito ay magiging walang tigil.",
+            "a4": "Isang jacket, kung sakali"
+          }
+        },
+        "yl-s1q4": {
+          "question": "Ang nakanselang plano ay ibabalik sa iyo ang iyong gabi. Ang iyong unang naisip?",
+          "headerLabel": "Hectic na umaga",
+          "answers": {
+            "a1": "Magaling. Mga pajama.",
+            "a2": "Sino pa ang libre?",
+            "a3": "Makakahabol na ako ng hininga",
+            "a4": "Oras na para sa bagay na iyon na patuloy kong tinatanggal"
+          }
+        },
+        "yl-s1q5": {
+          "question": "Maaaring magsalita ang iyong kalendaryo. Ano kaya ang sasabihin nito?",
+          "headerLabel": "Hectic na umaga",
+          "answers": {
+            "a1": "Kailangan naming talakayin ang iyong kahulugan ng libreng oras",
+            "a2": "Ang isang maliit na istraktura ay napupunta sa isang mahabang paraan",
+            "a3": "Mag-iwan ng silid para sa isang sorpresa",
+            "a4": "Trabaho, pahinga, kasiyahan: lahat ay nakakakuha ng pagkakataon"
+          }
+        },
+        "yl-s1q7": {
+          "question": "Aling maliit na panalo sa umaga ang pinaka-kamukha mo?",
+          "headerLabel": "Hectic na umaga",
+          "answers": {
+            "a1": "Paglabas sa oras, laban sa lahat ng posibilidad",
+            "a2": "Ilang tahimik na minuto bago ang ingay",
+            "a3": "Ginagawa ang maliit na ugali na ipinangako ko sa sarili ko",
+            "a4": "Sa wakas nahanap ko na ang paborito kong mug"
+          }
+        },
+        "yl-s1q9": {
+          "question": "Piliin ang soundtrack para sa iyong umaga.",
+          "headerLabel": "Hectic na umaga",
+          "answers": {
+            "a1": "Isang paboritong kanta at isang bagong simula",
+            "a2": "Isang bagay na pamilyar habang naghahanda ako",
+            "a3": "Katahimikan. Busy na ang utak ko",
+            "a4": "Ang playlist mula kagabi ay pupunta pa rin"
+          }
+        }
+      }
+    },
+    "stage-2": {
+      "title": "Pagnanasa sa pagkain",
+      "questions": {
         "yl-s2q1": {
           "question": "Ano ang karaniwan mong kinakain sa almusal?",
-          "headerLabel": "Kung saan ka kumukuha ng lakas",
+          "headerLabel": "Pagnanasa sa pagkain",
           "answers": {
             "a1": "Kung ano ang puwedeng kainin habang paalis ako.",
             "a2": "Ang paborito kong kinakain lagi.",
@@ -150,9 +305,104 @@
             "a4": "Nakakalimutan ko hanggang sa wala na akong lakas."
           }
         },
+        "yl-s2q2": {
+          "question": "Binuksan mo ang refrigerator pagkatapos ng mahabang araw. Ano ang plano?",
+          "headerLabel": "Pagnanasa sa pagkain",
+          "answers": {
+            "a1": "Pagsama-samahin ang isang bagay na simple at kasiya-siya",
+            "a2": "Ang comfort meal na alam ko sa puso",
+            "a3": "Gamitin ang pagkaing inihanda ko sa unahan",
+            "a4": "Tinitingnan ko kung may malayang makakasama sa hapunan"
+          }
+        },
+        "yl-s2q3": {
+          "question": "Isang bagong ulam ang lumapag sa mesa. Reaksyon mo?",
+          "headerLabel": "Pagnanasa sa pagkain",
+          "answers": {
+            "a1": "Subukan ko muna",
+            "a2": "Masaya sa pamilyar na bagay na inorder ko",
+            "a3": "Isang lasa niyan, ang ilan sa mga paborito ko",
+            "a4": "Susubukan ko kung ito ay akma sa aking nakagawiang gawain"
+          }
+        },
+        "yl-s2q4": {
+          "question": "Ang iyong enerhiya sa hapon ay bumababa. Ano ang posibilidad na mangyari?",
+          "headerLabel": "Pagnanasa sa pagkain",
+          "answers": {
+            "a1": "Napansin ko at naglalaan ako ng oras para mag-refuel",
+            "a2": "Patuloy akong nagtatrabaho at haharapin ito mamaya",
+            "a3": "Isang meryenda, isang pause, pagkatapos ay bumalik dito",
+            "a4": "Tumatakbo na ako sa usok"
+          }
+        },
+        "yl-s2q5": {
+          "question": "May isang slice ng cake na natitira. Ano ang tunog mo?",
+          "headerLabel": "Pagnanasa sa pagkain",
+          "answers": {
+            "a1": "Hatiin ito sa isang tao",
+            "a2": "I-save ito para sa aking karaniwang paggamot sa gabi",
+            "a3": "Cake ngayon. Tingnan kung saan pupunta ang gabi.",
+            "a4": "Dalhin ito sa isang maginhawang lugar at magsaya"
+          }
+        },
+        "yl-s2q6": {
+          "question": "Namimili ng pagkain: sino ka?",
+          "headerLabel": "Pagnanasa sa pagkain",
+          "answers": {
+            "a1": "Ilista ang mga handa, maaasahang pagkain na sakop",
+            "a2": "Ang taong nakatuklas ng bagong sangkap",
+            "a3": "Sa pagmamadali, kinukuha ang mga mahahalaga",
+            "a4": "Kahit papaano bumalik para sa bagay na nakalimutan ko"
+          }
+        },
+        "yl-s2q9": {
+          "question": "Maaari kang mag-imbento ng isang maliit na tradisyon ng pagkain. Pumili ng isa.",
+          "headerLabel": "Pagnanasa sa pagkain",
+          "answers": {
+            "a1": "Subukan ang isang bagong bagay bawat linggo",
+            "a2": "Panatilihing handa ang isang madaling pagkain para sa mga abalang araw",
+            "a3": "Isang masarap na pagkain sa tuwing kailangan ko ito",
+            "a4": "Isang sorpresang kapistahan kapag sumama ang mood"
+          }
+        }
+      }
+    },
+    "stage-3": {
+      "title": "Sa paglipat",
+      "questions": {
+        "yl-s3q1": {
+          "question": "Matagal ang elevator. Nandoon ang hagdan. anong ginagawa mo",
+          "headerLabel": "Sa paglipat",
+          "answers": {
+            "a1": "Teka. Walang pagmamadali.",
+            "a2": "Umakyat ka sa hagdan kung nararamdaman ko ito ngayon",
+            "a3": "Tumungo bago pa man mabuksan ang mga pinto",
+            "a4": "Dalhin ang aking karaniwang ruta nang walang debate"
+          }
+        },
+        "yl-s3q2": {
+          "question": "Ang isang kaibigan ay nagmumungkahi ng isang lakad na walang patutunguhan. Ang sagot mo?",
+          "headerLabel": "Sa paglipat",
+          "answers": {
+            "a1": "Oo. Tingnan natin kung saan tayo hahantong.",
+            "a2": "Paano ang aming karaniwang ruta?",
+            "a3": "Maaari ba tayong maupo sa isang lugar at makibalita?",
+            "a4": "Gustuhin ko man, ngunit umaapaw ang araw ko"
+          }
+        },
+        "yl-s3q3": {
+          "question": "Kanina ka pa nakaupo. Ano ang nagpapagalaw sa iyo?",
+          "headerLabel": "Sa paglipat",
+          "answers": {
+            "a1": "Ang mga break na nabuo ko sa aking araw",
+            "a2": "May nagmumungkahi ng isang bagay na masaya",
+            "a3": "Napansin ko na kailangan ko ng pagbabago ng posisyon",
+            "a4": "Kadalasan wala hanggang sa kailangan ko na"
+          }
+        },
         "yl-s3q4": {
           "question": "Anong uri ng pagkilos o ehersisyo ang pinakagusto mo?",
-          "headerLabel": "Ang bilis ng araw-araw mong buhay",
+          "headerLabel": "Sa paglipat",
           "answers": {
             "a1": "Iyong kaya kong gawing regular na habit.",
             "a2": "Pamilyar na aktibidad na kaya kong gawin sa sarili kong bilis.",
@@ -160,9 +410,44 @@
             "a4": "Iyong may kasama ako, mas masaya kung may musika."
           }
         },
+        "yl-s3q5": {
+          "question": "Mayroon kang maliit na gawain sa malapit. Paano mo ito pagkakasyahin?",
+          "headerLabel": "Sa paglipat",
+          "answers": {
+            "a1": "Gawin itong bahagi ng aking karaniwang pagliliwaliw",
+            "a2": "Ipitin ito sa pagitan ng tatlo pang bagay",
+            "a3": "Piliin kung ano ang nababagay sa aking enerhiya ngayon",
+            "a4": "Patuloy na ipagpaliban ito hanggang sa maging apurahan"
+          }
+        },
+        "yl-s3q6": {
+          "question": "Isang mahabang paglalakbay ang nasa unahan. Ano ang ginagawa mong puwang?",
+          "headerLabel": "Sa paglipat",
+          "answers": {
+            "a1": "Regular na pagkakataon na mag-inat o magpalit ng posisyon",
+            "a2": "Isang kusang paghinto sa isang lugar na kawili-wili",
+            "a3": "Ang pinakakumportableng upuan at isang magandang playlist",
+            "a4": "Mabilis na makarating doon; masikip ang schedule"
+          }
+        },
+        "yl-s3q9": {
+          "question": "Tumutugtog ang musika habang gumagawa ka ng maliit na trabaho. Ikaw...",
+          "headerLabel": "Sa paglipat",
+          "answers": {
+            "a1": "Gawing maliit na dance break",
+            "a2": "Hayaan itong magtakda ng komportableng ritmo",
+            "a3": "Mabilis na matapos para makaayos na ako",
+            "a4": "Magambala at magsimula ng ibang bagay"
+          }
+        }
+      }
+    },
+    "stage-4": {
+      "title": "Paikot-ikot sa gabi",
+      "questions": {
         "yl-s4q1": {
           "question": "Oras na ng tulog pero naaaliw ka pa sa phone mo. Ano ang mangyayari?",
-          "headerLabel": "Kung paano ka magpahinga bago matulog",
+          "headerLabel": "Paikot-ikot sa gabi",
           "answers": {
             "a1": "Isang video lang sana ang papanoorin ko, pero nauwi sa dalawampu.",
             "a2": "Ilalayo ko ang phone ko sa kama.",
@@ -170,9 +455,84 @@
             "a4": "Sumasagot pa ako sa mga message."
           }
         },
+        "yl-s4q2": {
+          "question": "Ang iyong perpektong gabi ay nagtatapos sa...",
+          "headerLabel": "Paikot-ikot sa gabi",
+          "answers": {
+            "a1": "Isang pamilyar na palabas at pinakamataas na kaginhawaan",
+            "a2": "Ang aking nakagawiang gawain ay magpahinga bago matulog",
+            "a3": "Isang kwentong hindi ko inaasahan na maikukuwento",
+            "a4": "Wala nang ibang tinatanong sa akin"
+          }
+        },
+        "yl-s4q3": {
+          "question": "Gumising ka bago ang iyong alarma. Ano ang iyong unang galaw?",
+          "headerLabel": "Paikot-ikot sa gabi",
+          "answers": {
+            "a1": "Tangkilikin ang katahimikan sa isang minuto",
+            "a2": "Simulan ang routine nang medyo maaga",
+            "a3": "Suriin kung ano ang kailangang gawin",
+            "a4": "Baliktarin at bawiin ang duvet"
+          }
+        },
+        "yl-s4q4": {
+          "question": "Bukas ay maagang magsisimula. Ang gabing ito ay nagiging kawili-wili. Ikaw...",
+          "headerLabel": "Paikot-ikot sa gabi",
+          "answers": {
+            "a1": "Umalis ka habang nagsasaya pa ako",
+            "a2": "Magpupuyat pa ako. Bahala na ako bukas.",
+            "a3": "Mag-enjoy pa ng kaunti, pagkatapos ay tawagan ito",
+            "a4": "Protektahan ang oras ng pagtulog na pinlano ko"
+          }
+        },
+        "yl-s4q5": {
+          "question": "Pagkatapos ng isang magaspang na gabi, ano nga ba ang nangyayari?",
+          "headerLabel": "Paikot-ikot sa gabi",
+          "answers": {
+            "a1": "Ginagawa kong medyo malumanay ang araw",
+            "a2": "Parehong naka-pack na iskedyul, mas kaunting baterya",
+            "a3": "Mas mahirap magsimula ang lahat",
+            "a4": "Pinoprotektahan ko ang ilang oras ng pagbawi mamaya"
+          }
+        },
+        "yl-s4q7": {
+          "question": "Ano ang iyong pinaka-maaasahang off switch?",
+          "headerLabel": "Paikot-ikot sa gabi",
+          "answers": {
+            "a1": "Isang pamilyar na ritwal sa oras ng pagtulog",
+            "a2": "Isang bagay na komportable at hindi hinihingi",
+            "a3": "Isang konting pahinga bago ako mapagod",
+            "a4": "Naghahanap pa rin ng gumagana"
+          }
+        },
+        "yl-s4q8": {
+          "question": "Nagsisimulang mag-replay ang iyong utak sa araw sa gabi. Ikaw...",
+          "headerLabel": "Paikot-ikot sa gabi",
+          "answers": {
+            "a1": "Sumulat ng isang ideya at iwanan ito doon",
+            "a2": "Hayaan ang isang pamilyar na kuwento na makagambala sa akin",
+            "a3": "Sundin ang mga iniisip sa mga problema bukas",
+            "a4": "Magsimulang magplano ng isang ganap na bagong pakikipagsapalaran"
+          }
+        }
+      }
+    },
+    "stage-5": {
+      "title": "Sa ilalim ng presyon",
+      "questions": {
+        "yl-s5q1": {
+          "question": "Bigla kang nagkaroon ng tatlong oras na mas maraming trabaho kaysa sa maaari mong gawin ngayon. anong ginagawa mo",
+          "headerLabel": "Sa ilalim ng presyon",
+          "answers": {
+            "a1": "Subukang gawin ang lahat nang mas mabilis",
+            "a2": "Piliin kung ano ang mahalaga at ilipat ang natitira",
+            "a3": "Huwag mag-stuck sa pagpapasya kung saan magsisimula",
+            "a4": "Gamitin ang karagdagang oras na natitira ko sa aking iskedyul"
+          }
+        },
         "yl-s5q2": {
           "question": "May nag-message para humingi ng kaunting tulong. Ano ang gagawin mo?",
-          "headerLabel": "Kung paano ka humarap sa pressure",
+          "headerLabel": "Sa ilalim ng presyon",
           "answers": {
             "a1": "Oo agad, bago ko pa tingnan kung may oras ako.",
             "a2": "Itatanong ko muna kung anong tulong ang kailangan.",
@@ -180,9 +540,64 @@
             "a4": "Parang gusto kong mawala sandali."
           }
         },
+        "yl-s5q3": {
+          "question": "Ang isang maliit na problema ay nagiging isang malaking debate sa group-chat. Ang papel mo?",
+          "headerLabel": "Sa ilalim ng presyon",
+          "answers": {
+            "a1": "Gawing biro",
+            "a2": "Magmungkahi ng isang praktikal na susunod na hakbang",
+            "a3": "I-mute ito at pangalagaan ang aking kapayapaan",
+            "a4": "Pangasiwaan ang buong sitwasyon"
+          }
+        },
+        "yl-s5q4": {
+          "question": "May mali sa publiko. Ano ang natural?",
+          "headerLabel": "Sa ilalim ng presyon",
+          "answers": {
+            "a1": "Tawanan at gawing kwento",
+            "a2": "Ayusin kung ano ang kaya ko at magpatuloy",
+            "a3": "I-replay ito para sa natitirang bahagi ng araw",
+            "a4": "Tuloy tuloy na parang walang nangyari"
+          }
+        },
+        "yl-s5q5": {
+          "question": "Sa wakas ay natapos mo ang isang mahirap na gawain. Tapos ano?",
+          "headerLabel": "Sa ilalim ng presyon",
+          "answers": {
+            "a1": "Agad na buksan ang susunod",
+            "a2": "Magpahinga ka nangako sa sarili ko",
+            "a3": "Humanap ng makakasama sa pagdiriwang",
+            "a4": "Bumalik sa isang bagay na pamilyar at nagpapatahimik"
+          }
+        },
+        "yl-s5q7": {
+          "question": "Kung maaari mong i-mute ang isang pressure para sa isang araw, alin?",
+          "headerLabel": "Sa ilalim ng presyon",
+          "answers": {
+            "a1": "Ang pangangailangan na gawin ang lahat nang perpekto",
+            "a2": "Yung feeling na nasa likod",
+            "a3": "Ang pressure na laging available",
+            "a4": "Wala sa partikular; Karaniwan akong nakakapag-adjust"
+          }
+        },
+        "yl-s5q9": {
+          "question": "May nag-aalok na ibahagi ang isang mahirap na gawain. Ang iyong unang tugon?",
+          "headerLabel": "Sa ilalim ng presyon",
+          "answers": {
+            "a1": "Oo. Gawin natin itong mas madali nang magkasama",
+            "a2": "Sumasang-ayon kami kung sino ang gagawa kung aling bahagi",
+            "a3": "Sabi ko oo, pagkatapos ay patuloy na gawin ang karamihan nito",
+            "a4": "Kaginhawaan. Kailangan ko ng taong makapasok"
+          }
+        }
+      }
+    },
+    "stage-6": {
+      "title": "Ang iyong sosyal na bahagi",
+      "questions": {
         "yl-s6q1": {
           "question": "May biglang nagyayang lumabas. Paano ka magpapasya kung sasama ka?",
-          "headerLabel": "Kung paano ka makisama",
+          "headerLabel": "Ang iyong sosyal na bahagi",
           "answers": {
             "a1": "Titingnan ko kung sino ang pupunta at kung ano ang pakiramdam ko.",
             "a2": "Iisipin ko kung may magandang kuwentong puwedeng mangyari sa lakad.",
@@ -190,9 +605,124 @@
             "a4": "Oo agad, hindi na ako mag-iisip."
           }
         },
+        "yl-s6q2": {
+          "question": "Kilala ka ng iyong group chat bilang...",
+          "headerLabel": "Ang iyong sosyal na bahagi",
+          "answers": {
+            "a1": "Ang talagang gumagawa ng plano",
+            "a2": "Ang nagpapadala ng bagong lugar para subukan",
+            "a3": "Ang nagsusuri kung kumusta ang lahat",
+            "a4": "Yung nagbabasa nitong lahat ng tatlong araw na huli"
+          }
+        },
+        "yl-s6q3": {
+          "question": "Kailangang kausapin ng isang kaibigan. Paano ka gumawa ng silid?",
+          "headerLabel": "Ang iyong sosyal na bahagi",
+          "answers": {
+            "a1": "Maglaan ng oras kung kailan talaga ako makakarinig",
+            "a2": "Makipag-usap habang gumagawa ng anim na iba pang bagay",
+            "a3": "Humanap ng tahimik at komportableng lugar na magkasama",
+            "a4": "Maglaan ng oras ngayon nang hindi ibinabagsak ang lahat"
+          }
+        },
+        "yl-s6q4": {
+          "question": "Ang iyong perpektong catch-up ay mukhang...",
+          "headerLabel": "Ang iyong sosyal na bahagi",
+          "answers": {
+            "a1": "Sa suki naming lugar, kasama ang mga dati ko nang kasama",
+            "a2": "Isang aktibidad na hindi pa namin nasubukan",
+            "a3": "Isang mabilis na chat na nagiging isang buong gabi",
+            "a4": "Isang maliit na pagtitipon, pagkatapos ay oras sa aking sarili"
+          }
+        },
+        "yl-s6q5": {
+          "question": "Natahimik ang taong mahal mo. Ikaw...",
+          "headerLabel": "Ang iyong sosyal na bahagi",
+          "answers": {
+            "a1": "Magpadala ng simpleng mensahe para mag-check in",
+            "a2": "Imungkahi ang catch-up na palagi naming tinatamasa",
+            "a3": "Maghintay dahil ako ay may kaunting lakas sa aking sarili",
+            "a4": "Lumingon sa isang kusang plano"
+          }
+        },
+        "yl-s6q6": {
+          "question": "Pagkatapos ng isang abalang araw sa lipunan, ano ang pinakamahusay na tunog?",
+          "headerLabel": "Ang iyong sosyal na bahagi",
+          "answers": {
+            "a1": "Tahimik na oras sa sarili kong espasyo",
+            "a2": "One more stop kung sino pa ang nasa labas",
+            "a3": "Isang paghinto, pagkatapos ay tingnan kung ano ang nararamdaman ko",
+            "a4": "May bago habang nasa labas na ako"
+          }
+        },
+        "yl-s6q8": {
+          "question": "Gusto ka ng isang kaibigan na ipagdiwang. Ano ang pipiliin mo?",
+          "headerLabel": "Ang iyong sosyal na bahagi",
+          "answers": {
+            "a1": "Isang bagay na simple sa mga taong mahal ko",
+            "a2": "Isang tahimik na pakikitungo sa isang malapit na tao",
+            "a3": "Isang karanasang hindi pa natin nasusubukan",
+            "a4": "Isang pagtitipon na nagiging isang buong katapusan ng linggo"
+          }
+        }
+      }
+    },
+    "stage-7": {
+      "title": "Mga nakasanayang gawain",
+      "questions": {
+        "yl-s7q1": {
+          "question": "Ang isang bagong ugali ay nananatili sa loob ng isang linggo, pagkatapos ay nadulas. Ikaw...",
+          "headerLabel": "Mga nakasanayang gawain",
+          "answers": {
+            "a1": "I-restart sa isang maliit na hakbang",
+            "a2": "Hintayin mo bumalik ang motivation ko",
+            "a3": "Ayusin mo para umayon sa totoong buhay ko",
+            "a4": "Humanap na lang ng bagong hamon"
+          }
+        },
+        "yl-s7q2": {
+          "question": "Karaniwan mo bang inilalagay ang iyong mga susi sa parehong lugar?",
+          "headerLabel": "Mga nakasanayang gawain",
+          "answers": {
+            "a1": "Oo. Parehong lugar, sa bawat oras.",
+            "a2": "Karaniwan, maliban kung ang buhay ay nagiging abala",
+            "a3": "Hindi. Ang paghahanap sa kanila ay isang treasure hunt araw-araw.",
+            "a4": "Sa isang lugar sa lahat ng mga bagay na kailangan kong ayusin"
+          }
+        },
+        "yl-s7q3": {
+          "question": "Gusto mong gumugol ng mas kaunting oras sa pag-scroll. Ang iyong unang galaw?",
+          "headerLabel": "Mga nakasanayang gawain",
+          "answers": {
+            "a1": "Ilagay ang telepono sa hindi maabot sa isang nakatakdang oras",
+            "a2": "Palitan ito ng mas kawili-wiling bagay",
+            "a3": "Sabihin mo sa sarili ko magsisimula na ako bukas",
+            "a4": "Panatilihin ang aking mga paboritong app, gupitin ng kaunti sa ibang lugar"
+          }
+        },
+        "yl-s7q4": {
+          "question": "Ang isang kapaki-pakinabang na gawain ay nagsisimulang makaramdam ng pagkabagot. Ano ang nagpapanatili sa iyo doon?",
+          "headerLabel": "Mga nakasanayang gawain",
+          "answers": {
+            "a1": "Ang pag-alam nito ay ginagawang mas madali ang araw",
+            "a2": "wala; Kailangan ko ng bagong anggulo",
+            "a3": "Ginagawa itong medyo mas kasiya-siya",
+            "a4": "Sa totoo lang, madalas akong lumayo dito"
+          }
+        },
+        "yl-s7q5": {
+          "question": "Mayroong isang maliit na trabaho na iniwasan mo sa buong linggo. Ikaw...",
+          "headerLabel": "Mga nakasanayang gawain",
+          "answers": {
+            "a1": "Gawin ito bago ito tumagal ng mas maraming headspace",
+            "a2": "Idagdag ito sa lumalaking mental pile",
+            "a3": "Karera sa pamamagitan nito sa huling posibleng sandali",
+            "a4": "Ipares ito sa isang bagay na kinagigiliwan ko"
+          }
+        },
         "yl-s7q6": {
           "question": "Nagsisimula nang gumulo ang kuwarto mo. Ano ang gagawin mo?",
-          "headerLabel": "Ang mga nakasanayan mong gawin",
+          "headerLabel": "Mga nakasanayang gawain",
           "answers": {
             "a1": "Mag-aayos ako nang kaunti sa karaniwan kong oras.",
             "a2": "Aayusin ko lang ang sulok na madalas kong tambayan.",
@@ -200,9 +730,24 @@
             "a4": "Hahayaan ko muna. Marami pa akong kailangang gawin."
           }
         },
+        "yl-s7q10": {
+          "question": "Ang isang lumang gawain ay hindi na akma sa iyong buhay. Ikaw...",
+          "headerLabel": "Mga nakasanayang gawain",
+          "answers": {
+            "a1": "Bumuo ng mas maliit na bersyon na maaari kong talagang panatilihin",
+            "a2": "Subukan ang isang ganap na naiibang diskarte",
+            "a3": "Panatilihin ang mga bahagi na tinatamasa ko pa rin",
+            "a4": "Hindi sigurado kung saan magsisimula muli"
+          }
+        }
+      }
+    },
+    "stage-8": {
+      "title": "Ano ang nagpapasaya sa buhay",
+      "questions": {
         "yl-s8q1": {
           "question": "Nakakabagot ang Martes mo. Ano ang gagawin mo para sumaya ang araw?",
-          "headerLabel": "Kung ano ang nagpapasaya sa iyo",
+          "headerLabel": "Ano ang nagpapasaya sa buhay",
           "answers": {
             "a1": "Dadaan ako sa bagong lugar pauwi.",
             "a2": "Kakainin ko ang paborito kong pagkain at manonood ng pelikulang napanood ko na.",
@@ -210,19 +755,209 @@
             "a4": "Bibigyan ko ang sarili ko ng munting treat nang hindi binabago ang mga plano ko."
           }
         },
+        "yl-s8q2": {
+          "question": "May nag-aalok na magturo sa iyo ng kakaibang bagong kasanayan. Ikaw...",
+          "headerLabel": "Ano ang nagpapasaya sa buhay",
+          "answers": {
+            "a1": "Gustong subukan agad",
+            "a2": "Mas gugustuhin kong maging mas mahusay sa isang bagay na alam ko",
+            "a3": "Sabihin oo kung sumali ang isang kaibigan",
+            "a4": "Gusto ang ideya ngunit walang lakas para dito"
+          }
+        },
+        "yl-s8q3": {
+          "question": "Ano ang dahilan kung bakit nawawalan ka ng oras sa mabuting paraan?",
+          "headerLabel": "Ano ang nagpapasaya sa buhay",
+          "answers": {
+            "a1": "Pagkuha ng pansin sa isang bagong interes",
+            "a2": "Isang libangan na minahal ko ng maraming taon",
+            "a3": "Nakikipag-usap at nakikipagtawanan sa aking mga tao",
+            "a4": "Isang pamilyar na aktibidad na nagbibigay-daan sa akin na mag-off"
+          }
+        },
+        "yl-s8q4": {
+          "question": "Ang iyong susunod na libreng hapon ay may isang panuntunan: tamasahin ito. Ikaw...",
+          "headerLabel": "Ano ang nagpapasaya sa buhay",
+          "answers": {
+            "a1": "Gumawa ng isang simpleng plano na aasahan ko",
+            "a2": "Hayaan itong bukas at sundin ang aking kalooban",
+            "a3": "Hatiin ito sa pagitan ng paglabas at pananatili",
+            "a4": "Sa halip ay matukso na humabol sa trabaho"
+          }
+        },
+        "yl-s8q5": {
+          "question": "Nakahanap ka ng lumang kanta na gusto mo. Ano ang mangyayari?",
+          "headerLabel": "Ano ang nagpapasaya sa buhay",
+          "answers": {
+            "a1": "Buong pagganap. Hindi kailangan ng audience.",
+            "a2": "Isang tahimik na replay at napakagandang mood",
+            "a3": "Bumaba sa isang butas ng kuneho upang makahanap ng bago",
+            "a4": "Sumasali ito sa playlist para sa aking karaniwang lakad"
+          }
+        },
+        "yl-s8q6": {
+          "question": "Isang maliit na panalo ang mangyayari. Paano mo ito mamarkahan?",
+          "headerLabel": "Ano ang nagpapasaya sa buhay",
+          "answers": {
+            "a1": "Sabihin sa isang tao at gawin itong sandali",
+            "a2": "I-pause nang sapat para pahalagahan ito",
+            "a3": "Isang maliit na gantimpala, pagkatapos ay magpatuloy",
+            "a4": "Halos hindi ko napansin bago ang susunod na gawain"
+          }
+        },
+        "yl-s8q8": {
+          "question": "Ang isang libangan ay mukhang medyo katawa-tawa ngunit tunay na masaya. Ikaw...",
+          "headerLabel": "Ano ang nagpapasaya sa buhay",
+          "answers": {
+            "a1": "Subukan ito. Ang pagiging mabuti ay hindi ang punto",
+            "a2": "Tumalon at magsama ng isang tao",
+            "a3": "Panoorin muna, pagkatapos ay magpasya",
+            "a4": "Prefer the things na alam ko na gusto ko"
+          }
+        }
+      }
+    },
+    "stage-9": {
+      "title": "Ang iyong sarili sa hinaharap",
+      "questions": {
+        "yl-s9q1": {
+          "question": "Isipin na ang iyong sarili sa hinaharap ay nagpapadala sa iyo ng isang mensahe mula bukas. Ano ang sinasabi nito?",
+          "headerLabel": "Ang iyong sarili sa hinaharap",
+          "answers": {
+            "a1": "Salamat sa paghahanda niyan ngayong gabi",
+            "a2": "Kailangan nating pag-usapan ang oras ng iyong pagtulog",
+            "a3": "Mangyaring itigil ang pagbibigay sa akin ng lahat ng mahirap na trabaho",
+            "a4": "Panatilihin ang paglalaan ng kaunting oras upang makapagpahinga"
+          }
+        },
+        "yl-s9q2": {
+          "question": "Larawan ng isang napakagandang araw sampung taon mula ngayon. Ano ang namumukod-tangi?",
+          "headerLabel": "Ang iyong sarili sa hinaharap",
+          "answers": {
+            "a1": "Mga gawaing gusto ko at mga taong maaasahan ko",
+            "a2": "Sa isang lugar na hindi ko pa napupuntahan",
+            "a3": "Isang komportableng lugar na parang sa akin",
+            "a4": "Oras para sa mga bagay na patuloy kong ginagawang espasyo"
+          }
+        },
+        "yl-s9q3": {
+          "question": "Aabutin ng buwan ang isang makabuluhang pagbabago. Ang iyong diskarte?",
+          "headerLabel": "Ang iyong sarili sa hinaharap",
+          "answers": {
+            "a1": "Magsimula nang maliit para magpatuloy",
+            "a2": "Pumasok lahat, pagkatapos ay pilitin na panatilihin ang bilis",
+            "a3": "Pagkasyahin ito sa buhay na mayroon na ako",
+            "a4": "Maghintay para sa tamang sandali upang magsimula"
+          }
+        },
+        "yl-s9q4": {
+          "question": "Aling plano ang pinakamalamang na talagang tutuparin mo?",
+          "headerLabel": "Ang iyong sarili sa hinaharap",
+          "answers": {
+            "a1": "Isang regular na pakikipag-date sa isang taong mahalaga sa akin",
+            "a2": "Isang bagay na may elemento ng sorpresa",
+            "a3": "Isang plano na may kasamang tamang downtime",
+            "a4": "Isang maluwag na ideya na maaaring pumunta kahit saan"
+          }
+        },
+        "yl-s9q6": {
+          "question": "Ang isang layunin ay nagsisimula sa pakiramdam na parang ideya ng ibang tao. Ikaw...",
+          "headerLabel": "Ang iyong sarili sa hinaharap",
+          "answers": {
+            "a1": "Baguhin ito sa isang bagay na talagang gusto ko",
+            "a2": "Ituloy mo ang pagpupursige dahil nag-commit na ako",
+            "a3": "Ipagpalit mo ito sa isang bagay na nagpapa-excite sa akin",
+            "a4": "Bumalik sa mga bagay na alam kong angkop sa akin"
+          }
+        },
+        "yl-s9q8": {
+          "question": "Hinaharap-makakakuha ka ng isang sorpresang paghahatid. Ano ang nasa loob?",
+          "headerLabel": "Ang iyong sarili sa hinaharap",
+          "answers": {
+            "a1": "Isang kasanayan na patuloy kong sinasanay",
+            "a2": "Mga alaala mula sa hindi inaasahang bagay",
+            "a3": "Mas maraming oras para sa mga tao at maliliit na kasiyahan",
+            "a4": "Isang paalala na mahalaga pa rin ang kasiyahan"
+          }
+        },
         "yl-s9q9": {
           "question": "Kung iisa lang ang puwedeng piliin mong layunin para sa susunod na buwan, ano iyon?",
-          "headerLabel": "Ang mga plano mo para sa hinaharap",
+          "headerLabel": "Ang iyong sarili sa hinaharap",
           "answers": {
             "a1": "Gawing mas madali ang mga gawain sa araw-araw.",
             "a2": "Subukan ang bagong bagay na kinukuryos ako.",
             "a3": "Maglaan ng oras para sa tahimik na pahinga.",
             "a4": "Ayusin muna ang nakasanayan ko bago magdagdag ng mga plano."
           }
+        }
+      }
+    },
+    "stage-10": {
+      "title": "Ang huling resulta",
+      "questions": {
+        "yl-s10q1": {
+          "question": "Ang iyong buhay ay nagiging isang pelikula. Aling pamagat ang akma?",
+          "headerLabel": "Ang huling resulta",
+          "answers": {
+            "a1": "Isa Pa Bago Ako Magpahinga",
+            "a2": "Tinatahak ang Mahabang Daan para sa Pananaw",
+            "a3": "Ang Sining ng Isang Tahimik na Gabi",
+            "a4": "Maliit na Hakbang, Magandang Buhay"
+          }
+        },
+        "yl-s10q2": {
+          "question": "Inilalarawan ng isang kaibigan ang iyong enerhiya sa isang pangungusap. Alin ang kasya?",
+          "headerLabel": "Ang huling resulta",
+          "answers": {
+            "a1": "Lagi kang may plano",
+            "a2": "Lagi kang may kwento",
+            "a3": "Alam mo kung kailan dapat i-pause",
+            "a4": "Maaari ka talagang gumamit ng pahinga"
+          }
+        },
+        "yl-s10q3": {
+          "question": "Pumili ng isang bagay na dadalhin sa iyong susunod na kabanata.",
+          "headerLabel": "Ang huling resulta",
+          "answers": {
+            "a1": "Pagkausyoso, kahit na ang buhay ay nagiging pamilyar",
+            "a2": "Isang routine na nagbibigay sa akin ng puwang para mabuhay",
+            "a3": "Ang mga tao at lugar na parang tahanan",
+            "a4": "Pahintulot upang tamasahin ang isang hindi planadong araw"
+          }
+        },
+        "yl-s10q4": {
+          "question": "Kung ang iyong linggo ay may isang walang laman na kahon, ano ang pag-aari doon?",
+          "headerLabel": "Ang huling resulta",
+          "answers": {
+            "a1": "Isang bagay na mapayapa na walang makakapag-book",
+            "a2": "Oras para sa ugali na pinapanatili kong ibig sabihin",
+            "a3": "Isang bagong karanasan, pinili sa araw",
+            "a4": "wala pa. Mas kaunti ang kailangan ko sa aking plato."
+          }
+        },
+        "yl-s10q5": {
+          "question": "Aling pangungusap ang pinaka-masarap na buhay para sa iyo?",
+          "headerLabel": "Ang huling resulta",
+          "answers": {
+            "a1": "Isang ritmo na maaari kong masayang ulitin",
+            "a2": "Sapat na istraktura, sapat na mga sorpresa",
+            "a3": "Mga taong mahal ko at mga kwentong pinagtatawanan pa rin namin",
+            "a4": "Maliit na mga pagpipilian na patuloy na nagbabayad"
+          }
+        },
+        "yl-s10q8": {
+          "question": "May lihim na setting ang iyong orasan. Ano ang ginagawa nito?",
+          "headerLabel": "Ang huling resulta",
+          "answers": {
+            "a1": "Gawing karapat-dapat pansinin ang mga ordinaryong sandali",
+            "a2": "Panatilihin akong gumagalaw sa bilis na maaari kong suportahan",
+            "a3": "Magtipid ng kaunting enerhiya para sa mga hindi inaasahang plano",
+            "a4": "Sabihin sa akin kung oras na para i-reset"
+          }
         },
         "yl-s10q7": {
           "question": "Huling tanong: ano ang pinakamahalaga sa susunod na yugto ng buhay mo?",
-          "headerLabel": "Ang huling resulta mo",
+          "headerLabel": "Ang huling resulta",
           "answers": {
             "a1": "Kailangan ko munang magpahinga bago isipin ang hinaharap.",
             "a2": "Gusto ko ng mas maraming oras para sa mga simpleng bagay na gusto ko.",

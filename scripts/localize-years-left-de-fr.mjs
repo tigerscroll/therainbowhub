@@ -89,6 +89,7 @@ export function translateYearsLeft(locale, english, manifest) {
 if (process.argv[1]?.endsWith('/localize-years-left-de-fr.mjs')) {
   const root = 'data/quizzes/years-left';
   const manifest = JSON.parse(fs.readFileSync(`${root}/quiz.json`, 'utf8'));
+  assert.equal(manifest.engine.localeParity, 'independent', 'Legacy authoring script: the shared Years Left journey is edited directly in its locale JSON files.');
   const english = JSON.parse(fs.readFileSync(`${root}/en.json`, 'utf8'));
   for (const locale of ['de', 'fr']) {
     const copy = translateYearsLeft(locale, english, manifest);

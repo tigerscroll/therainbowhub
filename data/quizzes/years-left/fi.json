@@ -1,17 +1,17 @@
 {
   "title": "Kuinka kauan sinulla on vielä elinaikaa?",
   "eyebrow": "Elämän kello",
-  "summary": "Suunnitteletko tulevaa vai toimitko mieluummin hetken mielijohteesta? Tunnista elämäntyylisi ja katso leikkimielinen ikäarviosi.",
+  "summary": "Mitä tapasi ja vaistosi paljastavat? Vastaa seitsemään kysymykseen kussakin kymmenessä vaiheessa löytääksesi elämäntapaprofiilisi ja ikäarvion vain huvin vuoksi.",
   "landing": {
     "cta": "Aloita"
   },
   "about": {
-    "body": "Vastaa kymmenen nopeaa kysymystä päivittäisistä tottumuksistasi, miten käsität paineita ja miten suunnittelet tulevaisuutta. Näet ikärakenteen vastausten perusteella, vain hauskaa. Tämä ei ole ennuste. Se ei käytä todellista ikääsi, lääketieteellisiä tietoja, perheen lääketieteellistä historiaa tai yksilöllistä riskinarviointia.",
+    "body": "Tutustu aamuihin, aterioihin, sosiaalisiin tottumuksiin ja tulevaisuuden suunnitelmiin. Jokaisessa kymmenessä vaiheessa on seitsemän kysymystä. Lopuksi saat elämäntapaprofiilin ja ikäarvion vain huvin vuoksi.\n\nIkä on viihteen arvo, ei ennuste. Tietovisassa ei käytetä todellista ikääsi, potilastietojasi, perheen sairaushistoriaasi tai henkilökohtaista riskiarviointia.",
     "howToPlay": {
       "steps": [
-        "Valitse vastaus lähimpänä sitä, mitä todella teet. Ei ole oikeita tai väärää vastauksia.",
-        "Vastaa kaikki kymmenen kysymystä päivittäisistä tottumuksistasi ja spontaaneista reaktioista.",
-        "Katso elämäntyyppi, ikä arvio hauskaa, ja mitkä vastaukset muodostavat sen."
+        "Valitse vastaus, joka on lähinnä sitä, mitä itse tekisit. Ei ole oikeita tai vääriä vastauksia.",
+        "Vastaa seitsemään kysymykseen kussakin kymmenessä vaiheessa. Jokainen vaihe tutkii erilaista osaa arjesta.",
+        "Katso jokaisen vaiheen jälkeen, mikä profiili vastaa parhaiten vastauksiasi. Löydä lopuksi yleisprofiilisi ja ikäarviosi vain huvin vuoksi."
       ]
     },
     "disclaimer": "Vain viihdettä ja itsetutkiskelua varten. Tämä tietokilpailu ei ennusta elinikää, terveyttä, kuolleisuusriskiä tai lääketieteellisiä tuloksia. Jos sinulla on terveysongelmia, keskustele pätevän terveydenhuollon ammattilaisen kanssa."
@@ -20,13 +20,103 @@
     "resultProgressLabel": "Elämän kello tulos",
     "stages": {
       "stage-1": {
-        "difficulty": "Lopullinen tulos",
-        "preAdTitle": "Tulokset ovat valmiita",
-        "preAdCopy": "Olet vastannut kaikkiin kysymyksiin. Katso elämäntapa ja ikä arvio vain hauskaa.",
+        "difficulty": "Hektisiä aamuja",
+        "preAdTitle": "Ensimmäinen vihjesi on käsillä",
+        "preAdCopy": "Kerrovatko ruokavalintasi saman tarinan? Profiili, joka sopii parhaiten vastaukseesi tässä vaiheessa: {profile}",
+        "next": {
+          "eyebrow": "Tulossa seuraavaksi",
+          "tagline": "Mikä todella antaa sinulle energiaa päivän aikana?"
+        },
+        "preAdButton": "Jatka"
+      },
+      "stage-2": {
+        "difficulty": "Ruokahalut",
+        "preAdTitle": "Ruokavalintasi paljastavat kaavan",
+        "preAdCopy": "Ota seuraavaksi selville, haluatko rentoutua vai jatkaa liikkumista. Profiili, joka sopii parhaiten vastaukseesi tässä vaiheessa: {profile}",
+        "next": {
+          "eyebrow": "Tulossa seuraavaksi",
+          "tagline": "Mikä on luonnollinen tahti?"
+        },
+        "preAdButton": "Jatka"
+      },
+      "stage-3": {
+        "difficulty": "Liikkeellä",
+        "preAdTitle": "Luonnollinen tahtisi on muotoutumassa",
+        "preAdCopy": "Ota nyt selvää, mitä tapahtuu, kun on aika rauhoittua. Profiili, joka sopii parhaiten vastaukseesi tässä vaiheessa: {profile}",
+        "next": {
+          "eyebrow": "Tulossa seuraavaksi",
+          "tagline": "Millainen olet juuri ennen nukkumaanmenoa?"
+        },
+        "preAdButton": "Jatka"
+      },
+      "stage-4": {
+        "difficulty": "Lopetus yöllä",
+        "preAdTitle": "Iltasi paljastavat toisen vihjeen",
+        "preAdCopy": "Katso seuraavaksi, mitä sinulla on tapana tehdä, kun paine on päällä. Profiili, joka sopii parhaiten vastaukseesi tässä vaiheessa: {profile}",
+        "next": {
+          "eyebrow": "Tulossa seuraavaksi",
+          "tagline": "Päiväsi on jo täynnä. Joku pyytää palvelusta. Mitä sinä teet?"
+        },
+        "preAdButton": "Jatka"
+      },
+      "stage-5": {
+        "difficulty": "Paineen alla",
+        "preAdTitle": "Vastauksesi paineeseen on muotoutumassa",
+        "preAdCopy": "Katso seuraavaksi, mikä muuttuu, kun muut ovat lähellä. Profiili, joka sopii parhaiten vastaukseesi tässä vaiheessa: {profile}",
+        "next": {
+          "eyebrow": "Tulossa seuraavaksi",
+          "tagline": "Tunnistavatko ystäväsi nämä vastaukset?"
+        },
+        "preAdButton": "Jatka"
+      },
+      "stage-6": {
+        "difficulty": "Sinun sosiaalinen puoli",
+        "preAdTitle": "Sosiaalinen mallisi on tulossa huomion kohteeksi",
+        "preAdCopy": "Katso seuraavaksi pieniä tapoja, joita tuskin huomaat. Profiili, joka sopii parhaiten vastaukseesi tässä vaiheessa: {profile}",
+        "next": {
+          "eyebrow": "Tulossa seuraavaksi",
+          "tagline": "Mitä teet ajattelematta sitä?"
+        },
+        "preAdButton": "Jatka"
+      },
+      "stage-7": {
+        "difficulty": "Arjen tavat",
+        "preAdTitle": "Jokapäiväiset tottumuksesi ovat muotoutumassa",
+        "preAdCopy": "Nyt jotain kevyempää: mikä tekee tavallisesta päivästä ikimuistoisen? Profiili, joka sopii parhaiten vastaukseesi tässä vaiheessa: {profile}",
+        "next": {
+          "eyebrow": "Tulossa seuraavaksi",
+          "tagline": "Minkä valitsisit: tutun herkkupalan vai uuden seikkailun?"
+        },
+        "preAdButton": "Jatka"
+      },
+      "stage-8": {
+        "difficulty": "Mikä tekee elämästä hauskaa",
+        "preAdTitle": "Vihje siitä, mikä tekee sinut onnelliseksi",
+        "preAdCopy": "Katso seuraavaksi, millaisen tulevaisuuden haluat rakentaa. Profiili, joka sopii parhaiten vastaukseesi tässä vaiheessa: {profile}",
+        "next": {
+          "eyebrow": "Tulossa seuraavaksi",
+          "tagline": "Mistä tulevaisuuden itsesi kiittäisi sinua?"
+        },
+        "preAdButton": "Jatka"
+      },
+      "stage-9": {
+        "difficulty": "Tulevaisuuden itsesi",
+        "preAdTitle": "Vihje tulevaisuudesta, jonka haluat",
+        "preAdCopy": "Luota sitten vaistoihisi ja katso, kuinka kaikki valinnat sopivat yhteen. Profiili, joka sopii parhaiten vastaukseesi tässä vaiheessa: {profile}",
+        "next": {
+          "eyebrow": "Tulossa seuraavaksi",
+          "tagline": "Mitä vaistosi kertoo sinulle?"
+        },
+        "preAdButton": "Jatka"
+      },
+      "stage-10": {
+        "difficulty": "Kellon lopputulos",
+        "preAdTitle": "Tuloksesi on valmis",
+        "preAdCopy": "Olet suorittanut kaikki kymmenen vaihetta. Löydä elämäntapaprofiilisi, ikäarvio vain huvin vuoksi ja vastaukset, jotka muokkasivat tulostasi.",
         "preAdChecks": [
-          "Päivittäiset valinnat tarkistetaan",
-          "Elämäntyyli tunnistettu",
-          "Ikä on valmiina"
+          "Päivittäiset valinnat tarkistettu",
+          "Elämäntapaprofiili täsmäsi",
+          "Ikäarvio valmis hauskanpitoon"
         ],
         "preAdButton": "Katso tulokseni"
       }
@@ -128,11 +218,11 @@
   },
   "stages": {
     "stage-1": {
-      "title": "Elämän kello",
+      "title": "Hektisiä aamuja",
       "questions": {
         "yl-s1q1": {
           "question": "Herätyskello soi aamulla. Mitä yleensä teet?",
-          "headerLabel": "Aamun rutiini",
+          "headerLabel": "Hektisiä aamuja",
           "answers": {
             "a1": "Painan torkkua, jotta saan nukkua vähän pidempään. Sitten painan uudestaan.",
             "a2": "Olen jo miettinyt, miten vastata viesteihin.",
@@ -140,9 +230,74 @@
             "a4": "Se riippuu siitä, onko minulla tänään jännittäviä suunnitelmia."
           }
         },
+        "yl-s1q2": {
+          "question": "Löydät täysin ilmaisen tunnin. Minne se menee?",
+          "headerLabel": "Hektisiä aamuja",
+          "answers": {
+            "a1": "Kävelylle ilman erityistä määränpäätä",
+            "a2": "Sohvaan, iloisena",
+            "a3": "Puolet töitä, puoliksi jotain minulle",
+            "a4": "Kääröön, jota tuskin muistan"
+          }
+        },
+        "yl-s1q3": {
+          "question": "Olet poistumassa kotoa. Mikä saa sinut takaisin sisälle?",
+          "headerLabel": "Hektisiä aamuja",
+          "answers": {
+            "a1": "Minun avaimet. Uudelleen.",
+            "a2": "Ei mitään: kaikelle on paikkansa",
+            "a3": "Laturi. Tänään tulee olemaan taukoamatta.",
+            "a4": "Takki varmuuden vuoksi"
+          }
+        },
+        "yl-s1q4": {
+          "question": "Peruutettu suunnitelma antaa sinulle iltasi takaisin. Ensimmäinen ajatuksesi?",
+          "headerLabel": "Hektisiä aamuja",
+          "answers": {
+            "a1": "Erinomainen. Pyjama.",
+            "a2": "Kuka muu on vapaa?",
+            "a3": "Saan vihdoin hengittää",
+            "a4": "Aika tälle asialle, jota lykkään jatkuvasti"
+          }
+        },
+        "yl-s1q5": {
+          "question": "Kalenterisi voisi puhua. Mitä se sanoisi?",
+          "headerLabel": "Hektisiä aamuja",
+          "answers": {
+            "a1": "Meidän on keskusteltava vapaa-ajan määritelmästäsi",
+            "a2": "Pienellä rakenteella pääsee pitkälle",
+            "a3": "Jätä tilaa yllätykselle",
+            "a4": "Työ, lepo, hauskanpito: kaikki saavat vuoronsa"
+          }
+        },
+        "yl-s1q7": {
+          "question": "Mikä pieni aamuvoitto tuntuu sinusta eniten?",
+          "headerLabel": "Hektisiä aamuja",
+          "answers": {
+            "a1": "Poistuminen ajoissa, vastoin kaikkia todennäköisyyksiä",
+            "a2": "Muutama hiljainen minuutti ennen melua",
+            "a3": "Tekee sen pienen tavan, jonka itselleni lupasin",
+            "a4": "Löysin vihdoin suosikkimukini"
+          }
+        },
+        "yl-s1q9": {
+          "question": "Valitse ääniraita aamuusi.",
+          "headerLabel": "Hektisiä aamuja",
+          "answers": {
+            "a1": "Suosikkikappale ja uusi alku",
+            "a2": "Jotain tuttua kun valmistaudun",
+            "a3": "Hiljaisuus. Aivoni ovat jo kiireisiä",
+            "a4": "Eilisillan soittolista on edelleen käynnissä"
+          }
+        }
+      }
+    },
+    "stage-2": {
+      "title": "Ruokahalut",
+      "questions": {
         "yl-s2q1": {
           "question": "Mitä sinulla on yleensä aamiaista varten?",
-          "headerLabel": "Mikä antaa sinulle energiaa",
+          "headerLabel": "Ruokahalut",
           "answers": {
             "a1": "Kaikki mitä voin syödä ulkona.",
             "a2": "Minulla on tavallinen suosikki aamiainen.",
@@ -150,9 +305,104 @@
             "a4": "Unohdin syödä, kunnes pääsen pois energiasta."
           }
         },
+        "yl-s2q2": {
+          "question": "Avaat jääkaapin pitkän päivän jälkeen. Mikä on suunnitelma?",
+          "headerLabel": "Ruokahalut",
+          "answers": {
+            "a1": "Kokoa jotain yksinkertaista ja tyydyttävää",
+            "a2": "Lounasateria, jonka tiedän ulkoa",
+            "a3": "Käytä etukäteen tekemäni ateria",
+            "a4": "Katson, onko kukaan vapaa syömään kanssani illallista"
+          }
+        },
+        "yl-s2q3": {
+          "question": "Uusi ruokalaji laskeutuu pöydälle. Sinun reaktiosi?",
+          "headerLabel": "Ruokahalut",
+          "answers": {
+            "a1": "Anna minun kokeilla sitä ensin",
+            "a2": "Olen tyytyväinen tuttuun tilaamaani",
+            "a3": "Maku siitä, yksi suosikkini",
+            "a4": "Kokeilen, jos se sopii normaaliin rutiiniini"
+          }
+        },
+        "yl-s2q4": {
+          "question": "Iltapäivän energiasi laskee. Mitä yleensä tapahtuu?",
+          "headerLabel": "Ruokahalut",
+          "answers": {
+            "a1": "Huomaan ja varaan aikaa tankkaamiseen",
+            "a2": "Jatkan työtä ja käsittelen sen myöhemmin",
+            "a3": "Välipala, tauko ja sitten takaisin asiaan",
+            "a4": "Juoksin jo savuista"
+          }
+        },
+        "yl-s2q5": {
+          "question": "Yksi kakkuviipale on jäljellä. Miltä sinulta kuulostaa?",
+          "headerLabel": "Ruokahalut",
+          "answers": {
+            "a1": "Jaa se jonkun kanssa",
+            "a2": "Säästä se tavalliseen iltapalaan",
+            "a3": "Kakku nyt. Katso mihin ilta menee.",
+            "a4": "Vie se johonkin viihtyisään paikkaan ja nauti siitä"
+          }
+        },
+        "yl-s2q6": {
+          "question": "Ruokaostokset: kuka olet?",
+          "headerLabel": "Ruokahalut",
+          "answers": {
+            "a1": "Luettele valmiit, luotettavat ateriat",
+            "a2": "Henkilö, joka löytää uuden ainesosan",
+            "a3": "Kiireessä nappaamaan välttämättömät",
+            "a4": "Jotenkin takaisin asialle, jonka unohdin"
+          }
+        },
+        "yl-s2q9": {
+          "question": "Voit keksiä pienen ruokaperinteen. Valitse yksi.",
+          "headerLabel": "Ruokahalut",
+          "answers": {
+            "a1": "Kokeile jotain uutta joka viikko",
+            "a2": "Pidä yksi helppo ateria valmiina kiireisiä päiviä varten",
+            "a3": "Mukava ateria aina kun sitä tarvitsen",
+            "a4": "Yllätysjuhla, kun tunnelma iskee"
+          }
+        }
+      }
+    },
+    "stage-3": {
+      "title": "Liikkeellä",
+      "questions": {
+        "yl-s3q1": {
+          "question": "Hissi kestää kauan. Portaat ovat siellä. Mitä sinä teet?",
+          "headerLabel": "Liikkeellä",
+          "answers": {
+            "a1": "Odota. Ei kiirettä.",
+            "a2": "Menkää portaita, jos minusta tuntuu siltä tänään",
+            "a3": "Pää ylös ennen kuin ovet edes avautuvat",
+            "a4": "Kulje tavallista reittiäni ilman keskustelua"
+          }
+        },
+        "yl-s3q2": {
+          "question": "Ystävä ehdottaa kävelyä ilman määränpäätä. Sinun vastauksesi?",
+          "headerLabel": "Liikkeellä",
+          "answers": {
+            "a1": "Kyllä. Katsotaan mihin päädymme.",
+            "a2": "Entä tavallinen reittimme?",
+            "a3": "Voisimmeko istua jonnekin ja saada kiinni?",
+            "a4": "Haluaisin, mutta päiväni on täynnä"
+          }
+        },
+        "yl-s3q3": {
+          "question": "Olet istunut jonkin aikaa. Mikä saa sinut liikkumaan?",
+          "headerLabel": "Liikkeellä",
+          "answers": {
+            "a1": "Taukoja, joita rakennan päivääni",
+            "a2": "Joku ehdottaa jotain hauskaa",
+            "a3": "Huomaan, että tarvitsen asentoa",
+            "a4": "Yleensä ei mitään ennen kuin on aivan pakko"
+          }
+        },
         "yl-s3q4": {
           "question": "Minkälaista liikuntaa nautit eniten?",
-          "headerLabel": "Päivittäinen rytmi",
+          "headerLabel": "Liikkeellä",
           "answers": {
             "a1": "Jotain, mitä voin tehdä säännöllisesti.",
             "a2": "Se on tuttu teos, jonka voin tehdä omalla tahdallani.",
@@ -160,9 +410,44 @@
             "a4": "Jotakin, mitä voin tehdä muille ihmisille, musiikilla, jos mahdollista."
           }
         },
+        "yl-s3q5": {
+          "question": "Sinulla on pieni asia lähistöllä. Kuinka sovitat sen?",
+          "headerLabel": "Liikkeellä",
+          "answers": {
+            "a1": "Tee siitä osa tavallista retkeäni",
+            "a2": "Purista se kolmen muun asian väliin",
+            "a3": "Valitse mikä sopii minun energiani tänään",
+            "a4": "Jatka sen lykkäämistä, kunnes siitä tulee kiire"
+          }
+        },
+        "yl-s3q6": {
+          "question": "Pitkä matka on edessä. Mille teet tilaa?",
+          "headerLabel": "Liikkeellä",
+          "answers": {
+            "a1": "Säännölliset mahdollisuudet venytellä tai vaihtaa asentoa",
+            "a2": "Spontaani pysähdys mielenkiintoisessa paikassa",
+            "a3": "Mukavin istuin ja hyvä soittolista",
+            "a4": "Saavu nopeasti perille; aikataulu on tiukka"
+          }
+        },
+        "yl-s3q9": {
+          "question": "Musiikki soi, kun teet pientä työtä. Sinä...",
+          "headerLabel": "Liikkeellä",
+          "answers": {
+            "a1": "Tee siitä pieni tanssitauko",
+            "a2": "Anna sen asettaa mukava rytmi",
+            "a3": "Lopeta nopeasti, jotta voin asettua",
+            "a4": "Hajaantukaa ja aloita jotain muuta"
+          }
+        }
+      }
+    },
+    "stage-4": {
+      "title": "Lopetus yöllä",
+      "questions": {
         "yl-s4q1": {
           "question": "Se on nukkumaanmenoa, mutta puhelimesi häiritsee sinua. Mitä seuraavaksi tapahtuu?",
-          "headerLabel": "Miten rentoutua ennen nukkumaanmenoa",
+          "headerLabel": "Lopetus yöllä",
           "answers": {
             "a1": "Katson yhden videon, mutta lopetan katsomisen 20 videon.",
             "a2": "Laitoin puhelimeni hyvin pois sängystä.",
@@ -170,9 +455,84 @@
             "a4": "Vastaan edelleen viesteihin."
           }
         },
+        "yl-s4q2": {
+          "question": "Ihanteellinen iltasi päättyy...",
+          "headerLabel": "Lopetus yöllä",
+          "answers": {
+            "a1": "Tuttu esitys ja maksimaalinen mukavuus",
+            "a2": "Tavallinen rutiini rentoutua ennen nukkumaanmenoa",
+            "a3": "Tarina, jota en odottanut kertovani",
+            "a4": "Minulta ei kysytä muuta"
+          }
+        },
+        "yl-s4q3": {
+          "question": "Heräät ennen herätystä. Mikä on ensimmäinen siirtosi?",
+          "headerLabel": "Lopetus yöllä",
+          "answers": {
+            "a1": "Nauti hetken hiljaisuudesta",
+            "a2": "Aloita rutiini hieman aikaisin",
+            "a3": "Tarkista, mitä tarvitsee tehdä",
+            "a4": "Käännä peitto ympäri ja ota se takaisin"
+          }
+        },
+        "yl-s4q4": {
+          "question": "Huomenna alkaa aikaisin. Tästä illasta tulee mielenkiintoinen. Sinä...",
+          "headerLabel": "Lopetus yöllä",
+          "answers": {
+            "a1": "Lähde, kun minulla on vielä hauskaa",
+            "a2": "Pysy. Tulevaisuudessa voin neuvotella.",
+            "a3": "Nauti vielä vähän ja soita sitten",
+            "a4": "Suojaa suunnittelemani nukkumaanmenoaika"
+          }
+        },
+        "yl-s4q5": {
+          "question": "Mitä todella tapahtuu rankan yön jälkeen?",
+          "headerLabel": "Lopetus yöllä",
+          "answers": {
+            "a1": "Teen päivästä hieman lempeämmän",
+            "a2": "Sama paketoitu aikataulu, vähemmän akkua",
+            "a3": "Kaikki tuntuu vaikeammalta aloittaa",
+            "a4": "Suojelen toipumisaikaa myöhemmin"
+          }
+        },
+        "yl-s4q7": {
+          "question": "Mikä on luotettavin katkaisijasi?",
+          "headerLabel": "Lopetus yöllä",
+          "answers": {
+            "a1": "Tuttu nukkumaanmenorituaali",
+            "a2": "Jotain mukavaa ja vaatimatonta",
+            "a3": "Pieni tauko ennen kuin väsyn liikaa",
+            "a4": "Edelleen etsitään toimivaa"
+          }
+        },
+        "yl-s4q8": {
+          "question": "Aivosi alkavat toistaa päivää yöllä. Sinä...",
+          "headerLabel": "Lopetus yöllä",
+          "answers": {
+            "a1": "Kirjoita yksi ajatus muistiin ja jätä se siihen",
+            "a2": "Anna tutun tarinan häiritä minua",
+            "a3": "Seuraa ajatuksia huomisen ongelmiin",
+            "a4": "Aloita täysin uuden seikkailun suunnittelu"
+          }
+        }
+      }
+    },
+    "stage-5": {
+      "title": "Paineen alla",
+      "questions": {
+        "yl-s5q1": {
+          "question": "Sinulla on yhtäkkiä kolme tuntia enemmän työtä kuin mihin tänään mahtuu. Mitä sinä teet?",
+          "headerLabel": "Paineen alla",
+          "answers": {
+            "a1": "Yritä tehdä kaikki nopeammin",
+            "a2": "Valitse tärkeät asiat ja siirrä loput",
+            "a3": "Tuntuu jumissa päättäessään, mistä aloittaa",
+            "a4": "Käytä aikataulussani jättämäni ylimääräinen aika"
+          }
+        },
         "yl-s5q2": {
           "question": "Joku lähettää sinulle viestin pyytää pieniä hyviä. mitä teet?",
-          "headerLabel": "Kuinka hallita paineita",
+          "headerLabel": "Paineen alla",
           "answers": {
             "a1": "Sanoin kyllä ennen kuin tarkistan, onko minulla aikaa.",
             "a2": "Kysyin, mitä he tarvitsevat ensin.",
@@ -180,9 +540,64 @@
             "a4": "Toivon, että voisin kadota jonkin aikaa."
           }
         },
+        "yl-s5q3": {
+          "question": "Pienestä ongelmasta tulee iso ryhmäkeskustelu. Sinun roolisi?",
+          "headerLabel": "Paineen alla",
+          "answers": {
+            "a1": "Muuta se vitsiksi",
+            "a2": "Ehdota käytännöllistä seuraavaa askelta",
+            "a3": "Mykistä se ja säilytä rauhani",
+            "a4": "Ota koko tilanne haltuun"
+          }
+        },
+        "yl-s5q4": {
+          "question": "Jotain menee pieleen julkisuudessa. Mitä tulee luonnostaan?",
+          "headerLabel": "Paineen alla",
+          "answers": {
+            "a1": "Naura ja muuta se tarinaksi",
+            "a2": "Korjaan sen minkä voin ja jatkan eteenpäin",
+            "a3": "Toista se loppupäivän ajan",
+            "a4": "Jatka kuin mitään ei olisi tapahtunut"
+          }
+        },
+        "yl-s5q5": {
+          "question": "Viimein saat valmiiksi vaikean tehtävän. Mitä sitten?",
+          "headerLabel": "Paineen alla",
+          "answers": {
+            "a1": "Avaa heti seuraava",
+            "a2": "Ota itselleni lupaamani tauko",
+            "a3": "Etsi joku, jonka kanssa juhlia",
+            "a4": "Palaa johonkin tuttuun ja rauhoittavaan"
+          }
+        },
+        "yl-s5q7": {
+          "question": "Jos saisit mykistää yhden paineen päiväksi, minkä?",
+          "headerLabel": "Paineen alla",
+          "answers": {
+            "a1": "Tarve tehdä kaikki täydellisesti",
+            "a2": "Takana jäämisen tunne",
+            "a3": "Painetta olla aina saatavilla",
+            "a4": "Ei mitään erityisesti; Osaan yleensä säätää"
+          }
+        },
+        "yl-s5q9": {
+          "question": "Joku tarjoutuu jakamaan vaikean tehtävän. Ensimmäinen vastauksesi?",
+          "headerLabel": "Paineen alla",
+          "answers": {
+            "a1": "Kyllä. Tehdään siitä yhdessä helpompaa",
+            "a2": "Sovimme, kuka tekee minkä osan",
+            "a3": "Sanon kyllä, ja jatka sitten suurimman osan tekemistä",
+            "a4": "Helpotus. Tarvitsin jonkun astumaan sisään"
+          }
+        }
+      }
+    },
+    "stage-6": {
+      "title": "Sinun sosiaalinen puoli",
+      "questions": {
         "yl-s6q1": {
           "question": "Joku kutsuu sinut ulos viime hetken aikana.Miten päätät mennä vai mennä?",
-          "headerLabel": "Miten päätät lähteä ulos",
+          "headerLabel": "Sinun sosiaalinen puoli",
           "answers": {
             "a1": "Mietin, kuka menee ja miten tunnen.",
             "a2": "Kysyn itseltäni, voiko ilta tulla hyvään tarinaan.",
@@ -190,9 +605,124 @@
             "a4": "Minä sanon kyllä heti ilman ajatusta."
           }
         },
+        "yl-s6q2": {
+          "question": "Ryhmäkeskustelusi tuntee sinut...",
+          "headerLabel": "Sinun sosiaalinen puoli",
+          "answers": {
+            "a1": "Se, joka todella toteuttaa suunnitelman",
+            "a2": "Se, joka lähettää uuden paikan kokeiltavaksi",
+            "a3": "Se, joka tarkistaa kuinka kaikilla menee",
+            "a4": "Se, joka luki sen kaikki kolme päivää myöhässä"
+          }
+        },
+        "yl-s6q3": {
+          "question": "Ystävän pitää puhua. Miten teet tilaa?",
+          "headerLabel": "Sinun sosiaalinen puoli",
+          "answers": {
+            "a1": "Varaa aikaa, kun voin todella kuunnella",
+            "a2": "Puhu samalla kun teet kuutta muuta asiaa",
+            "a3": "Etsi hiljainen ja mukava paikka yhdessä",
+            "a4": "Varaa aikaa tänään pudottamatta kaikkea"
+          }
+        },
+        "yl-s6q4": {
+          "question": "Täydellinen saalis näyttää...",
+          "headerLabel": "Sinun sosiaalinen puoli",
+          "answers": {
+            "a1": "Tavallinen paikka tavallisten ihmisteni kanssa",
+            "a2": "Toiminta, jota kumpikaan meistä ei ole kokeillut",
+            "a3": "Pikajuttu, josta tulee koko ilta",
+            "a4": "Pieni kokoontuminen, sitten omaa aikaa"
+          }
+        },
+        "yl-s6q5": {
+          "question": "Joku, jota rakastat, on hiljentynyt. Sinä...",
+          "headerLabel": "Sinun sosiaalinen puoli",
+          "answers": {
+            "a1": "Lähetä yksinkertainen viesti kirjautuaksesi sisään",
+            "a2": "Ehdota kiinniottoa, josta nautimme aina",
+            "a3": "Odota, koska minulla itselläni on vähän energiaa",
+            "a4": "Tule mukaan spontaanilla suunnitelmalla"
+          }
+        },
+        "yl-s6q6": {
+          "question": "Mikä kuulostaa parhaalta kiireisen sosiaalisen päivän jälkeen?",
+          "headerLabel": "Sinun sosiaalinen puoli",
+          "answers": {
+            "a1": "Hiljaista aikaa omassa tilassani",
+            "a2": "Vielä yksi pysähdys sen kanssa, joka on vielä poissa",
+            "a3": "Tauko ja katso sitten miltä minusta tuntuu",
+            "a4": "Jotain uutta, kun olen jo ulkona"
+          }
+        },
+        "yl-s6q8": {
+          "question": "Ystävä haluaa juhlia sinua. Mitä valitsisit?",
+          "headerLabel": "Sinun sosiaalinen puoli",
+          "answers": {
+            "a1": "Jotain yksinkertaista ihmisten kanssa, joita rakastan",
+            "a2": "Hiljainen herkku yhden läheisen ihmisen kanssa",
+            "a3": "Kokemus, jota emme ole koskaan kokeilleet",
+            "a4": "Tapaaminen, josta tulee koko viikonloppu"
+          }
+        }
+      }
+    },
+    "stage-7": {
+      "title": "Arjen tavat",
+      "questions": {
+        "yl-s7q1": {
+          "question": "Uusi tapa säilyy viikon, jonka jälkeen se katoaa. Sinä...",
+          "headerLabel": "Arjen tavat",
+          "answers": {
+            "a1": "Aloita uudelleen yhdellä pienellä askeleella",
+            "a2": "Odota, että motivaationi palaa",
+            "a3": "Säädä se niin, että se sopii todelliseen elämääni",
+            "a4": "Etsi sen sijaan uusi haaste"
+          }
+        },
+        "yl-s7q2": {
+          "question": "Laitatko avaimet yleensä samaan paikkaan?",
+          "headerLabel": "Arjen tavat",
+          "answers": {
+            "a1": "Kyllä. Sama paikka joka kerta.",
+            "a2": "Yleensä, ellei elämä ole kiireistä",
+            "a3": "Ei. Niiden löytäminen on aarteenetsintää joka päivä.",
+            "a4": "Jossain kaikkien niiden asioiden joukossa, jotka minun pitää lajitella"
+          }
+        },
+        "yl-s7q3": {
+          "question": "Haluat käyttää vähemmän aikaa vierittämiseen. Ensimmäinen siirtosi?",
+          "headerLabel": "Arjen tavat",
+          "answers": {
+            "a1": "Aseta puhelin pois ulottuvilta tiettyyn aikaan",
+            "a2": "Korvaa se jollain kiinnostavammalla",
+            "a3": "Sano itselleni, että aloitan huomenna",
+            "a4": "Säilytä suosikkisovellukseni, leikkaa hieman muualta"
+          }
+        },
+        "yl-s7q4": {
+          "question": "Hyödyllinen rutiini alkaa tuntua tylsältä. Mikä pitää sinut siellä?",
+          "headerLabel": "Arjen tavat",
+          "answers": {
+            "a1": "Sen tietäminen helpottaa päivää",
+            "a2": "Ei mitään; Tarvitsen uuden näkökulman",
+            "a3": "Tekemällä siitä hieman nautinnollisempaa",
+            "a4": "Rehellisesti sanottuna minulla on tapana ajautua pois siitä"
+          }
+        },
+        "yl-s7q5": {
+          "question": "Sinulla on pieni työpaikka, jota olet välttänyt koko viikon. Sinä...",
+          "headerLabel": "Arjen tavat",
+          "answers": {
+            "a1": "Tee se ennen kuin se vie enemmän tilaa",
+            "a2": "Lisää se kasvavaan henkiseen pinoon",
+            "a3": "Kilpaile sen läpi viimeisellä mahdollisella hetkellä",
+            "a4": "Yhdistä se johonkin josta pidän"
+          }
+        },
         "yl-s7q6": {
           "question": "Huoneesi on tyhjentynyt.Mitä teet yleensä?",
-          "headerLabel": "Mitä teet tavanomaisesti",
+          "headerLabel": "Arjen tavat",
           "answers": {
             "a1": "Herään vähän normaalisti.",
             "a2": "Käyn vain nurkkaan, jossa rentoudun normaalisti.",
@@ -200,9 +730,24 @@
             "a4": "En tee mitään, koska minulla on liikaa tekemistä."
           }
         },
+        "yl-s7q10": {
+          "question": "Vanha rutiini ei enää sovi elämääsi. Sinä...",
+          "headerLabel": "Arjen tavat",
+          "answers": {
+            "a1": "Rakenna pienempi versio, jonka voin itse asiassa pitää",
+            "a2": "Kokeile täysin erilaista lähestymistapaa",
+            "a3": "Säilytä osat, joista pidän edelleen",
+            "a4": "Epävarma, mistä aloittaa uudelleen"
+          }
+        }
+      }
+    },
+    "stage-8": {
+      "title": "Mikä tekee elämästä hauskaa",
+      "questions": {
         "yl-s8q1": {
           "question": "Tiistaina on ihania, mitä tekee päiväsi miellyttävämmäksi?",
-          "headerLabel": "Mikä nostaa mielialaasi",
+          "headerLabel": "Mikä tekee elämästä hauskaa",
           "answers": {
             "a1": "Minä tutkisin jossain matkallani kotiin.",
             "a2": "Nautin suosikkiruokani ja elokuvan, jonka tiedän hyvin.",
@@ -210,19 +755,209 @@
             "a4": "Annan itselleni pienen käsittelyn muuttamatta muita suunnitelmiani."
           }
         },
+        "yl-s8q2": {
+          "question": "Joku tarjoutuu opettamaan sinulle outoa uutta taitoa. Sinä...",
+          "headerLabel": "Mikä tekee elämästä hauskaa",
+          "answers": {
+            "a1": "Haluaa kokeilla heti",
+            "a2": "Parempi jossain, jonka tiedän",
+            "a3": "Sano kyllä, jos ystäväsi liittyy mukaan",
+            "a4": "Pidän ideasta, mutta minulla ei ole siihen energiaa"
+          }
+        },
+        "yl-s8q3": {
+          "question": "Mikä saa sinut menemään ajantajun hyvällä tavalla?",
+          "headerLabel": "Mikä tekee elämästä hauskaa",
+          "answers": {
+            "a1": "Ihastumassa uuteen kiinnostukseen",
+            "a2": "Harrastus, jota olen rakastanut vuosia",
+            "a3": "Puhuin ja nauran kansani kanssa",
+            "a4": "Tuttu toiminta, joka saa minut sammumaan"
+          }
+        },
+        "yl-s8q4": {
+          "question": "Seuraavalla vapaalla iltapäivälläsi on yksi sääntö: nauti siitä. Sinä...",
+          "headerLabel": "Mikä tekee elämästä hauskaa",
+          "answers": {
+            "a1": "Tee yksinkertainen suunnitelma, jota odotan innolla",
+            "a2": "Jätä se auki ja seuraa tunnelmaani",
+            "a3": "Jaa se ulos menemiseen ja sisään jäämiseen",
+            "a4": "Sen sijaan tunnet houkutusta tarttua töihin"
+          }
+        },
+        "yl-s8q5": {
+          "question": "Löydät vanhan kappaleen, jota rakastat. Mitä tapahtuu?",
+          "headerLabel": "Mikä tekee elämästä hauskaa",
+          "answers": {
+            "a1": "Täysi suorituskyky. Yleisöä ei tarvita.",
+            "a2": "Hiljainen toisto ja erittäin hyvä mieli",
+            "a3": "Kaninkuolassa löytääksesi jotain uutta",
+            "a4": "Se liittyy soittolistaan tavalliselle kävelylleni"
+          }
+        },
+        "yl-s8q6": {
+          "question": "Pieni voitto syntyy. Miten merkitset sen?",
+          "headerLabel": "Mikä tekee elämästä hauskaa",
+          "answers": {
+            "a1": "Kerro jollekin ja tee siitä hetki",
+            "a2": "Pysähdy tarpeeksi pitkään arvostaaksesi sitä",
+            "a3": "Pieni palkinto, sitten jatka",
+            "a4": "Tuskin huomaan ennen seuraavaa tehtävää"
+          }
+        },
+        "yl-s8q8": {
+          "question": "Harrastus näyttää hieman naurettavalta, mutta aidosti hauskalta. Sinä...",
+          "headerLabel": "Mikä tekee elämästä hauskaa",
+          "answers": {
+            "a1": "Kokeile sitä. Hyvä oleminen ei ole pääasia",
+            "a2": "Hyppää sisään ja ota joku mukaan",
+            "a3": "Katso ensin ja päätä sitten",
+            "a4": "Pidä mieluummin asioista, joista tiedän jo pitäväni"
+          }
+        }
+      }
+    },
+    "stage-9": {
+      "title": "Tulevaisuuden itsesi",
+      "questions": {
+        "yl-s9q1": {
+          "question": "Kuvittele, että tuleva itsesi lähettää sinulle viestin huomenna. Mitä se sanoo?",
+          "headerLabel": "Tulevaisuuden itsesi",
+          "answers": {
+            "a1": "Kiitos, että valmistit sen tänä iltana",
+            "a2": "Meidän täytyy puhua nukkumaanmenoajasta",
+            "a3": "Ole kiltti ja lakkaa antamasta minulle kaikki raskaat työt",
+            "a4": "Varaa vähän aikaa rentoutumiseen"
+          }
+        },
+        "yl-s9q2": {
+          "question": "Kuvittele hyvä päivä kymmenen vuoden päästä. Mikä erottuu?",
+          "headerLabel": "Tulevaisuuden itsesi",
+          "answers": {
+            "a1": "Rutiinit, joita rakastan, ja ihmiset, joihin voin luottaa",
+            "a2": "Jossain en ole koskaan ennen käynyt",
+            "a3": "Mukava paikka, joka tuntuu minun",
+            "a4": "Aika asioille, joille tein tilaa"
+          }
+        },
+        "yl-s9q3": {
+          "question": "Hyvä muutos kestää kuukausia. Sinun lähestymistapasi?",
+          "headerLabel": "Tulevaisuuden itsesi",
+          "answers": {
+            "a1": "Aloita tarpeeksi pienestä jatkaaksesi",
+            "a2": "Ota kaikki sisään ja yritä sitten pitää vauhti",
+            "a3": "Sovita se elämääni, joka minulla jo on",
+            "a4": "Odota oikeaa hetkeä aloittaaksesi"
+          }
+        },
+        "yl-s9q4": {
+          "question": "Minkä suunnitelman todennäköisimmin pidät?",
+          "headerLabel": "Tulevaisuuden itsesi",
+          "answers": {
+            "a1": "Säännölliset treffit jonkun kanssa, josta välitän",
+            "a2": "Jotain yllätyksen elementtiä",
+            "a3": "Suunnitelma, joka sisältää asianmukaiset seisokit",
+            "a4": "Irrallinen idea, joka voi mennä minne tahansa"
+          }
+        },
+        "yl-s9q6": {
+          "question": "Tavoite alkaa tuntua jonkun muun idealta. Sinä...",
+          "headerLabel": "Tulevaisuuden itsesi",
+          "answers": {
+            "a1": "Vaihda se johonkin, jonka todella haluan",
+            "a2": "Jatka työntämistä, koska olen jo sitoutunut",
+            "a3": "Vaihda se johonkin, mikä minua jännittää",
+            "a4": "Palaa asioihin, joiden tiedän sopivan minulle"
+          }
+        },
+        "yl-s9q8": {
+          "question": "Tulevaisuus – saat yhden yllätystoimituksen. Mitä on sisällä?",
+          "headerLabel": "Tulevaisuuden itsesi",
+          "answers": {
+            "a1": "Taito, jota harjoittelin jatkuvasti",
+            "a2": "Muistoja jostain odottamattomasta",
+            "a3": "Enemmän aikaa ihmisille ja pienille iloille",
+            "a4": "Muistutus siitä, että hauskalla on edelleen merkitystä"
+          }
+        },
         "yl-s9q9": {
           "question": "Minkä tavoitetta valitsisit ensi kuussa?",
-          "headerLabel": "Sinun suunnitelmasi tulevaisuudelle",
+          "headerLabel": "Tulevaisuuden itsesi",
           "answers": {
             "a1": "Haluan tehdä päivittäisiä tehtäviä helpommaksi.",
             "a2": "Haluan kokeilla jotain uutta, josta olen utelias.",
             "a3": "Haluan tehdä aikaa mukavuuden ja hiljaisuuden puolesta.",
             "a4": "Haluan palata hyvään rutiiniin ennen kuin teen lisää suunnitelmia."
           }
+        }
+      }
+    },
+    "stage-10": {
+      "title": "Kellon lopputulos",
+      "questions": {
+        "yl-s10q1": {
+          "question": "Elämästäsi tulee elokuva. Mikä otsikko sopii?",
+          "headerLabel": "Kellon lopputulos",
+          "answers": {
+            "a1": "Vielä yksi asia ennen kuin lepään",
+            "a2": "Pitkä matka näkemykseen",
+            "a3": "Hiljaisen illan taide",
+            "a4": "Pienet askeleet, hyvä elämä"
+          }
+        },
+        "yl-s10q2": {
+          "question": "Ystävä kuvaa energiaasi yhdellä lauseella. Kumpi sopii?",
+          "headerLabel": "Kellon lopputulos",
+          "answers": {
+            "a1": "Sinulla on aina suunnitelma",
+            "a2": "Sinulla on aina tarina",
+            "a3": "Tiedät milloin pitää tauko",
+            "a4": "Voisit todella käyttää taukoa"
+          }
+        },
+        "yl-s10q3": {
+          "question": "Valitse yksi asia viedäksesi seuraavaan lukuun.",
+          "headerLabel": "Kellon lopputulos",
+          "answers": {
+            "a1": "Uteliaisuus, vaikka elämä tuntisikin",
+            "a2": "Rutiini, joka antaa minulle tilaa elää",
+            "a3": "Ihmiset ja paikat, jotka tuntuvat kodilta",
+            "a4": "Lupa nauttia suunnittelemattomasta päivästä"
+          }
+        },
+        "yl-s10q4": {
+          "question": "Jos viikollasi olisi yksi tyhjä laatikko, mitä sinne kuuluu?",
+          "headerLabel": "Kellon lopputulos",
+          "answers": {
+            "a1": "Jotain rauhallista, jota kukaan ei voi varata",
+            "a2": "Aika tottumukselle, jonka aion rakentaa",
+            "a3": "Uusi kokemus, valittu samana päivänä",
+            "a4": "Ei vielä mitään. Tarvitsen vähemmän lautaselleni."
+          }
+        },
+        "yl-s10q5": {
+          "question": "Mikä lause tuntuu sinusta eniten hyvältä elämältä?",
+          "headerLabel": "Kellon lopputulos",
+          "answers": {
+            "a1": "Rytmi, jota voin iloisesti toistaa",
+            "a2": "Tarpeeksi rakennetta, tarpeeksi yllätyksiä",
+            "a3": "Ihmiset, joita rakastan, ja tarinat, joille nauramme edelleen",
+            "a4": "Pienet valinnat, jotka kannattavat jatkuvasti"
+          }
+        },
+        "yl-s10q8": {
+          "question": "Kellossasi on salainen asetus. Mitä se tekee?",
+          "headerLabel": "Kellon lopputulos",
+          "answers": {
+            "a1": "Saa tavalliset hetket tuntumaan huomioimisen arvoisilta",
+            "a2": "Pidä minut liikkeessä tahdissa, jonka kestän",
+            "a3": "Säästä vähän energiaa odottamattomiin suunnitelmiin",
+            "a4": "Kerro minulle, milloin on aika nollata"
+          }
         },
         "yl-s10q7": {
           "question": "Viimeinen kysymys: Mikä on sinulle tärkeintä seuraavassa elämässäsi?",
-          "headerLabel": "Lopullinen tulos",
+          "headerLabel": "Kellon lopputulos",
           "answers": {
             "a1": "Minun täytyy levätä ennen kuin voin ajatella tulevaisuutta.",
             "a2": "Haluan enemmän aikaa yksinkertaisiin asioihin, joita rakastan.",

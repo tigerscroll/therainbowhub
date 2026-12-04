@@ -48,8 +48,28 @@ test('locale extensions reject missing, reordered, duplicate and unreferenced qu
 });
 
 test('an extended journey reuses the original questions and cannot leak into other editions', () => {
-  const manifest = JSON.parse(fs.readFileSync('data/quizzes/years-left/quiz.json', 'utf8'));
-  const source = JSON.parse(fs.readFileSync('data/quizzes/years-left/en.json', 'utf8'));
+  const config = JSON.parse(fs.readFileSync('data/quizzes/years-left/quiz.json', 'utf8'));
+  const originalCopy = JSON.parse(fs.readFileSync('data/quizzes/years-left/en.json', 'utf8'));
+  const [firstStage, secondStage] = config.structure.stages;
+  const [one, two] = firstStage.questionIds;
+  const [three] = secondStage.questionIds;
+  const manifest = {
+    ...config, engine: {...config.engine, localeParity: 'independent'},
+    structure: {...config.structure, stages: [{...firstStage, questionIds: [one, two]}],
+      questions: {[one]: config.structure.questions[one], [two]: config.structure.questions[two]}},
+    localeExtensions: {en: {template: 'fixture-extended', stages: [
+      {...firstStage, questionIds: [one]}, {...secondStage, questionIds: [three, two]},
+    ], questions: {[three]: config.structure.questions[three]}}},
+  };
+  const source = {
+    ...originalCopy, stages: {'stage-1': {title: 'Short', questions: {
+      [one]: {...originalCopy.stages['stage-1'].questions[one], headerLabel: 'Short'},
+      [two]: originalCopy.stages['stage-1'].questions[two],
+    }}}, extended: {summary: originalCopy.summary, about: originalCopy.about, career: originalCopy.career, stages: {
+      'stage-1': {title: 'Long', questions: {}},
+      'stage-2': {title: 'Second', questions: {[three]: originalCopy.stages['stage-2'].questions[three]}},
+    }},
+  };
   const english = resolveQuizLocaleManifest(manifest, 'en');
   const copy = resolveQuizLocaleText(manifest, source, 'en');
   const original = manifest.structure.stages[0].questionIds[0];
@@ -72,7 +92,7 @@ test('an extended journey reuses the original questions and cannot leak into oth
     assert.throws(() => resolveQuizLocaleManifest(candidate, 'en'), /extended quiz journey|must retain original/);
   }
   const duplicatedCopy = structuredClone(source);
-  duplicatedCopy.extended.stages[first.id].questions[original] = source.stages['stage-1'].questions[original];
+  Object.assign(duplicatedCopy.extended.stages['stage-1'].questions, {[original]: source.stages['stage-1'].questions[original]});
   assert.throws(() => resolveQuizLocaleText(manifest, duplicatedCopy, 'en'), /Invalid added question copy/);
 });
 

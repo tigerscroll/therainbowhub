@@ -1,17 +1,17 @@
 {
   "title": "Daha Ne Kadar Yaşayacaksın?",
   "eyebrow": "senin hayat saatin",
-  "summary": "Geleceği planlamayı mı seversin, yoksa anlık kararlar vermeyi mi? Yaşam tarzını keşfet ve eğlencelik yaş tahminini gör.",
+  "summary": "Alışkanlıklarınız ve içgüdüleriniz neyi ortaya koyuyor? Yaşam tarzı profilinizi ve sadece eğlence amaçlı bir yaş tahminini keşfetmek için on aşamanın her birinde yedi soruyu yanıtlayın.",
   "landing": {
     "cta": "Başla"
   },
   "about": {
-    "body": "Günlük alışkanlıklarınız, baskıyla nasıl başa çıktığınız ve gelecek için nasıl plan yaptığınız hakkında on kısa soruyu yanıtlayın. Sadece eğlence için cevaplarınıza göre bir yaş puanı göreceksiniz. Bu bir tahmin değil. Gerçek yaşınızı, tıbbi kayıtlarınızı, aile tıbbi geçmişinizi veya bireysel risk değerlendirmenizi kullanmaz.",
+    "body": "Sabahlarınızı, yemeklerinizi, sosyal alışkanlıklarınızı ve geleceğe yönelik planlarınızı keşfedin. On aşamanın her birinde yedi soru vardır. Sonunda sadece eğlence için bir yaşam tarzı profili ve bir yaş tahmini alacaksınız.\n\nYaş, bir tahmin değil, eğlence amaçlı bir puandır. Testte gerçek yaşınız, tıbbi kayıtlarınız, ailenizin tıbbi geçmişi veya kişisel risk değerlendirmeniz kullanılmaz.",
     "howToPlay": {
       "steps": [
-        "Gerçekte yapacağınız şeye en yakın cevabı seçin. Doğru ya da yanlış cevap yok.",
-        "Günlük alışkanlıklarınız ve kendiliğinden tepkilerinizle ilgili on soruyu da yanıtlayın.",
-        "Yaşam tarzınızın türünü, eğlence için yaş tahmininizi ve bunu hangi cevapların şekillendirdiğini görün."
+        "Gerçekte yapacağınız şeye en yakın cevabı seçin. Doğru ya da yanlış cevap yoktur.",
+        "On aşamanın her birinde yedi soruyu yanıtlayın. Her aşama günlük yaşamın farklı bir bölümünü araştırıyor.",
+        "Her aşamadan sonra yanıtlarınıza en uygun profilin hangisi olduğuna bakın. Sonunda, genel profilinizi ve sırf eğlence olsun diye bir yaş tahminini keşfedin."
       ]
     },
     "disclaimer": "Yalnızca eğlence ve kendini tanıma amaçlıdır. Test yaşam süresini, sağlığı, ölüm riskini veya tıbbi sonuçları öngörmez. Sağlığınla ilgili bir endişen varsa yetkin bir sağlık uzmanına danış."
@@ -20,13 +20,103 @@
     "resultProgressLabel": "Hayat Saatiniz Sonucu",
     "stages": {
       "stage-1": {
-        "difficulty": "Nihai Sonucunuz",
-        "preAdTitle": "Sonuçlarınız Hazır",
-        "preAdCopy": "Tüm soruları cevapladınız. Sadece eğlence için yaşam tarzınızı ve yaş tahmininizi görün.",
+        "difficulty": "Yoğun sabahlar",
+        "preAdTitle": "İlk ipucunuz burada",
+        "preAdCopy": "Yiyecek seçimleriniz aynı hikayeyi mi anlatacak? Bu aşamada cevaplarınıza en uygun profil: {profile}",
+        "next": {
+          "eyebrow": "Sırada geliyor",
+          "tagline": "Gün içinde size gerçekten enerji veren şey nedir?"
+        },
+        "preAdButton": "Devam et"
+      },
+      "stage-2": {
+        "difficulty": "Yiyecek istekleri",
+        "preAdTitle": "Yemek seçimleriniz bir modeli ortaya çıkarıyor",
+        "preAdCopy": "Daha sonra rahatlamayı mı yoksa hareket etmeye devam etmeyi mi tercih ettiğinizi öğrenin. Bu aşamada cevaplarınıza en uygun profil: {profile}",
+        "next": {
+          "eyebrow": "Sırada geliyor",
+          "tagline": "Doğal hızınız nedir?"
+        },
+        "preAdButton": "Devam et"
+      },
+      "stage-3": {
+        "difficulty": "Hareket halindeyken",
+        "preAdTitle": "Doğal temponuz şekilleniyor",
+        "preAdCopy": "Şimdi dinlenme zamanı geldiğinde ne olacağını öğrenin. Bu aşamada cevaplarınıza en uygun profil: {profile}",
+        "next": {
+          "eyebrow": "Sırada geliyor",
+          "tagline": "Yatmadan hemen önce nasılsın?"
+        },
+        "preAdButton": "Devam et"
+      },
+      "stage-4": {
+        "difficulty": "Geceleri sona eriyor",
+        "preAdTitle": "Akşamlarınız başka bir ipucunu açığa çıkarıyor",
+        "preAdCopy": "Sonra, baskı olduğunda ne yapma eğiliminde olduğunuzu görün. Bu aşamada cevaplarınıza en uygun profil: {profile}",
+        "next": {
+          "eyebrow": "Sırada geliyor",
+          "tagline": "Günün zaten dolu. Birisi bir iyilik istiyor. Ne yapıyorsun?"
+        },
+        "preAdButton": "Devam et"
+      },
+      "stage-5": {
+        "difficulty": "Baskı altında",
+        "preAdTitle": "Baskıya tepkiniz şekilleniyor",
+        "preAdCopy": "Daha sonra, başkaları etrafta olduğunda nelerin değiştiğini görün. Bu aşamada cevaplarınıza en uygun profil: {profile}",
+        "next": {
+          "eyebrow": "Sırada geliyor",
+          "tagline": "Arkadaşlarınız bu cevapları tanıyabilir mi?"
+        },
+        "preAdButton": "Devam et"
+      },
+      "stage-6": {
+        "difficulty": "Sosyal yönünüz",
+        "preAdTitle": "Sosyal kalıbınız odak noktasına geliyor",
+        "preAdCopy": "Daha sonra zar zor fark ettiğiniz küçük alışkanlıklara bakın. Bu aşamada cevaplarınıza en uygun profil: {profile}",
+        "next": {
+          "eyebrow": "Sırada geliyor",
+          "tagline": "Hiç düşünmeden ne yaparsın?"
+        },
+        "preAdButton": "Devam et"
+      },
+      "stage-7": {
+        "difficulty": "Günlük alışkanlıklar",
+        "preAdTitle": "Günlük alışkanlıklarınız şekilleniyor",
+        "preAdCopy": "Şimdi daha hafif bir şeye geçelim: Sıradan bir günü unutulmaz kılan şey nedir? Bu aşamada cevaplarınıza en uygun profil: {profile}",
+        "next": {
+          "eyebrow": "Sırada geliyor",
+          "tagline": "Neyi seçerdiniz: tanıdık bir ikram mı yoksa yeni bir macera mı?"
+        },
+        "preAdButton": "Devam et"
+      },
+      "stage-8": {
+        "difficulty": "Hayatı eğlenceli kılan şey nedir",
+        "preAdTitle": "Seni neyin mutlu edeceğine dair bir ipucu",
+        "preAdCopy": "Daha sonra nasıl bir gelecek inşa etmek istediğinize bakın. Bu aşamada cevaplarınıza en uygun profil: {profile}",
+        "next": {
+          "eyebrow": "Sırada geliyor",
+          "tagline": "Gelecekteki haliniz size ne için teşekkür eder?"
+        },
+        "preAdButton": "Devam et"
+      },
+      "stage-9": {
+        "difficulty": "Gelecekteki benliğiniz",
+        "preAdTitle": "İstediğiniz geleceğe dair bir ipucu",
+        "preAdCopy": "Daha sonra içgüdülerinize güvenin ve tüm seçimlerinizin birbirine nasıl uyduğunu görün. Bu aşamada cevaplarınıza en uygun profil: {profile}",
+        "next": {
+          "eyebrow": "Sırada geliyor",
+          "tagline": "İçgüdünüz size ne söylüyor?"
+        },
+        "preAdButton": "Devam et"
+      },
+      "stage-10": {
+        "difficulty": "Yaşam saatinizin sonucu",
+        "preAdTitle": "Sonucunuz hazır",
+        "preAdCopy": "On aşamanın tamamını tamamladınız. Yaşam tarzı profilinizi, eğlence amaçlı yaş tahminini ve sonucunuzu şekillendiren yanıtları keşfedin.",
         "preAdChecks": [
-          "Günlük Seçenekler İncelendi",
-          "Yaşam tarzı türü tanımlandı",
-          "Yaş Tahmini Hazır"
+          "Gündelik seçimler gözden geçirildi",
+          "Yaşam tarzı profili eşleşti",
+          "Yaş tahmini eğlenceye hazır"
         ],
         "preAdButton": "Sonucumu Gör"
       }
@@ -128,11 +218,11 @@
   },
   "stages": {
     "stage-1": {
-      "title": "senin hayat saatin",
+      "title": "Yoğun sabahlar",
       "questions": {
         "yl-s1q1": {
           "question": "Sabah alarm çalıyor. Genelde ne yaparsın?",
-          "headerLabel": "sabah rutininiz",
+          "headerLabel": "Yoğun sabahlar",
           "answers": {
             "a1": "Biraz daha uyumak için alarmı ertelerim. Tekrar çalınca bir kez daha ertelerim.",
             "a2": "Zaten mesajlara nasıl cevap vereceğimi düşünüyorum.",
@@ -140,9 +230,74 @@
             "a4": "Bugün heyecan verici planlarım olup olmadığına bağlı."
           }
         },
+        "yl-s1q2": {
+          "question": "Tamamen ücretsiz bir saat buluyorsunuz. Nereye gidiyor?",
+          "headerLabel": "Yoğun sabahlar",
+          "answers": {
+            "a1": "Belirli bir hedefi olmayan bir yürüyüşe",
+            "a2": "Mutlu bir şekilde kanepeye",
+            "a3": "Yarım işler, benim için yarım bir şeyler",
+            "a4": "Zar zor hatırladığım bir parşömene"
+          }
+        },
+        "yl-s1q3": {
+          "question": "Evden çıkıyorsun. Seni içeri geri gönderen ne?",
+          "headerLabel": "Yoğun sabahlar",
+          "answers": {
+            "a1": "Anahtarlarım. Tekrar.",
+            "a2": "Hiçbir şey: her şeyin bir yeri var",
+            "a3": "Bir şarj cihazı. Bugün kesintisiz olacak.",
+            "a4": "Her ihtimale karşı bir ceket"
+          }
+        },
+        "yl-s1q4": {
+          "question": "İptal edilen bir plan size akşamınızı geri verir. İlk düşüncen?",
+          "headerLabel": "Yoğun sabahlar",
+          "answers": {
+            "a1": "Mükemmel. Pijama.",
+            "a2": "Başka kim özgür?",
+            "a3": "Sonunda nefesimi toplayabiliyorum",
+            "a4": "Sürekli ertelediğim şeyin zamanı geldi"
+          }
+        },
+        "yl-s1q5": {
+          "question": "Takviminiz konuşabilir. Ne söylerdi?",
+          "headerLabel": "Yoğun sabahlar",
+          "answers": {
+            "a1": "Boş zaman tanımınızı tartışmamız gerekiyor",
+            "a2": "Küçük bir yapı uzun bir yol kat eder",
+            "a3": "Bir sürprize yer bırakın",
+            "a4": "Çalışın, dinlenin, eğlenin: herkesin bir sırası var"
+          }
+        },
+        "yl-s1q7": {
+          "question": "Hangi küçük sabah zaferi sana en çok benziyor?",
+          "headerLabel": "Yoğun sabahlar",
+          "answers": {
+            "a1": "Her şeye rağmen zamanında çıkmak",
+            "a2": "Gürültüden birkaç dakika önce sessiz",
+            "a3": "Kendime söz verdiğim küçük alışkanlığı yapıyorum",
+            "a4": "Sonunda en sevdiğim kupayı buldum"
+          }
+        },
+        "yl-s1q9": {
+          "question": "Sabahınızın müziğini seçin.",
+          "headerLabel": "Yoğun sabahlar",
+          "answers": {
+            "a1": "En sevdiğim şarkı ve yeni bir başlangıç",
+            "a2": "Hazırlanırken tanıdık bir şey",
+            "a3": "Sessizlik. Beynim zaten meşgul",
+            "a4": "Dün geceki oynatma listesi hala devam ediyor"
+          }
+        }
+      }
+    },
+    "stage-2": {
+      "title": "Yiyecek istekleri",
+      "questions": {
         "yl-s2q1": {
           "question": "Kahvaltıda genellikle ne yersin?",
-          "headerLabel": "sana enerji veren nedir",
+          "headerLabel": "Yiyecek istekleri",
           "answers": {
             "a1": "Çıkışta yiyebileceğim her şey.",
             "a2": "Her zamanki en sevdiğim kahvaltım var.",
@@ -150,9 +305,104 @@
             "a4": "Enerjim bitene kadar yemek yemeyi unutuyorum."
           }
         },
+        "yl-s2q2": {
+          "question": "Uzun bir günün ardından buzdolabını açıyorsunuz. Plan nedir?",
+          "headerLabel": "Yiyecek istekleri",
+          "answers": {
+            "a1": "Basit ve tatmin edici bir şeyi bir araya getirin",
+            "a2": "Ezbere bildiğim rahatlık yemeği",
+            "a3": "Önceden yaptığım yemeği kullan",
+            "a4": "Benimle akşam yemeği yemekte özgür olan var mı diye bakıyorum"
+          }
+        },
+        "yl-s2q3": {
+          "question": "Masaya yeni bir yemek konur. Tepkiniz?",
+          "headerLabel": "Yiyecek istekleri",
+          "answers": {
+            "a1": "İlk önce deneyeyim",
+            "a2": "Sipariş ettiğim tanıdık şeyden memnunum",
+            "a3": "Bundan bir tat, favorilerimden bazıları",
+            "a4": "Her zamanki rutinime uyuyorsa deneyeceğim"
+          }
+        },
+        "yl-s2q4": {
+          "question": "Öğleden sonra enerjiniz düşüyor. Ne olma eğiliminde?",
+          "headerLabel": "Yiyecek istekleri",
+          "answers": {
+            "a1": "Fark ediyorum ve yakıt ikmali için zaman ayırıyorum",
+            "a2": "Çalışmaya devam ediyorum ve sonra hallederim",
+            "a3": "Bir atıştırmalık, bir duraklama ve sonra ona geri dönüş",
+            "a4": "Zaten dumanla koşuyordum"
+          }
+        },
+        "yl-s2q5": {
+          "question": "Geriye bir dilim pasta kaldı. Sana ne benziyor?",
+          "headerLabel": "Yiyecek istekleri",
+          "answers": {
+            "a1": "Bunu biriyle paylaş",
+            "a2": "Bunu her zamanki akşam yemeğim için sakla",
+            "a3": "Şimdi kek. Akşamın nereye gittiğini görün.",
+            "a4": "Rahat bir yere götürün ve keyfini çıkarın"
+          }
+        },
+        "yl-s2q6": {
+          "question": "Yiyecek alışverişi: kimsin?",
+          "headerLabel": "Yiyecek istekleri",
+          "answers": {
+            "a1": "Hazır, güvenilir yemeklerin listesi",
+            "a2": "Yeni bir madde keşfeden kişi",
+            "a3": "Aceleyle, gerekli şeyleri kapmak",
+            "a4": "Bir şekilde unuttuğum şey için geri döndüm"
+          }
+        },
+        "yl-s2q9": {
+          "question": "Küçük bir yemek geleneği icat edebilirsiniz. Birini seç.",
+          "headerLabel": "Yiyecek istekleri",
+          "answers": {
+            "a1": "Her hafta yeni bir şey deneyin",
+            "a2": "Yoğun günler için kolay bir yemeği hazır bulundurun",
+            "a3": "Ne zaman ihtiyacım olursa rahat bir yemek",
+            "a4": "Ruh hali geldiğinde sürpriz bir ziyafet"
+          }
+        }
+      }
+    },
+    "stage-3": {
+      "title": "Hareket halindeyken",
+      "questions": {
+        "yl-s3q1": {
+          "question": "Asansör uzun sürüyor. Merdivenler tam orada. Ne yapıyorsun?",
+          "headerLabel": "Hareket halindeyken",
+          "answers": {
+            "a1": "Bekle. Aceleye gerek yok.",
+            "a2": "Bugün kendimi iyi hissedersem merdivenleri kullan",
+            "a3": "Daha kapılar açılmadan yukarı çıkın",
+            "a4": "Tartışma olmadan her zamanki rotamı takip et"
+          }
+        },
+        "yl-s3q2": {
+          "question": "Bir arkadaşım hedefi olmayan bir yürüyüş öneriyor. Cevabınız?",
+          "headerLabel": "Hareket halindeyken",
+          "answers": {
+            "a1": "Evet. Bakalım sonumuz nereye varacak.",
+            "a2": "Her zamanki rotamız nasıl?",
+            "a3": "Bir yere oturup sohbet edebilir miyiz?",
+            "a4": "Çok isterdim ama günüm dolup taşıyor"
+          }
+        },
+        "yl-s3q3": {
+          "question": "Bir süredir oturuyorsun. Seni harekete geçiren ne?",
+          "headerLabel": "Hareket halindeyken",
+          "answers": {
+            "a1": "Günümde oluşturduğum molalar",
+            "a2": "Birisi eğlenceli bir şey öneriyor",
+            "a3": "Pozisyon değişikliğine ihtiyacım olduğunu fark ettim",
+            "a4": "Kesinlikle mecbur kalana kadar genellikle hiçbir şey"
+          }
+        },
         "yl-s3q4": {
           "question": "En çok ne tür fiziksel aktiviteden hoşlanırsınız?",
-          "headerLabel": "Günlük Hızınız",
+          "headerLabel": "Hareket halindeyken",
           "answers": {
             "a1": "düzenli olarak yapmaya devam edebileceğim bir şey.",
             "a2": "Kendi hızımda yapabileceğim tanıdık bir aktivite.",
@@ -160,9 +410,44 @@
             "a4": "Mümkünse müzikle başka insanlarla yapabileceğim bir şey."
           }
         },
+        "yl-s3q5": {
+          "question": "Yakınlarda küçük bir işin var. Onu nasıl sığdırırsın?",
+          "headerLabel": "Hareket halindeyken",
+          "answers": {
+            "a1": "Bunu her zamanki gezimin bir parçası yap",
+            "a2": "Diğer üç şeyin arasına sıkıştırın",
+            "a3": "Bugün enerjime hangisi uygunsa onu seç",
+            "a4": "Acil hale gelinceye kadar ertelemeye devam edin"
+          }
+        },
+        "yl-s3q6": {
+          "question": "Önümüzde uzun bir yolculuk var. Neye yer açıyorsun?",
+          "headerLabel": "Hareket halindeyken",
+          "answers": {
+            "a1": "Pozisyonunuzu esnetmek veya değiştirmek için düzenli şanslar",
+            "a2": "İlginç bir yerde kendiliğinden bir durak",
+            "a3": "En rahat koltuk ve iyi bir çalma listesi",
+            "a4": "Hızlı bir şekilde oraya varmak; program sıkı"
+          }
+        },
+        "yl-s3q9": {
+          "question": "Küçük bir iş yaparken müzik açılıyor. Sen...",
+          "headerLabel": "Hareket halindeyken",
+          "answers": {
+            "a1": "Bunu küçük bir dans molasına dönüştürün",
+            "a2": "Rahat bir ritim oluşturmasına izin verin",
+            "a3": "Çabuk bitir ki sakinleşebileyim",
+            "a4": "Dikkatinizi dağıtın ve başka bir şeye başlayın"
+          }
+        }
+      }
+    },
+    "stage-4": {
+      "title": "Geceleri sona eriyor",
+      "questions": {
         "yl-s4q1": {
           "question": "Uyku vakti, ama telefonunuz dikkatinizi dağıtıyor. SONRA NE OLUR?",
-          "headerLabel": "Uyumadan önce nasıl rahatlarsın",
+          "headerLabel": "Geceleri sona eriyor",
           "answers": {
             "a1": "Bir video izlemeyi planlıyorum ama sonunda yirmi video izliyorum.",
             "a2": "Telefonumu yataktan iyice uzaklaştırdım.",
@@ -170,9 +455,84 @@
             "a4": "Hala mesajlara cevap veriyorum."
           }
         },
+        "yl-s4q2": {
+          "question": "İdeal akşamınız şu şekilde sona eriyor:",
+          "headerLabel": "Geceleri sona eriyor",
+          "answers": {
+            "a1": "Tanıdık bir gösteri ve maksimum konfor",
+            "a2": "Yatmadan önce rahatlamak için her zamanki rutinim",
+            "a3": "Anlatmayı beklemediğim bir hikaye",
+            "a4": "Bana başka hiçbir şey sorulmadı"
+          }
+        },
+        "yl-s4q3": {
+          "question": "Alarmınızdan önce uyanırsınız. İlk hamleniz nedir?",
+          "headerLabel": "Geceleri sona eriyor",
+          "answers": {
+            "a1": "Bir dakikalığına sessizliğin tadını çıkarın",
+            "a2": "Rutine biraz erken başlayın",
+            "a3": "Ne yapılması gerektiğini kontrol edin",
+            "a4": "Ters çevirin ve yorganı geri alın"
+          }
+        },
+        "yl-s4q4": {
+          "question": "Yarın erken başlıyor. Bu gece ilginçleşiyor. Sen...",
+          "headerLabel": "Geceleri sona eriyor",
+          "answers": {
+            "a1": "Ben hala iyi vakit geçiriyorken git",
+            "a2": "Kal. Gelecekteki ben pazarlık yapabilirim.",
+            "a3": "Biraz daha tadını çıkar, sonra ara",
+            "a4": "Planladığım uyku saatini koru"
+          }
+        },
+        "yl-s4q5": {
+          "question": "Zor bir gecenin ardından gerçekte ne olur?",
+          "headerLabel": "Geceleri sona eriyor",
+          "answers": {
+            "a1": "Günü biraz daha nazik hale getiriyorum",
+            "a2": "Aynı yoğun program, daha az pil",
+            "a3": "Her şeye başlamak daha zor geliyor",
+            "a4": "Daha sonra iyileşme süresini koruyorum"
+          }
+        },
+        "yl-s4q7": {
+          "question": "En güvenilir kapatma anahtarınız nedir?",
+          "headerLabel": "Geceleri sona eriyor",
+          "answers": {
+            "a1": "Tanıdık bir yatma ritüeli",
+            "a2": "Rahat ve iddiasız bir şey",
+            "a3": "Yorulmadan önce küçük bir mola",
+            "a4": "Hala işe yarayan birini arıyorum"
+          }
+        },
+        "yl-s4q8": {
+          "question": "Beyniniz gece gündüzü tekrarlamaya başlar. Sen...",
+          "headerLabel": "Geceleri sona eriyor",
+          "answers": {
+            "a1": "Bir düşüncenizi yazın ve orada bırakın",
+            "a2": "Tanıdık bir hikayenin dikkatimi dağıtmasına izin ver",
+            "a3": "Yarının sorunlarına ilişkin düşünceleri takip edin",
+            "a4": "Tamamen yeni bir macera planlamaya başlayın"
+          }
+        }
+      }
+    },
+    "stage-5": {
+      "title": "Baskı altında",
+      "questions": {
+        "yl-s5q1": {
+          "question": "Aniden bugüne sığdırabileceğinizden üç saat daha fazla işiniz var. Ne yapıyorsun?",
+          "headerLabel": "Baskı altında",
+          "answers": {
+            "a1": "Her şeyi daha hızlı yapmaya çalışın",
+            "a2": "Önemli olanı seçin ve gerisini taşıyın",
+            "a3": "Nereden başlayacağınıza karar verirken kendinizi sıkışmış hissedin",
+            "a4": "Programımda kalan fazladan zamanı kullan"
+          }
+        },
         "yl-s5q2": {
           "question": "Birisi size küçük bir iyilik isteyen bir mesaj gönderir. Ne yaparsın?",
-          "headerLabel": "baskıyı nasıl idare edersin",
+          "headerLabel": "Baskı altında",
           "answers": {
             "a1": "Vaktim olup olmadığını kontrol etmeden önce evet diyorum.",
             "a2": "Önce neye ihtiyaçları olduğunu soruyorum.",
@@ -180,9 +540,64 @@
             "a4": "Keşke bir süreliğine ortadan kaybolabilseydim."
           }
         },
+        "yl-s5q3": {
+          "question": "Küçük bir sorun, büyük bir grup sohbeti tartışmasına dönüşür. Rolünüz mü?",
+          "headerLabel": "Baskı altında",
+          "answers": {
+            "a1": "Bunu şakaya çevir",
+            "a2": "Bir sonraki pratik adımı önerin",
+            "a3": "Sessize al ve huzurumu koru",
+            "a4": "Tüm durumun sorumluluğunu üstlenin"
+          }
+        },
+        "yl-s5q4": {
+          "question": "Kamuoyunda bir şeyler ters gidiyor. Doğal olarak ne geliyor?",
+          "headerLabel": "Baskı altında",
+          "answers": {
+            "a1": "Gülün ve bunu bir hikayeye dönüştürün",
+            "a2": "Yapabildiğimi düzelt ve devam et",
+            "a3": "Günün geri kalanında tekrar oynatın",
+            "a4": "Hiçbir şey olmamış gibi devam et"
+          }
+        },
+        "yl-s5q5": {
+          "question": "Sonunda zor bir görevi tamamladın. Sonra ne olacak?",
+          "headerLabel": "Baskı altında",
+          "answers": {
+            "a1": "Hemen bir sonrakini aç",
+            "a2": "Kendime söz verdiğim molayı ver",
+            "a3": "Kutlayacak birini bulun",
+            "a4": "Tanıdık ve sakinleştirici bir şeye dönün"
+          }
+        },
+        "yl-s5q7": {
+          "question": "Bir gün boyunca bir baskıyı susturabilseydiniz, hangisini?",
+          "headerLabel": "Baskı altında",
+          "answers": {
+            "a1": "Her şeyi mükemmel yapma ihtiyacı",
+            "a2": "Geride kalma hissi",
+            "a3": "Her zaman ulaşılabilir olma baskısı",
+            "a4": "Özellikle hiçbiri; Genellikle ayarlayabilirim"
+          }
+        },
+        "yl-s5q9": {
+          "question": "Birisi zor bir görevi paylaşmayı teklif ediyor. İlk tepkiniz?",
+          "headerLabel": "Baskı altında",
+          "answers": {
+            "a1": "Evet. Birlikte kolaylaştıralım",
+            "a2": "Kimin hangi kısmı yapacağı konusunda hemfikiriz",
+            "a3": "Evet diyorum, sonra çoğunu yapmaya devam ediyorum",
+            "a4": "Rahatlama. müdahale edecek birine ihtiyacım vardı"
+          }
+        }
+      }
+    },
+    "stage-6": {
+      "title": "Sosyal yönünüz",
+      "questions": {
         "yl-s6q1": {
           "question": "Biri sizi son dakikada davet ediyor. Gidip gitmemeye nasıl karar veriyorsunuz?",
-          "headerLabel": "Dışarı çıkmaya nasıl karar verdin",
+          "headerLabel": "Sosyal yönünüz",
           "answers": {
             "a1": "Kimin gittiğini ve nasıl hissettiğimi düşünüyorum.",
             "a2": "Kendime akşamın iyi bir hikayeye dönüşüp dönüşemeyeceğini soruyorum.",
@@ -190,9 +605,124 @@
             "a4": "Düşünmeden hemen evet diyorum."
           }
         },
+        "yl-s6q2": {
+          "question": "Grup sohbetiniz sizi tanıyor...",
+          "headerLabel": "Sosyal yönünüz",
+          "answers": {
+            "a1": "Planı gerçekten gerçekleştiren kişi",
+            "a2": "Denemek için yeni bir yer gönderen",
+            "a3": "Herkesin nasıl olduğunu kontrol eden kişi",
+            "a4": "Hepsini üç gün geç okuyan"
+          }
+        },
+        "yl-s6q3": {
+          "question": "Bir arkadaşın konuşması gerekiyor. Nasıl yer açarsınız?",
+          "headerLabel": "Sosyal yönünüz",
+          "answers": {
+            "a1": "Gerçekten dinleyebileceğim bir zaman ayırın",
+            "a2": "Altı şey daha yaparken konuşun",
+            "a3": "Birlikte sessiz ve rahat bir yer bulun",
+            "a4": "Bugün her şeyi bırakmadan zaman ayırın"
+          }
+        },
+        "yl-s6q4": {
+          "question": "Mükemmel yakalamanız şuna benziyor...",
+          "headerLabel": "Sosyal yönünüz",
+          "answers": {
+            "a1": "Her zamanki insanlarla her zamanki yer",
+            "a2": "İkimizin de denemediği bir aktivite",
+            "a3": "Bütün bir akşama dönüşen kısa bir sohbet",
+            "a4": "Küçük bir toplantı, sonra kendime zaman"
+          }
+        },
+        "yl-s6q5": {
+          "question": "Sevdiğiniz biri sustu. Sen...",
+          "headerLabel": "Sosyal yönünüz",
+          "answers": {
+            "a1": "Check-in yapmak için basit bir mesaj gönderin",
+            "a2": "Her zaman keyif aldığımız yakalamayı önerin",
+            "a3": "Bekle çünkü benim de çok az enerjim var",
+            "a4": "Spontane bir planla ortaya çıkın"
+          }
+        },
+        "yl-s6q6": {
+          "question": "Yoğun bir sosyal günün ardından kulağa en iyi gelen şey nedir?",
+          "headerLabel": "Sosyal yönünüz",
+          "answers": {
+            "a1": "Kendi alanımda sessiz zaman",
+            "a2": "Hala dışarıda olanlarla bir durak daha",
+            "a3": "Bir duraklama, sonra nasıl hissettiğimi görün",
+            "a4": "Ben zaten dışarıdayken yeni bir şey"
+          }
+        },
+        "yl-s6q8": {
+          "question": "Bir arkadaşınız sizi kutlamak istiyor. Neyi seçerdin?",
+          "headerLabel": "Sosyal yönünüz",
+          "answers": {
+            "a1": "Sevdiğim insanlarla basit bir şey",
+            "a2": "Yakın bir kişiyle sessiz bir ikram",
+            "a3": "Hiç denemediğimiz bir deneyim",
+            "a4": "Bütün bir hafta sonu haline gelen bir toplantı"
+          }
+        }
+      }
+    },
+    "stage-7": {
+      "title": "Günlük alışkanlıklar",
+      "questions": {
+        "yl-s7q1": {
+          "question": "Yeni bir alışkanlık bir hafta boyunca varlığını sürdürür, sonra kaybolur. Sen...",
+          "headerLabel": "Günlük alışkanlıklar",
+          "answers": {
+            "a1": "Küçük bir adımla yeniden başlayın",
+            "a2": "Motivasyonumun geri dönmesini bekle",
+            "a3": "Gerçek hayatıma uyacak şekilde ayarlayın",
+            "a4": "Bunun yerine yeni bir meydan okuma bulun"
+          }
+        },
+        "yl-s7q2": {
+          "question": "Anahtarlarınızı genellikle aynı yere mi koyarsınız?",
+          "headerLabel": "Günlük alışkanlıklar",
+          "answers": {
+            "a1": "Evet. Her seferinde aynı nokta.",
+            "a2": "Genellikle hayat meşgul olmadığı sürece",
+            "a3": "Hayır. Onları bulmak her gün bir hazine avı gibidir.",
+            "a4": "Sıralamam gereken onca şeyin arasında bir yerde"
+          }
+        },
+        "yl-s7q3": {
+          "question": "Kaydırmaya daha az zaman harcamak istiyorsunuz. İlk hamlen mi?",
+          "headerLabel": "Günlük alışkanlıklar",
+          "answers": {
+            "a1": "Telefonu belirli bir zamanda ulaşılamayacak bir yere koyun",
+            "a2": "Daha ilginç bir şeyle değiştirin",
+            "a3": "Kendime yarın başlayacağımı söyle",
+            "a4": "Favori uygulamalarımı sakla, başka yerde biraz kes"
+          }
+        },
+        "yl-s7q4": {
+          "question": "Yararlı bir rutin sıkıcı gelmeye başlar. Seni orada tutan ne?",
+          "headerLabel": "Günlük alışkanlıklar",
+          "answers": {
+            "a1": "Bunu bilmek günü kolaylaştırır",
+            "a2": "Hiçbir şey; Yeni bir bakış açısına ihtiyacım var",
+            "a3": "Biraz daha keyifli hale getiriyoruz",
+            "a4": "Doğrusunu söylemek gerekirse ondan uzaklaşma eğilimindeyim"
+          }
+        },
+        "yl-s7q5": {
+          "question": "Bütün hafta kaçındığınız küçük bir iş var. Sen...",
+          "headerLabel": "Günlük alışkanlıklar",
+          "answers": {
+            "a1": "Daha fazla yer kaplamadan bunu yapın",
+            "a2": "Büyüyen zihinsel yığına bunu ekleyin",
+            "a3": "Mümkün olan son anda yarışın",
+            "a4": "Hoşlandığım bir şeyle eşleştirin"
+          }
+        },
         "yl-s7q6": {
           "question": "Odanız düzensizleşiyor. Genelde ne yaparsın?",
-          "headerLabel": "alışkanlıktan ne yapıyorsun",
+          "headerLabel": "Günlük alışkanlıklar",
           "answers": {
             "a1": "Her zamanki saatte biraz toparlıyorum.",
             "a2": "Sadece normalde rahatladığım köşeyi düzenliyorum.",
@@ -200,9 +730,24 @@
             "a4": "Hiçbir şey yapmıyorum çünkü yapacak çok şeyim var."
           }
         },
+        "yl-s7q10": {
+          "question": "Eski bir rutin artık hayatınıza uymuyor. Sen...",
+          "headerLabel": "Günlük alışkanlıklar",
+          "answers": {
+            "a1": "Gerçekten tutabileceğim daha küçük bir versiyon oluştur",
+            "a2": "Tamamen farklı bir yaklaşım deneyin",
+            "a3": "Hala keyif aldığım kısımları sakla",
+            "a4": "Tekrar nereden başlayacağınızdan emin olamama"
+          }
+        }
+      }
+    },
+    "stage-8": {
+      "title": "Hayatı eğlenceli kılan şey nedir",
+      "questions": {
         "yl-s8q1": {
           "question": "Sıkıcı bir Salı. Gününüzü daha keyifli hale getiren nedir?",
-          "headerLabel": "Ruh halinizi ne yükseltir",
+          "headerLabel": "Hayatı eğlenceli kılan şey nedir",
           "answers": {
             "a1": "Eve giderken bir yerde keşfediyorum.",
             "a2": "En sevdiğim yemeğin ve iyi bildiğim bir filmin tadını çıkarırım.",
@@ -210,19 +755,209 @@
             "a4": "Planlarımın geri kalanını değiştirmeden kendime küçük bir muamele yapıyorum."
           }
         },
+        "yl-s8q2": {
+          "question": "Birisi sana tuhaf, yeni bir beceri öğretmeyi teklif ediyor. Sen...",
+          "headerLabel": "Hayatı eğlenceli kılan şey nedir",
+          "answers": {
+            "a1": "Hemen denemek istiyorum",
+            "a2": "Bildiğim bir konuda daha iyi olmayı tercih ederim",
+            "a3": "Bir arkadaşınız katılırsa evet deyin",
+            "a4": "Fikri beğendim ama bunun için enerjim yok"
+          }
+        },
+        "yl-s8q3": {
+          "question": "İyi bir şekilde zaman kavramını kaybetmenize neden olan şey nedir?",
+          "headerLabel": "Hayatı eğlenceli kılan şey nedir",
+          "answers": {
+            "a1": "Yeni bir ilgiye kapılmak",
+            "a2": "Yıllardır sevdiğim bir hobi",
+            "a3": "İnsanlarımla konuşup gülüyorum",
+            "a4": "Kendimi kapatmamı sağlayan tanıdık bir aktivite"
+          }
+        },
+        "yl-s8q4": {
+          "question": "Bir sonraki boş öğleden sonranızın tek bir kuralı var: tadını çıkarın. Sen...",
+          "headerLabel": "Hayatı eğlenceli kılan şey nedir",
+          "answers": {
+            "a1": "Sabırsızlıkla bekleyeceğim basit bir plan yapın",
+            "a2": "Açık bırak ve ruh halimi takip et",
+            "a3": "Dışarı çıkmakla içeride kalmak arasında bölüştürün",
+            "a4": "Bunun yerine işe yetişme isteğini hissedin"
+          }
+        },
+        "yl-s8q5": {
+          "question": "Sevdiğiniz eski bir şarkıyı buluyorsunuz. Ne oluyor?",
+          "headerLabel": "Hayatı eğlenceli kılan şey nedir",
+          "answers": {
+            "a1": "Tam performans. Seyirciye gerek yok.",
+            "a2": "Sessiz bir tekrar ve çok iyi bir ruh hali",
+            "a3": "Yeni bir şey bulmak için tavşan deliğinden aşağı inmek",
+            "a4": "Her zamanki yürüyüşümün çalma listesine katılıyor"
+          }
+        },
+        "yl-s8q6": {
+          "question": "Küçük bir galibiyet olur. Nasıl işaretlersiniz?",
+          "headerLabel": "Hayatı eğlenceli kılan şey nedir",
+          "answers": {
+            "a1": "Birine söyle ve bir dakikanı ayır",
+            "a2": "Takdir edecek kadar uzun süre duraklayın",
+            "a3": "Küçük bir ödül, sonra devam et",
+            "a4": "Bir sonraki görevden önce zar zor fark ediyorum"
+          }
+        },
+        "yl-s8q8": {
+          "question": "Bir hobi biraz saçma görünebilir ama gerçekten eğlencelidir. Sen...",
+          "headerLabel": "Hayatı eğlenceli kılan şey nedir",
+          "answers": {
+            "a1": "Deneyin. Önemli olan iyi olmak değil",
+            "a2": "Atlayın ve yanınızda birini getirin",
+            "a3": "Önce izle sonra karar ver",
+            "a4": "Sevdiğimi bildiğim şeyleri tercih ederim"
+          }
+        }
+      }
+    },
+    "stage-9": {
+      "title": "Gelecekteki benliğiniz",
+      "questions": {
+        "yl-s9q1": {
+          "question": "Gelecekteki halinizin size yarından bir mesaj gönderdiğini hayal edin. Ne diyor?",
+          "headerLabel": "Gelecekteki benliğiniz",
+          "answers": {
+            "a1": "Bu geceye bunu hazırladığın için teşekkürler",
+            "a2": "Yatma saatin hakkında konuşmamız lazım",
+            "a3": "Lütfen bana tüm zor işleri vermeyi bırak",
+            "a4": "Rahatlamak için biraz zaman ayırmaya devam edin"
+          }
+        },
+        "yl-s9q2": {
+          "question": "Bundan on yıl sonra çok güzel bir gün hayal edin. Ne öne çıkıyor?",
+          "headerLabel": "Gelecekteki benliğiniz",
+          "answers": {
+            "a1": "Sevdiğim rutinler ve güvenebileceğim insanlar",
+            "a2": "Daha önce hiç bulunmadığım bir yer",
+            "a3": "Benimki gibi hissettiren rahat bir yer",
+            "a4": "Sürekli yer açtığım şeylerin zamanı geldi"
+          }
+        },
+        "yl-s9q3": {
+          "question": "Değerli bir değişiklik aylar sürecektir. Yaklaşımınız?",
+          "headerLabel": "Gelecekteki benliğiniz",
+          "answers": {
+            "a1": "Devam edecek kadar küçük başlayın",
+            "a2": "Her şeyi yapın, ardından tempoyu korumak için mücadele edin",
+            "a3": "Zaten sahip olduğum hayata uydur",
+            "a4": "Başlamak için doğru anı bekleyin"
+          }
+        },
+        "yl-s9q4": {
+          "question": "Gerçekte hangi planı tutmanız muhtemeldir?",
+          "headerLabel": "Gelecekteki benliğiniz",
+          "answers": {
+            "a1": "Değer verdiğim biriyle düzenli bir randevu",
+            "a2": "Sürpriz unsuru içeren bir şey",
+            "a3": "Uygun kesinti süresini içeren bir plan",
+            "a4": "Her yere gidebilecek gevşek bir fikir"
+          }
+        },
+        "yl-s9q6": {
+          "question": "Bir hedef başka birinin fikri gibi gelmeye başlar. Sen...",
+          "headerLabel": "Gelecekteki benliğiniz",
+          "answers": {
+            "a1": "Gerçekten istediğim bir şeyle değiştir",
+            "a2": "Zorlamaya devam et çünkü zaten taahhütte bulundum",
+            "a3": "Beni heyecanlandıran bir şeyle değiştir",
+            "a4": "Bana yakıştığını bildiğim şeylere dön"
+          }
+        },
+        "yl-s9q8": {
+          "question": "Gelecek-bir sürpriz teslimatla karşılaşacaksınız. İçeride ne var?",
+          "headerLabel": "Gelecekteki benliğiniz",
+          "answers": {
+            "a1": "Sürekli uyguladığım bir beceri",
+            "a2": "Beklenmedik bir şeyden anılar",
+            "a3": "İnsanlara ve küçük zevklere daha fazla zaman",
+            "a4": "Eğlencenin hâlâ önemli olduğuna dair bir hatırlatma"
+          }
+        },
         "yl-s9q9": {
           "question": "Önümüzdeki ay için hangi hedefi seçerdiniz?",
-          "headerLabel": "Gelecek için planlarınız",
+          "headerLabel": "Gelecekteki benliğiniz",
           "answers": {
             "a1": "Günlük işleri kolaylaştırmak istiyorum.",
             "a2": "Merak ettiğim yeni bir şey denemek istiyorum.",
             "a3": "Konfor ve sessizlik için zaman ayırmak istiyorum.",
             "a4": "Daha fazla plan yapmadan önce iyi bir rutine geri dönmek istiyorum."
           }
+        }
+      }
+    },
+    "stage-10": {
+      "title": "Yaşam saatinizin sonucu",
+      "questions": {
+        "yl-s10q1": {
+          "question": "Hayatınız bir filme dönüşüyor. Hangi başlık uygun?",
+          "headerLabel": "Yaşam saatinizin sonucu",
+          "answers": {
+            "a1": "Dinlenmeden Önce Bir Şey Daha",
+            "a2": "Manzara İçin Uzun Yol Almak",
+            "a3": "Sessiz Bir Akşamın Sanatı",
+            "a4": "Küçük Adımlar, İyi Yaşam"
+          }
+        },
+        "yl-s10q2": {
+          "question": "Bir arkadaşınız enerjinizi tek cümleyle anlatıyor. Hangisi uyuyor?",
+          "headerLabel": "Yaşam saatinizin sonucu",
+          "answers": {
+            "a1": "Her zaman bir planın vardır",
+            "a2": "Her zaman bir hikayen var",
+            "a3": "Ne zaman duraklatacağını biliyorsun",
+            "a4": "Gerçekten bir molaya ihtiyacın olabilir"
+          }
+        },
+        "yl-s10q3": {
+          "question": "Bir sonraki bölüme taşıyacağınız bir şeyi seçin.",
+          "headerLabel": "Yaşam saatinizin sonucu",
+          "answers": {
+            "a1": "Merak, hayat tanıdık gelse bile",
+            "a2": "Bana yaşama alanı veren bir rutin",
+            "a3": "Ev gibi hissettiren insanlar ve yerler",
+            "a4": "Planlanmamış bir günün tadını çıkarma izni"
+          }
+        },
+        "yl-s10q4": {
+          "question": "Haftanızda bir boş kutu olsaydı, oraya ne aitti?",
+          "headerLabel": "Yaşam saatinizin sonucu",
+          "answers": {
+            "a1": "Kimsenin rezervasyon yapamayacağı huzurlu bir şey",
+            "a2": "Oluşturmaya devam ettiğim alışkanlık zamanı",
+            "a3": "O gün seçilen yeni bir deneyim",
+            "a4": "Henüz hiçbir şey yok. Tabağımda daha azına ihtiyacım var."
+          }
+        },
+        "yl-s10q5": {
+          "question": "Size en çok hangi cümle iyi bir hayat gibi geliyor?",
+          "headerLabel": "Yaşam saatinizin sonucu",
+          "answers": {
+            "a1": "Mutlu bir şekilde tekrarlayabileceğim bir ritim",
+            "a2": "Yeterli yapı, yeterince sürpriz",
+            "a3": "Sevdiğim insanlar ve hâlâ güldüğümüz hikayeler",
+            "a4": "meyvesini vermeye devam eden küçük seçimler"
+          }
+        },
+        "yl-s10q8": {
+          "question": "Saatinizin gizli bir ayarı var. Ne işe yarar?",
+          "headerLabel": "Yaşam saatinizin sonucu",
+          "answers": {
+            "a1": "Sıradan anların fark edilmeye değer olduğunu hissettirin",
+            "a2": "Sürdürebileceğim bir hızda ilerlememi sağla",
+            "a3": "Beklenmedik planlar için biraz enerjiden tasarruf edin",
+            "a4": "Sıfırlama zamanı geldiğinde bana söyle"
+          }
         },
         "yl-s10q7": {
           "question": "Son soru: Hayatınızın bir sonraki bölümünde sizin için en önemli olan nedir?",
-          "headerLabel": "Nihai Sonucunuz",
+          "headerLabel": "Yaşam saatinizin sonucu",
           "answers": {
             "a1": "Geleceği düşünmeden önce dinlenmem gerekiyor.",
             "a2": "Sevdiğim basit şeyler için daha fazla zaman istiyorum.",

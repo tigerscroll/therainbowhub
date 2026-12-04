@@ -1,17 +1,17 @@
 {
   "title": "Jak dlouho ti ještě zbývá žít?",
   "eyebrow": "vaše životní hodiny",
-  "summary": "Plánujete do budoucna, nebo dáváte přednost spontánnosti? Objevte svůj typ životního stylu a odhad věku jen pro zábavu.",
+  "summary": "Co prozrazují vaše zvyky a instinkty? Odpovězte na sedm otázek v každé z deseti fází a objevte svůj životní profil a odhad věku jen tak pro zábavu.",
   "landing": {
     "cta": "Začít"
   },
   "about": {
-    "body": "Odpovězte na deset rychlých otázek o svých každodenních zvycích, jak zvládáte tlak a jak plánujete do budoucna. Uvidíte věkové skóre na základě vašich odpovědí, jen pro zábavu. Toto není předpověď. Nepoužívá váš skutečný věk, lékařské záznamy, rodinnou anamnézu ani individuální hodnocení rizika.",
+    "body": "Prozkoumejte svá rána, jídla, společenské zvyky a plány do budoucna. Každá z deseti fází má sedm otázek. Na konci získáte životní styl a odhad věku jen tak pro zábavu.\n\nVěk je skóre pro zábavu, nikoli předpověď. Kvíz nepoužívá váš skutečný věk, lékařské záznamy, rodinnou anamnézu ani osobní posouzení rizik.",
     "howToPlay": {
       "steps": [
-        "Vyberte odpověď, která je nejblíže tomu, co byste skutečně udělali. Neexistují žádné správné nebo špatné odpovědi.",
-        "Odpovězte na všech deset otázek o svých každodenních zvycích a spontánních reakcích.",
-        "Podívejte se na svůj typ životního stylu, odhad věku pro zábavu a na to, které odpovědi jej formovaly."
+        "Vyberte odpověď, která se nejvíce blíží tomu, co byste skutečně udělali. Neexistují správné nebo špatné odpovědi.",
+        "Odpovězte na sedm otázek v každé z deseti fází. Každá etapa zkoumá jinou část každodenního života.",
+        "Po každé fázi se podívejte, který profil nejlépe odpovídá vašim odpovědím. Na konci jen pro zábavu objevte svůj celkový profil a odhad věku."
       ]
     },
     "disclaimer": "Jen pro zábavu a zamyšlení nad sebou. Kvíz nepředpovídá délku života, zdravotní stav, riziko úmrtí ani průběh nemocí. S obavami o zdraví se obrať na kvalifikovaného zdravotníka."
@@ -20,13 +20,103 @@
     "resultProgressLabel": "výsledek vašich životních hodin",
     "stages": {
       "stage-1": {
-        "difficulty": "Váš konečný výsledek",
-        "preAdTitle": "Vaše výsledky jsou připraveny",
-        "preAdCopy": "Odpověděli jste na všechny otázky. Podívejte se na svůj typ životního stylu a odhad věku jen pro zábavu.",
+        "difficulty": "Hektická rána",
+        "preAdTitle": "Vaše první vodítko je na světě",
+        "preAdCopy": "Bude váš výběr jídla vyprávět stejný příběh? Profil, který nejlépe odpovídá vašim odpovědím v této fázi, je: {profile}",
+        "next": {
+          "eyebrow": "Přichází další",
+          "tagline": "Co vám během dne skutečně dodává energii?"
+        },
+        "preAdButton": "Pokračovat"
+      },
+      "stage-2": {
+        "difficulty": "Chutě na jídlo",
+        "preAdTitle": "Váš výběr jídla odhaluje vzorec",
+        "preAdCopy": "Dále zjistěte, zda dáváte přednost relaxaci nebo pohybu. Profil, který nejlépe odpovídá vašim odpovědím v této fázi, je: {profile}",
+        "next": {
+          "eyebrow": "Přichází další",
+          "tagline": "Jaké je vaše přirozené tempo?"
+        },
+        "preAdButton": "Pokračovat"
+      },
+      "stage-3": {
+        "difficulty": "V pohybu",
+        "preAdTitle": "Vaše přirozené tempo se formuje",
+        "preAdCopy": "Nyní zjistěte, co se stane, když je čas skončit. Profil, který nejlépe odpovídá vašim odpovědím v této fázi, je: {profile}",
+        "next": {
+          "eyebrow": "Přichází další",
+          "tagline": "Jaký jsi těsně před spaním?"
+        },
+        "preAdButton": "Pokračovat"
+      },
+      "stage-4": {
+        "difficulty": "Utíkání v noci",
+        "preAdTitle": "Vaše večery odhalují další vodítko",
+        "preAdCopy": "Dále se podívejte, co máte tendenci dělat, když je tlak. Profil, který nejlépe odpovídá vašim odpovědím v této fázi, je: {profile}",
+        "next": {
+          "eyebrow": "Přichází další",
+          "tagline": "Váš den je již nabitý. Někdo požádá o laskavost. co děláš?"
+        },
+        "preAdButton": "Pokračovat"
+      },
+      "stage-5": {
+        "difficulty": "Pod tlakem",
+        "preAdTitle": "Vaše reakce na tlak se formuje",
+        "preAdCopy": "Dále se podívejte, co se změní, když jsou v okolí ostatní. Profil, který nejlépe odpovídá vašim odpovědím v této fázi, je: {profile}",
+        "next": {
+          "eyebrow": "Přichází další",
+          "tagline": "Poznali by vaši přátelé tyto odpovědi?"
+        },
+        "preAdButton": "Pokračovat"
+      },
+      "stage-6": {
+        "difficulty": "Vaše sociální stránka",
+        "preAdTitle": "Váš sociální vzorec se dostává do centra pozornosti",
+        "preAdCopy": "Dále se podívejte na drobné zvyky, kterých si sotva všimnete. Profil, který nejlépe odpovídá vašim odpovědím v této fázi, je: {profile}",
+        "next": {
+          "eyebrow": "Přichází další",
+          "tagline": "Co děláte, aniž byste o tom přemýšleli?"
+        },
+        "preAdButton": "Pokračovat"
+      },
+      "stage-7": {
+        "difficulty": "Každodenní návyky",
+        "preAdTitle": "Vaše každodenní návyky se formují",
+        "preAdCopy": "Nyní něco lehčího: co dělá obyčejný den nezapomenutelným? Profil, který nejlépe odpovídá vašim odpovědím v této fázi, je: {profile}",
+        "next": {
+          "eyebrow": "Přichází další",
+          "tagline": "Co byste si vybrali: známou lahůdku nebo nové dobrodružství?"
+        },
+        "preAdButton": "Pokračovat"
+      },
+      "stage-8": {
+        "difficulty": "Co dělá život zábavou",
+        "preAdTitle": "Nápověda o tom, co vám dělá radost",
+        "preAdCopy": "Dále se podívejte, jakou budoucnost chcete vybudovat. Profil, který nejlépe odpovídá vašim odpovědím v této fázi, je: {profile}",
+        "next": {
+          "eyebrow": "Přichází další",
+          "tagline": "Za co by vám poděkovalo vaše budoucí já?"
+        },
+        "preAdButton": "Pokračovat"
+      },
+      "stage-9": {
+        "difficulty": "Vaše budoucí já",
+        "preAdTitle": "Nápověda o budoucnosti, kterou chcete",
+        "preAdCopy": "Dále důvěřujte svým instinktům a uvidíte, jak do sebe všechny vaše volby zapadají. Profil, který nejlépe odpovídá vašim odpovědím v této fázi, je: {profile}",
+        "next": {
+          "eyebrow": "Přichází další",
+          "tagline": "Co ti říká tvůj instinkt?"
+        },
+        "preAdButton": "Pokračovat"
+      },
+      "stage-10": {
+        "difficulty": "Finále životních hodin",
+        "preAdTitle": "Váš výsledek je připraven",
+        "preAdCopy": "Dokončili jste všech deset etap. Objevte svůj životní profil, odhad věku jen tak pro zábavu a odpovědi, které utvářely váš výsledek.",
         "preAdChecks": [
-          "Daily Choices Reviewed",
-          "Identifikovaný typ životního stylu",
-          "Odhad věku připraven"
+          "Každodenní výběr zkontrolován",
+          "Profil životního stylu odpovídal",
+          "Odhad věku připraven pro zábavu"
         ],
         "preAdButton": "Zobrazit můj výsledek"
       }
@@ -128,11 +218,11 @@
   },
   "stages": {
     "stage-1": {
-      "title": "vaše životní hodiny",
+      "title": "Hektická rána",
       "questions": {
         "yl-s1q1": {
           "question": "Ráno zazvoní budík. Co obvykle děláš?",
-          "headerLabel": "Vaše ranní rutina",
+          "headerLabel": "Hektická rána",
           "answers": {
             "a1": "Odložím buzení, abych si ještě chvíli pospal. Pak to udělám znovu.",
             "a2": "Už přemýšlím, jak odpovídat na zprávy.",
@@ -140,9 +230,74 @@
             "a4": "Záleží na tom, jestli mám dnes vzrušující plány."
           }
         },
+        "yl-s1q2": {
+          "question": "Najdete zcela volnou hodinu. kam to jde?",
+          "headerLabel": "Hektická rána",
+          "answers": {
+            "a1": "Na procházku bez konkrétního cíle",
+            "a2": "Do pohovky, šťastně",
+            "a3": "Napůl práce, napůl něco pro mě",
+            "a4": "Do svitku, který si sotva pamatuji"
+          }
+        },
+        "yl-s1q3": {
+          "question": "Odcházíte z domu. Co tě posílá zpátky dovnitř?",
+          "headerLabel": "Hektická rána",
+          "answers": {
+            "a1": "Moje klíče. Znovu.",
+            "a2": "Nic: vše má své místo",
+            "a3": "Nabíječka. Dnes to bude nonstop.",
+            "a4": "Sako, pro každý případ"
+          }
+        },
+        "yl-s1q4": {
+          "question": "Zrušený plán vám vrátí večer. Vaše první myšlenka?",
+          "headerLabel": "Hektická rána",
+          "answers": {
+            "a1": "Výborně. Pyžama.",
+            "a2": "Kdo další je volný?",
+            "a3": "Konečně můžu popadnout dech",
+            "a4": "Čas na to, co pořád odkládám"
+          }
+        },
+        "yl-s1q5": {
+          "question": "Váš kalendář by mohl mluvit. Co by to řeklo?",
+          "headerLabel": "Hektická rána",
+          "answers": {
+            "a1": "Musíme probrat vaši definici volného času",
+            "a2": "Malá struktura jde dlouhou cestu",
+            "a3": "Nechte prostor pro překvapení",
+            "a4": "Práce, odpočinek, zábava: každý přijde na řadu"
+          }
+        },
+        "yl-s1q7": {
+          "question": "Která malá ranní výhra se vám nejvíce líbí?",
+          "headerLabel": "Hektická rána",
+          "answers": {
+            "a1": "Dostat se ven včas, navzdory všem předpokladům",
+            "a2": "Pár tichých minut před hlukem",
+            "a3": "Udělal jsem malý zvyk, který jsem si slíbil",
+            "a4": "Konečně jsem našla svůj oblíbený hrnek"
+          }
+        },
+        "yl-s1q9": {
+          "question": "Vyberte si soundtrack pro své ráno.",
+          "headerLabel": "Hektická rána",
+          "answers": {
+            "a1": "Oblíbená písnička a nový začátek",
+            "a2": "Něco známého, zatímco se připravuji",
+            "a3": "Ticho. Můj mozek je už zaneprázdněn",
+            "a4": "Playlist ze včerejšího večera stále běží"
+          }
+        }
+      }
+    },
+    "stage-2": {
+      "title": "Chutě na jídlo",
+      "questions": {
         "yl-s2q1": {
           "question": "Co obvykle snídáte?",
-          "headerLabel": "Co vám dodává energii",
+          "headerLabel": "Chutě na jídlo",
           "answers": {
             "a1": "Cokoli, co můžu jíst na cestě ven.",
             "a2": "Mám svou obvyklou oblíbenou snídani.",
@@ -150,9 +305,104 @@
             "a4": "Zapomínám jíst, dokud mi nedojde energie."
           }
         },
+        "yl-s2q2": {
+          "question": "Po dlouhém dni otevřete lednici. jaký je plán?",
+          "headerLabel": "Chutě na jídlo",
+          "answers": {
+            "a1": "Dejte dohromady něco jednoduchého a uspokojivého",
+            "a2": "Pohodové jídlo, které znám nazpaměť",
+            "a3": "Použijte jídlo, které jsem připravil předem",
+            "a4": "Podívám se, jestli má někdo volno na večeři se mnou"
+          }
+        },
+        "yl-s2q3": {
+          "question": "Na stole přistane nový pokrm. Vaše reakce?",
+          "headerLabel": "Chutě na jídlo",
+          "answers": {
+            "a1": "Nech mě to nejdřív zkusit",
+            "a2": "Spokojený se známou věcí, kterou jsem si objednal",
+            "a3": "Chuť toho, některé z mých oblíbených",
+            "a4": "Zkusím to, pokud to bude vyhovovat mé obvyklé rutině"
+          }
+        },
+        "yl-s2q4": {
+          "question": "Vaše odpolední energie klesá. Co má tendenci se stát?",
+          "headerLabel": "Chutě na jídlo",
+          "answers": {
+            "a1": "Všímám si a dělám si čas na doplnění paliva",
+            "a2": "Pokračuji v práci a řeším to později",
+            "a3": "Svačina, pauza a pak zpátky",
+            "a4": "Už jsem běžel na výpary"
+          }
+        },
+        "yl-s2q5": {
+          "question": "Zbývá jeden plátek dortu. Co zní jako vy?",
+          "headerLabel": "Chutě na jídlo",
+          "answers": {
+            "a1": "Rozdělte si to s někým",
+            "a2": "Nechte si to pro mou obvyklou večerní pochoutku",
+            "a3": "Dort teď. Podívejte se, kam jde večer.",
+            "a4": "Vezměte to někam, kde je to útulné a užijte si to"
+          }
+        },
+        "yl-s2q6": {
+          "question": "Nakupování potravin: kdo jste?",
+          "headerLabel": "Chutě na jídlo",
+          "answers": {
+            "a1": "Seznam hotových a spolehlivých jídel",
+            "a2": "Osoba objevující novou přísadu",
+            "a3": "Ve spěchu, chytit to nejnutnější",
+            "a4": "Nějak zpět k věci, na kterou jsem zapomněl"
+          }
+        },
+        "yl-s2q9": {
+          "question": "Můžete vymyslet malou potravinářskou tradici. Vyberte si jednu.",
+          "headerLabel": "Chutě na jídlo",
+          "answers": {
+            "a1": "Vyzkoušejte každý týden něco nového",
+            "a2": "Připravte si jedno snadné jídlo na náročné dny",
+            "a3": "Útulné jídlo, kdykoli ho potřebuji",
+            "a4": "Překvapivá hostina, když se nálada zvedne"
+          }
+        }
+      }
+    },
+    "stage-3": {
+      "title": "V pohybu",
+      "questions": {
+        "yl-s3q1": {
+          "question": "Výtah trvá dlouho. Schody jsou přímo tam. co děláš?",
+          "headerLabel": "V pohybu",
+          "answers": {
+            "a1": "Počkejte. Žádný spěch.",
+            "a2": "Jít po schodech, jestli se na to dneska cítím",
+            "a3": "Hlavu vzhůru, než se dveře vůbec otevřou",
+            "a4": "Vydejte se bez debaty mou obvyklou cestou"
+          }
+        },
+        "yl-s3q2": {
+          "question": "Přítel navrhuje procházku bez cíle. Vaše odpověď?",
+          "headerLabel": "V pohybu",
+          "answers": {
+            "a1": "Ano. Podívejme se, kde skončíme.",
+            "a2": "A co naše obvyklá trasa?",
+            "a3": "Mohli bychom si někde sednout a dohnat?",
+            "a4": "Rád bych, ale můj den přetéká"
+          }
+        },
+        "yl-s3q3": {
+          "question": "Chvíli jste seděli. Co tě posouvá?",
+          "headerLabel": "V pohybu",
+          "answers": {
+            "a1": "Přestávky, které si stavím do svého dne",
+            "a2": "Někdo navrhuje něco zábavného",
+            "a3": "Všiml jsem si, že potřebuji změnit pozici",
+            "a4": "Obvykle nic, dokud absolutně nemusím"
+          }
+        },
         "yl-s3q4": {
           "question": "Jakou fyzickou aktivitu máte nejraději?",
-          "headerLabel": "vaše denní tempo",
+          "headerLabel": "V pohybu",
           "answers": {
             "a1": "něco, co můžu dělat pravidelně.",
             "a2": "Známá činnost, kterou mohu dělat svým vlastním tempem.",
@@ -160,9 +410,44 @@
             "a4": "Něco, co mohu dělat s jinými lidmi, s hudbou, pokud je to možné."
           }
         },
+        "yl-s3q5": {
+          "question": "Blízko máte malou pochůzku. Jak to do toho zapadáte?",
+          "headerLabel": "V pohybu",
+          "answers": {
+            "a1": "Udělej to součástí mého obvyklého výletu",
+            "a2": "Vmáčkněte to mezi tři další věci",
+            "a3": "Vyberte si, co vyhovuje mé dnešní energii",
+            "a4": "Odkládejte to, dokud to nebude naléhavé"
+          }
+        },
+        "yl-s3q6": {
+          "question": "Před námi je dlouhá cesta. Na co si dáváte místo?",
+          "headerLabel": "V pohybu",
+          "answers": {
+            "a1": "Pravidelné šance na protažení nebo změnu polohy",
+            "a2": "Spontánní zastavení někde zajímavého",
+            "a3": "Nejpohodlnější sedadlo a dobrý seznam skladeb",
+            "a4": "Rychle se tam dostat; rozvrh je napjatý"
+          }
+        },
+        "yl-s3q9": {
+          "question": "Hudba se spustí, když děláte malou práci. ty...",
+          "headerLabel": "V pohybu",
+          "answers": {
+            "a1": "Proměňte to v malou taneční přestávku",
+            "a2": "Nechte to nastavit pohodlný rytmus",
+            "a3": "Rychle skončit, ať se můžu usadit",
+            "a4": "Nechte se rozptýlit a začněte s něčím jiným"
+          }
+        }
+      }
+    },
+    "stage-4": {
+      "title": "Utíkání v noci",
+      "questions": {
         "yl-s4q1": {
           "question": "Je čas jít spát, ale váš telefon vás rozptyluje. Co se stane dál?",
-          "headerLabel": "Jak relaxujete před spaním",
+          "headerLabel": "Utíkání v noci",
           "answers": {
             "a1": "Plánuji se podívat na jedno video, ale nakonec se podívám na dvacet videí.",
             "a2": "Odložil jsem telefon daleko od postele.",
@@ -170,9 +455,84 @@
             "a4": "Stále odpovídám na zprávy."
           }
         },
+        "yl-s4q2": {
+          "question": "Váš ideální večer končí...",
+          "headerLabel": "Utíkání v noci",
+          "answers": {
+            "a1": "Známá show a maximální pohodlí",
+            "a2": "Moje obvyklá rutina relaxovat před spaním",
+            "a3": "Příběh, který jsem nečekal, že budu vyprávět",
+            "a4": "Nic jiného se ode mě nežádá"
+          }
+        },
+        "yl-s4q3": {
+          "question": "Probudíte se před budíkem. Jaký je tvůj první krok?",
+          "headerLabel": "Utíkání v noci",
+          "answers": {
+            "a1": "Užijte si chvíli ticha",
+            "a2": "Začněte s rutinou trochu brzy",
+            "a3": "Zkontrolujte, co je třeba udělat",
+            "a4": "Otočte se a vyzvedněte si peřinu"
+          }
+        },
+        "yl-s4q4": {
+          "question": "Zítra začíná brzy. Dnešní noc bude zajímavá. ty...",
+          "headerLabel": "Utíkání v noci",
+          "answers": {
+            "a1": "Odejdi, dokud se ještě dobře bavím",
+            "a2": "Zůstaň. V budoucnu mohu vyjednávat.",
+            "a3": "Užijte si to trochu víc, pak to zavolejte",
+            "a4": "Chraňte čas na spaní, který jsem plánoval"
+          }
+        },
+        "yl-s4q5": {
+          "question": "Co se vlastně po náročné noci stane?",
+          "headerLabel": "Utíkání v noci",
+          "answers": {
+            "a1": "Dělám den trochu jemnějším",
+            "a2": "Stejný nabitý plán, méně baterie",
+            "a3": "Všechno se zdá těžší začít",
+            "a4": "Chráním nějaký čas na zotavení později"
+          }
+        },
+        "yl-s4q7": {
+          "question": "Jaký je váš nejspolehlivější vypínač?",
+          "headerLabel": "Utíkání v noci",
+          "answers": {
+            "a1": "Známý rituál před spaním",
+            "a2": "Něco útulného a nenáročného",
+            "a3": "Malá pauza, než se příliš unaví",
+            "a4": "Stále hledáme fungující"
+          }
+        },
+        "yl-s4q8": {
+          "question": "Váš mozek začne v noci přehrávat den. ty...",
+          "headerLabel": "Utíkání v noci",
+          "answers": {
+            "a1": "Napište jednu myšlenku a nechte ji tam",
+            "a2": "Nech mě rozptýlit známý příběh",
+            "a3": "Následujte myšlenky do zítřejších problémů",
+            "a4": "Začněte plánovat úplně nové dobrodružství"
+          }
+        }
+      }
+    },
+    "stage-5": {
+      "title": "Pod tlakem",
+      "questions": {
+        "yl-s5q1": {
+          "question": "Máte najednou o tři hodiny více práce, než se do dnešního dne vejdete. co děláš?",
+          "headerLabel": "Pod tlakem",
+          "answers": {
+            "a1": "Snažte se dělat vše rychleji",
+            "a2": "Vyberte si, na čem záleží, a zbytek přesuňte",
+            "a3": "Zasekněte se při rozhodování, kde začít",
+            "a4": "Využijte čas navíc, který jsem zbyl v mém plánu"
+          }
+        },
         "yl-s5q2": {
           "question": "Někdo vám pošle zprávu s žádostí o malou laskavost. Co děláš?",
-          "headerLabel": "Jak zvládáte tlak",
+          "headerLabel": "Pod tlakem",
           "answers": {
             "a1": "Řeknu ano, než zkontroluji, jestli mám čas.",
             "a2": "Nejprve se ptám, co potřebují.",
@@ -180,9 +540,64 @@
             "a4": "Kéž bych mohl na chvíli zmizet."
           }
         },
+        "yl-s5q3": {
+          "question": "Z malého problému se stane velká debata na skupinovém chatu. Vaše role?",
+          "headerLabel": "Pod tlakem",
+          "answers": {
+            "a1": "Udělejte z toho vtip",
+            "a2": "Navrhněte jeden praktický další krok",
+            "a3": "Ztlumte to a zachovejte můj klid",
+            "a4": "Převezměte celou situaci na starost"
+          }
+        },
+        "yl-s5q4": {
+          "question": "Na veřejnosti se něco pokazí. Co přichází přirozeně?",
+          "headerLabel": "Pod tlakem",
+          "answers": {
+            "a1": "Zasmějte se a proměňte to v příběh",
+            "a2": "Opravit, co se dá, a jít dál",
+            "a3": "Přehrajte si to po zbytek dne",
+            "a4": "Pokračuj, jako by se nic nestalo"
+          }
+        },
+        "yl-s5q5": {
+          "question": "Konečně dokončíte těžký úkol. Tak co?",
+          "headerLabel": "Pod tlakem",
+          "answers": {
+            "a1": "Okamžitě otevřete další",
+            "a2": "Dejte si pauzu, kterou jsem si slíbil",
+            "a3": "Najděte někoho, s kým to oslavíte",
+            "a4": "Vraťte se k něčemu známému a uklidňujícímu"
+          }
+        },
+        "yl-s5q7": {
+          "question": "Pokud byste mohli ztlumit jeden tlak na den, který?",
+          "headerLabel": "Pod tlakem",
+          "answers": {
+            "a1": "Potřeba dělat vše dokonale",
+            "a2": "Pocit být pozadu",
+            "a3": "Tlak být vždy k dispozici",
+            "a4": "Žádný konkrétní; Většinou se umím přizpůsobit"
+          }
+        },
+        "yl-s5q9": {
+          "question": "Někdo nabízí, že se podělí o těžký úkol. Vaše první reakce?",
+          "headerLabel": "Pod tlakem",
+          "answers": {
+            "a1": "Ano. Pojďme si to společně usnadnit",
+            "a2": "Dohodneme se, kdo kterou část udělá",
+            "a3": "Říkám ano, pak v tom většinu pokračuj",
+            "a4": "Úleva. Potřeboval jsem někoho, kdo by do toho vstoupil"
+          }
+        }
+      }
+    },
+    "stage-6": {
+      "title": "Vaše sociální stránka",
+      "questions": {
         "yl-s6q1": {
           "question": "Někdo vás pozve ven na poslední chvíli. Jak se rozhodujete, zda jít?",
-          "headerLabel": "Jak se rozhodnete jít ven",
+          "headerLabel": "Vaše sociální stránka",
           "answers": {
             "a1": "Zvažuji, kdo jde a jak se cítím.",
             "a2": "Ptám se sám sebe, zda by se večer mohl změnit v dobrý příběh.",
@@ -190,9 +605,124 @@
             "a4": "Bez přemýšlení říkám ano hned."
           }
         },
+        "yl-s6q2": {
+          "question": "Váš skupinový chat vás zná jako...",
+          "headerLabel": "Vaše sociální stránka",
+          "answers": {
+            "a1": "Ten, kdo skutečně uskutečňuje plán",
+            "a2": "Ten, který posílá nové místo k vyzkoušení",
+            "a3": "Ten, kdo kontroluje, jak se všem daří",
+            "a4": "Ten, kdo to četl celé o tři dny později"
+          }
+        },
+        "yl-s6q3": {
+          "question": "Přítel si potřebuje promluvit. Jak si uděláš pokoj?",
+          "headerLabel": "Vaše sociální stránka",
+          "answers": {
+            "a1": "Vyhraďte si čas, kdy mohu opravdu poslouchat",
+            "a2": "Mluvte a přitom dělejte dalších šest věcí",
+            "a3": "Najděte si společně klidné a pohodlné místo",
+            "a4": "Udělejte si dnes čas, aniž byste všechno zahodili"
+          }
+        },
+        "yl-s6q4": {
+          "question": "Vaše dokonalé dohonění vypadá...",
+          "headerLabel": "Vaše sociální stránka",
+          "answers": {
+            "a1": "Obvyklé místo s mými obvyklými lidmi",
+            "a2": "Aktivita, kterou nikdo z nás nezkusil",
+            "a3": "Rychlý rozhovor, ze kterého se stane celý večer",
+            "a4": "Malé setkání, pak čas pro sebe"
+          }
+        },
+        "yl-s6q5": {
+          "question": "Někdo, koho miluješ, ztichl. ty...",
+          "headerLabel": "Vaše sociální stránka",
+          "answers": {
+            "a1": "Chcete-li se přihlásit, pošlete jednoduchou zprávu",
+            "a2": "Navrhněte, co nás vždy baví",
+            "a3": "Počkejte, protože já sám mám málo energie",
+            "a4": "Objevte se spontánním plánem"
+          }
+        },
+        "yl-s6q6": {
+          "question": "Co zní po náročném společenském dni nejlépe?",
+          "headerLabel": "Vaše sociální stránka",
+          "answers": {
+            "a1": "Tichý čas v mém vlastním prostoru",
+            "a2": "Ještě jedna zastávka s kýmkoli, kdo je stále venku",
+            "a3": "Pauza, pak uvidím, jak se cítím",
+            "a4": "Něco nového, když už jsem venku"
+          }
+        },
+        "yl-s6q8": {
+          "question": "Přítel tě chce oslavit. co byste si vybrali?",
+          "headerLabel": "Vaše sociální stránka",
+          "answers": {
+            "a1": "Něco jednoduchého s lidmi, které miluji",
+            "a2": "Klidné pohoštění s jedním blízkým člověkem",
+            "a3": "Zkušenost, kterou jsme nikdy nezkusili",
+            "a4": "Setkání, ze kterého se stane celý víkend"
+          }
+        }
+      }
+    },
+    "stage-7": {
+      "title": "Každodenní návyky",
+      "questions": {
+        "yl-s7q1": {
+          "question": "Nový zvyk přežije týden, pak sklouzne. ty...",
+          "headerLabel": "Každodenní návyky",
+          "answers": {
+            "a1": "Restartujte jedním malým krokem",
+            "a2": "Počkejte, až se moje motivace vrátí",
+            "a3": "Upravte to tak, aby to odpovídalo mému skutečnému životu",
+            "a4": "Najděte místo toho novou výzvu"
+          }
+        },
+        "yl-s7q2": {
+          "question": "Dáváte klíče obvykle na stejné místo?",
+          "headerLabel": "Každodenní návyky",
+          "answers": {
+            "a1": "Ano. Pokaždé na stejném místě.",
+            "a2": "Obvykle, pokud není život zaneprázdněn",
+            "a3": "Ne. Najít je je honba za pokladem každý den.",
+            "a4": "Někde mezi všemi věcmi, které potřebuji roztřídit"
+          }
+        },
+        "yl-s7q3": {
+          "question": "Chcete strávit méně času rolováním. Tvůj první krok?",
+          "headerLabel": "Každodenní návyky",
+          "answers": {
+            "a1": "Odložte telefon ve stanovený čas mimo dosah",
+            "a2": "Nahraďte to něčím zajímavějším",
+            "a3": "Řekněte si, že zítra začnu",
+            "a4": "Nechte si mé oblíbené aplikace, škrtněte trochu jinde"
+          }
+        },
+        "yl-s7q4": {
+          "question": "Užitečná rutina začíná být nudná. Co tě tam drží?",
+          "headerLabel": "Každodenní návyky",
+          "answers": {
+            "a1": "Vědět to usnadňuje den",
+            "a2": "Nic; Potřebuji nový úhel pohledu",
+            "a3": "Aby to bylo trochu příjemnější",
+            "a4": "Upřímně řečeno, mám tendenci se od toho vzdalovat"
+          }
+        },
+        "yl-s7q5": {
+          "question": "Existuje malá práce, které jste se celý týden vyhýbali. ty...",
+          "headerLabel": "Každodenní návyky",
+          "answers": {
+            "a1": "Udělejte to dříve, než to zabere více místa",
+            "a2": "Přidejte to do rostoucí mentální hromady",
+            "a3": "Proběhněte v něm na poslední možnou chvíli",
+            "a4": "Spárovat to s něčím, co mě baví"
+          }
+        },
         "yl-s7q6": {
           "question": "Váš pokoj začíná být neuklizený. Co obvykle děláte?",
-          "headerLabel": "co děláš ze zvyku",
+          "headerLabel": "Každodenní návyky",
           "answers": {
             "a1": "V obvyklé době trochu uklidím.",
             "a2": "Uklidím jen roh, kde normálně relaxuji.",
@@ -200,9 +730,24 @@
             "a4": "Nedělám nic, protože mám příliš mnoho jiných věcí na práci."
           }
         },
+        "yl-s7q10": {
+          "question": "Stará rutina se už nehodí do vašeho života. ty...",
+          "headerLabel": "Každodenní návyky",
+          "answers": {
+            "a1": "Sestavit menší verzi, kterou si mohu ponechat",
+            "a2": "Zkuste úplně jiný přístup",
+            "a3": "Nechte si díly, které mě stále baví",
+            "a4": "Nejste si jisti, kde znovu začít"
+          }
+        }
+      }
+    },
+    "stage-8": {
+      "title": "Co dělá život zábavou",
+      "questions": {
         "yl-s8q1": {
           "question": "Je nudné úterý. Čím by byl váš den příjemnější?",
-          "headerLabel": "Co vám zvedne náladu",
+          "headerLabel": "Co dělá život zábavou",
           "answers": {
             "a1": "Někde prozkoumávám cestou domů.",
             "a2": "Mám rád své oblíbené jídlo a film, který dobře znám.",
@@ -210,19 +755,209 @@
             "a4": "Dávám si malou pochoutku, aniž bych změnil zbytek svých plánů."
           }
         },
+        "yl-s8q2": {
+          "question": "Někdo vám nabídne, že vás naučí zvláštní novou dovednost. ty...",
+          "headerLabel": "Co dělá život zábavou",
+          "answers": {
+            "a1": "Chcete to okamžitě vyzkoušet",
+            "a2": "Raději bych se zlepšil v něčem, co znám",
+            "a3": "Řekněte ano, pokud se připojí přítel",
+            "a4": "Nápad se mi líbí, ale nemám na to energii"
+          }
+        },
+        "yl-s8q3": {
+          "question": "Proč ztrácíte pojem o čase v dobrém slova smyslu?",
+          "headerLabel": "Co dělá život zábavou",
+          "answers": {
+            "a1": "Pohlcení novým zájmem",
+            "a2": "Koníček, který miluji léta",
+            "a3": "Mluvit a smát se s mými lidmi",
+            "a4": "Známá činnost, která mi umožňuje vypnout"
+          }
+        },
+        "yl-s8q4": {
+          "question": "Vaše další volné odpoledne má jedno pravidlo: užijte si to. ty...",
+          "headerLabel": "Co dělá život zábavou",
+          "answers": {
+            "a1": "Udělejte si jednoduchý plán, na který se budu těšit",
+            "a2": "Nechte to otevřené a sledujte mou náladu",
+            "a3": "Rozdělte to mezi odchod a pobyt uvnitř",
+            "a4": "Cítíte pokušení místo toho dohnat práci"
+          }
+        },
+        "yl-s8q5": {
+          "question": "Najdete starou píseň, kterou milujete. co se stane?",
+          "headerLabel": "Co dělá život zábavou",
+          "answers": {
+            "a1": "Plný výkon. Není potřeba žádné publikum.",
+            "a2": "Klidná repríza a velmi dobrá nálada",
+            "a3": "Dolů králičí norou najít něco nového",
+            "a4": "Připojí se k seznamu skladeb pro mou obvyklou procházku"
+          }
+        },
+        "yl-s8q6": {
+          "question": "Stane se malá výhra. Jak to označíte?",
+          "headerLabel": "Co dělá život zábavou",
+          "answers": {
+            "a1": "Řekněte to někomu a udělejte si z toho chvilku",
+            "a2": "Zastavte se dostatečně dlouho, abyste to ocenili",
+            "a3": "Malá odměna, pak pokračujte",
+            "a4": "Před dalším úkolem sotva postřehnu"
+          }
+        },
+        "yl-s8q8": {
+          "question": "Koníček vypadá trochu směšně, ale opravdu zábavně. ty...",
+          "headerLabel": "Co dělá život zábavou",
+          "answers": {
+            "a1": "Zkuste to. Být dobrý není to hlavní",
+            "a2": "Skoč a vezmi někoho s sebou",
+            "a3": "Nejprve se podívejte, pak se rozhodněte",
+            "a4": "Dát přednost věcem, o kterých už vím, že se mi líbí"
+          }
+        }
+      }
+    },
+    "stage-9": {
+      "title": "Vaše budoucí já",
+      "questions": {
+        "yl-s9q1": {
+          "question": "Představte si, že vám vaše budoucí já od zítřka pošle zprávu. co to říká?",
+          "headerLabel": "Vaše budoucí já",
+          "answers": {
+            "a1": "Díky, že jsi to dnes večer připravil",
+            "a2": "Musíme si promluvit o tvém spaní",
+            "a3": "Prosím, přestaň mi dávat všechny těžké úkoly",
+            "a4": "Vyhraďte si trochu času na odpočinek"
+          }
+        },
+        "yl-s9q2": {
+          "question": "Představte si velmi dobrý den za deset let. co vyniká?",
+          "headerLabel": "Vaše budoucí já",
+          "answers": {
+            "a1": "Rutiny, které miluji, a lidé, na které se mohu spolehnout",
+            "a2": "Někde, kde jsem ještě nikdy nebyl",
+            "a3": "Pohodlné místo, které se cítí jako moje",
+            "a4": "Čas na věci, kterým jsem stále dělal prostor"
+          }
+        },
+        "yl-s9q3": {
+          "question": "Smysluplná změna bude trvat měsíce. Váš přístup?",
+          "headerLabel": "Vaše budoucí já",
+          "answers": {
+            "a1": "Začněte dostatečně malý, abyste mohli pokračovat",
+            "a2": "Jděte do toho naplno, pak se snažte udržet tempo",
+            "a3": "Přizpůsobte to životu, který už mám",
+            "a4": "Počkejte na správný okamžik, abyste mohli začít"
+          }
+        },
+        "yl-s9q4": {
+          "question": "Jaký plán s největší pravděpodobností skutečně dodržíte?",
+          "headerLabel": "Vaše budoucí já",
+          "answers": {
+            "a1": "Pravidelné rande s někým, na kom mi záleží",
+            "a2": "Něco s prvkem překvapení",
+            "a3": "Plán, který zahrnuje řádné prostoje",
+            "a4": "Volný nápad, který může jít kamkoli"
+          }
+        },
+        "yl-s9q6": {
+          "question": "Cíl se začne zdát jako nápad někoho jiného. ty...",
+          "headerLabel": "Vaše budoucí já",
+          "answers": {
+            "a1": "Změnit to na něco, co skutečně chci",
+            "a2": "Pokračuj, protože už jsem se zavázal",
+            "a3": "Vyměň to za něco, co mě vzrušuje",
+            "a4": "Vraťte se k věcem, o kterých vím, že mi vyhovují"
+          }
+        },
+        "yl-s9q8": {
+          "question": "Budoucnost – dostanete jedno překvapení. co je uvnitř?",
+          "headerLabel": "Vaše budoucí já",
+          "answers": {
+            "a1": "Schopnost, kterou jsem neustále procvičoval",
+            "a2": "Vzpomínky na něco nečekaného",
+            "a3": "Více času na lidi a drobné radosti",
+            "a4": "Připomínka, že na zábavě stále záleží"
+          }
+        },
         "yl-s9q9": {
           "question": "Jaký jeden cíl byste zvolili příští měsíc?",
-          "headerLabel": "Vaše plány do budoucna",
+          "headerLabel": "Vaše budoucí já",
           "answers": {
             "a1": "Chci usnadnit každodenní úkoly.",
             "a2": "Chci zkusit něco nového, co mě zajímá.",
             "a3": "Chci si udělat čas na pohodlí a klid.",
             "a4": "Než udělám další plány, chci se vrátit do dobré rutiny."
           }
+        }
+      }
+    },
+    "stage-10": {
+      "title": "Finále životních hodin",
+      "questions": {
+        "yl-s10q1": {
+          "question": "Váš život se stane filmem. Který titul se hodí?",
+          "headerLabel": "Finále životních hodin",
+          "answers": {
+            "a1": "Ještě jedna věc, než si odpočinu",
+            "a2": "Dlouhá cesta za výhledem",
+            "a3": "Umění tichého večera",
+            "a4": "Malé kroky, dobrý život"
+          }
+        },
+        "yl-s10q2": {
+          "question": "Přítel popisuje vaši energii jednou větou. Které se hodí?",
+          "headerLabel": "Finále životních hodin",
+          "answers": {
+            "a1": "Vždy máte plán",
+            "a2": "Vždy máte příběh",
+            "a3": "Víte, kdy se pozastavit",
+            "a4": "Pauza by se ti opravdu hodila"
+          }
+        },
+        "yl-s10q3": {
+          "question": "Vyberte si jednu věc, kterou přenesete do další kapitoly.",
+          "headerLabel": "Finále životních hodin",
+          "answers": {
+            "a1": "Zvědavost, i když je život důvěrně známý",
+            "a2": "Rutina, která mi dává prostor žít",
+            "a3": "Lidé a místa, kde se cítí jako doma",
+            "a4": "Povolení užít si neplánovaný den"
+          }
+        },
+        "yl-s10q4": {
+          "question": "Pokud měl váš týden jednu prázdnou krabici, co tam patří?",
+          "headerLabel": "Finále životních hodin",
+          "answers": {
+            "a1": "Něco uklidňujícího, co si nikdo nemůže rezervovat",
+            "a2": "Čas na zvyk, který si chci vybudovat",
+            "a3": "Nový zážitek, vybraný v daný den",
+            "a4": "Zatím nic. Potřebuji méně na talíři."
+          }
+        },
+        "yl-s10q5": {
+          "question": "Která věta vám nejvíce připadá jako dobrý život?",
+          "headerLabel": "Finále životních hodin",
+          "answers": {
+            "a1": "Rytmus, který mohu s radostí opakovat",
+            "a2": "Dost struktury, dost překvapení",
+            "a3": "Lidé, které miluji, a příběhy, kterým se stále smějeme",
+            "a4": "Malé možnosti, které se stále vyplácejí"
+          }
+        },
+        "yl-s10q8": {
+          "question": "Vaše hodiny mají tajné nastavení. co to dělá?",
+          "headerLabel": "Finále životních hodin",
+          "answers": {
+            "a1": "Udělejte z obyčejných okamžiků pocit, že stojí za povšimnutí",
+            "a2": "Udržujte mě v pohybu tempem, které dokážu udržet",
+            "a3": "Ušetřete trochu energie na nečekané plány",
+            "a4": "Řekněte mi, kdy je čas resetovat"
+          }
         },
         "yl-s10q7": {
           "question": "Závěrečná otázka: Co je pro vás nejdůležitější v další části vašeho života?",
-          "headerLabel": "Váš konečný výsledek",
+          "headerLabel": "Finále životních hodin",
           "answers": {
             "a1": "Musím si odpočinout, než budu moci přemýšlet o budoucnosti.",
             "a2": "Chci více času na jednoduché věci, které miluji.",

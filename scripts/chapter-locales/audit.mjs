@@ -27,7 +27,8 @@ for (const slug of slugs) {
     for (const [index, stage] of manifest.structure.stages.entries()) {
       const checkpoint = copy.career.stages[stage.id];
       if (slug === 'memory') assert.ok(expanded.career.stages[index].preAdButton.trim());
-      else if (slug === 'years-left' && !ui[locale]) assert.ok(checkpoint.preAdButton.trim());
+      else if (slug === 'years-left') assert.equal(checkpoint.preAdButton,
+        index === manifest.structure.stages.length - 1 ? (ui[locale]?.result ?? checkpoint.preAdButton.trim()) : (ui[locale]?.next ?? read(`data/i18n/${locale}.json`).quiz.continue));
       else assert.equal(checkpoint.preAdButton, index === manifest.structure.stages.length - 1 ? slug === 'marry' ? marryRevealLabels[locale] : ui[locale].result : ui[locale].next);
       if (index < manifest.structure.stages.length - 1) assert.equal(checkpoint.preAdCopy.match(/\{profile\}/g)?.length ?? 0, slug === 'marry' ? 0 : 1);
       for (const id of stage.questionIds) {

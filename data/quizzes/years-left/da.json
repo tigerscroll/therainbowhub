@@ -1,17 +1,17 @@
 {
   "title": "Hvor længe har du tilbage at leve?",
   "eyebrow": "Dine livshjælp",
-  "summary": "Planlægger du fremtiden, eller tager du tingene, som de kommer? Find din livsstilstype, og få et bud på din alder, bare for sjov.",
+  "summary": "Hvad afslører dine vaner og instinkter? Besvar syv spørgsmål i hver af ti faser for at finde din livsstilsprofil og et aldersestimat bare for sjov.",
   "landing": {
     "cta": "Start"
   },
   "about": {
-    "body": "Svar ti hurtige spørgsmål om dine daglige vaner, hvordan du håndterer trykket, og hvordan du planlægger for fremtiden. Du vil se en alder score baseret på dine svar, bare for sjov. Dette er ikke en forudsigelse. Det bruger ikke din virkelige alder, medicinske optegnelser, familiemedicinsk historie, eller en individuel risikovurdering.",
+    "body": "Udforsk dine morgener, måltider, sociale vaner og planer for fremtiden. Hvert af de ti trin har syv spørgsmål. Til sidst får du en livsstilsprofil og et aldersestimat bare for sjov.\n\nAlderen er en score for underholdning, ikke en prognose. Quizzen bruger ikke din faktiske alder, sygejournaler, familiehistorie eller en personlig risikovurdering.",
     "howToPlay": {
       "steps": [
-        "Vælg svaret tættere på, hvad du faktisk ville gøre. Der er ingen rigtige eller forkerte svar.",
-        "Svar på alle 10 spørgsmål om dine daglige vaner og spontane reaktioner.",
-        "Se din livsstil type, din alder estimate for sjov, og hvilke svar, der formede det."
+        "Vælg det svar, der er tættest på, hvad du rent faktisk ville gøre. Der er ingen rigtige eller forkerte svar.",
+        "Besvar syv spørgsmål i hver af ti trin. Hver fase udforsker en anden del af hverdagen.",
+        "Efter hvert trin skal du se, hvilken profil der passer bedst til dine svar. Til sidst kan du opdage din overordnede profil og et aldersestimat bare for sjov."
       ]
     },
     "disclaimer": "Kun til underholdning og selvrefleksion. Quizzen forudsiger ikke levetid, helbred, risiko for at dø eller medicinske udfald. Kontakt en kvalificeret sundhedsfaglig person, hvis du er bekymret for dit helbred."
@@ -20,13 +20,103 @@
     "resultProgressLabel": "Dine livshjælp resultat",
     "stages": {
       "stage-1": {
-        "difficulty": "Dine endelige resultater",
-        "preAdTitle": "Dine resultater er klar",
-        "preAdCopy": "Se din livsstil type og din alder estimation kun for sjov.",
+        "difficulty": "Hektiske morgener",
+        "preAdTitle": "Dit første spor er inde",
+        "preAdCopy": "Vil dine madvalg fortælle den samme historie? Den profil, der bedst passer til dine svar i denne fase er: {profile}",
+        "next": {
+          "eyebrow": "Kommer næste gang",
+          "tagline": "Hvad giver dig egentlig energi i løbet af dagen?"
+        },
+        "preAdButton": "Fortsæt"
+      },
+      "stage-2": {
+        "difficulty": "Madtrang",
+        "preAdTitle": "Dine madvalg afslører et mønster",
+        "preAdCopy": "Find derefter ud af, om du foretrækker at slappe af eller blive ved med at bevæge dig. Den profil, der bedst passer til dine svar i denne fase er: {profile}",
+        "next": {
+          "eyebrow": "Kommer næste gang",
+          "tagline": "Hvad er dit naturlige tempo?"
+        },
+        "preAdButton": "Fortsæt"
+      },
+      "stage-3": {
+        "difficulty": "På farten",
+        "preAdTitle": "Dit naturlige tempo tager form",
+        "preAdCopy": "Find nu ud af, hvad der sker, når det er tid til at slappe af. Den profil, der bedst passer til dine svar i denne fase er: {profile}",
+        "next": {
+          "eyebrow": "Kommer næste gang",
+          "tagline": "Hvordan er du lige før sengetid?"
+        },
+        "preAdButton": "Fortsæt"
+      },
+      "stage-4": {
+        "difficulty": "Slap af om natten",
+        "preAdTitle": "Dine aftener afslører endnu et spor",
+        "preAdCopy": "Dernæst skal du se, hvad du plejer at gøre, når presset er på. Den profil, der bedst passer til dine svar i denne fase er: {profile}",
+        "next": {
+          "eyebrow": "Kommer næste gang",
+          "tagline": "Din dag er allerede pakket. Nogen beder om en tjeneste. Hvad laver du?"
+        },
+        "preAdButton": "Fortsæt"
+      },
+      "stage-5": {
+        "difficulty": "Under pres",
+        "preAdTitle": "Dit svar på pres er ved at tage form",
+        "preAdCopy": "Se derefter, hvad der ændrer sig, når andre er i nærheden. Den profil, der bedst passer til dine svar i denne fase er: {profile}",
+        "next": {
+          "eyebrow": "Kommer næste gang",
+          "tagline": "Ville dine venner genkende disse svar?"
+        },
+        "preAdButton": "Fortsæt"
+      },
+      "stage-6": {
+        "difficulty": "Din sociale side",
+        "preAdTitle": "Dit sociale mønster kommer i fokus",
+        "preAdCopy": "Dernæst skal du se på de små vaner, du knap nok lægger mærke til. Den profil, der bedst passer til dine svar i denne fase er: {profile}",
+        "next": {
+          "eyebrow": "Kommer næste gang",
+          "tagline": "Hvad gør du uden at tænke over det?"
+        },
+        "preAdButton": "Fortsæt"
+      },
+      "stage-7": {
+        "difficulty": "Hverdagens vaner",
+        "preAdTitle": "Dine hverdagsvaner tager form",
+        "preAdCopy": "Nu til noget lettere: hvad gør en almindelig dag mindeværdig? Den profil, der bedst passer til dine svar i denne fase er: {profile}",
+        "next": {
+          "eyebrow": "Kommer næste gang",
+          "tagline": "Hvad ville du vælge: en velkendt godbid eller et nyt eventyr?"
+        },
+        "preAdButton": "Fortsæt"
+      },
+      "stage-8": {
+        "difficulty": "Hvad gør livet sjovt",
+        "preAdTitle": "Et fingerpeg om, hvad der gør dig glad",
+        "preAdCopy": "Dernæst skal du se, hvilken slags fremtid du vil bygge. Den profil, der bedst passer til dine svar i denne fase er: {profile}",
+        "next": {
+          "eyebrow": "Kommer næste gang",
+          "tagline": "Hvad ville dit fremtidige jeg takke dig for?"
+        },
+        "preAdButton": "Fortsæt"
+      },
+      "stage-9": {
+        "difficulty": "Dit fremtidige jeg",
+        "preAdTitle": "Et fingerpeg om den fremtid, du ønsker",
+        "preAdCopy": "Derefter skal du stole på dine instinkter og se, hvordan alle dine valg passer sammen. Den profil, der bedst passer til dine svar i denne fase er: {profile}",
+        "next": {
+          "eyebrow": "Kommer næste gang",
+          "tagline": "Hvad fortæller dit instinkt dig?"
+        },
+        "preAdButton": "Fortsæt"
+      },
+      "stage-10": {
+        "difficulty": "Dit endelige resultat",
+        "preAdTitle": "Dit resultat er klar",
+        "preAdCopy": "Du har gennemført alle ti trin. Opdag din livsstilsprofil, et aldersestimat bare for sjov, og de svar, der formede dit resultat.",
         "preAdChecks": [
-          "Daglige valg vurderes",
-          "Livsstil identificeret",
-          "Ægteskab klar"
+          "Hverdagsvalg gennemgås",
+          "Livsstilsprofil matchede",
+          "Aldersvurdering klar til sjov"
         ],
         "preAdButton": "Se mit resultat"
       }
@@ -128,11 +218,11 @@
   },
   "stages": {
     "stage-1": {
-      "title": "Dine livshjælp",
+      "title": "Hektiske morgener",
       "questions": {
         "yl-s1q1": {
           "question": "Vækkeuret ringer om morgenen. Hvad gør du som regel?",
-          "headerLabel": "Din morgenrutin",
+          "headerLabel": "Hektiske morgener",
           "answers": {
             "a1": "Jeg udsætter alarmen for at sove lidt længere. Og så gør jeg det igen.",
             "a2": "Jeg tænker allerede på, hvordan jeg kan svare på beskeder.",
@@ -140,9 +230,74 @@
             "a4": "Det afhænger af, om jeg har spændende planer i dag."
           }
         },
+        "yl-s1q2": {
+          "question": "Du finder en helt gratis time. Hvor går det hen?",
+          "headerLabel": "Hektiske morgener",
+          "answers": {
+            "a1": "Ind i en gåtur uden nogen bestemt destination",
+            "a2": "Ind i sofaen, glad",
+            "a3": "Halvt pligt, halvt noget for mig",
+            "a4": "Ind i en rulle, jeg knap husker"
+          }
+        },
+        "yl-s1q3": {
+          "question": "Du forlader huset. Hvad sender dig tilbage indenfor?",
+          "headerLabel": "Hektiske morgener",
+          "answers": {
+            "a1": "Mine nøgler. Igen.",
+            "a2": "Intet: alt har sin plads",
+            "a3": "En oplader. I dag vil være nonstop.",
+            "a4": "En jakke for en sikkerheds skyld"
+          }
+        },
+        "yl-s1q4": {
+          "question": "En aflyst plan giver dig din aften tilbage. Din første tanke?",
+          "headerLabel": "Hektiske morgener",
+          "answers": {
+            "a1": "Fremragende. Pyjamas.",
+            "a2": "Hvem er ellers gratis?",
+            "a3": "Jeg kan endelig få vejret",
+            "a4": "Tid til det, jeg bliver ved med at udsætte"
+          }
+        },
+        "yl-s1q5": {
+          "question": "Din kalender kunne tale. Hvad ville det sige?",
+          "headerLabel": "Hektiske morgener",
+          "answers": {
+            "a1": "Vi skal diskutere din definition af fritid",
+            "a2": "Lidt struktur rækker langt",
+            "a3": "Giv plads til en overraskelse",
+            "a4": "Arbejde, hvile, sjov: alle får en tur"
+          }
+        },
+        "yl-s1q7": {
+          "question": "Hvilken lille morgensejr føles mest som dig?",
+          "headerLabel": "Hektiske morgener",
+          "answers": {
+            "a1": "At komme ud til tiden, mod alle odds",
+            "a2": "Et par stille minutter før støjen",
+            "a3": "At gøre den lille vane, jeg lovede mig selv",
+            "a4": "Endelig at finde mit yndlingskrus"
+          }
+        },
+        "yl-s1q9": {
+          "question": "Vælg soundtracket til din morgen.",
+          "headerLabel": "Hektiske morgener",
+          "answers": {
+            "a1": "En yndlingssang og en frisk start",
+            "a2": "Noget velkendt, mens jeg gør mig klar",
+            "a3": "Stilhed. Min hjerne er allerede optaget",
+            "a4": "Playlisten fra i går aftes kører stadig"
+          }
+        }
+      }
+    },
+    "stage-2": {
+      "title": "Madtrang",
+      "questions": {
         "yl-s2q1": {
           "question": "Hvad har du normalt til morgenmad?",
-          "headerLabel": "Hvad giver dig energi",
+          "headerLabel": "Madtrang",
           "answers": {
             "a1": "Alt, hvad jeg kan spise på min vej ud.",
             "a2": "Jeg har min foretrukne morgenmad.",
@@ -150,9 +305,104 @@
             "a4": "Jeg glemmer at spise, indtil jeg går ud af energi."
           }
         },
+        "yl-s2q2": {
+          "question": "Du åbner køleskabet efter en lang dag. Hvad er planen?",
+          "headerLabel": "Madtrang",
+          "answers": {
+            "a1": "Sammensæt noget enkelt og tilfredsstillende",
+            "a2": "Trøstemåltidet kan jeg udenad",
+            "a3": "Brug det måltid, jeg lavede forud",
+            "a4": "Jeg ser, om nogen er fri til at spise middag med mig"
+          }
+        },
+        "yl-s2q3": {
+          "question": "En ny ret lander på bordet. Din reaktion?",
+          "headerLabel": "Madtrang",
+          "answers": {
+            "a1": "Lad mig prøve det først",
+            "a2": "Tilfreds med det velkendte jeg bestilte",
+            "a3": "En smag af det, nogle af mine yndlings",
+            "a4": "Jeg vil prøve det, hvis det passer til min sædvanlige rutine"
+          }
+        },
+        "yl-s2q4": {
+          "question": "Din eftermiddagsenergi falder. Hvad plejer at ske?",
+          "headerLabel": "Madtrang",
+          "answers": {
+            "a1": "Jeg bemærker og får tid til at tanke",
+            "a2": "Jeg fortsætter med at arbejde og behandler det senere",
+            "a3": "En snack, en pause og så tilbage til det",
+            "a4": "Jeg kørte allerede på dampe"
+          }
+        },
+        "yl-s2q5": {
+          "question": "Der er et stykke kage tilbage. Hvad lyder som dig?",
+          "headerLabel": "Madtrang",
+          "answers": {
+            "a1": "Del det med nogen",
+            "a2": "Gem det til min sædvanlige aftenforkælelse",
+            "a3": "Kage nu. Se, hvor aftenen går hen.",
+            "a4": "Tag det et hyggeligt sted og nyd det"
+          }
+        },
+        "yl-s2q6": {
+          "question": "Shopping for mad: hvem er du?",
+          "headerLabel": "Madtrang",
+          "answers": {
+            "a1": "Liste klar, pålidelige måltider dækket",
+            "a2": "Den person, der opdager en ny ingrediens",
+            "a3": "I et travlt med at få fat i det væsentlige",
+            "a4": "På en eller anden måde tilbage til det jeg glemte"
+          }
+        },
+        "yl-s2q9": {
+          "question": "Du kan opfinde en lille madtradition. Vælg en.",
+          "headerLabel": "Madtrang",
+          "answers": {
+            "a1": "Prøv noget nyt hver uge",
+            "a2": "Hold et enkelt måltid klar til travle dage",
+            "a3": "Et hyggeligt måltid, når jeg har brug for det",
+            "a4": "En overraskelsesfest, når stemningen rammer"
+          }
+        }
+      }
+    },
+    "stage-3": {
+      "title": "På farten",
+      "questions": {
+        "yl-s3q1": {
+          "question": "Liften tager lang tid. Trappen er lige der. Hvad laver du?",
+          "headerLabel": "På farten",
+          "answers": {
+            "a1": "Vent. Intet hastværk.",
+            "a2": "Tag trappen, hvis jeg føler mig til det i dag",
+            "a3": "Gå op, før dørene overhovedet åbner",
+            "a4": "Tag min sædvanlige vej uden en debat"
+          }
+        },
+        "yl-s3q2": {
+          "question": "En ven foreslår en gåtur uden destination. Dit svar?",
+          "headerLabel": "På farten",
+          "answers": {
+            "a1": "Ja. Lad os se, hvor vi ender.",
+            "a2": "Hvad med vores sædvanlige rute?",
+            "a3": "Kunne vi sidde et sted og indhente det?",
+            "a4": "Det ville jeg gerne, men min dag flyder over"
+          }
+        },
+        "yl-s3q3": {
+          "question": "Du har siddet et stykke tid. Hvad får dig til at bevæge dig?",
+          "headerLabel": "På farten",
+          "answers": {
+            "a1": "Pauserne bygger jeg ind i min dag",
+            "a2": "Nogen der foreslår noget sjovt",
+            "a3": "Jeg bemærker, at jeg har brug for en stillingsændring",
+            "a4": "Normalt ingenting før jeg absolut skal"
+          }
+        },
         "yl-s3q4": {
           "question": "Hvilken type fysisk aktivitet nyder du mest?",
-          "headerLabel": "Din daglige tempo",
+          "headerLabel": "På farten",
           "answers": {
             "a1": "Noget jeg kan gøre regelmæssigt.",
             "a2": "Det er en aktivitet, jeg kan gøre på min egen hastighed.",
@@ -160,9 +410,44 @@
             "a4": "Jeg kan gøre noget med andre mennesker, med musik, hvis det er muligt."
           }
         },
+        "yl-s3q5": {
+          "question": "Du har et lille ærinde i nærheden. Hvordan passer du den ind?",
+          "headerLabel": "På farten",
+          "answers": {
+            "a1": "Gør det til en del af min sædvanlige udflugt",
+            "a2": "Klem det mellem tre andre ting",
+            "a3": "Vælg hvad der passer til min energi i dag",
+            "a4": "Bliv ved med at udskyde det, indtil det haster"
+          }
+        },
+        "yl-s3q6": {
+          "question": "En lang rejse venter forude. Hvad giver du plads til?",
+          "headerLabel": "På farten",
+          "answers": {
+            "a1": "Regelmæssige chancer for at strække eller ændre stilling",
+            "a2": "Et spontant stop et interessant sted",
+            "a3": "Det mest komfortable sæde og en god spilleliste",
+            "a4": "At komme der hurtigt; tidsplanen er stram"
+          }
+        },
+        "yl-s3q9": {
+          "question": "Musik kommer på, mens du laver et lille stykke arbejde. Du...",
+          "headerLabel": "På farten",
+          "answers": {
+            "a1": "Gør det til en lille dansepause",
+            "a2": "Lad det sætte en behagelig rytme",
+            "a3": "Gør hurtigt færdig, så jeg kan falde til ro",
+            "a4": "Bliv distraheret og start noget andet"
+          }
+        }
+      }
+    },
+    "stage-4": {
+      "title": "Slap af om natten",
+      "questions": {
         "yl-s4q1": {
           "question": "Det er sengetid, men din telefon forstyrrer dig. Hvad sker der næste?",
-          "headerLabel": "Hvordan man slapper af før søvn",
+          "headerLabel": "Slap af om natten",
           "answers": {
             "a1": "Jeg vil gerne se en video, men jeg vil gerne se 20 videoer.",
             "a2": "Jeg satte min telefon godt væk fra sengen.",
@@ -170,9 +455,84 @@
             "a4": "Jeg svarer stadig på budskaber."
           }
         },
+        "yl-s4q2": {
+          "question": "Din ideelle aften slutter med...",
+          "headerLabel": "Slap af om natten",
+          "answers": {
+            "a1": "Et velkendt show og maksimal komfort",
+            "a2": "Min sædvanlige rutine at slappe af inden sengetid",
+            "a3": "En historie jeg ikke havde forventet at fortælle",
+            "a4": "Der bliver ikke bedt om andet af mig"
+          }
+        },
+        "yl-s4q3": {
+          "question": "Du vågner før din alarm. Hvad er dit første træk?",
+          "headerLabel": "Slap af om natten",
+          "answers": {
+            "a1": "Nyd stilheden i et minut",
+            "a2": "Start rutinen lidt tidligt",
+            "a3": "Tjek hvad der skal gøres",
+            "a4": "Vend om og generobre dynen"
+          }
+        },
+        "yl-s4q4": {
+          "question": "I morgen starter tidligt. I aften bliver interessant. Du...",
+          "headerLabel": "Slap af om natten",
+          "answers": {
+            "a1": "Tag afsted, mens jeg stadig har det godt",
+            "a2": "Bliv. Fremtidige kan jeg forhandle.",
+            "a3": "Nyd lidt mere, så kald det",
+            "a4": "Beskyt den sengetid, jeg planlagde"
+          }
+        },
+        "yl-s4q5": {
+          "question": "Hvad sker der egentlig efter en hård nat?",
+          "headerLabel": "Slap af om natten",
+          "answers": {
+            "a1": "Jeg gør dagen lidt blidere",
+            "a2": "Samme pakket tidsplan, mindre batteri",
+            "a3": "Alt føles sværere at starte",
+            "a4": "Jeg beskytter noget restitutionstid senere"
+          }
+        },
+        "yl-s4q7": {
+          "question": "Hvad er din mest pålidelige slukkeknap?",
+          "headerLabel": "Slap af om natten",
+          "answers": {
+            "a1": "Et velkendt sengetidsritual",
+            "a2": "Noget hyggeligt og krævende",
+            "a3": "En lille pause inden jeg bliver for træt",
+            "a4": "Leder stadig efter en der virker"
+          }
+        },
+        "yl-s4q8": {
+          "question": "Din hjerne begynder at afspille dagen om natten. Du...",
+          "headerLabel": "Slap af om natten",
+          "answers": {
+            "a1": "Skriv en tanke ned og lad den blive der",
+            "a2": "Lad en velkendt historie distrahere mig",
+            "a3": "Følg tankerne ind i morgendagens problemer",
+            "a4": "Begynd at planlægge et helt nyt eventyr"
+          }
+        }
+      }
+    },
+    "stage-5": {
+      "title": "Under pres",
+      "questions": {
+        "yl-s5q1": {
+          "question": "Du har pludselig tre timer mere arbejde, end du kan få plads til i dag. Hvad laver du?",
+          "headerLabel": "Under pres",
+          "answers": {
+            "a1": "Prøv at gøre alting hurtigere",
+            "a2": "Vælg det, der betyder noget, og flyt resten",
+            "a3": "Føl dig fast ved at beslutte, hvor du skal starte",
+            "a4": "Brug den ekstra tid, jeg har tilbage i min tidsplan"
+          }
+        },
         "yl-s5q2": {
           "question": "Nogen sender dig en besked, der beder om en lille ydmyghed.",
-          "headerLabel": "Hvordan man håndterer tryk",
+          "headerLabel": "Under pres",
           "answers": {
             "a1": "Jeg siger ja, før jeg kontrollerer, om jeg har tid.",
             "a2": "Jeg spørger, hvad de har brug for først.",
@@ -180,9 +540,64 @@
             "a4": "Jeg håber, at jeg kan forsvinde et stykke tid."
           }
         },
+        "yl-s5q3": {
+          "question": "Et lille problem bliver til en stor gruppechat-debat. Din rolle?",
+          "headerLabel": "Under pres",
+          "answers": {
+            "a1": "Gør det til en joke",
+            "a2": "Foreslå et praktisk næste skridt",
+            "a3": "Slå lyden fra og bevar min fred",
+            "a4": "Tag ansvar for hele situationen"
+          }
+        },
+        "yl-s5q4": {
+          "question": "Noget går galt i offentligheden. Hvad kommer naturligt?",
+          "headerLabel": "Under pres",
+          "answers": {
+            "a1": "Grin og gør det til en historie",
+            "a2": "Rette det, jeg kan, og gå videre",
+            "a3": "Genspil det resten af dagen",
+            "a4": "Fortsæt, som om intet var hændt"
+          }
+        },
+        "yl-s5q5": {
+          "question": "Du er endelig færdig med en svær opgave. Hvad så?",
+          "headerLabel": "Under pres",
+          "answers": {
+            "a1": "Åbn straks den næste",
+            "a2": "Tag den pause, jeg lovede mig selv",
+            "a3": "Find nogen at fejre med",
+            "a4": "Vend tilbage til noget velkendt og beroligende"
+          }
+        },
+        "yl-s5q7": {
+          "question": "Hvis du kunne dæmpe ét tryk for en dag, hvilket?",
+          "headerLabel": "Under pres",
+          "answers": {
+            "a1": "Behovet for at gøre alt perfekt",
+            "a2": "Følelsen af at være bagud",
+            "a3": "Presset om altid at være tilgængelig",
+            "a4": "Ingen i særdeleshed; Jeg kan normalt justere"
+          }
+        },
+        "yl-s5q9": {
+          "question": "Nogen tilbyder at dele en vanskelig opgave. Dit første svar?",
+          "headerLabel": "Under pres",
+          "answers": {
+            "a1": "Ja. Lad os sammen gøre det nemmere",
+            "a2": "Vi aftaler, hvem der skal lave hvilken del",
+            "a3": "Jeg siger ja, så bliv ved med det meste",
+            "a4": "Lettelse. Jeg havde brug for nogen til at træde ind"
+          }
+        }
+      }
+    },
+    "stage-6": {
+      "title": "Din sociale side",
+      "questions": {
         "yl-s6q1": {
           "question": "Nogen inviterer dig ud i sidste minut.Hvordan bestemmer du dig for at gå?",
-          "headerLabel": "Hvordan du beslutter dig for at gå ud",
+          "headerLabel": "Din sociale side",
           "answers": {
             "a1": "Jeg tænker på, hvem der går og hvordan jeg føler mig.",
             "a2": "Jeg spørger mig selv, om aftenen kan blive en god historie.",
@@ -190,9 +605,124 @@
             "a4": "Jeg siger ja lige uden at tænke."
           }
         },
+        "yl-s6q2": {
+          "question": "Din gruppechat kender dig som...",
+          "headerLabel": "Din sociale side",
+          "answers": {
+            "a1": "Den, der rent faktisk får planen til at ske",
+            "a2": "Den, der sender et nyt sted at prøve",
+            "a3": "Den, der tjekker, hvordan alle har det",
+            "a4": "Den der læste det hele tre dage for sent"
+          }
+        },
+        "yl-s6q3": {
+          "question": "En ven skal tale. Hvordan får du plads?",
+          "headerLabel": "Din sociale side",
+          "answers": {
+            "a1": "Sæt tid af, hvor jeg virkelig kan lytte",
+            "a2": "Tal, mens du laver seks andre ting",
+            "a3": "Find et roligt, behageligt sted sammen",
+            "a4": "Få tid i dag uden at tabe alt"
+          }
+        },
+        "yl-s6q4": {
+          "question": "Din perfekte indhentning ligner...",
+          "headerLabel": "Din sociale side",
+          "answers": {
+            "a1": "Det sædvanlige sted med mine sædvanlige mennesker",
+            "a2": "En aktivitet, ingen af os har prøvet",
+            "a3": "En hurtig snak, der bliver til en hel aften",
+            "a4": "En lille sammenkomst, så tid til mig selv"
+          }
+        },
+        "yl-s6q5": {
+          "question": "En du elsker er blevet stille. Du...",
+          "headerLabel": "Din sociale side",
+          "answers": {
+            "a1": "Send en simpel besked for at tjekke ind",
+            "a2": "Foreslå den indhentning, vi altid nyder",
+            "a3": "Vent, fordi jeg selv har lidt energi",
+            "a4": "Mød op med en spontan plan"
+          }
+        },
+        "yl-s6q6": {
+          "question": "Efter en travl social dag, hvad lyder bedst?",
+          "headerLabel": "Din sociale side",
+          "answers": {
+            "a1": "Stille tid i mit eget rum",
+            "a2": "Endnu et stop med den, der stadig er ude",
+            "a3": "En pause, så se hvordan jeg har det",
+            "a4": "Noget nyt, mens jeg allerede er ude"
+          }
+        },
+        "yl-s6q8": {
+          "question": "En ven vil fejre dig. Hvad ville du vælge?",
+          "headerLabel": "Din sociale side",
+          "answers": {
+            "a1": "Noget simpelt med mennesker, jeg elsker",
+            "a2": "En stille forkælelse med en tæt person",
+            "a3": "En oplevelse vi aldrig har prøvet",
+            "a4": "En sammenkomst, der bliver en hel weekend"
+          }
+        }
+      }
+    },
+    "stage-7": {
+      "title": "Hverdagens vaner",
+      "questions": {
+        "yl-s7q1": {
+          "question": "En ny vane overlever i en uge og forsvinder derefter. Du...",
+          "headerLabel": "Hverdagens vaner",
+          "answers": {
+            "a1": "Genstart med et lille trin",
+            "a2": "Vent på, at min motivation vender tilbage",
+            "a3": "Juster det, så det passer til mit virkelige liv",
+            "a4": "Find en ny udfordring i stedet"
+          }
+        },
+        "yl-s7q2": {
+          "question": "Sætter du normalt dine nøgler samme sted?",
+          "headerLabel": "Hverdagens vaner",
+          "answers": {
+            "a1": "Ja. Samme sted, hver gang.",
+            "a2": "Normalt, medmindre livet bliver travlt",
+            "a3": "Nej. At finde dem er en skattejagt hver dag.",
+            "a4": "Et sted blandt alle de ting, jeg skal sortere"
+          }
+        },
+        "yl-s7q3": {
+          "question": "Du vil bruge mindre tid på at scrolle. Dit første træk?",
+          "headerLabel": "Hverdagens vaner",
+          "answers": {
+            "a1": "Læg telefonen uden for rækkevidde på et fastsat tidspunkt",
+            "a2": "Erstat det med noget mere interessant",
+            "a3": "Sig til mig selv, at jeg starter i morgen",
+            "a4": "Behold mine yndlingsapps, klip lidt andre steder"
+          }
+        },
+        "yl-s7q4": {
+          "question": "En nyttig rutine begynder at føles kedelig. Hvad holder dig der?",
+          "headerLabel": "Hverdagens vaner",
+          "answers": {
+            "a1": "At vide det gør dagen nemmere",
+            "a2": "Intet; Jeg har brug for en ny vinkel",
+            "a3": "Gør det lidt sjovere",
+            "a4": "Helt ærligt, jeg har en tendens til at glide væk fra det"
+          }
+        },
+        "yl-s7q5": {
+          "question": "Der er et lille job, du har undgået hele ugen. Du...",
+          "headerLabel": "Hverdagens vaner",
+          "answers": {
+            "a1": "Gør det, før det optager mere headspace",
+            "a2": "Tilføj det til den voksende mentale bunke",
+            "a3": "Kør gennem det i det sidste mulige øjeblik",
+            "a4": "Sæt det sammen med noget, jeg nyder"
+          }
+        },
         "yl-s7q6": {
           "question": "Dine værelser bliver utidige.Hvad gør du normalt?",
-          "headerLabel": "Hvad du gør ud af vane",
+          "headerLabel": "Hverdagens vaner",
           "answers": {
             "a1": "Jeg vågner lidt op på det sædvanlige tidspunkt.",
             "a2": "Jeg har kun et hjørne, hvor jeg normalt slapper af.",
@@ -200,9 +730,24 @@
             "a4": "Jeg gør ikke noget, fordi jeg har for mange andre ting at gøre."
           }
         },
+        "yl-s7q10": {
+          "question": "En gammel rutine passer ikke længere til dit liv. Du...",
+          "headerLabel": "Hverdagens vaner",
+          "answers": {
+            "a1": "Byg en mindre version, jeg faktisk kan beholde",
+            "a2": "Prøv en helt anden tilgang",
+            "a3": "Behold de dele, jeg stadig nyder",
+            "a4": "Føl dig usikker på, hvor du skal starte igen"
+          }
+        }
+      }
+    },
+    "stage-8": {
+      "title": "Hvad gør livet sjovt",
+      "questions": {
         "yl-s8q1": {
           "question": "Det er en dum tirsdag. hvad ville gøre din dag mere behagelig?",
-          "headerLabel": "Hvad øger din humør",
+          "headerLabel": "Hvad gør livet sjovt",
           "answers": {
             "a1": "Jeg kigger et sted på vej hjem.",
             "a2": "Jeg nyder min yndlingsmad og en film, jeg kender godt.",
@@ -210,19 +755,209 @@
             "a4": "Jeg giver mig selv en lille behandling uden at ændre resten af mine planer."
           }
         },
+        "yl-s8q2": {
+          "question": "Nogen tilbyder at lære dig en mærkelig ny færdighed. Du...",
+          "headerLabel": "Hvad gør livet sjovt",
+          "answers": {
+            "a1": "Vil prøve det med det samme",
+            "a2": "Vil hellere blive bedre til noget jeg ved",
+            "a3": "Sig ja, hvis en ven slutter sig til",
+            "a4": "Kan lide ideen, men har ingen energi til det"
+          }
+        },
+        "yl-s8q3": {
+          "question": "Hvad får dig til at miste overblikket på en god måde?",
+          "headerLabel": "Hvad gør livet sjovt",
+          "answers": {
+            "a1": "At blive optaget af en ny interesse",
+            "a2": "En hobby jeg har elsket i årevis",
+            "a3": "Snakker og griner med mit folk",
+            "a4": "En velkendt aktivitet, der lader mig slukke"
+          }
+        },
+        "yl-s8q4": {
+          "question": "Din næste ledige eftermiddag har én regel: nyd den. Du...",
+          "headerLabel": "Hvad gør livet sjovt",
+          "answers": {
+            "a1": "Lav en simpel plan, jeg vil se frem til",
+            "a2": "Lad den stå åben og følg mit humør",
+            "a3": "Del det mellem at gå ud og blive inde",
+            "a4": "Føl dig fristet til at indhente arbejdet i stedet for"
+          }
+        },
+        "yl-s8q5": {
+          "question": "Du finder en gammel sang, du elsker. Hvad sker der?",
+          "headerLabel": "Hvad gør livet sjovt",
+          "answers": {
+            "a1": "Fuld ydeevne. Intet publikum nødvendigt.",
+            "a2": "En stille gentagelse og et meget godt humør",
+            "a3": "Ned i et kaninhul for at finde noget nyt",
+            "a4": "Den kommer med på playlisten til min sædvanlige gåtur"
+          }
+        },
+        "yl-s8q6": {
+          "question": "En lille sejr sker. Hvordan markerer du det?",
+          "headerLabel": "Hvad gør livet sjovt",
+          "answers": {
+            "a1": "Fortæl det til nogen og gør et øjeblik ud af det",
+            "a2": "Hold pause længe nok til at værdsætte det",
+            "a3": "En lille belønning, så fortsæt",
+            "a4": "Jeg mærker knap nok før næste opgave"
+          }
+        },
+        "yl-s8q8": {
+          "question": "En hobby ser lidt latterlig ud, men virkelig sjov. Du...",
+          "headerLabel": "Hvad gør livet sjovt",
+          "answers": {
+            "a1": "Prøv det. At være god er ikke meningen",
+            "a2": "Hop ind og tag nogen med",
+            "a3": "Se først, og beslut dig derefter",
+            "a4": "Foretrækker de ting, jeg allerede ved, jeg kan lide"
+          }
+        }
+      }
+    },
+    "stage-9": {
+      "title": "Dit fremtidige jeg",
+      "questions": {
+        "yl-s9q1": {
+          "question": "Forestil dig, at dit fremtidige jeg sender dig en besked fra i morgen. Hvad står der?",
+          "headerLabel": "Dit fremtidige jeg",
+          "answers": {
+            "a1": "Tak fordi du gjorde det klar i aften",
+            "a2": "Vi skal tale om din sengetid",
+            "a3": "Lad være med at give mig alle de hårde jobs",
+            "a4": "Bliv ved med at afsætte lidt tid til at slappe af"
+          }
+        },
+        "yl-s9q2": {
+          "question": "Forestil dig en meget god dag om ti år. Hvad skiller sig ud?",
+          "headerLabel": "Dit fremtidige jeg",
+          "answers": {
+            "a1": "Rutiner, jeg elsker, og mennesker, jeg kan regne med",
+            "a2": "Et sted jeg aldrig har været før",
+            "a3": "Et behageligt sted, der føles som mit",
+            "a4": "Tid til de ting, jeg blev ved med at give plads til"
+          }
+        },
+        "yl-s9q3": {
+          "question": "En værdifuld forandring vil tage måneder. Din tilgang?",
+          "headerLabel": "Dit fremtidige jeg",
+          "answers": {
+            "a1": "Start småt nok til at fortsætte",
+            "a2": "Gå all in, og kæmp så for at holde tempoet",
+            "a3": "Passe det til det liv, jeg allerede har",
+            "a4": "Vent til det rigtige tidspunkt begynder"
+          }
+        },
+        "yl-s9q4": {
+          "question": "Hvilken plan er det mest sandsynligt, at du rent faktisk holder?",
+          "headerLabel": "Dit fremtidige jeg",
+          "answers": {
+            "a1": "En almindelig date med en jeg holder af",
+            "a2": "Noget med et element af overraskelse",
+            "a3": "En plan, der inkluderer ordentlig nedetid",
+            "a4": "En løs idé, der kunne gå overalt"
+          }
+        },
+        "yl-s9q6": {
+          "question": "Et mål begynder at føles som en andens idé. Du...",
+          "headerLabel": "Dit fremtidige jeg",
+          "answers": {
+            "a1": "Skift det til noget, jeg rent faktisk ønsker",
+            "a2": "Bliv ved med at presse på, fordi jeg allerede har forpligtet mig",
+            "a3": "Byt det ud med noget, der begejstrer mig",
+            "a4": "Vend tilbage til de ting, jeg ved passer mig"
+          }
+        },
+        "yl-s9q8": {
+          "question": "Fremtiden - du får en overraskelseslevering. Hvad er der indeni?",
+          "headerLabel": "Dit fremtidige jeg",
+          "answers": {
+            "a1": "En færdighed jeg blev ved med at øve mig på",
+            "a2": "Minder fra noget uventet",
+            "a3": "Mere tid til mennesker og små fornøjelser",
+            "a4": "En påmindelse om, at sjovt stadig betyder noget"
+          }
+        },
         "yl-s9q9": {
           "question": "Hvilket mål vil du vælge for næste måned?",
-          "headerLabel": "Dine planer for fremtiden",
+          "headerLabel": "Dit fremtidige jeg",
           "answers": {
             "a1": "Jeg vil gøre daglige opgaver nemmere.",
             "a2": "Jeg vil gerne prøve noget nyt, som jeg er nysgerrig om.",
             "a3": "Jeg vil gerne have tid til komfort og ro.",
             "a4": "Jeg vil gerne komme tilbage til en god rutine, før jeg laver flere planer."
           }
+        }
+      }
+    },
+    "stage-10": {
+      "title": "Dit endelige resultat",
+      "questions": {
+        "yl-s10q1": {
+          "question": "Dit liv bliver en film. Hvilken titel passer?",
+          "headerLabel": "Dit endelige resultat",
+          "answers": {
+            "a1": "En ting mere, før jeg hviler",
+            "a2": "Tager den lange vej for udsigten",
+            "a3": "Kunsten af en stille aften",
+            "a4": "Små skridt, godt liv"
+          }
+        },
+        "yl-s10q2": {
+          "question": "En ven beskriver din energi i én sætning. Hvilken passer?",
+          "headerLabel": "Dit endelige resultat",
+          "answers": {
+            "a1": "Du har altid en plan",
+            "a2": "Du har altid en historie",
+            "a3": "Du ved, hvornår du skal holde pause",
+            "a4": "Du kunne virkelig godt bruge en pause"
+          }
+        },
+        "yl-s10q3": {
+          "question": "Vælg én ting at tage med i dit næste kapitel.",
+          "headerLabel": "Dit endelige resultat",
+          "answers": {
+            "a1": "Nysgerrighed, selv når livet bliver velkendt",
+            "a2": "En rutine, der giver mig plads til at leve",
+            "a3": "De mennesker og steder, der føles som hjemme",
+            "a4": "Tilladelse til at nyde en uplanlagt dag"
+          }
+        },
+        "yl-s10q4": {
+          "question": "Hvis din uge havde en tom kasse, hvad hører der så til?",
+          "headerLabel": "Dit endelige resultat",
+          "answers": {
+            "a1": "Noget afslappende, som ingen kan booke over",
+            "a2": "Tid til den vane, jeg vedbliver med at opbygge",
+            "a3": "En ny oplevelse, valgt på dagen",
+            "a4": "Intet endnu. Jeg har brug for mindre på min tallerken."
+          }
+        },
+        "yl-s10q5": {
+          "question": "Hvilken sætning føles mest som et godt liv for dig?",
+          "headerLabel": "Dit endelige resultat",
+          "answers": {
+            "a1": "En rytme jeg med glæde kan gentage",
+            "a2": "Nok struktur, nok overraskelser",
+            "a3": "Mennesker, jeg elsker, og historier, vi stadig griner af",
+            "a4": "Små valg, der bliver ved med at betale sig"
+          }
+        },
+        "yl-s10q8": {
+          "question": "Dit ur har en hemmelig indstilling. Hvad gør det?",
+          "headerLabel": "Dit endelige resultat",
+          "answers": {
+            "a1": "Få almindelige øjeblikke til at føles værd at lægge mærke til",
+            "a2": "Hold mig i bevægelse i et tempo, jeg kan opretholde",
+            "a3": "Spar lidt energi til uventede planer",
+            "a4": "Fortæl mig, hvornår det er tid til at nulstille"
+          }
         },
         "yl-s10q7": {
           "question": "Spørgsmål: Hvad er det vigtigste for dig i næste del af dit liv?",
-          "headerLabel": "Dine endelige resultater",
+          "headerLabel": "Dit endelige resultat",
           "answers": {
             "a1": "Jeg må slappe af, før jeg kan tænke på fremtiden.",
             "a2": "Jeg vil have mere tid til de enkle ting, jeg elsker.",

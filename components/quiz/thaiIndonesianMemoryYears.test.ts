@@ -3,7 +3,6 @@ import fs from 'node:fs';
 import test from 'node:test';
 import {getQuizSlugs, getQuizLocaleFiles} from '../../scripts/quiz-catalogue.mjs';
 import {buildMemoryGeneralKnowledge} from '../../scripts/memory-general-knowledge.mjs';
-import {translateYearsLeft} from '../../scripts/localize-years-left-de-fr.mjs';
 import {expandQuizLocale} from '../../scripts/quiz-schema-v2.mjs';
 import {baseQuizLocaleText, resolveQuizLocaleManifest} from '../../lib/quiz/localeManifest.mjs';
 
@@ -38,10 +37,10 @@ for (const locale of ['id', 'th']) {
     assert.doesNotMatch(info.about.sections[1].list.join(' '), /sepuluh pertanyaan|คำถามสิบข้อ/);
   });
 
-  for (const slug of ['memory', 'years-left']) test(`${locale}/${slug}: complete repeatable translation with unchanged answer relationships`, () => {
+  for (const slug of ['memory', 'years-left']) test(`${locale}/${slug}: complete translation with unchanged answer relationships`, () => {
     const manifest = read(slug, 'quiz'), english = baseQuizLocaleText(read(slug, 'en')), copy = read(slug, locale);
     const before = structuredClone(manifest);
-    assert.deepEqual(copy, slug === 'memory' ? buildMemoryGeneralKnowledge().copies[locale] : translateYearsLeft(locale, english, manifest));
+    if (slug === 'memory') assert.deepEqual(copy, buildMemoryGeneralKnowledge().copies[locale]);
     assert.deepEqual(manifest, before);
     const source = leaves(english), native = leaves(copy);
     const optionalIntro = slug === 'years-left' && source['/landing/intro'] === undefined;
@@ -54,7 +53,7 @@ for (const locale of ['id', 'th']) {
     }
     const expanded = expandQuizLocale(manifest, copy, locale);
     const sourceExpanded = expandQuizLocale(resolveQuizLocaleManifest(manifest, locale), english, 'en');
-    assert.deepEqual(expanded.stages.map((s: any) => s.questions.length), [10]);
+    assert.deepEqual(expanded.stages.map((s: any) => s.questions.length), slug === 'memory' ? [10] : Array(10).fill(7));
     const relationships = (data: any) => data.stages.flatMap((s: any) => s.questions.map((q: any) => [q.id, q.answerIds, q.correct, q.weights, q.calibration]));
     assert.deepEqual(relationships(expanded), relationships(sourceExpanded));
     for (const stage of Object.values(copy.stages) as any[]) for (const question of Object.values(stage.questions) as any[]) {
