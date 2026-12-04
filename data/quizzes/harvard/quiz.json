@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "slug": "harvard",
   "engine": {
-    "localeParity": "independent",
+    "localeParity": "strict",
     "scoring": "correct-answer",
     "targetRatio": 0.8,
     "tieBreaks": {
@@ -63,23 +63,6 @@
     }
   },
   "template": "ten-stage-seven-question-v1",
-  "localeExtensions": {
-    "en": {
-      "template": "single-stage-rewarded-v1",
-      "select": [
-        "harvard-s1q2",
-        "harvard-s2q2",
-        "harvard-s3q5",
-        "harvard-s4q7",
-        "harvard-s5q2",
-        "harvard-s6q3",
-        "harvard-s7q4",
-        "harvard-s8q5",
-        "harvard-s9q1",
-        "harvard-s10q5"
-      ]
-    }
-  },
   "structure": {
     "stages": [
       {
@@ -1046,12 +1029,53 @@
   },
   "activeLocales": [
     "ar",
+    "bg",
+    "bn",
+    "cs",
+    "da",
     "de",
+    "el",
     "en",
     "es",
+    "fa",
+    "fi",
+    "fil",
     "fr",
+    "gu",
+    "he",
+    "hi",
+    "hr",
+    "hu",
+    "id",
     "it",
+    "ja",
+    "jv",
+    "km",
+    "kn",
+    "ko",
+    "ml",
+    "mr",
+    "ms",
+    "nb",
+    "ne",
     "nl",
-    "pt"
+    "pa",
+    "pl",
+    "pt",
+    "ro",
+    "ru",
+    "si",
+    "sk",
+    "sr",
+    "sv",
+    "sw",
+    "ta",
+    "te",
+    "th",
+    "tr",
+    "uk",
+    "ur",
+    "vi",
+    "zh"
   ]
 }

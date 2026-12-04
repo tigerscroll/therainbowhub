@@ -5,6 +5,7 @@ import test from 'node:test';
 import type { Quiz } from '../../lib/quizzes.ts';
 import { expandQuizLocale } from '../../scripts/quiz-schema-v2.mjs';
 import { resolveQuizLocaleManifest } from '../../lib/quiz/localeManifest.mjs';
+import { publishedQuizSlugs } from '../../lib/quiz/publication.mjs';
 import { getChapterAnswers } from './engagement.ts';
 import { scoreQuiz } from './scoring.ts';
 
@@ -27,7 +28,7 @@ for (const slug of slugs) {
     assert.equal(copy.landing.cta, 'Start');
     assert.equal(manifest.template, 'ten-stage-seven-question-v1');
     assert.deepEqual(manifest.activeLocales, getQuizLocaleFiles(slug));
-    assert.equal(manifest.engine.localeParity, 'independent');
+    assert.equal(manifest.engine.localeParity, publishedQuizSlugs.includes(slug) ? 'strict' : 'independent');
     assert.equal(manifest.engine.hardRefreshCheckpoints, true);
     assert.equal(manifest.listing.compactLanding, true);
     assert.equal(manifest.listing.showSocialProof, false);
@@ -57,9 +58,10 @@ for (const slug of slugs) {
       }
     }
     assert.deepEqual(expanded.career.stages[9].preAdChecks, ['Answers checked', 'Topic strengths compared', 'Score calculated']);
-    const journeyCopy = [copy.landing.intro, copy.summary, copy.about.body, ...copy.about.howToPlay.steps,
+    const journeyCopy = [copy.landing.intro, copy.summary,
       ...Object.values(copy.career.stages).flatMap((stage: any) => [stage.preAdTitle, stage.preAdCopy, stage.next?.tagline ?? ''])].join(' ');
     assert.doesNotMatch(journeyCopy, /\b(?:70|seventy|10|ten|7|seven)\b|halfway|\b(?:one|two|\d+) (?:chapters?|rounds?) (?:left|to go)\b/i);
+    if (publishedQuizSlugs.includes(slug)) assert.match(copy.about.body, /56 out of 70/);
     assert.doesNotMatch(JSON.stringify(copy.results), /nine or ten|eight of the ten|8\/10|short (?:quiz|trivia set)|these ten/i);
     assert.equal(copy.results.share, undefined);
   });

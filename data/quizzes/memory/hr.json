@@ -3,11 +3,11 @@
   "eyebrow": "Kviz općeg znanja",
   "summary": "Znanost, geografija, povijest, hrana, riječi i logika. Možeš li do 80%?",
   "about": {
-    "body": "Znanost, geografija, povijest, hrana, riječi i logika. Možeš li do 80%?\n\nOdaberi jedan odgovor na svako od 10 pitanja. Točno odgovori na barem 8 pitanja da dosegneš 80%. Pogledaj rezultat i pregledaj pitanja na koja si pogrešno odgovorio.\n\nSamo za zabavu i opće učenje. Ovo nije službeni test inteligencije ili školskog znanja.",
+    "body": "Znanost, geografija, povijest, hrana, riječi i logika. Možeš li do 80%?\n\nSvaki od deset krugova ima sedam pitanja. Dobijte 56 od 70 točnih da biste dosegli cilj 80%. Pogledaj rezultat i pregledaj pitanja na koja si pogrešno odgovorio.\n\nSamo za zabavu i opće učenje. Ovo nije službeni test inteligencije ili školskog znanja.",
     "howToPlay": {
       "steps": [
-        "Odaberi jedan odgovor na svako od 10 pitanja.",
-        "Točno odgovori na barem 8 pitanja da dosegneš 80%.",
+        "Pročitajte tragove i odaberite jedan odgovor.",
+        "Svaki od deset krugova ima sedam pitanja. Dobijte 56 od 70 točnih da biste dosegli cilj 80%.",
         "Pogledaj rezultat i pregledaj pitanja na koja si pogrešno odgovorio."
       ]
     },
@@ -20,15 +20,105 @@
     "resultProgressLabel": "Tvoj izazov",
     "stages": {
       "stage-1": {
-        "difficulty": "Završna pitanja",
-        "preAdTitle": "Tvoj rezultat je spreman",
-        "preAdCopy": "Jesi li dosegnuo 80%? Pogledaj bodove i teme koje ti najbolje idu.",
-        "preAdButton": "Pogledaj moj rezultat",
+        "difficulty": "Brzi početak",
+        "preAdTitle": "Brzi početak: odgovori snimljeni",
+        "preAdCopy": "Ova tema: {profile}.",
+        "next": {
+          "eyebrow": "Slijedi sljedeće",
+          "tagline": "Vaš sljedeći izazov je obilazak ljudskog tijela. Koje su vam se činjenice upale?"
+        },
+        "preAdButton": "Nastavi"
+      },
+      "stage-2": {
+        "difficulty": "Osnove tijela",
+        "preAdTitle": "Osnove tijela: odgovori snimljeni",
+        "preAdCopy": "Ova tema: {profile}.",
+        "next": {
+          "eyebrow": "Slijedi sljedeće",
+          "tagline": "Stiže novi jelovnik. Možete li prepoznati jelo po sastojcima?"
+        },
+        "preAdButton": "Nastavi"
+      },
+      "stage-3": {
+        "difficulty": "Prepoznajte jelo",
+        "preAdTitle": "Prepoznaj jelo: odgovori snimljeni",
+        "preAdCopy": "Ova tema: {profile}.",
+        "next": {
+          "eyebrow": "Slijedi sljedeće",
+          "tagline": "Vrijeme je da izbornik zamijenite kartom. Koliko dobro poznajete svijet?"
+        },
+        "preAdButton": "Nastavi"
+      },
+      "stage-4": {
+        "difficulty": "Oko svijeta",
+        "preAdTitle": "Oko svijeta: odgovori snimljeni",
+        "preAdCopy": "Ova tema: {profile}.",
+        "next": {
+          "eyebrow": "Slijedi sljedeće",
+          "tagline": "Od cijelog svijeta do jedne ćelije: upoznajte sićušne dijelove koji održavaju život."
+        },
+        "preAdButton": "Nastavi"
+      },
+      "stage-5": {
+        "difficulty": "Unutar ćelije",
+        "preAdTitle": "Unutar ćelije: odgovori snimljeni",
+        "preAdCopy": "Ova tema: {profile}.",
+        "next": {
+          "eyebrow": "Slijedi sljedeće",
+          "tagline": "Zatim skočite u prošlost i pogledajte koje priče iz povijesti i kulture prepoznajete."
+        },
+        "preAdButton": "Nastavi"
+      },
+      "stage-6": {
+        "difficulty": "Povijest i kultura",
+        "preAdTitle": "Povijest i kultura: odgovori snimljeni",
+        "preAdCopy": "Ova tema: {profile}.",
+        "next": {
+          "eyebrow": "Slijedi sljedeće",
+          "tagline": "Spremni za polijetanje? Pogledajte što podiže avion, a što ga usporava."
+        },
+        "preAdButton": "Nastavi"
+      },
+      "stage-7": {
+        "difficulty": "Snage leta",
+        "preAdTitle": "Sile leta: odgovori snimljeni",
+        "preAdCopy": "Ova tema: {profile}.",
+        "next": {
+          "eyebrow": "Slijedi sljedeće",
+          "tagline": "Napustite pistu i pratite veze između riječi."
+        },
+        "preAdButton": "Nastavi"
+      },
+      "stage-8": {
+        "difficulty": "Veze riječi",
+        "preAdTitle": "Veze riječi: odgovori snimljeni",
+        "preAdCopy": "Ova tema: {profile}.",
+        "next": {
+          "eyebrow": "Slijedi sljedeće",
+          "tagline": "Pizza, tajna šifra i soba puna prijatelja. Možete li uočiti brojeve koji se kriju u svakodnevnom životu?"
+        },
+        "preAdButton": "Nastavi"
+      },
+      "stage-9": {
+        "difficulty": "Svakodnevni trikovi s brojevima",
+        "preAdTitle": "Pronašli ste brojeve koji se kriju u svakodnevnom životu",
+        "preAdCopy": "Ova tema: {profile}.",
+        "next": {
+          "eyebrow": "Slijedi sljedeće",
+          "tagline": "Posljednja kombinacija tema. Sljedeće pitanje moglo bi doći s bilo kojeg mjesta."
+        },
+        "preAdButton": "Nastavi"
+      },
+      "stage-10": {
+        "difficulty": "Konačni miks",
+        "preAdTitle": "Vaš rezultat je spreman",
+        "preAdCopy": "Jeste li dosegli 80%? Vaš rezultat i prednosti su spremni.",
         "preAdChecks": [
-          "Odgovori su provjereni",
-          "Uspoređeni rezultati po temama",
-          "Bodovi su izračunani"
-        ]
+          "Odgovori provjereni",
+          "Uspoređena snaga teme",
+          "Rezultat izračunat"
+        ],
+        "preAdButton": "Pogledaj moj rezultat"
       }
     }
   },
@@ -98,7 +188,7 @@
   },
   "stages": {
     "stage-1": {
-      "title": "Zagrijavanje",
+      "title": "Brzi početak",
       "questions": {
         "memory-gk-s1q1": {
           "question": "Koji je planet poznat kao Crveni planet?",
@@ -109,15 +199,201 @@
             "a3": "Mars"
           }
         },
+        "memory-gk-s1q2": {
+          "question": "Koji je smjer suprotan sjeveru?",
+          "headerLabel": "Brzi početak",
+          "answers": {
+            "a1": "istok",
+            "a2": "Jug",
+            "a3": "zapad"
+          }
+        },
         "memory-gk-s1q3": {
           "question": "Koja je od ovih životinja sisavac?",
-          "headerLabel": "Zagrijavanje",
+          "headerLabel": "Brzi početak",
           "answers": {
             "a1": "Dupin",
             "a2": "Morski pas",
             "a3": "Hobotnica"
           }
         },
+        "memory-gk-s1q4": {
+          "question": "Koliko je sati 15 minuta nakon 2:30?",
+          "headerLabel": "Brzi početak",
+          "answers": {
+            "a1": "2:45",
+            "a2": "2:35",
+            "a3": "3:15"
+          }
+        },
+        "memory-gk-s1q5": {
+          "question": "Što je od ovoga smrznuta voda?",
+          "headerLabel": "Brzi početak",
+          "answers": {
+            "a1": "led",
+            "a2": "Steam",
+            "a3": "kiša"
+          }
+        },
+        "memory-gk-s1q6": {
+          "question": "Koliko dana ima jedan tjedan?",
+          "headerLabel": "Brzi početak",
+          "answers": {
+            "a1": "7",
+            "a2": "5",
+            "a3": "6"
+          }
+        },
+        "memory-gk-s1q7": {
+          "question": "Koje slovo dolazi odmah nakon Q u engleskoj abecedi?",
+          "headerLabel": "Brzi početak",
+          "answers": {
+            "a1": "P",
+            "a2": "R",
+            "a3": "S"
+          }
+        }
+      }
+    },
+    "stage-2": {
+      "title": "Osnove tijela",
+      "questions": {
+        "memory-gk-s2q1": {
+          "question": "Koji organ pumpa krv po tijelu?",
+          "headerLabel": "Osnove tijela",
+          "answers": {
+            "a1": "bubreg",
+            "a2": "pluća",
+            "a3": "srce"
+          }
+        },
+        "memory-gk-s2q2": {
+          "question": "Koliko šupljina ima ljudsko srce?",
+          "headerLabel": "Osnove tijela",
+          "answers": {
+            "a1": "Šest",
+            "a2": "Četiri",
+            "a3": "Tri"
+          }
+        },
+        "memory-gk-s2q3": {
+          "question": "Koji par organa uzima kisik iz zraka?",
+          "headerLabel": "Osnove tijela",
+          "answers": {
+            "a1": "Jajnici",
+            "a2": "Bubrezi",
+            "a3": "pluća"
+          }
+        },
+        "memory-gk-s2q4": {
+          "question": "Kojem organu pripada mali mozak?",
+          "headerLabel": "Osnove tijela",
+          "answers": {
+            "a1": "Srce koje pumpa krv",
+            "a2": "Mozak",
+            "a3": "Jetra"
+          }
+        },
+        "memory-gk-s2q5": {
+          "question": "Koji organi filtriraju krv za proizvodnju urina?",
+          "headerLabel": "Osnove tijela",
+          "answers": {
+            "a1": "Jajnici",
+            "a2": "pluća",
+            "a3": "Bubrezi"
+          }
+        },
+        "memory-gk-s2q6": {
+          "question": "Koji organ mućka hranu i miješa je s kiselinom?",
+          "headerLabel": "Osnove tijela",
+          "answers": {
+            "a1": "Želudac",
+            "a2": "slezena",
+            "a3": "Mokraćni mjehur"
+          }
+        },
+        "memory-gk-s2q7": {
+          "question": "Koji organ pohranjuje urin prije nego što napusti tijelo?",
+          "headerLabel": "Osnove tijela",
+          "answers": {
+            "a1": "Želudac",
+            "a2": "Jetra",
+            "a3": "Mokraćni mjehur"
+          }
+        }
+      }
+    },
+    "stage-3": {
+      "title": "Prepoznajte jelo",
+      "questions": {
+        "memory-gk-s3q1": {
+          "question": "Koja je žitarica osnova rižota?",
+          "headerLabel": "Prepoznajte jelo",
+          "answers": {
+            "a1": "Zob",
+            "a2": "Raž",
+            "a3": "Riža"
+          }
+        },
+        "memory-gk-s3q2": {
+          "question": "Koji je glavni škrobni sastojak tradicionalne palente?",
+          "headerLabel": "Prepoznajte jelo",
+          "answers": {
+            "a1": "Krumpirov škrob",
+            "a2": "Kukuruzno brašno",
+            "a3": "Mljevena leća"
+          }
+        },
+        "memory-gk-s3q3": {
+          "question": "Koje se jelo priprema sa slojevima tjestenine i nadjevom ili umakom?",
+          "headerLabel": "Prepoznajte jelo",
+          "answers": {
+            "a1": "Lazanje",
+            "a2": "brusketa",
+            "a3": "Rižoto"
+          }
+        },
+        "memory-gk-s3q4": {
+          "question": "Što je minestrone?",
+          "headerLabel": "Prepoznajte jelo",
+          "answers": {
+            "a1": "Juha od povrća s regionalnim varijacijama",
+            "a2": "Sušena šunka",
+            "a3": "Tvrdi sir"
+          }
+        },
+        "memory-gk-s3q5": {
+          "question": "Na čemu se obično gradi bruschette?",
+          "headerLabel": "Prepoznajte jelo",
+          "answers": {
+            "a1": "List želatine",
+            "a2": "Tostirani ili pečeni kruh",
+            "a3": "Zdjelica pudinga od riže"
+          }
+        },
+        "memory-gk-s3q6": {
+          "question": "Koje jelo obično kombinira rajčice, mozzarellu i bosiljak?",
+          "headerLabel": "Prepoznajte jelo",
+          "answers": {
+            "a1": "Insalata caprese",
+            "a2": "Rižoto alla milanese",
+            "a3": "Tiramisù"
+          }
+        },
+        "memory-gk-s3q7": {
+          "question": "Što je fritaja?",
+          "headerLabel": "Prepoznajte jelo",
+          "answers": {
+            "a1": "Jelo na bazi jaja kuhano s raznim nadjevima",
+            "a2": "Sorbet od citrusa",
+            "a3": "Vrsta tube od suhe tjestenine"
+          }
+        }
+      }
+    },
+    "stage-4": {
+      "title": "Oko svijeta",
+      "questions": {
         "memory-gk-s4q1": {
           "question": "Koji je najveći ocean na Zemlji?",
           "headerLabel": "Oko svijeta",
@@ -127,22 +403,13 @@
             "a3": "Indijski ocean"
           }
         },
-        "memory-gk-s3q1": {
-          "question": "Koja je žitarica osnova rižota?",
-          "headerLabel": "Prepoznaj jelo",
+        "memory-gk-s4q2": {
+          "question": "Na kojem se kontinentu nalazi Japan?",
+          "headerLabel": "Oko svijeta",
           "answers": {
-            "a1": "Zob",
-            "a2": "Raž",
-            "a3": "Riža"
-          }
-        },
-        "memory-gk-s2q2": {
-          "question": "Koliko šupljina ima ljudsko srce?",
-          "headerLabel": "Ljudsko tijelo",
-          "answers": {
-            "a1": "Šest",
-            "a2": "Četiri",
-            "a3": "Tri"
+            "a1": "Europi",
+            "a2": "Azija",
+            "a3": "Afrika"
           }
         },
         "memory-gk-s4q3": {
@@ -154,6 +421,115 @@
             "a3": "Melbourne"
           }
         },
+        "memory-gk-s4q4": {
+          "question": "Koja rijeka teče kroz Kairo?",
+          "headerLabel": "Oko svijeta",
+          "answers": {
+            "a1": "Nil",
+            "a2": "Amazon",
+            "a3": "Temza"
+          }
+        },
+        "memory-gk-s4q5": {
+          "question": "Ande se protežu duž zapadne strane kojeg kontinenta?",
+          "headerLabel": "Oko svijeta",
+          "answers": {
+            "a1": "Sjeverna Amerika",
+            "a2": "Afrika",
+            "a3": "Južna Amerika"
+          }
+        },
+        "memory-gk-s4q6": {
+          "question": "Uz obalu koje zemlje nalazi se Veliki koraljni greben?",
+          "headerLabel": "Oko svijeta",
+          "answers": {
+            "a1": "Brazil",
+            "a2": "Australija",
+            "a3": "Južna Afrika"
+          }
+        },
+        "memory-gk-s4q7": {
+          "question": "Rim je glavni grad koje države?",
+          "headerLabel": "Oko svijeta",
+          "answers": {
+            "a1": "Italija",
+            "a2": "Grčka",
+            "a3": "Španjolska"
+          }
+        }
+      }
+    },
+    "stage-5": {
+      "title": "Unutar ćelije",
+      "questions": {
+        "memory-gk-s5q1": {
+          "question": "Koja struktura sadrži većinu DNK u tipičnoj ljudskoj stanici?",
+          "headerLabel": "Unutar ćelije",
+          "answers": {
+            "a1": "lizosom",
+            "a2": "Ribosom",
+            "a3": "Nukleus"
+          }
+        },
+        "memory-gk-s5q2": {
+          "question": "Koje strukture grade proteine?",
+          "headerLabel": "Unutar ćelije",
+          "answers": {
+            "a1": "Lipidne kapljice",
+            "a2": "Ribosomi",
+            "a3": "Sami kromosomi"
+          }
+        },
+        "memory-gk-s5q3": {
+          "question": "Koja je glavna uloga mitohondrija?",
+          "headerLabel": "Unutar ćelije",
+          "answers": {
+            "a1": "Dovođenje zraka u pluća",
+            "a2": "Proizvodnja iskoristive stanične energije",
+            "a3": "Izrada zubne cakline izvan stanica"
+          }
+        },
+        "memory-gk-s5q4": {
+          "question": "Što čini glavnu granicu ljudske stanice?",
+          "headerLabel": "Unutar ćelije",
+          "answers": {
+            "a1": "Stanična membrana",
+            "a2": "Keratinska ljuska",
+            "a3": "Koštana kapsula"
+          }
+        },
+        "memory-gk-s5q5": {
+          "question": "Što je difuzija?",
+          "headerLabel": "Unutar ćelije",
+          "answers": {
+            "a1": "Pokret koji uvijek zahtijeva srce",
+            "a2": "Neto kretanje čestica od veće do niže koncentracije",
+            "a3": "Kopiranje svih kromosoma"
+          }
+        },
+        "memory-gk-s5q6": {
+          "question": "Što se događa tijekom mitoze u tipičnoj stanici ljudskog tijela?",
+          "headerLabel": "Unutar ćelije",
+          "answers": {
+            "a1": "Duplicirani kromosomi su odvojeni u dvije jezgre",
+            "a2": "Spajaju se dva jaja",
+            "a3": "Uništava se sav genetski materijal"
+          }
+        },
+        "memory-gk-s5q7": {
+          "question": "Koja molekula nosi naslijeđene genetske upute?",
+          "headerLabel": "Unutar ćelije",
+          "answers": {
+            "a1": "Glukoza",
+            "a2": "kolesterol",
+            "a3": "DNA"
+          }
+        }
+      }
+    },
+    "stage-6": {
+      "title": "Povijest i kultura",
+      "questions": {
         "memory-gk-s6q1": {
           "question": "Tko je naslikao Mona Lisu?",
           "headerLabel": "Povijest i kultura",
@@ -163,13 +539,40 @@
             "a3": "Leonardo da Vinci"
           }
         },
-        "memory-gk-s8q4": {
-          "question": "Knjigu čitamo. Što radimo s glazbom?",
-          "headerLabel": "Veze među riječima",
+        "memory-gk-s6q2": {
+          "question": "Tko je prva osoba hodala po Mjesecu?",
+          "headerLabel": "Povijest i kultura",
           "answers": {
-            "a1": "Gledamo je",
-            "a2": "Slušamo je",
-            "a3": "Pišemo je"
+            "a1": "Jurija Gagarina",
+            "a2": "Buzz Aldrin",
+            "a3": "Neil Armstrong"
+          }
+        },
+        "memory-gk-s6q3": {
+          "question": "U kojoj se zemlji nalaze piramide u Gizi?",
+          "headerLabel": "Povijest i kultura",
+          "answers": {
+            "a1": "Meksiko",
+            "a2": "Grčka",
+            "a3": "Egipat"
+          }
+        },
+        "memory-gk-s6q4": {
+          "question": "Tko je napisao Hamleta?",
+          "headerLabel": "Povijest i kultura",
+          "answers": {
+            "a1": "Charles Dickens",
+            "a2": "William Shakespeare",
+            "a3": "Jane Austen"
+          }
+        },
+        "memory-gk-s6q5": {
+          "question": "Tko je skladao Devetu simfoniju koja sadrži Odu radosti?",
+          "headerLabel": "Povijest i kultura",
+          "answers": {
+            "a1": "Ludwig van Beethoven",
+            "a2": "Wolfgang Amadeus Mozart",
+            "a3": "Johann Sebastian Bach"
           }
         },
         "memory-gk-s6q6": {
@@ -181,13 +584,285 @@
             "a3": "Vikinzi"
           }
         },
+        "memory-gk-s6q7": {
+          "question": "Johannes Gutenberg najpoznatiji je po razvoju koje tehnologije u Europi 15st.",
+          "headerLabel": "Povijest i kultura",
+          "answers": {
+            "a1": "Pokretni tisak",
+            "a2": "Telefon",
+            "a3": "Parni stroj"
+          }
+        }
+      }
+    },
+    "stage-7": {
+      "title": "Snage leta",
+      "questions": {
+        "memory-gk-s7q1": {
+          "question": "Koja se sila suprotstavlja gibanju zrakoplova kroz zrak?",
+          "headerLabel": "Snage leta",
+          "answers": {
+            "a1": "Aerodinamički otpor",
+            "a2": "Tlak u kabini",
+            "a3": "Podignite sami"
+          }
+        },
+        "memory-gk-s7q2": {
+          "question": "Što prvenstveno osigurava potisak motora?",
+          "headerLabel": "Snage leta",
+          "answers": {
+            "a1": "Skidanje svih težina",
+            "a2": "Jamstvo ravnog leta",
+            "a3": "Propulzivna sila"
+          }
+        },
+        "memory-gk-s7q3": {
+          "question": "Kako se uspoređuju uzgon i težina u stabilnom ravnom letu pri konstantnoj brzini?",
+          "headerLabel": "Snage leta",
+          "answers": {
+            "a1": "Oni balansiraju",
+            "a2": "Težina postaje nula",
+            "a3": "Djeluju u istom smjeru"
+          }
+        },
+        "memory-gk-s7q4": {
+          "question": "Što opisuje riječ aeroprofil?",
+          "headerLabel": "Snage leta",
+          "answers": {
+            "a1": "Samo gorivo unutar krila",
+            "a2": "Radio frekvencija",
+            "a3": "Oblik dizajniran za stvaranje aerodinamičke sile dok zrak struji oko njega"
+          }
+        },
+        "memory-gk-s7q5": {
+          "question": "Koji je dio trupa zrakoplova?",
+          "headerLabel": "Snage leta",
+          "answers": {
+            "a1": "Samo kormilo",
+            "a2": "Glavno tijelo",
+            "a3": "Kontaktna površina piste"
+          }
+        },
+        "memory-gk-s7q6": {
+          "question": "Što je vodeći rub krila?",
+          "headerLabel": "Snage leta",
+          "answers": {
+            "a1": "Njegov stražnji rub",
+            "a2": "Cijela donja površina",
+            "a3": "Njegov prednji rub"
+          }
+        },
+        "memory-gk-s7q7": {
+          "question": "Što uključuje težina zrakoplova?",
+          "headerLabel": "Snage leta",
+          "answers": {
+            "a1": "Zrakoplov i sve što nosi",
+            "a2": "Samo prazna struktura",
+            "a3": "Samo gorivo"
+          }
+        }
+      }
+    },
+    "stage-8": {
+      "title": "Veze riječi",
+      "questions": {
+        "memory-gk-s8q1": {
+          "question": "Ptica koristi gnijezdo. Kolonija pčela koristi…",
+          "headerLabel": "Veze riječi",
+          "answers": {
+            "a1": "Uzgajivačnica",
+            "a2": "Web",
+            "a3": "košnica"
+          }
+        },
+        "memory-gk-s8q2": {
+          "question": "Termometar mjeri temperaturu. Sat mjeri…",
+          "headerLabel": "Veze riječi",
+          "answers": {
+            "a1": "Volumen",
+            "a2": "Udaljenost",
+            "a3": "Vrijeme"
+          }
+        },
+        "memory-gk-s8q3": {
+          "question": "Ruka je za rukavicu kao noga za…",
+          "headerLabel": "Veze riječi",
+          "answers": {
+            "a1": "rukav",
+            "a2": "šal",
+            "a3": "Cipela"
+          }
+        },
+        "memory-gk-s8q4": {
+          "question": "Knjigu čitamo. Što radimo s glazbom?",
+          "headerLabel": "Veze riječi",
+          "answers": {
+            "a1": "Gledamo je",
+            "a2": "Slušamo je",
+            "a3": "Pišemo je"
+          }
+        },
+        "memory-gk-s8q5": {
+          "question": "Za rezanje se koristi nož. Čemu služi olovka?",
+          "headerLabel": "Veze riječi",
+          "answers": {
+            "a1": "Kuhanje",
+            "a2": "Pisanje",
+            "a3": "Mjerenje temperature"
+          }
+        },
+        "memory-gk-s8q6": {
+          "question": "Koji par ima isti odnos jedinka prema skupini kao ptica → jato?",
+          "headerLabel": "Veze riječi",
+          "answers": {
+            "a1": "Riba → škola",
+            "a2": "Pčela → med",
+            "a3": "Lav → jazbina"
+          }
+        },
+        "memory-gk-s8q7": {
+          "question": "Koji su parovi suprotni?",
+          "headerLabel": "Veze riječi",
+          "answers": {
+            "a1": "Mali i sićušni",
+            "a2": "Tiho i tiho",
+            "a3": "Širiti i skupljati"
+          }
+        }
+      }
+    },
+    "stage-9": {
+      "title": "Svakodnevni trikovi s brojevima",
+      "questions": {
+        "memory-gk-s9q8": {
+          "question": "Pizza ima 12 kriški. Tri prijatelja pojedu po 2 kriške, a četvrti prijatelj pojede 1 krišku. Koliko kriški je ostalo?",
+          "headerLabel": "Svakodnevni trikovi s brojevima",
+          "answers": {
+            "a1": "4",
+            "a2": "5",
+            "a3": "7"
+          }
+        },
+        "memory-gk-s9q9": {
+          "question": "Traileri počinju u 19:10 i traju 15 minuta. Film počinje odmah nakon trailera i traje 95 minuta. Kada završava film?",
+          "headerLabel": "Svakodnevni trikovi s brojevima",
+          "answers": {
+            "a1": "20:45",
+            "a2": "21:10",
+            "a3": "21:00"
+          }
+        },
+        "memory-gk-s9q10": {
+          "question": "Ruksak košta 60 kredita prije popusta od 25%. Koliko kredita plaćate nakon popusta?",
+          "headerLabel": "Svakodnevni trikovi s brojevima",
+          "answers": {
+            "a1": "45",
+            "a2": "35",
+            "a3": "48"
+          }
+        },
+        "memory-gk-s9q11": {
+          "question": "Mural prikazuje 3 mala zmaja za svaka 2 velika zmaja. Ukupno ima 20 zmajeva. Koliko je malih?",
+          "headerLabel": "Svakodnevni trikovi s brojevima",
+          "answers": {
+            "a1": "12",
+            "a2": "8",
+            "a3": "15"
+          }
+        },
+        "memory-gk-s9q12": {
+          "question": "Vrećica sadrži 4 plava žetona, 3 crvena i 1 zlatni žeton. Ako je jednako vjerojatno da će svi žetoni biti izvučeni, kolika je šansa da izvučete zlatni pri prvom izvlačenju?",
+          "headerLabel": "Svakodnevni trikovi s brojevima",
+          "answers": {
+            "a1": "1/4",
+            "a2": "1/3",
+            "a3": "1/8"
+          }
+        },
+        "memory-gk-s9q13": {
+          "question": "Dvoznamenkasti kod ima znamenke koje zbrajaju 9. Njegova prva znamenka dva puta je veća od druge znamenke. Što je šifra?",
+          "headerLabel": "Svakodnevni trikovi s brojevima",
+          "answers": {
+            "a1": "36",
+            "a2": "72",
+            "a3": "63"
+          }
+        },
+        "memory-gk-s9q14": {
+          "question": "Pet prijatelja želi jednu fotografiju svakog mogućeg para prijatelja, bez ponavljanja. Koliko im fotografija treba?",
+          "headerLabel": "Svakodnevni trikovi s brojevima",
+          "answers": {
+            "a1": "5",
+            "a2": "10",
+            "a3": "20"
+          }
+        }
+      }
+    },
+    "stage-10": {
+      "title": "Konačni miks",
+      "questions": {
+        "memory-gk-s10q1": {
+          "question": "Točno na 3:00, koliki je manji kut između kazaljki sata?",
+          "headerLabel": "Konačni miks",
+          "answers": {
+            "a1": "45 stupnjeva",
+            "a2": "90 stupnjeva",
+            "a3": "60 stupnjeva"
+          }
+        },
         "memory-gk-s10q2": {
           "question": "U utrci prestigneš osobu na drugom mjestu. Na kojem si mjestu sada?",
-          "headerLabel": "Završna pitanja",
+          "headerLabel": "Konačni miks",
           "answers": {
             "a1": "Drugom",
             "a2": "Prvom",
             "a3": "Trećem"
+          }
+        },
+        "memory-gk-s10q3": {
+          "question": "Koji broj NIJE potpun kvadrat?",
+          "headerLabel": "Konačni miks",
+          "answers": {
+            "a1": "16",
+            "a2": "45",
+            "a3": "25"
+          }
+        },
+        "memory-gk-s10q4": {
+          "question": "Ako je A = 1, B = 2 i C = 3, koja je ukupna vrijednost CAB?",
+          "headerLabel": "Konačni miks",
+          "answers": {
+            "a1": "4",
+            "a2": "5",
+            "a3": "6"
+          }
+        },
+        "memory-gk-s10q5": {
+          "question": "Koja je izjava uvijek točna?",
+          "headerLabel": "Konačni miks",
+          "answers": {
+            "a1": "Svaka ptica može letjeti",
+            "a2": "Kvadrat ima četiri strane",
+            "a3": "Svaki mjesec ima 31 dana"
+          }
+        },
+        "memory-gk-s10q6": {
+          "question": "Farmer ima 17 ovaca. Svi osim 9 odlutaju. Koliko ih je ostalo?",
+          "headerLabel": "Konačni miks",
+          "answers": {
+            "a1": "8",
+            "a2": "9",
+            "a3": "17"
+          }
+        },
+        "memory-gk-s10q7": {
+          "question": "Koji je glavni grad Kanade?",
+          "headerLabel": "Konačni miks",
+          "answers": {
+            "a1": "Toronto",
+            "a2": "Ottawa",
+            "a3": "Vancouver"
           }
         }
       }

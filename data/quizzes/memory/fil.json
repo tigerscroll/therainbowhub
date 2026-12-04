@@ -3,11 +3,11 @@
   "eyebrow": "Quiz sa pangkalahatang kaalaman",
   "summary": "Agham, heograpiya, kasaysayan, pagkain, mga salita, at lohika. Kaya mo bang umabot sa 80%?",
   "about": {
-    "body": "Agham, heograpiya, kasaysayan, pagkain, mga salita, at lohika. Kaya mo bang umabot sa 80%?\n\nPumili ng isang sagot sa bawat isa sa 10 tanong. Kailangan ng hindi bababa sa 8 tamang sagot para umabot sa 80%. Tingnan ang resulta at balikan ang mga tanong na nasagot mo nang mali.\n\nPara lang sa katuwaan at kaalaman. Hindi ito pormal na pagsusuri ng talino o kakayahan sa paaralan.",
+    "body": "Agham, heograpiya, kasaysayan, pagkain, mga salita, at lohika. Kaya mo bang umabot sa 80%?\n\nAng bawat isa sa sampung round ay may pitong tanong. Kunin ang 56 sa 70 tama para maabot ang 80% target. Tingnan ang resulta at balikan ang mga tanong na nasagot mo nang mali.\n\nPara lang sa katuwaan at kaalaman. Hindi ito pormal na pagsusuri ng talino o kakayahan sa paaralan.",
     "howToPlay": {
       "steps": [
-        "Pumili ng isang sagot sa bawat isa sa 10 tanong.",
-        "Kailangan ng hindi bababa sa 8 tamang sagot para umabot sa 80%.",
+        "Basahin ang mga pahiwatig at pumili ng isang sagot.",
+        "Ang bawat isa sa sampung round ay may pitong tanong. Kunin ang 56 sa 70 tama para maabot ang 80% target.",
         "Tingnan ang resulta at balikan ang mga tanong na nasagot mo nang mali."
       ]
     },
@@ -20,15 +20,105 @@
     "resultProgressLabel": "Ang hamon mo",
     "stages": {
       "stage-1": {
-        "difficulty": "Huling tanong",
-        "preAdTitle": "Handa na ang resulta mo",
-        "preAdCopy": "Umabot ka ba sa 80%? Tingnan ang puntos mo at kung saang paksa ka mahusay.",
-        "preAdButton": "Tingnan ang resulta ko",
+        "difficulty": "Mabilis na Pagsisimula",
+        "preAdTitle": "Mabilis na Pagsisimula: naitala ang mga sagot",
+        "preAdCopy": "Ang paksang ito: {profile}.",
+        "next": {
+          "eyebrow": "Susunod na paparating",
+          "tagline": "Ang iyong susunod na hamon ay ang paglilibot sa katawan ng tao. Aling mga katotohanan ang nananatili sa iyo?"
+        },
+        "preAdButton": "Magpatuloy"
+      },
+      "stage-2": {
+        "difficulty": "Mga Pangunahing Katawan",
+        "preAdTitle": "Mga Pangunahing Katawan: naitala ang mga sagot",
+        "preAdCopy": "Ang paksang ito: {profile}.",
+        "next": {
+          "eyebrow": "Susunod na paparating",
+          "tagline": "May paparating na bagong menu. Maaari mo bang makita ang ulam mula sa mga sangkap nito?"
+        },
+        "preAdButton": "Magpatuloy"
+      },
+      "stage-3": {
+        "difficulty": "Kilalanin ang ulam",
+        "preAdTitle": "Kilalanin ang ulam: naitala ang mga sagot",
+        "preAdCopy": "Ang paksang ito: {profile}.",
+        "next": {
+          "eyebrow": "Susunod na paparating",
+          "tagline": "Oras na upang palitan ang menu para sa isang mapa. Gaano mo kakilala ang mundo?"
+        },
+        "preAdButton": "Magpatuloy"
+      },
+      "stage-4": {
+        "difficulty": "Sa buong Mundo",
+        "preAdTitle": "Sa buong Mundo: naitala ang mga sagot",
+        "preAdCopy": "Ang paksang ito: {profile}.",
+        "next": {
+          "eyebrow": "Susunod na paparating",
+          "tagline": "Mula sa buong mundo hanggang sa isang cell: kilalanin ang maliliit na bahagi na nagpapanatili sa buhay."
+        },
+        "preAdButton": "Magpatuloy"
+      },
+      "stage-5": {
+        "difficulty": "Sa loob ng selda",
+        "preAdTitle": "Sa loob ng cell: naitala ang mga sagot",
+        "preAdCopy": "Ang paksang ito: {profile}.",
+        "next": {
+          "eyebrow": "Susunod na paparating",
+          "tagline": "Susunod, bumalik sa nakaraan at tingnan kung aling mga kuwento mula sa kasaysayan at kultura ang iyong kinikilala."
+        },
+        "preAdButton": "Magpatuloy"
+      },
+      "stage-6": {
+        "difficulty": "Kasaysayan at Kultura",
+        "preAdTitle": "Kasaysayan at Kultura: naitala ang mga sagot",
+        "preAdCopy": "Ang paksang ito: {profile}.",
+        "next": {
+          "eyebrow": "Susunod na paparating",
+          "tagline": "Handa nang mag-takeoff? Tingnan kung ano ang nakakataas sa isang eroplano at kung ano ang nagpapabagal nito."
+        },
+        "preAdButton": "Magpatuloy"
+      },
+      "stage-7": {
+        "difficulty": "Mga puwersa ng paglipad",
+        "preAdTitle": "Mga puwersa ng paglipad: naitala ang mga sagot",
+        "preAdCopy": "Ang paksang ito: {profile}.",
+        "next": {
+          "eyebrow": "Susunod na paparating",
+          "tagline": "Umalis sa runway at sundin ang mga koneksyon sa pagitan ng mga salita."
+        },
+        "preAdButton": "Magpatuloy"
+      },
+      "stage-8": {
+        "difficulty": "Mga Koneksyon ng Salita",
+        "preAdTitle": "Word Connections: naitala ang mga sagot",
+        "preAdCopy": "Ang paksang ito: {profile}.",
+        "next": {
+          "eyebrow": "Susunod na paparating",
+          "tagline": "Isang pizza, isang lihim na code at isang silid ng mga kaibigan. Nakikita mo ba ang mga numerong nagtatago sa pang-araw-araw na buhay?"
+        },
+        "preAdButton": "Magpatuloy"
+      },
+      "stage-9": {
+        "difficulty": "Araw-araw na Mga Trick sa Numero",
+        "preAdTitle": "Natagpuan mo ang mga numerong nagtatago sa pang-araw-araw na buhay",
+        "preAdCopy": "Ang paksang ito: {profile}.",
+        "next": {
+          "eyebrow": "Susunod na paparating",
+          "tagline": "Isang huling halo ng mga paksa. Ang susunod na tanong ay maaaring magmula sa kahit saan."
+        },
+        "preAdButton": "Magpatuloy"
+      },
+      "stage-10": {
+        "difficulty": "Ang Final Mix",
+        "preAdTitle": "Handa na ang iyong resulta",
+        "preAdCopy": "Naabot mo ba ang 80%? Ang iyong puntos at lakas ay handa na.",
         "preAdChecks": [
-          "Nasuri na ang mga sagot",
-          "Naihahambing na ang resulta sa bawat paksa",
-          "Nabilang na ang puntos"
-        ]
+          "Naka-check ang mga sagot",
+          "Kumpara sa lakas ng paksa",
+          "Kinakalkula ang marka"
+        ],
+        "preAdButton": "Tingnan ang resulta ko"
       }
     }
   },
@@ -98,7 +188,7 @@
   },
   "stages": {
     "stage-1": {
-      "title": "Pampainit",
+      "title": "Mabilis na Pagsisimula",
       "questions": {
         "memory-gk-s1q1": {
           "question": "Aling planeta ang tinatawag na Pulang Planeta?",
@@ -109,85 +199,670 @@
             "a3": "Mars"
           }
         },
+        "memory-gk-s1q2": {
+          "question": "Aling direksyon ang nasa tapat ng hilaga?",
+          "headerLabel": "Mabilis na Pagsisimula",
+          "answers": {
+            "a1": "Silangan",
+            "a2": "Timog",
+            "a3": "Kanluran"
+          }
+        },
         "memory-gk-s1q3": {
           "question": "Alin sa mga hayop na ito ang mamalya?",
-          "headerLabel": "Pampainit",
+          "headerLabel": "Mabilis na Pagsisimula",
           "answers": {
             "a1": "Dolphin",
             "a2": "Pating",
             "a3": "Pugita"
           }
         },
-        "memory-gk-s4q1": {
-          "question": "Aling karagatan ang pinakamalaki sa mundo?",
-          "headerLabel": "Sa buong mundo",
+        "memory-gk-s1q4": {
+          "question": "Anong oras ang 15 minuto pagkatapos ng 2:30?",
+          "headerLabel": "Mabilis na Pagsisimula",
           "answers": {
-            "a1": "Karagatang Atlantiko",
-            "a2": "Karagatang Pasipiko",
-            "a3": "Karagatang Indian"
+            "a1": "2:45",
+            "a2": "2:35",
+            "a3": "3:15"
           }
         },
-        "memory-gk-s3q1": {
-          "question": "Anong butil ang pangunahing sangkap ng risotto?",
-          "headerLabel": "Kilalanin ang pagkain",
+        "memory-gk-s1q5": {
+          "question": "Alin sa mga ito ang frozen na tubig?",
+          "headerLabel": "Mabilis na Pagsisimula",
           "answers": {
-            "a1": "Oats",
-            "a2": "Rye",
-            "a3": "Bigas"
+            "a1": "yelo",
+            "a2": "singaw",
+            "a3": "ulan"
+          }
+        },
+        "memory-gk-s1q6": {
+          "question": "Ilang araw sa isang linggo?",
+          "headerLabel": "Mabilis na Pagsisimula",
+          "answers": {
+            "a1": "7",
+            "a2": "5",
+            "a3": "6"
+          }
+        },
+        "memory-gk-s1q7": {
+          "question": "Aling titik ang lalabas kaagad pagkatapos ng Q sa alpabetong Ingles?",
+          "headerLabel": "Mabilis na Pagsisimula",
+          "answers": {
+            "a1": "P",
+            "a2": "R",
+            "a3": "S"
+          }
+        }
+      }
+    },
+    "stage-2": {
+      "title": "Mga Pangunahing Katawan",
+      "questions": {
+        "memory-gk-s2q1": {
+          "question": "Aling organ ang nagbobomba ng dugo sa paligid ng katawan?",
+          "headerLabel": "Mga Pangunahing Katawan",
+          "answers": {
+            "a1": "Bato",
+            "a2": "Baga",
+            "a3": "Puso"
           }
         },
         "memory-gk-s2q2": {
           "question": "Ilang silid mayroon ang puso ng tao?",
-          "headerLabel": "Katawan ng tao",
+          "headerLabel": "Mga Pangunahing Katawan",
           "answers": {
             "a1": "Anim",
             "a2": "Apat",
             "a3": "Tatlo"
           }
         },
+        "memory-gk-s2q3": {
+          "question": "Aling pares ng mga organo ang kumukuha ng oxygen mula sa hangin?",
+          "headerLabel": "Mga Pangunahing Katawan",
+          "answers": {
+            "a1": "Mga obaryo",
+            "a2": "Mga bato",
+            "a3": "Mga baga"
+          }
+        },
+        "memory-gk-s2q4": {
+          "question": "Ang cerebellum ay kabilang sa anong organ?",
+          "headerLabel": "Mga Pangunahing Katawan",
+          "answers": {
+            "a1": "Ang pusong nagbobomba ng dugo",
+            "a2": "Utak",
+            "a3": "Atay"
+          }
+        },
+        "memory-gk-s2q5": {
+          "question": "Aling mga organo ang nagsasala ng dugo upang makagawa ng ihi?",
+          "headerLabel": "Mga Pangunahing Katawan",
+          "answers": {
+            "a1": "Mga obaryo",
+            "a2": "Mga baga",
+            "a3": "Mga bato"
+          }
+        },
+        "memory-gk-s2q6": {
+          "question": "Aling organ ang naghahalo ng pagkain at hinahalo ito sa acid?",
+          "headerLabel": "Mga Pangunahing Katawan",
+          "answers": {
+            "a1": "Tiyan",
+            "a2": "pali",
+            "a3": "Pantog"
+          }
+        },
+        "memory-gk-s2q7": {
+          "question": "Aling organ ang nag-iimbak ng ihi bago ito umalis sa katawan?",
+          "headerLabel": "Mga Pangunahing Katawan",
+          "answers": {
+            "a1": "Tiyan",
+            "a2": "Atay",
+            "a3": "Pantog"
+          }
+        }
+      }
+    },
+    "stage-3": {
+      "title": "Kilalanin ang ulam",
+      "questions": {
+        "memory-gk-s3q1": {
+          "question": "Anong butil ang pangunahing sangkap ng risotto?",
+          "headerLabel": "Kilalanin ang ulam",
+          "answers": {
+            "a1": "Oats",
+            "a2": "Rye",
+            "a3": "Bigas"
+          }
+        },
+        "memory-gk-s3q2": {
+          "question": "Ano ang pangunahing sangkap ng starchy sa tradisyonal na polenta?",
+          "headerLabel": "Kilalanin ang ulam",
+          "answers": {
+            "a1": "Potato starch",
+            "a2": "Pagkaing mais",
+            "a3": "Ground lentils"
+          }
+        },
+        "memory-gk-s3q3": {
+          "question": "Aling ulam ang ginawa gamit ang mga layer ng pasta at palaman o sarsa?",
+          "headerLabel": "Kilalanin ang ulam",
+          "answers": {
+            "a1": "Lasagne",
+            "a2": "Bruschetta",
+            "a3": "Risotto"
+          }
+        },
+        "memory-gk-s3q4": {
+          "question": "Ano ang minestrone?",
+          "headerLabel": "Kilalanin ang ulam",
+          "answers": {
+            "a1": "Isang gulay na sopas na may mga pagkakaiba-iba sa rehiyon",
+            "a2": "Isang pinagaling na ham",
+            "a3": "Isang matigas na keso"
+          }
+        },
+        "memory-gk-s3q5": {
+          "question": "Ano ang karaniwang itinatayo ng bruschetta?",
+          "headerLabel": "Kilalanin ang ulam",
+          "answers": {
+            "a1": "Isang sheet ng gelatin",
+            "a2": "Inihaw o inihaw na tinapay",
+            "a3": "Isang mangkok ng rice pudding"
+          }
+        },
+        "memory-gk-s3q6": {
+          "question": "Aling ulam ang karaniwang pinagsasama ang mga kamatis, mozzarella at basil?",
+          "headerLabel": "Kilalanin ang ulam",
+          "answers": {
+            "a1": "Insalata caprese",
+            "a2": "Risotto alla milanese",
+            "a3": "Tiramisù"
+          }
+        },
+        "memory-gk-s3q7": {
+          "question": "Ano ang frittata?",
+          "headerLabel": "Kilalanin ang ulam",
+          "answers": {
+            "a1": "Isang pagkaing nakabatay sa itlog na niluto na may iba't ibang posibleng palaman",
+            "a2": "Isang citrus sorbet",
+            "a3": "Isang uri ng tuyong pasta tube"
+          }
+        }
+      }
+    },
+    "stage-4": {
+      "title": "Sa buong Mundo",
+      "questions": {
+        "memory-gk-s4q1": {
+          "question": "Aling karagatan ang pinakamalaki sa mundo?",
+          "headerLabel": "Sa buong Mundo",
+          "answers": {
+            "a1": "Karagatang Atlantiko",
+            "a2": "Karagatang Pasipiko",
+            "a3": "Karagatang Indian"
+          }
+        },
+        "memory-gk-s4q2": {
+          "question": "Saang kontinente matatagpuan ang Japan?",
+          "headerLabel": "Sa buong Mundo",
+          "answers": {
+            "a1": "Europa",
+            "a2": "Asya",
+            "a3": "Africa"
+          }
+        },
         "memory-gk-s4q3": {
           "question": "Ano ang kabisera ng Australia?",
-          "headerLabel": "Sa buong mundo",
+          "headerLabel": "Sa buong Mundo",
           "answers": {
             "a1": "Canberra",
             "a2": "Sydney",
             "a3": "Melbourne"
           }
         },
+        "memory-gk-s4q4": {
+          "question": "Aling ilog ang dumadaloy sa Cairo?",
+          "headerLabel": "Sa buong Mundo",
+          "answers": {
+            "a1": "Nile",
+            "a2": "Amazon",
+            "a3": "Thames"
+          }
+        },
+        "memory-gk-s4q5": {
+          "question": "Ang Andes ay tumatakbo sa kanlurang bahagi ng aling kontinente?",
+          "headerLabel": "Sa buong Mundo",
+          "answers": {
+            "a1": "Hilagang Amerika",
+            "a2": "Africa",
+            "a3": "Timog Amerika"
+          }
+        },
+        "memory-gk-s4q6": {
+          "question": "Ang Great Barrier Reef ay nasa baybayin ng anong bansa?",
+          "headerLabel": "Sa buong Mundo",
+          "answers": {
+            "a1": "Brazil",
+            "a2": "Australia",
+            "a3": "South Africa"
+          }
+        },
+        "memory-gk-s4q7": {
+          "question": "Ang Rome ang kabisera ng anong bansa?",
+          "headerLabel": "Sa buong Mundo",
+          "answers": {
+            "a1": "Italya",
+            "a2": "Greece",
+            "a3": "Espanya"
+          }
+        }
+      }
+    },
+    "stage-5": {
+      "title": "Sa loob ng selda",
+      "questions": {
+        "memory-gk-s5q1": {
+          "question": "Aling istraktura ang naglalaman ng karamihan sa DNA sa isang tipikal na selula ng tao?",
+          "headerLabel": "Sa loob ng selda",
+          "answers": {
+            "a1": "Lysosome",
+            "a2": "Ribosome",
+            "a3": "Nucleus"
+          }
+        },
+        "memory-gk-s5q2": {
+          "question": "Aling mga istruktura ang gumagawa ng mga protina?",
+          "headerLabel": "Sa loob ng selda",
+          "answers": {
+            "a1": "Mga patak ng lipid",
+            "a2": "Mga ribosom",
+            "a3": "Mga kromosom lamang"
+          }
+        },
+        "memory-gk-s5q3": {
+          "question": "Ano ang pangunahing papel ng mitochondria?",
+          "headerLabel": "Sa loob ng selda",
+          "answers": {
+            "a1": "Nagdadala ng hangin sa baga",
+            "a2": "Gumagawa ng magagamit na cellular energy",
+            "a3": "Paggawa ng enamel ng ngipin sa labas ng mga selula"
+          }
+        },
+        "memory-gk-s5q4": {
+          "question": "Ano ang bumubuo sa pangunahing hangganan ng isang selula ng tao?",
+          "headerLabel": "Sa loob ng selda",
+          "answers": {
+            "a1": "lamad ng cell",
+            "a2": "shell ng keratin",
+            "a3": "Kapsul ng buto"
+          }
+        },
+        "memory-gk-s5q5": {
+          "question": "Ano ang diffusion?",
+          "headerLabel": "Sa loob ng selda",
+          "answers": {
+            "a1": "Ang paggalaw na laging nangangailangan ng puso",
+            "a2": "Ang netong paggalaw ng mga particle mula sa mas mataas hanggang sa mas mababang konsentrasyon",
+            "a3": "Ang pagkopya ng lahat ng chromosome"
+          }
+        },
+        "memory-gk-s5q6": {
+          "question": "Ano ang nangyayari sa panahon ng mitosis sa isang tipikal na selula ng katawan ng tao?",
+          "headerLabel": "Sa loob ng selda",
+          "answers": {
+            "a1": "Ang mga dobleng chromosome ay pinaghihiwalay sa dalawang nuclei",
+            "a2": "Dalawang itlog ang pinagsama",
+            "a3": "Ang lahat ng genetic na materyal ay nawasak"
+          }
+        },
+        "memory-gk-s5q7": {
+          "question": "Aling molekula ang nagdadala ng minanang genetic na mga tagubilin?",
+          "headerLabel": "Sa loob ng selda",
+          "answers": {
+            "a1": "Glucose",
+            "a2": "Cholesterol",
+            "a3": "DNA"
+          }
+        }
+      }
+    },
+    "stage-6": {
+      "title": "Kasaysayan at Kultura",
+      "questions": {
         "memory-gk-s6q1": {
           "question": "Sino ang nagpinta ng Mona Lisa?",
-          "headerLabel": "Kasaysayan at kultura",
+          "headerLabel": "Kasaysayan at Kultura",
           "answers": {
             "a1": "Vincent van Gogh",
             "a2": "Pablo Picasso",
             "a3": "Leonardo da Vinci"
           }
         },
-        "memory-gk-s8q4": {
-          "question": "Binabasa ang libro. Ano naman ang ginagawa sa musika?",
-          "headerLabel": "Ugnayan ng mga salita",
+        "memory-gk-s6q2": {
+          "question": "Sino ang unang taong lumakad sa Buwan?",
+          "headerLabel": "Kasaysayan at Kultura",
           "answers": {
-            "a1": "Pinapanood",
-            "a2": "Pinakikinggan",
-            "a3": "Isinusulat"
+            "a1": "Yuri Gagarin",
+            "a2": "Buzz Aldrin",
+            "a3": "Neil Armstrong"
+          }
+        },
+        "memory-gk-s6q3": {
+          "question": "Saang bansa matatagpuan ang mga pyramids ng Giza?",
+          "headerLabel": "Kasaysayan at Kultura",
+          "answers": {
+            "a1": "Mexico",
+            "a2": "Greece",
+            "a3": "Ehipto"
+          }
+        },
+        "memory-gk-s6q4": {
+          "question": "Sino ang sumulat ng Hamlet?",
+          "headerLabel": "Kasaysayan at Kultura",
+          "answers": {
+            "a1": "Charles Dickens",
+            "a2": "William Shakespeare",
+            "a3": "Jane Austen"
+          }
+        },
+        "memory-gk-s6q5": {
+          "question": "Sino ang bumuo ng Ninth Symphony na nagtatampok ng Ode to Joy?",
+          "headerLabel": "Kasaysayan at Kultura",
+          "answers": {
+            "a1": "Ludwig van Beethoven",
+            "a2": "Wolfgang Amadeus Mozart",
+            "a3": "Johann Sebastian Bach"
           }
         },
         "memory-gk-s6q6": {
           "question": "Aling kabihasnan ang nagtayo ng Machu Picchu?",
-          "headerLabel": "Kasaysayan at kultura",
+          "headerLabel": "Kasaysayan at Kultura",
           "answers": {
             "a1": "Inca",
             "a2": "Sinaunang Ehipsiyo",
             "a3": "Viking"
           }
         },
+        "memory-gk-s6q7": {
+          "question": "Si Johannes Gutenberg ay kilala sa pagbuo ng aling teknolohiya sa 15th-century Europe?",
+          "headerLabel": "Kasaysayan at Kultura",
+          "answers": {
+            "a1": "Movable-type na pag-print",
+            "a2": "Ang telepono",
+            "a3": "Ang steam engine"
+          }
+        }
+      }
+    },
+    "stage-7": {
+      "title": "Mga puwersa ng paglipad",
+      "questions": {
+        "memory-gk-s7q1": {
+          "question": "Aling puwersa ang sumasalungat sa paggalaw ng sasakyang panghimpapawid sa himpapawid?",
+          "headerLabel": "Mga puwersa ng paglipad",
+          "answers": {
+            "a1": "Aerodynamic drag",
+            "a2": "Presyon ng cabin",
+            "a3": "Angat mag-isa"
+          }
+        },
+        "memory-gk-s7q2": {
+          "question": "Ano ang pangunahing ibinibigay ng engine thrust?",
+          "headerLabel": "Mga puwersa ng paglipad",
+          "answers": {
+            "a1": "Isang pag-alis ng lahat ng timbang",
+            "a2": "Isang garantiya ng antas ng paglipad",
+            "a3": "Isang puwersang nagtutulak"
+          }
+        },
+        "memory-gk-s7q3": {
+          "question": "Sa tuluy-tuloy na tuwid-at-level na paglipad sa patuloy na bilis, paano maihahambing ang pag-angat at bigat?",
+          "headerLabel": "Mga puwersa ng paglipad",
+          "answers": {
+            "a1": "Balanse nila",
+            "a2": "Ang timbang ay nagiging zero",
+            "a3": "Kumilos sila sa parehong direksyon"
+          }
+        },
+        "memory-gk-s7q4": {
+          "question": "Ano ang inilalarawan ng salitang airfoil?",
+          "headerLabel": "Mga puwersa ng paglipad",
+          "answers": {
+            "a1": "Tanging ang gasolina sa loob ng isang pakpak",
+            "a2": "Isang radio frequency",
+            "a3": "Isang hugis na idinisenyo upang makabuo ng aerodynamic force habang dumadaloy ang hangin sa paligid nito"
+          }
+        },
+        "memory-gk-s7q5": {
+          "question": "Aling bahagi ng sasakyang panghimpapawid ang fuselage nito?",
+          "headerLabel": "Mga puwersa ng paglipad",
+          "answers": {
+            "a1": "Tanging ang timon",
+            "a2": "Ang pangunahing katawan",
+            "a3": "Ang ibabaw ng contact ng runway"
+          }
+        },
+        "memory-gk-s7q6": {
+          "question": "Ano ang nangungunang gilid ng isang pakpak?",
+          "headerLabel": "Mga puwersa ng paglipad",
+          "answers": {
+            "a1": "Ang likurang gilid nito",
+            "a2": "Ang buong ibabang ibabaw",
+            "a3": "Ang front edge nito"
+          }
+        },
+        "memory-gk-s7q7": {
+          "question": "Ano ang kasama sa bigat ng sasakyang panghimpapawid?",
+          "headerLabel": "Mga puwersa ng paglipad",
+          "answers": {
+            "a1": "Ang sasakyang panghimpapawid at lahat ng dala nito",
+            "a2": "Tanging ang walang laman na istraktura",
+            "a3": "Tanging ang gasolina"
+          }
+        }
+      }
+    },
+    "stage-8": {
+      "title": "Mga Koneksyon ng Salita",
+      "questions": {
+        "memory-gk-s8q1": {
+          "question": "Gumagamit ng pugad ang ibon. Ang isang kolonya ng pukyutan ay gumagamit ng…",
+          "headerLabel": "Mga Koneksyon ng Salita",
+          "answers": {
+            "a1": "Kulungan ng aso",
+            "a2": "Web",
+            "a3": "Pugad"
+          }
+        },
+        "memory-gk-s8q2": {
+          "question": "Sinusukat ng thermometer ang temperatura. Ang isang orasan ay sumusukat…",
+          "headerLabel": "Mga Koneksyon ng Salita",
+          "answers": {
+            "a1": "Dami",
+            "a2": "Distansya",
+            "a3": "Oras"
+          }
+        },
+        "memory-gk-s8q3": {
+          "question": "Ang kamay ay guwantes gaya ng paa ay...",
+          "headerLabel": "Mga Koneksyon ng Salita",
+          "answers": {
+            "a1": "manggas",
+            "a2": "Scarf",
+            "a3": "Sapatos"
+          }
+        },
+        "memory-gk-s8q4": {
+          "question": "Binabasa ang libro. Ano naman ang ginagawa sa musika?",
+          "headerLabel": "Mga Koneksyon ng Salita",
+          "answers": {
+            "a1": "Pinapanood",
+            "a2": "Pinakikinggan",
+            "a3": "Isinusulat"
+          }
+        },
+        "memory-gk-s8q5": {
+          "question": "Ang kutsilyo ay ginagamit para sa pagputol. Ano ang gamit ng panulat?",
+          "headerLabel": "Mga Koneksyon ng Salita",
+          "answers": {
+            "a1": "Pagluluto",
+            "a2": "Pagsusulat",
+            "a3": "Pagsukat ng temperatura"
+          }
+        },
+        "memory-gk-s8q6": {
+          "question": "Aling pares ang may parehong indibidwal-sa-grupong relasyon gaya ng ibon → kawan?",
+          "headerLabel": "Mga Koneksyon ng Salita",
+          "answers": {
+            "a1": "Isda → paaralan",
+            "a2": "Pukyutan → pulot",
+            "a3": "Leon → den"
+          }
+        },
+        "memory-gk-s8q7": {
+          "question": "Aling pares ang magkasalungat?",
+          "headerLabel": "Mga Koneksyon ng Salita",
+          "answers": {
+            "a1": "Maliit at maliit",
+            "a2": "Tahimik at tahimik",
+            "a3": "Palawakin at paliitin"
+          }
+        }
+      }
+    },
+    "stage-9": {
+      "title": "Araw-araw na Mga Trick sa Numero",
+      "questions": {
+        "memory-gk-s9q8": {
+          "question": "Ang isang pizza ay may 12 hiwa. Tatlong kaibigan ang bawat isa ay kumakain ng 2 hiwa, at ang ikaapat na kaibigan ay kumakain ng 1 hiwa. Ilang hiwa ang natitira?",
+          "headerLabel": "Araw-araw na Mga Trick sa Numero",
+          "answers": {
+            "a1": "4",
+            "a2": "5",
+            "a3": "7"
+          }
+        },
+        "memory-gk-s9q9": {
+          "question": "Magsisimula ang mga trailer sa 19:10 at huling 15 minuto. Magsisimula ang pelikula pagkatapos ng mga trailer at tatagal ng 95 minuto. Kailan matatapos ang pelikula?",
+          "headerLabel": "Araw-araw na Mga Trick sa Numero",
+          "answers": {
+            "a1": "20:45",
+            "a2": "21:10",
+            "a3": "21:00"
+          }
+        },
+        "memory-gk-s9q10": {
+          "question": "Ang isang backpack ay nagkakahalaga ng 60 credits bago ang isang 25% na diskwento. Ilang credits ang babayaran mo pagkatapos ng discount?",
+          "headerLabel": "Araw-araw na Mga Trick sa Numero",
+          "answers": {
+            "a1": "45",
+            "a2": "35",
+            "a3": "48"
+          }
+        },
+        "memory-gk-s9q11": {
+          "question": "Ang isang mural ay nagpapakita ng 3 maliliit na dragon para sa bawat 2 malalaking dragon. Mayroong 20 dragon sa kabuuan. Ilan ang maliliit?",
+          "headerLabel": "Araw-araw na Mga Trick sa Numero",
+          "answers": {
+            "a1": "12",
+            "a2": "8",
+            "a3": "15"
+          }
+        },
+        "memory-gk-s9q12": {
+          "question": "Ang isang bag ay naglalaman ng 4 na asul na token, 3 pulang token at 1 gintong token. Kung ang lahat ng mga token ay pantay na malamang na mabunot, ano ang tsansa na makuha ang ginto sa unang draw?",
+          "headerLabel": "Araw-araw na Mga Trick sa Numero",
+          "answers": {
+            "a1": "1/4",
+            "a2": "1/3",
+            "a3": "1/8"
+          }
+        },
+        "memory-gk-s9q13": {
+          "question": "Ang isang dalawang-digit na code ay may mga digit na nagdaragdag sa 9. Ang unang digit nito ay dalawang beses sa pangalawang digit nito. Ano ang code?",
+          "headerLabel": "Araw-araw na Mga Trick sa Numero",
+          "answers": {
+            "a1": "36",
+            "a2": "72",
+            "a3": "63"
+          }
+        },
+        "memory-gk-s9q14": {
+          "question": "Gusto ng limang kaibigan ng isang larawan ng bawat posibleng pares ng mga kaibigan, na walang mga pag-uulit. Ilang larawan ang kailangan nila?",
+          "headerLabel": "Araw-araw na Mga Trick sa Numero",
+          "answers": {
+            "a1": "5",
+            "a2": "10",
+            "a3": "20"
+          }
+        }
+      }
+    },
+    "stage-10": {
+      "title": "Ang Final Mix",
+      "questions": {
+        "memory-gk-s10q1": {
+          "question": "Sa eksaktong 3:00, ano ang mas maliit na anggulo sa pagitan ng mga kamay ng orasan?",
+          "headerLabel": "Ang Final Mix",
+          "answers": {
+            "a1": "45 degrees",
+            "a2": "90 degrees",
+            "a3": "60 degrees"
+          }
+        },
         "memory-gk-s10q2": {
           "question": "Sa isang karera, nalampasan mo ang nasa ikalawang puwesto. Anong puwesto mo ngayon?",
-          "headerLabel": "Huling tanong",
+          "headerLabel": "Ang Final Mix",
           "answers": {
             "a1": "Ikalawa",
             "a2": "Una",
             "a3": "Ikatlo"
+          }
+        },
+        "memory-gk-s10q3": {
+          "question": "Aling numero ang HINDI perpektong parisukat?",
+          "headerLabel": "Ang Final Mix",
+          "answers": {
+            "a1": "16",
+            "a2": "45",
+            "a3": "25"
+          }
+        },
+        "memory-gk-s10q4": {
+          "question": "Kung A = 1, B = 2 at C = 3, ano ang kabuuang halaga ng CAB?",
+          "headerLabel": "Ang Final Mix",
+          "answers": {
+            "a1": "4",
+            "a2": "5",
+            "a3": "6"
+          }
+        },
+        "memory-gk-s10q5": {
+          "question": "Aling pahayag ang laging totoo?",
+          "headerLabel": "Ang Final Mix",
+          "answers": {
+            "a1": "Ang bawat ibon ay maaaring lumipad",
+            "a2": "Ang isang parisukat ay may apat na panig",
+            "a3": "Bawat buwan ay may 31 araw"
+          }
+        },
+        "memory-gk-s10q6": {
+          "question": "Ang isang magsasaka ay may 17 tupa. Lahat maliban sa 9 gumala. Ilan ang natitira?",
+          "headerLabel": "Ang Final Mix",
+          "answers": {
+            "a1": "8",
+            "a2": "9",
+            "a3": "17"
+          }
+        },
+        "memory-gk-s10q7": {
+          "question": "Ano ang kabisera ng Canada?",
+          "headerLabel": "Ang Final Mix",
+          "answers": {
+            "a1": "Toronto",
+            "a2": "Ottawa",
+            "a3": "Vancouver"
           }
         }
       }

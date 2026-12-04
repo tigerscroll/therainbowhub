@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import {getQuizSlugs, getQuizLocaleFiles} from '../../scripts/quiz-catalogue.mjs';
-import {buildMemoryGeneralKnowledge} from '../../scripts/memory-general-knowledge.mjs';
 import {expandQuizLocale} from '../../scripts/quiz-schema-v2.mjs';
 import {baseQuizLocaleText} from '../../lib/quiz/localeManifest.mjs';
 
@@ -16,7 +15,7 @@ function leaves(value: any, path = '', output: Record<string, string> = {}) {
 }
 
 test('Hindi launches only the two requested quiz editions, with Hindi shared controls', () => {
-  assert.deepEqual(getQuizSlugs().filter((slug: string) => getQuizLocaleFiles(slug).includes('hi')), ['memory', 'years-left']);
+  assert.deepEqual(getQuizSlugs().filter((slug: string) => getQuizLocaleFiles(slug).includes('hi')), ['cambridge', 'harvard', 'memory', 'oxford', 'years-left']);
   assert.equal(shared.locale.code, 'hi');
   assert.equal(shared.locale.direction, 'ltr');
   assert.equal(shared.locale.name, 'Hindi');
@@ -35,16 +34,15 @@ test('Hindi launches only the two requested quiz editions, with Hindi shared con
       assert.deepEqual(tokens(value), tokens(english[path]), path);
     }
     const expanded = expandQuizLocale(manifest, copy, 'hi');
-    assert.deepEqual(expanded.stages.map((stage: any) => stage.questions.length), slug === 'memory' ? [10] : Array(10).fill(7));
+    assert.deepEqual(expanded.stages.map((stage: any) => stage.questions.length), Array(10).fill(7));
     for (const stage of Object.values(copy.stages) as any[]) for (const question of Object.values(stage.questions) as any[]) {
       assert.match(question.question, /\p{Script=Devanagari}/u);
     }
   }
 });
 
-test('Hindi Memory regenerates exactly and preserves correct answer IDs and native word relationships', () => {
+test('Hindi Memory preserves correct answer IDs and native word relationships', () => {
   const manifest = read('memory', 'quiz'), copy = read('memory', 'hi');
-  assert.deepEqual(buildMemoryGeneralKnowledge().copies.hi, copy);
   const questions = Object.assign({}, ...Object.values(copy.stages).map((stage: any) => stage.questions));
   const correct = (id: string) => questions[id].answers[manifest.structure.questions[id].correctAnswerId];
   assert.equal(correct('memory-gk-s1q1'), 'मंगल');

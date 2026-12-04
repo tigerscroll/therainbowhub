@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "slug": "cambridge",
   "engine": {
-    "localeParity": "independent",
+    "localeParity": "strict",
     "scoring": "correct-answer",
     "targetRatio": 0.8,
     "tieBreaks": {
@@ -63,23 +63,6 @@
     }
   },
   "template": "ten-stage-seven-question-v1",
-  "localeExtensions": {
-    "en": {
-      "template": "single-stage-rewarded-v1",
-      "select": [
-        "cambridge-s1q1",
-        "cambridge-s2q4",
-        "cambridge-s3q3",
-        "cambridge-s4q4",
-        "cambridge-s5q1",
-        "cambridge-s6q7",
-        "cambridge-s7q5",
-        "cambridge-s8q7",
-        "cambridge-s9q6",
-        "cambridge-s10q4"
-      ]
-    }
-  },
   "structure": {
     "stages": [
       {
@@ -1046,12 +1029,53 @@
   },
   "activeLocales": [
     "ar",
+    "bg",
+    "bn",
+    "cs",
+    "da",
     "de",
+    "el",
     "en",
     "es",
+    "fa",
+    "fi",
+    "fil",
     "fr",
+    "gu",
+    "he",
+    "hi",
+    "hr",
+    "hu",
+    "id",
     "it",
+    "ja",
+    "jv",
+    "km",
+    "kn",
+    "ko",
+    "ml",
+    "mr",
+    "ms",
+    "nb",
+    "ne",
     "nl",
-    "pt"
+    "pa",
+    "pl",
+    "pt",
+    "ro",
+    "ru",
+    "si",
+    "sk",
+    "sr",
+    "sv",
+    "sw",
+    "ta",
+    "te",
+    "th",
+    "tr",
+    "uk",
+    "ur",
+    "vi",
+    "zh"
   ]
 }

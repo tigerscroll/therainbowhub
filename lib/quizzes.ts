@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { resolveQuizLocaleManifest, resolveQuizLocaleText } from "./quiz/localeManifest.mjs";
+import { publishedQuizSlugs } from "./quiz/publication.mjs";
 
 import {
   getDefaultLocale,
@@ -799,7 +800,6 @@ const ASSET_PATH = /^(?:\/(?:images|quizzes)\/|assets\/)[a-zA-Z0-9_./-]+$/;
 const quizCache = new Map<string, Quiz>();
 const quizListCache = new Map<string, Quiz[]>();
 const quizLocaleCache = new Map<string, SupportedLocale[]>();
-let quizSlugCache: string[] | undefined;
 
 function json<T>(filePath: string): T {
   return JSON.parse(fs.readFileSync(filePath, "utf8")) as T;
@@ -1786,13 +1786,7 @@ function normalizeLocale(
 
 function directory(slug: string) { return path.join(ROOT, slug); }
 function hasLocale(slug: string, locale: SupportedLocale) { return fs.existsSync(path.join(directory(slug), `${locale}.json`)); }
-function slugs() {
-  quizSlugCache ??= fs.readdirSync(ROOT, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(ROOT, entry.name, "quiz.json")))
-    .map((entry) => entry.name)
-    .sort();
-  return quizSlugCache;
-}
+function slugs() { return publishedQuizSlugs; }
 
 function readQuiz(slug: string, locale: SupportedLocale) {
   const cacheKey = `${slug}:${locale}`;
@@ -1842,7 +1836,7 @@ function readQuiz(slug: string, locale: SupportedLocale) {
 }
 
 export function getQuizLocales(slug: string) {
-  if (!fs.existsSync(directory(slug))) return [];
+  if (!slugs().includes(slug)) return [];
   const cached = quizLocaleCache.get(slug);
   if (cached) return [...cached];
   const configuredLocales = json<{ activeLocales?: string[] }>(path.join(directory(slug), "quiz.json")).activeLocales;

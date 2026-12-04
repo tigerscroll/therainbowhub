@@ -47,7 +47,6 @@ test('English Vision preserves its headline and intro in ten seven-question roun
     if (question.image) {
       assert.match(question.image.src, /^\/quizzes\/vision\/assets\/icons\/.+\.svg$/);
       assert.ok(fs.existsSync(sourceAsset(question.image.src)), question.id);
-      assert.ok(fs.existsSync(`public${question.image.src}`), `${question.id}: exported asset`);
       assert.ok(question.image.alt.trim());
     }
     positions[question.correct]++;
@@ -82,7 +81,6 @@ test('Vision restores the original blue-shade opener with three selectable squar
   assert.equal(colors[0][2], colors[2][2]);
   assert.notEqual(colors[1][2], colors[0][2]);
   assert.equal(answer(first.id), 'Tile B');
-  assert.equal(fs.readFileSync('public/quizzes/vision/assets/icons/en-s1q1.svg', 'utf8'), svg(first.id), 'the served board matches the authored blue-shade opener');
 });
 
 test('every illustrated candidate remains selectable, including localized diagrams', () => {

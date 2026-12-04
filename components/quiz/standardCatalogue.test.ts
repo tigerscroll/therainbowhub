@@ -13,6 +13,7 @@ import {correctClinicalTerm} from '../../scripts/chapter-locales/clinical-langua
 import {correctTerm} from '../../scripts/chapter-locales/corrections.mjs';
 import {answerNumbers, normalizedAnswer} from '../../scripts/localization-values.mjs';
 import {marryRevealLabels} from '../../scripts/localize-marry.mjs';
+import {publishedQuizSlugs} from '../../lib/quiz/publication.mjs';
 
 const locales = getQuizContentLocales();
 const slugs = getQuizSlugs();
@@ -37,7 +38,7 @@ for (const slug of slugs) test(`${slug}: its normal folder supplies its intended
   const yearsLeft = slug === 'years-left';
   const challenge = slug === 'challenge';
   const memory = slug === 'memory';
-  const short = mobility || memory;
+  const short = mobility;
   const stageCount = short ? 1 : 10;
   const questionsPerStage = short ? 10 : marry || challenge ? 8 : 7;
   const expectedLocales = manifest.activeLocales ?? locales;
@@ -58,14 +59,19 @@ for (const slug of slugs) test(`${slug}: its normal folder supplies its intended
     const raw = read(slug, locale);
     const copy = resolveQuizLocaleText(manifest, raw, locale), expanded = expandQuizLocale(manifest, raw, locale);
     assert.equal(copy.results.share, undefined);
+    const shared = readShared(locale);
     if (short || yearsLeft || challenge) assert.ok(copy.landing.cta.trim());
-    else assert.equal(copy.landing.cta, locale === 'en' ? 'Start' : ui[locale].start);
+    else assert.equal(copy.landing.cta, locale === 'en' ? 'Start' : ui[locale]?.start ?? shared.start);
     assert.deepEqual(expanded.stages.map((stage: any) => stage.questions.length), Array(contract.stageCount).fill(contract.questionsPerStage));
     assert.equal(expanded.career.stages.length, contract.stageCount);
     for (const [index, stage] of effective.structure.stages.entries()) {
       const checkpoint = copy.career.stages[stage.id];
       if (memory) assert.ok(expanded.career.stages[index].preAdButton.trim());
       else if (yearsLeft && locale !== 'en') assert.ok(checkpoint.preAdButton.trim());
+      else if (publishedQuizSlugs.includes(slug) && !ui[locale] && locale !== 'en') {
+        if (index < contract.stageCount - 1) assert.equal(checkpoint.preAdButton, shared.continue);
+        else assert.ok(expanded.career.stages[index].preAdButton.trim());
+      }
       else assert.equal(checkpoint.preAdButton, mobility ? 'See My Options' : marry && index === contract.stageCount - 1 ? marryRevealLabels[locale] : locale === 'en' ? index === contract.stageCount - 1 ? 'See My Result' : 'Continue' : index === contract.stageCount - 1 ? ui[locale].result : ui[locale].next);
       if (index < contract.stageCount - 1) {
         assert.equal(checkpoint.preAdCopy.match(/\{profile\}/g)?.length ?? 0, marry ? 0 : 1);
@@ -85,6 +91,10 @@ for (const slug of slugs) test(`${slug}: its normal folder supplies its intended
     }
   }
 });
+
+function readShared(locale: string) {
+  return JSON.parse(fs.readFileSync(`data/i18n/${locale}.json`, 'utf8')).quiz;
+}
 
 test('creating a new quiz changes only its folder and discovers its ten-round manifest automatically', () => {
   const temp=fs.mkdtempSync(path.join(os.tmpdir(),'quiz-scaffold-'));
@@ -128,6 +138,9 @@ test('localization checks respect native numbers and retain mathematical differe
   assert.deepEqual(answerNumbers('4 mm', 'de'), answerNumbers('4.0 mm'));
   assert.deepEqual(answerNumbers('om 10.20 uur', 'nl'), answerNumbers('at 10:20'));
   assert.deepEqual(answerNumbers('ساعتان و 30 دقيقة', 'ar'), answerNumbers('2 hours 30 minutes'));
+  assert.deepEqual(answerNumbers('९५ एमएल', 'ne'), answerNumbers('95 mL'));
+  assert.deepEqual(answerNumbers('១៧ ក្បាល', 'km'), answerNumbers('17'));
+  assert.deepEqual(answerNumbers('۰٫۷۵ لیتر', 'fa'), answerNumbers('0.75 L'));
   assert.deepEqual(answerNumbers('الثالث والرابع', 'ar'), answerNumbers('3rd and 4th'));
   assert.deepEqual(answerNumbers('خانتين إلى اليسار', 'ar'), answerNumbers('2 squares left'));
   assert.deepEqual(answerNumbers('خانة إلى اليمين وخانة إلى الأعلى', 'ar'), answerNumbers('1 right and 1 up'));

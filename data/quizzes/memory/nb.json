@@ -3,11 +3,11 @@
   "eyebrow": "Quiz i allmennkunnskap",
   "summary": "Vitenskap, geografi, historie, mat, ord og logikk. Klarer du 80 %?",
   "about": {
-    "body": "Vitenskap, geografi, historie, mat, ord og logikk. Klarer du 80 %?\n\nVelg ett svar på hvert av de 10 spørsmålene. Svar riktig på minst 8 spørsmål for å nå 80 %. Se resultatet ditt og gå gjennom spørsmålene du svarte feil på.\n\nBare for underholdning og allmenn læring. Dette er ikke en formell intelligenstest eller skoleprøve.",
+    "body": "Vitenskap, geografi, historie, mat, ord og logikk. Klarer du 80 %?\n\nHver av de ti rundene har syv spørsmål. Få 56 av 70 riktige for å nå målet på 80 %. Se resultatet ditt og gå gjennom spørsmålene du svarte feil på.\n\nBare for underholdning og allmenn læring. Dette er ikke en formell intelligenstest eller skoleprøve.",
     "howToPlay": {
       "steps": [
-        "Velg ett svar på hvert av de 10 spørsmålene.",
-        "Svar riktig på minst 8 spørsmål for å nå 80 %.",
+        "Les ledetrådene og velg ett svar.",
+        "Hver av de ti rundene har syv spørsmål. Få 56 av 70 riktige for å nå målet på 80 %.",
         "Se resultatet ditt og gå gjennom spørsmålene du svarte feil på."
       ]
     },
@@ -20,15 +20,105 @@
     "resultProgressLabel": "Din utfordring",
     "stages": {
       "stage-1": {
-        "difficulty": "Finalespørsmål",
+        "difficulty": "Rask start",
+        "preAdTitle": "Hurtigstart: svar registrert",
+        "preAdCopy": "Dette emnet: {profile}.",
+        "next": {
+          "eyebrow": "Kommer neste gang",
+          "tagline": "Din neste utfordring er en omvisning i menneskekroppen. Hvilke fakta har festet seg med deg?"
+        },
+        "preAdButton": "Fortsett"
+      },
+      "stage-2": {
+        "difficulty": "Grunnleggende kropp",
+        "preAdTitle": "Grunnleggende kropp: svar registrert",
+        "preAdCopy": "Dette emnet: {profile}.",
+        "next": {
+          "eyebrow": "Kommer neste gang",
+          "tagline": "En ny meny kommer. Kan du se retten ut fra ingrediensene?"
+        },
+        "preAdButton": "Fortsett"
+      },
+      "stage-3": {
+        "difficulty": "Kjenner igjen retten",
+        "preAdTitle": "Gjenkjenne retten: svar registrert",
+        "preAdCopy": "Dette emnet: {profile}.",
+        "next": {
+          "eyebrow": "Kommer neste gang",
+          "tagline": "På tide å bytte ut menyen med et kart. Hvor godt kjenner du verden?"
+        },
+        "preAdButton": "Fortsett"
+      },
+      "stage-4": {
+        "difficulty": "Jorden rundt",
+        "preAdTitle": "Jorden rundt: svar registrert",
+        "preAdCopy": "Dette emnet: {profile}.",
+        "next": {
+          "eyebrow": "Kommer neste gang",
+          "tagline": "Fra hele verden til en enkelt celle: møt de små delene som holder livet i gang."
+        },
+        "preAdButton": "Fortsett"
+      },
+      "stage-5": {
+        "difficulty": "Inne i cellen",
+        "preAdTitle": "Inne i cellen: svar registrert",
+        "preAdCopy": "Dette emnet: {profile}.",
+        "next": {
+          "eyebrow": "Kommer neste gang",
+          "tagline": "Deretter kan du hoppe tilbake i tid og se hvilke historier fra historie og kultur du kjenner igjen."
+        },
+        "preAdButton": "Fortsett"
+      },
+      "stage-6": {
+        "difficulty": "Historie og kultur",
+        "preAdTitle": "Historie og kultur: svar registrert",
+        "preAdCopy": "Dette emnet: {profile}.",
+        "next": {
+          "eyebrow": "Kommer neste gang",
+          "tagline": "Klar for takeoff? Se hva som løfter et fly og hva som bremser det."
+        },
+        "preAdButton": "Fortsett"
+      },
+      "stage-7": {
+        "difficulty": "Flykrefter",
+        "preAdTitle": "Flykrefter: svar registrert",
+        "preAdCopy": "Dette emnet: {profile}.",
+        "next": {
+          "eyebrow": "Kommer neste gang",
+          "tagline": "Forlat rullebanen og følg sammenhengene mellom ordene."
+        },
+        "preAdButton": "Fortsett"
+      },
+      "stage-8": {
+        "difficulty": "Word-tilkoblinger",
+        "preAdTitle": "Word Connections: svar registrert",
+        "preAdCopy": "Dette emnet: {profile}.",
+        "next": {
+          "eyebrow": "Kommer neste gang",
+          "tagline": "En pizza, en hemmelig kode og et rom med venner. Kan du se tallene som skjuler seg i hverdagen?"
+        },
+        "preAdButton": "Fortsett"
+      },
+      "stage-9": {
+        "difficulty": "Hverdagstriks med tall",
+        "preAdTitle": "Du fant tallene skjult i hverdagen",
+        "preAdCopy": "Dette emnet: {profile}.",
+        "next": {
+          "eyebrow": "Kommer neste gang",
+          "tagline": "En siste blanding av emner. Det neste spørsmålet kan komme fra hvor som helst."
+        },
+        "preAdButton": "Fortsett"
+      },
+      "stage-10": {
+        "difficulty": "Den endelige blandingen",
         "preAdTitle": "Resultatet ditt er klart",
-        "preAdCopy": "Nådde du 80 %? Se poengsummen din og hva du gjorde best.",
-        "preAdButton": "Vis resultatet mitt",
+        "preAdCopy": "Nådde du 80%? Poengsummen og styrken din er klar.",
         "preAdChecks": [
-          "Svarene er sjekket",
-          "Emnene er sammenlignet",
-          "Poengene er telt opp"
-        ]
+          "Svar sjekket",
+          "Emnestyrker sammenlignet",
+          "Poengsum beregnet"
+        ],
+        "preAdButton": "Vis resultatet mitt"
       }
     }
   },
@@ -98,7 +188,7 @@
   },
   "stages": {
     "stage-1": {
-      "title": "Oppvarming",
+      "title": "Rask start",
       "questions": {
         "memory-gk-s1q1": {
           "question": "Hvilken planet kalles den røde planeten?",
@@ -109,51 +199,337 @@
             "a3": "Mars"
           }
         },
+        "memory-gk-s1q2": {
+          "question": "Hvilken retning er motsatt av nord?",
+          "headerLabel": "Rask start",
+          "answers": {
+            "a1": "Øst",
+            "a2": "Sør",
+            "a3": "Vest"
+          }
+        },
         "memory-gk-s1q3": {
           "question": "Hvilket av disse dyrene er et pattedyr?",
-          "headerLabel": "Oppvarming",
+          "headerLabel": "Rask start",
           "answers": {
             "a1": "Delfin",
             "a2": "Hai",
             "a3": "Blekksprut"
           }
         },
-        "memory-gk-s4q1": {
-          "question": "Hvilket hav er det største på jorda?",
-          "headerLabel": "Verden rundt",
+        "memory-gk-s1q4": {
+          "question": "Når er 15 minutter etter 02:30?",
+          "headerLabel": "Rask start",
           "answers": {
-            "a1": "Atlanterhavet",
-            "a2": "Stillehavet",
-            "a3": "Det indiske hav"
+            "a1": "2:45",
+            "a2": "2:35",
+            "a3": "3:15"
           }
         },
-        "memory-gk-s3q1": {
-          "question": "Hvilket kornslag er grunnlaget for risotto?",
-          "headerLabel": "Kjenn igjen retten",
+        "memory-gk-s1q5": {
+          "question": "Hvilket av disse er frossent vann?",
+          "headerLabel": "Rask start",
           "answers": {
-            "a1": "Havre",
-            "a2": "Rug",
-            "a3": "Ris"
+            "a1": "Is",
+            "a2": "Steam",
+            "a3": "Regn"
+          }
+        },
+        "memory-gk-s1q6": {
+          "question": "Hvor mange dager er det i en uke?",
+          "headerLabel": "Rask start",
+          "answers": {
+            "a1": "7",
+            "a2": "5",
+            "a3": "6"
+          }
+        },
+        "memory-gk-s1q7": {
+          "question": "Hvilken bokstav kommer umiddelbart etter Q i det engelske alfabetet?",
+          "headerLabel": "Rask start",
+          "answers": {
+            "a1": "P",
+            "a2": "R",
+            "a3": "S"
+          }
+        }
+      }
+    },
+    "stage-2": {
+      "title": "Grunnleggende kropp",
+      "questions": {
+        "memory-gk-s2q1": {
+          "question": "Hvilket organ pumper blod rundt i kroppen?",
+          "headerLabel": "Grunnleggende kropp",
+          "answers": {
+            "a1": "Nyre",
+            "a2": "Lunge",
+            "a3": "Hjerte"
           }
         },
         "memory-gk-s2q2": {
           "question": "Hvor mange kamre har menneskehjertet?",
-          "headerLabel": "Menneskekroppen",
+          "headerLabel": "Grunnleggende kropp",
           "answers": {
             "a1": "Seks",
             "a2": "Fire",
             "a3": "Tre"
           }
         },
+        "memory-gk-s2q3": {
+          "question": "Hvilket organpar tar oksygen fra luften?",
+          "headerLabel": "Grunnleggende kropp",
+          "answers": {
+            "a1": "Eggstokker",
+            "a2": "Nyrer",
+            "a3": "Lungene"
+          }
+        },
+        "memory-gk-s2q4": {
+          "question": "Lillehjernen tilhører hvilket organ?",
+          "headerLabel": "Grunnleggende kropp",
+          "answers": {
+            "a1": "Hjertet som pumper blod",
+            "a2": "Hjerne",
+            "a3": "Lever"
+          }
+        },
+        "memory-gk-s2q5": {
+          "question": "Hvilke organer filtrerer blod for å produsere urin?",
+          "headerLabel": "Grunnleggende kropp",
+          "answers": {
+            "a1": "Eggstokker",
+            "a2": "Lungene",
+            "a3": "Nyrer"
+          }
+        },
+        "memory-gk-s2q6": {
+          "question": "Hvilket organ kjerner mat og blander det med syre?",
+          "headerLabel": "Grunnleggende kropp",
+          "answers": {
+            "a1": "Mage",
+            "a2": "Milt",
+            "a3": "Blære"
+          }
+        },
+        "memory-gk-s2q7": {
+          "question": "Hvilket organ lagrer urin før den forlater kroppen?",
+          "headerLabel": "Grunnleggende kropp",
+          "answers": {
+            "a1": "Mage",
+            "a2": "Lever",
+            "a3": "Blære"
+          }
+        }
+      }
+    },
+    "stage-3": {
+      "title": "Kjenner igjen retten",
+      "questions": {
+        "memory-gk-s3q1": {
+          "question": "Hvilket kornslag er grunnlaget for risotto?",
+          "headerLabel": "Kjenner igjen retten",
+          "answers": {
+            "a1": "Havre",
+            "a2": "Rug",
+            "a3": "Ris"
+          }
+        },
+        "memory-gk-s3q2": {
+          "question": "Hva er den viktigste stivelsesingrediensen i tradisjonell polenta?",
+          "headerLabel": "Kjenner igjen retten",
+          "answers": {
+            "a1": "Potetstivelse",
+            "a2": "Mais måltid",
+            "a3": "Malte linser"
+          }
+        },
+        "memory-gk-s3q3": {
+          "question": "Hvilken rett er laget med lag med pasta og fyll eller saus?",
+          "headerLabel": "Kjenner igjen retten",
+          "answers": {
+            "a1": "Lasagne",
+            "a2": "Bruschetta",
+            "a3": "Risotto"
+          }
+        },
+        "memory-gk-s3q4": {
+          "question": "Hva er minestrone?",
+          "headerLabel": "Kjenner igjen retten",
+          "answers": {
+            "a1": "En grønnsakssuppe med regionale variasjoner",
+            "a2": "En spekeskinke",
+            "a3": "En hard ost"
+          }
+        },
+        "memory-gk-s3q5": {
+          "question": "Hva er bruschetta vanligvis bygget på?",
+          "headerLabel": "Kjenner igjen retten",
+          "answers": {
+            "a1": "Et ark gelatin",
+            "a2": "Ristet eller grillet brød",
+            "a3": "En skål med rispudding"
+          }
+        },
+        "memory-gk-s3q6": {
+          "question": "Hvilken rett kombinerer vanligvis tomater, mozzarella og basilikum?",
+          "headerLabel": "Kjenner igjen retten",
+          "answers": {
+            "a1": "Insalata caprese",
+            "a2": "Risotto alla milanese",
+            "a3": "Tiramisù"
+          }
+        },
+        "memory-gk-s3q7": {
+          "question": "Hva er frittata?",
+          "headerLabel": "Kjenner igjen retten",
+          "answers": {
+            "a1": "En eggbasert rett tilberedt med ulike mulige fyll",
+            "a2": "En sitrussorbet",
+            "a3": "En type tørr pastarør"
+          }
+        }
+      }
+    },
+    "stage-4": {
+      "title": "Jorden rundt",
+      "questions": {
+        "memory-gk-s4q1": {
+          "question": "Hvilket hav er det største på jorda?",
+          "headerLabel": "Jorden rundt",
+          "answers": {
+            "a1": "Atlanterhavet",
+            "a2": "Stillehavet",
+            "a3": "Det indiske hav"
+          }
+        },
+        "memory-gk-s4q2": {
+          "question": "På hvilket kontinent ligger Japan?",
+          "headerLabel": "Jorden rundt",
+          "answers": {
+            "a1": "Europa",
+            "a2": "Asia",
+            "a3": "Afrika"
+          }
+        },
         "memory-gk-s4q3": {
           "question": "Hva heter hovedstaden i Australia?",
-          "headerLabel": "Verden rundt",
+          "headerLabel": "Jorden rundt",
           "answers": {
             "a1": "Canberra",
             "a2": "Sydney",
             "a3": "Melbourne"
           }
         },
+        "memory-gk-s4q4": {
+          "question": "Hvilken elv renner gjennom Kairo?",
+          "headerLabel": "Jorden rundt",
+          "answers": {
+            "a1": "Nilen",
+            "a2": "Amazon",
+            "a3": "Thames"
+          }
+        },
+        "memory-gk-s4q5": {
+          "question": "Andesfjellene går langs vestsiden av hvilket kontinent?",
+          "headerLabel": "Jorden rundt",
+          "answers": {
+            "a1": "Nord-Amerika",
+            "a2": "Afrika",
+            "a3": "Sør-Amerika"
+          }
+        },
+        "memory-gk-s4q6": {
+          "question": "Great Barrier Reef ligger utenfor kysten av hvilket land?",
+          "headerLabel": "Jorden rundt",
+          "answers": {
+            "a1": "Brasil",
+            "a2": "Australia",
+            "a3": "Sør-Afrika"
+          }
+        },
+        "memory-gk-s4q7": {
+          "question": "Roma er hovedstaden i hvilket land?",
+          "headerLabel": "Jorden rundt",
+          "answers": {
+            "a1": "Italia",
+            "a2": "Hellas",
+            "a3": "Spania"
+          }
+        }
+      }
+    },
+    "stage-5": {
+      "title": "Inne i cellen",
+      "questions": {
+        "memory-gk-s5q1": {
+          "question": "Hvilken struktur inneholder mest av DNA i en typisk menneskelig celle?",
+          "headerLabel": "Inne i cellen",
+          "answers": {
+            "a1": "Lysosom",
+            "a2": "Ribosom",
+            "a3": "Kjerne"
+          }
+        },
+        "memory-gk-s5q2": {
+          "question": "Hvilke strukturer lager proteiner?",
+          "headerLabel": "Inne i cellen",
+          "answers": {
+            "a1": "Lipiddråper",
+            "a2": "Ribosomer",
+            "a3": "Kromosomer alene"
+          }
+        },
+        "memory-gk-s5q3": {
+          "question": "Hva er en viktig rolle for mitokondrier?",
+          "headerLabel": "Inne i cellen",
+          "answers": {
+            "a1": "Fører luft inn i lungene",
+            "a2": "Produserer brukbar cellulær energi",
+            "a3": "Å lage tannemalje utenfor celler"
+          }
+        },
+        "memory-gk-s5q4": {
+          "question": "Hva danner hovedgrensen for en menneskelig celle?",
+          "headerLabel": "Inne i cellen",
+          "answers": {
+            "a1": "Cellemembran",
+            "a2": "Keratinskall",
+            "a3": "Benkapsel"
+          }
+        },
+        "memory-gk-s5q5": {
+          "question": "Hva er diffusjon?",
+          "headerLabel": "Inne i cellen",
+          "answers": {
+            "a1": "Bevegelse som alltid krever et hjerte",
+            "a2": "Netto bevegelse av partikler fra høyere til lavere konsentrasjon",
+            "a3": "Kopiering av alle kromosomer"
+          }
+        },
+        "memory-gk-s5q6": {
+          "question": "Hva skjer under mitose i en typisk menneskekroppscelle?",
+          "headerLabel": "Inne i cellen",
+          "answers": {
+            "a1": "Dupliserte kromosomer er separert i to kjerner",
+            "a2": "To egg smelter sammen",
+            "a3": "Alt genetisk materiale blir ødelagt"
+          }
+        },
+        "memory-gk-s5q7": {
+          "question": "Hvilket molekyl bærer arvede genetiske instruksjoner?",
+          "headerLabel": "Inne i cellen",
+          "answers": {
+            "a1": "Glukose",
+            "a2": "Kolesterol",
+            "a3": "DNA"
+          }
+        }
+      }
+    },
+    "stage-6": {
+      "title": "Historie og kultur",
+      "questions": {
         "memory-gk-s6q1": {
           "question": "Hvem malte Mona Lisa?",
           "headerLabel": "Historie og kultur",
@@ -163,13 +539,40 @@
             "a3": "Leonardo da Vinci"
           }
         },
-        "memory-gk-s8q4": {
-          "question": "En bok leser du. Hva gjør du med musikk?",
-          "headerLabel": "Ordsammenhenger",
+        "memory-gk-s6q2": {
+          "question": "Hvem var den første personen som gikk på månen?",
+          "headerLabel": "Historie og kultur",
           "answers": {
-            "a1": "Ser på den",
-            "a2": "Lytter til den",
-            "a3": "Skriver den"
+            "a1": "Yuri Gagarin",
+            "a2": "Buzz Aldrin",
+            "a3": "Neil Armstrong"
+          }
+        },
+        "memory-gk-s6q3": {
+          "question": "I hvilket land er pyramidene i Giza?",
+          "headerLabel": "Historie og kultur",
+          "answers": {
+            "a1": "Mexico",
+            "a2": "Hellas",
+            "a3": "Egypt"
+          }
+        },
+        "memory-gk-s6q4": {
+          "question": "Hvem skrev Hamlet?",
+          "headerLabel": "Historie og kultur",
+          "answers": {
+            "a1": "Charles Dickens",
+            "a2": "William Shakespeare",
+            "a3": "Jane Austen"
+          }
+        },
+        "memory-gk-s6q5": {
+          "question": "Hvem komponerte den niende symfonien med Ode til gleden?",
+          "headerLabel": "Historie og kultur",
+          "answers": {
+            "a1": "Ludwig van Beethoven",
+            "a2": "Wolfgang Amadeus Mozart",
+            "a3": "Johann Sebastian Bach"
           }
         },
         "memory-gk-s6q6": {
@@ -181,13 +584,285 @@
             "a3": "Vikingene"
           }
         },
+        "memory-gk-s6q7": {
+          "question": "Johannes Gutenberg er mest kjent for å utvikle hvilken teknologi i Europa på 1400-tallet?",
+          "headerLabel": "Historie og kultur",
+          "answers": {
+            "a1": "Utskrift av bevegelig type",
+            "a2": "Telefonen",
+            "a3": "Dampmaskinen"
+          }
+        }
+      }
+    },
+    "stage-7": {
+      "title": "Flykrefter",
+      "questions": {
+        "memory-gk-s7q1": {
+          "question": "Hvilken kraft motsetter seg et flys bevegelse gjennom luften?",
+          "headerLabel": "Flykrefter",
+          "answers": {
+            "a1": "Aerodynamisk luftmotstand",
+            "a2": "Kabintrykk",
+            "a3": "Løft alene"
+          }
+        },
+        "memory-gk-s7q2": {
+          "question": "Hva gir motorkraft først og fremst?",
+          "headerLabel": "Flykrefter",
+          "answers": {
+            "a1": "En fjerning av all vekt",
+            "a2": "En garanti for nivåflyging",
+            "a3": "En fremdriftskraft"
+          }
+        },
+        "memory-gk-s7q3": {
+          "question": "Hvordan er løft og vekt sammenlignet med jevn flyreise på rett linje med konstant hastighet?",
+          "headerLabel": "Flykrefter",
+          "answers": {
+            "a1": "De balanserer",
+            "a2": "Vekten blir null",
+            "a3": "De handler i samme retning"
+          }
+        },
+        "memory-gk-s7q4": {
+          "question": "Hva beskriver ordet luftfoil?",
+          "headerLabel": "Flykrefter",
+          "answers": {
+            "a1": "Bare drivstoffet inne i en vinge",
+            "a2": "En radiofrekvens",
+            "a3": "En form designet for å produsere en aerodynamisk kraft når luft strømmer rundt den"
+          }
+        },
+        "memory-gk-s7q5": {
+          "question": "Hvilken del av et fly er flykroppen?",
+          "headerLabel": "Flykrefter",
+          "answers": {
+            "a1": "Bare roret",
+            "a2": "Hoveddelen",
+            "a3": "Rullebanens kontaktflate"
+          }
+        },
+        "memory-gk-s7q6": {
+          "question": "Hva er forkanten på en vinge?",
+          "headerLabel": "Flykrefter",
+          "answers": {
+            "a1": "Dens bakkant",
+            "a2": "Hele den nedre overflaten",
+            "a3": "Dens forkant"
+          }
+        },
+        "memory-gk-s7q7": {
+          "question": "Hva inkluderer flyvekt?",
+          "headerLabel": "Flykrefter",
+          "answers": {
+            "a1": "Flyet og alt det har med seg",
+            "a2": "Bare den tomme strukturen",
+            "a3": "Bare drivstoffet"
+          }
+        }
+      }
+    },
+    "stage-8": {
+      "title": "Word-tilkoblinger",
+      "questions": {
+        "memory-gk-s8q1": {
+          "question": "En fugl bruker et reir. En bikoloni bruker en...",
+          "headerLabel": "Word-tilkoblinger",
+          "answers": {
+            "a1": "Kennel",
+            "a2": "Web",
+            "a3": "Hive"
+          }
+        },
+        "memory-gk-s8q2": {
+          "question": "Et termometer måler temperaturen. En klokke måler...",
+          "headerLabel": "Word-tilkoblinger",
+          "answers": {
+            "a1": "Volum",
+            "a2": "Avstand",
+            "a3": "Tid"
+          }
+        },
+        "memory-gk-s8q3": {
+          "question": "Hånd er å hanske som fot er å...",
+          "headerLabel": "Word-tilkoblinger",
+          "answers": {
+            "a1": "Erme",
+            "a2": "Skjerf",
+            "a3": "Sko"
+          }
+        },
+        "memory-gk-s8q4": {
+          "question": "En bok leser du. Hva gjør du med musikk?",
+          "headerLabel": "Word-tilkoblinger",
+          "answers": {
+            "a1": "Ser på den",
+            "a2": "Lytter til den",
+            "a3": "Skriver den"
+          }
+        },
+        "memory-gk-s8q5": {
+          "question": "En kniv brukes til å kutte. Hva brukes en penn til?",
+          "headerLabel": "Word-tilkoblinger",
+          "answers": {
+            "a1": "Matlaging",
+            "a2": "Skriving",
+            "a3": "Måler temperatur"
+          }
+        },
+        "memory-gk-s8q6": {
+          "question": "Hvilket par har samme individ-til-gruppe forhold som fugl → flokk?",
+          "headerLabel": "Word-tilkoblinger",
+          "answers": {
+            "a1": "Fisk → skole",
+            "a2": "Bi → honning",
+            "a3": "Løve → hule"
+          }
+        },
+        "memory-gk-s8q7": {
+          "question": "Hvilket par er motsetninger?",
+          "headerLabel": "Word-tilkoblinger",
+          "answers": {
+            "a1": "Liten og liten",
+            "a2": "Stille og stille",
+            "a3": "Utvid og krymp"
+          }
+        }
+      }
+    },
+    "stage-9": {
+      "title": "Hverdagstriks med tall",
+      "questions": {
+        "memory-gk-s9q8": {
+          "question": "En pizza har 12 skiver. Tre venner spiser 2 skiver hver, og en fjerde venn spiser 1 skive. Hvor mange skiver er det igjen?",
+          "headerLabel": "Hverdagstriks med tall",
+          "answers": {
+            "a1": "4",
+            "a2": "5",
+            "a3": "7"
+          }
+        },
+        "memory-gk-s9q9": {
+          "question": "Trailerne starter klokken 19:10 og varer i 15 minutter. Filmen starter rett etter trailerne og varer i 95 minutter. Når slutter filmen?",
+          "headerLabel": "Hverdagstriks med tall",
+          "answers": {
+            "a1": "20:45",
+            "a2": "21:10",
+            "a3": "21:00"
+          }
+        },
+        "memory-gk-s9q10": {
+          "question": "En ryggsekk koster 60 kreditter før 25 % rabatt. Hvor mange kreditter betaler du etter rabatten?",
+          "headerLabel": "Hverdagstriks med tall",
+          "answers": {
+            "a1": "45",
+            "a2": "35",
+            "a3": "48"
+          }
+        },
+        "memory-gk-s9q11": {
+          "question": "Et veggmaleri viser 3 små drager for hver 2 store drager. Det er 20 drager totalt. Hvor mange er små?",
+          "headerLabel": "Hverdagstriks med tall",
+          "answers": {
+            "a1": "12",
+            "a2": "8",
+            "a3": "15"
+          }
+        },
+        "memory-gk-s9q12": {
+          "question": "En pose rommer 4 blå tokens, 3 røde tokens og 1 gull token. Hvis alle tokens er like sannsynlige å bli trukket, hva er sjansen for å trekke gullet ved den første trekningen?",
+          "headerLabel": "Hverdagstriks med tall",
+          "answers": {
+            "a1": "1/4",
+            "a2": "1/3",
+            "a3": "1/8"
+          }
+        },
+        "memory-gk-s9q13": {
+          "question": "En tosifret kode har sifre som legger til 9. Det første sifferet er det dobbelte av det andre sifferet. Hva er koden?",
+          "headerLabel": "Hverdagstriks med tall",
+          "answers": {
+            "a1": "36",
+            "a2": "72",
+            "a3": "63"
+          }
+        },
+        "memory-gk-s9q14": {
+          "question": "Fem venner vil ha ett bilde av alle mulige vennepar, uten gjentakelser. Hvor mange bilder trenger de?",
+          "headerLabel": "Hverdagstriks med tall",
+          "answers": {
+            "a1": "5",
+            "a2": "10",
+            "a3": "20"
+          }
+        }
+      }
+    },
+    "stage-10": {
+      "title": "Den endelige blandingen",
+      "questions": {
+        "memory-gk-s10q1": {
+          "question": "På nøyaktig 3:00, hva er den minste vinkelen mellom klokkeviserne?",
+          "headerLabel": "Den endelige blandingen",
+          "answers": {
+            "a1": "45 grader",
+            "a2": "90 grader",
+            "a3": "60 grader"
+          }
+        },
         "memory-gk-s10q2": {
           "question": "I et løp passerer du personen på andreplass. Hvilken plass har du nå?",
-          "headerLabel": "Finalespørsmål",
+          "headerLabel": "Den endelige blandingen",
           "answers": {
             "a1": "Andreplass",
             "a2": "Førsteplass",
             "a3": "Tredjeplass"
+          }
+        },
+        "memory-gk-s10q3": {
+          "question": "Hvilket tall er IKKE et perfekt kvadrat?",
+          "headerLabel": "Den endelige blandingen",
+          "answers": {
+            "a1": "16",
+            "a2": "45",
+            "a3": "25"
+          }
+        },
+        "memory-gk-s10q4": {
+          "question": "Hvis A = 1, B = 2 og C = 3, hva er den totale verdien av CAB?",
+          "headerLabel": "Den endelige blandingen",
+          "answers": {
+            "a1": "4",
+            "a2": "5",
+            "a3": "6"
+          }
+        },
+        "memory-gk-s10q5": {
+          "question": "Hvilket utsagn er alltid sant?",
+          "headerLabel": "Den endelige blandingen",
+          "answers": {
+            "a1": "Hver fugl kan fly",
+            "a2": "En firkant har fire sider",
+            "a3": "Hver måned har 31 dager"
+          }
+        },
+        "memory-gk-s10q6": {
+          "question": "En bonde har 17 sauer. Alle unntatt 9 vandrer bort. Hvor mange gjenstår?",
+          "headerLabel": "Den endelige blandingen",
+          "answers": {
+            "a1": "8",
+            "a2": "9",
+            "a3": "17"
+          }
+        },
+        "memory-gk-s10q7": {
+          "question": "Hva er hovedstaden i Canada?",
+          "headerLabel": "Den endelige blandingen",
+          "answers": {
+            "a1": "Toronto",
+            "a2": "Ottawa",
+            "a3": "Vancouver"
           }
         }
       }

@@ -3,6 +3,7 @@ import path from "node:path";
 import { expandQuizLocale } from "./quiz-schema-v2.mjs";
 import { quizTemplateContract } from "./quiz-template-contracts.mjs";
 import { resolveQuizLocaleManifest } from "../lib/quiz/localeManifest.mjs";
+import { publishedQuizSlugs } from "../lib/quiz/publication.mjs";
 import process from "node:process";
 import { SOCIAL_PROOF_COUNTS } from "./social-proof.mjs";
 import { restoredCampaignRoutes } from "./restored-campaign-routes.mjs";
@@ -390,7 +391,7 @@ for (const entry of fs.readdirSync(quizRoot, { withFileTypes: true })) {
   const themePath = path.join(rootDir, themeRelativePath);
   // The shared shell and manifest theme are sufficient for JSON-only quizzes.
   // Responsive images are generated only when a local thumbnail is supplied.
-  if (typeof quizConfig.listing?.thumbnail === "string" && !quizConfig.listing.thumbnail.startsWith("/")) {
+  if (publishedQuizSlugs.includes(entry.name) && typeof quizConfig.listing?.thumbnail === "string" && !quizConfig.listing.thumbnail.startsWith("/")) {
     requireFile(`public/quizzes/${entry.name}/assets/thumbnail-480.webp`);
     requireFile(`public/quizzes/${entry.name}/assets/thumbnail-960.webp`);
   }
@@ -444,9 +445,7 @@ const articleRoot = path.join(rootDir, "data", "articles");
 const supportedLocaleSegments = new Set(fs.readdirSync(infoRoot)
   .filter((name) => name.endsWith(".json"))
   .map((name) => name.slice(0, -5)));
-const quizRouteSegments = new Set(fs.readdirSync(quizRoot, { withFileTypes: true })
-  .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(quizRoot, entry.name, "quiz.json")))
-  .map((entry) => entry.name));
+const quizRouteSegments = new Set(publishedQuizSlugs);
 const articleRoutesByLocale = new Map();
 
 for (const entry of fs.readdirSync(articleRoot, { withFileTypes: true })) {

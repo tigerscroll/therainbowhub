@@ -1,7 +1,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {spawn} from 'node:child_process';
-import {slugs, activeLocales as locales} from './chapter-locales/config.mjs';
+import {activeLocales as locales} from './chapter-locales/config.mjs';
+import {publishedQuizSlugs as slugs} from '../lib/quiz/publication.mjs';
 
 const chosenSlugs = process.env.QUIZZES?.split(',') ?? slugs;
 const chosenLocales = process.env.LOCALES?.split(',') ?? locales;

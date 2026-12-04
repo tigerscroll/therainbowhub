@@ -222,9 +222,11 @@ export function polishNeutralPortuguese(slug, copy, manifest) {
  // PT/BR copy. Keep it repeatable instead of reintroducing paired national
  // aliases or replacing its intentional topic-specific result labels.
  if (slug === 'memory' && manifest.structure.stages[0]?.questionIds[0]?.startsWith('memory-gk-')) {
-  Object.assign(copy, manifest.template === 'single-stage-rewarded-v1'
-    ? reuseShortMemoryCopy(copy, manifest, 'pt')
-    : reviewMemoryLocale(copy, manifest, 'pt'));
+  if (manifest.engine.localeParity !== 'strict') {
+   Object.assign(copy, manifest.template === 'single-stage-rewarded-v1'
+     ? reuseShortMemoryCopy(copy, manifest, 'pt')
+     : reviewMemoryLocale(copy, manifest, 'pt'));
+  }
   applyEntryLabel(manifest, {pt: copy});
   return;
  }

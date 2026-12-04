@@ -173,8 +173,9 @@ async function run(width) {
       }
       assert.deepEqual(await question.locator('.quiz-engine__answer strong').allTextContents(), answerIds.map(answerId => copy.stages[stage.id].questions[id].answers[answerId]));
       const header = page.locator('.quiz-engine__progress-head');
-      if (slug === 'years-left' && manifest.structure.stages.length > 1) {
-        assert.equal(await header.getByText(copy.stages[stage.id].title, {exact: true}).count(), 1, `${id}: current stage theme is visible`);
+      if (['cambridge', 'harvard', 'memory', 'oxford', 'years-left'].includes(slug) && manifest.structure.stages.length > 1) {
+        const label = copy.stages[stage.id].questions[id].headerLabel;
+        assert.equal(await header.getByText(label, {exact: true}).count(), 1, `${id}: current topic label is visible`);
       }
       assert.equal(await header.evaluate(node => node.getAnimations({subtree: true}).length), 0, 'the progress heading never fades between questions');
       if (index === 0) await header.evaluate(node => { window.quizTestProgressHeader = node.firstElementChild; });

@@ -1,38 +1,26 @@
-import {getQuizLocaleFiles} from '../../scripts/quiz-catalogue.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import type {Quiz} from '../../lib/quizzes.ts';
 import {scoreQuiz} from './scoring.ts';
 import {getChapterAnswers} from './engagement.ts';
-import {resolveQuizLocaleManifest, resolveQuizLocaleText} from '../../lib/quiz/localeManifest.mjs';
 import {expandQuizLocale} from '../../scripts/quiz-schema-v2.mjs';
 
 const read = (slug: string, file: string) => JSON.parse(fs.readFileSync(`data/quizzes/${slug}/${file}.json`, 'utf8'));
 
 for (const slug of ['harvard', 'cambridge', 'oxford']) {
-  test(`${slug}: English has one ten-question round; other locales keep the original ten rounds`, () => {
+  test(`${slug}: all languages use the original ten full rounds and the same answer keys`, () => {
     const manifest = read(slug, 'quiz'), raw = read(slug, 'en');
-    const effective = resolveQuizLocaleManifest(manifest, 'en');
-    const localized = resolveQuizLocaleText(manifest, raw, 'en');
     const quiz = expandQuizLocale(manifest, raw, 'en');
-    assert.equal(effective.template, 'single-stage-rewarded-v1');
-    assert.equal(effective.engine.targetRatio, .8);
-    assert.deepEqual(quiz.stages.map((stage: any) => stage.questions.length), [10]);
-    const ids = effective.structure.stages[0].questionIds;
-    assert.equal(new Set(ids).size, 10);
-    for (const [index, id] of ids.entries()) {
-      const stage = manifest.structure.stages[index];
-      assert.ok(stage.questionIds.includes(id), `${id}: one question per topic`);
-      assert.deepEqual(effective.structure.questions[id], manifest.structure.questions[id]);
-      assert.deepEqual(localized.stages['stage-1'].questions[id], raw.stages[stage.id].questions[id]);
-    }
-    assert.deepEqual(quiz.career.stages.map((stage: any) => stage.preAdButton), ['See My Result']);
-    assert.equal(quiz.career.stages[0].next, undefined);
-    assert.doesNotMatch(quiz.about.body, /each checkpoint/i);
-    for (const locale of manifest.activeLocales.filter((locale: string) => locale !== 'en')) {
+    assert.equal(manifest.template, 'ten-stage-seven-question-v1');
+    assert.equal(manifest.localeExtensions, undefined);
+    assert.equal(manifest.engine.targetRatio, .8);
+    assert.deepEqual(manifest.activeLocales, read('years-left', 'quiz').activeLocales);
+    const signature = (quiz: any) => quiz.stages.map((stage: any) => stage.questions.map((q: any) => [q.id, q.answerIds, q.correct]));
+    for (const locale of manifest.activeLocales) {
       const translation = expandQuizLocale(manifest, read(slug, locale), locale);
       assert.deepEqual(translation.stages.map((stage: any) => stage.questions.length), Array(10).fill(7), locale);
+      assert.deepEqual(signature(translation), signature(quiz), locale);
     }
   });
 }
@@ -110,10 +98,9 @@ test('Oxford truth puzzle has exactly one consistent solution', () => {
 });
 
 test('localized university puzzles preserve theatrical meaning and Arabic symbol labels', () => {
-  const scope = {locales: getQuizLocaleFiles('oxford')};
   const plays: Record<string, string> = {fr:'Pièce de théâtre',de:'Theaterstück',it:'Opera teatrale',nl:'Toneelstuk',es:'Obra de teatro',pt:'Peça de teatro',ar:'مسرحية'};
   const logic = read('oxford', 'quiz');
-  for (const locale of scope.locales.filter((l: string) => l !== 'en')) {
+  for (const locale of Object.keys(plays)) {
     const content = read('oxford', `${locale}`);
     assert.equal(content.stages['stage-1'].questions['oxford-s1q2'].answers[logic.structure.questions['oxford-s1q2'].correctAnswerId], plays[locale]);
   }

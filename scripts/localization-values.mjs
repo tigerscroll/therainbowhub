@@ -1,7 +1,15 @@
 // Compare numerical meaning, allowing native grammar, decimal notation and
 // reordered clauses. Stable question/answer IDs remain the scoring contract.
+const decimalDigit = /\p{Nd}/u;
+
 export function answerNumbers(text, locale = 'en') {
-  let value = text.replace(/[٠-٩]/g, char => String('٠١٢٣٤٥٦٧٨٩'.indexOf(char))).replaceAll('−', '-');
+  const asciiDigits = (input) => input.replace(/\p{Nd}/gu, digit => {
+    const codePoint = digit.codePointAt(0);
+    let first = codePoint;
+    while (decimalDigit.test(String.fromCodePoint(first - 1))) first--;
+    return String((codePoint - first) % 10);
+  });
+  let value = asciiDigits(text).replaceAll('−', '-');
   if (locale === 'ar') {
     // Arabic grid moves may express one cell implicitly or two with a dual noun.
     // Only count the singular noun when followed by a direction, not a cell ID.
@@ -14,8 +22,9 @@ export function answerNumbers(text, locale = 'en') {
   value = value.replace(/(?<=\d)[\u00a0\u202f](?=\d{3}\b)/g, '');
   if (locale === 'nl') value = value.replace(/\b(\d{1,2})\.(\d{2})(?=\s*uur\b)/g, '$1:$2');
   const parts = new Intl.NumberFormat(locale === 'ar' ? 'en' : locale).formatToParts(1234.5);
-  const decimal = parts.find(part => part.type === 'decimal').value;
+  const decimal = parts.find(part => part.type === 'decimal').value.replace('٫', '.');
   const group = parts.find(part => part.type === 'group')?.value;
+  value = value.replace(/(?<=\d)٬(?=\d)/g, '').replace(/(?<=\d)٫(?=\d)/g, '.');
   return (value.match(/-?\d+(?:[.,]\d+)*/g) ?? []).map(number => {
     if (group === '.' || group === ',') number = number.replaceAll(group, '');
     return Number(number.replace(decimal, '.'));

@@ -3,11 +3,11 @@
   "eyebrow": "常识挑战",
   "summary": "科学、地理、历史、美食、词语和逻辑。你能答对80%吗？",
   "about": {
-    "body": "科学、地理、历史、美食、词语和逻辑。你能答对80%吗？\n\n10道题，每道选一个答案。 至少答对8道题，就能拿到80分。 看完结果，还可以复习答错的题目。\n\n仅供娱乐和一般学习。本测试不是正式的智力或学业评估。",
+    "body": "科学、地理、历史、美食、词语和逻辑。你能答对80%吗？\n\n十轮每一轮有七个问题。 70 题中答对 56 题即可达到 80% 的目标。 看完结果，还可以复习答错的题目。\n\n仅供娱乐和一般学习。本测试不是正式的智力或学业评估。",
     "howToPlay": {
       "steps": [
-        "10道题，每道选一个答案。",
-        "至少答对8道题，就能拿到80分。",
+        "阅读线索并选择一个答案。",
+        "十轮每一轮有七个问题。 70 题中答对 56 题即可达到 80% 的目标。",
         "看完结果，还可以复习答错的题目。"
       ]
     },
@@ -20,15 +20,105 @@
     "resultProgressLabel": "你的挑战",
     "stages": {
       "stage-1": {
-        "difficulty": "最后一题",
-        "preAdTitle": "你的结果已出炉",
-        "preAdCopy": "你达到80分了吗？来看看你的成绩和擅长的领域。",
-        "preAdButton": "查看我的成绩",
+        "difficulty": "快速入门",
+        "preAdTitle": "快速入门：记录答案",
+        "preAdCopy": "本主题：{profile}。",
+        "next": {
+          "eyebrow": "接下来",
+          "tagline": "您的下一个挑战是参观人体。哪些事实让你印象深刻？"
+        },
+        "preAdButton": "继续"
+      },
+      "stage-2": {
+        "difficulty": "身体基础知识",
+        "preAdTitle": "身体基础知识：记录答案",
+        "preAdCopy": "本主题：{profile}。",
+        "next": {
+          "eyebrow": "接下来",
+          "tagline": "新菜单即将推出。你能从配料中看出这道菜吗？"
+        },
+        "preAdButton": "继续"
+      },
+      "stage-3": {
+        "difficulty": "认识菜品",
+        "preAdTitle": "认菜：答案记录",
+        "preAdCopy": "本主题：{profile}。",
+        "next": {
+          "eyebrow": "接下来",
+          "tagline": "是时候把菜单换成地图了。你对这个世界了解多少？"
+        },
+        "preAdButton": "继续"
+      },
+      "stage-4": {
+        "difficulty": "环游世界",
+        "preAdTitle": "环游世界：记录答案",
+        "preAdCopy": "本主题：{profile}。",
+        "next": {
+          "eyebrow": "接下来",
+          "tagline": "从整个世界到单个细胞：认识维持生命运转的微小部分。"
+        },
+        "preAdButton": "继续"
+      },
+      "stage-5": {
+        "difficulty": "细胞内",
+        "preAdTitle": "牢房内：记录答案",
+        "preAdCopy": "本主题：{profile}。",
+        "next": {
+          "eyebrow": "接下来",
+          "tagline": "接下来，回到过去，看看您认识哪些历史和文化故事。"
+        },
+        "preAdButton": "继续"
+      },
+      "stage-6": {
+        "difficulty": "历史与文化",
+        "preAdTitle": "历史与文化：记录答案",
+        "preAdCopy": "本主题：{profile}。",
+        "next": {
+          "eyebrow": "接下来",
+          "tagline": "准备起飞了吗？看看是什么让飞机升起，什么让飞机减速。"
+        },
+        "preAdButton": "继续"
+      },
+      "stage-7": {
+        "difficulty": "飞行力",
+        "preAdTitle": "飞行力量：记录答案",
+        "preAdCopy": "本主题：{profile}。",
+        "next": {
+          "eyebrow": "接下来",
+          "tagline": "离开跑道并遵循单词之间的联系。"
+        },
+        "preAdButton": "继续"
+      },
+      "stage-8": {
+        "difficulty": "单词连接",
+        "preAdTitle": "Word Connections：记录答案",
+        "preAdCopy": "本主题：{profile}。",
+        "next": {
+          "eyebrow": "接下来",
+          "tagline": "一张比萨、一个密码、一群朋友。你能找出这些日常场景里的数字线索吗？"
+        },
+        "preAdButton": "继续"
+      },
+      "stage-9": {
+        "difficulty": "生活里的数字谜题",
+        "preAdTitle": "你找到了藏在日常生活里的数字",
+        "preAdCopy": "本主题：{profile}。",
+        "next": {
+          "eyebrow": "接下来",
+          "tagline": "最后一个主题组合。下一个问题可能来自任何地方。"
+        },
+        "preAdButton": "继续"
+      },
+      "stage-10": {
+        "difficulty": "最后的综合挑战",
+        "preAdTitle": "您的结果已准备就绪",
+        "preAdCopy": "你达到80%了吗？您的分数和优势已准备就绪。",
         "preAdChecks": [
-          "已核对答案",
-          "已比较各类题目的表现",
-          "已算出得分"
-        ]
+          "检查答案",
+          "主题优势比较",
+          "计算分数"
+        ],
+        "preAdButton": "查看我的成绩"
       }
     }
   },
@@ -98,7 +188,7 @@
   },
   "stages": {
     "stage-1": {
-      "title": "热身题",
+      "title": "快速入门",
       "questions": {
         "memory-gk-s1q1": {
           "question": "哪颗行星被称为“红色星球”？",
@@ -109,15 +199,201 @@
             "a3": "火星"
           }
         },
+        "memory-gk-s1q2": {
+          "question": "哪个方向与北相反？",
+          "headerLabel": "快速入门",
+          "answers": {
+            "a1": "东",
+            "a2": "南",
+            "a3": "西"
+          }
+        },
         "memory-gk-s1q3": {
           "question": "以下哪种动物是哺乳动物？",
-          "headerLabel": "热身题",
+          "headerLabel": "快速入门",
           "answers": {
             "a1": "海豚",
             "a2": "鲨鱼",
             "a3": "章鱼"
           }
         },
+        "memory-gk-s1q4": {
+          "question": "2:30 后 15 分钟是几点？",
+          "headerLabel": "快速入门",
+          "answers": {
+            "a1": "2:45",
+            "a2": "2:35",
+            "a3": "3:15"
+          }
+        },
+        "memory-gk-s1q5": {
+          "question": "其中哪一个是结冰的水？",
+          "headerLabel": "快速入门",
+          "answers": {
+            "a1": "冰",
+            "a2": "蒸汽",
+            "a3": "雨"
+          }
+        },
+        "memory-gk-s1q6": {
+          "question": "一周有多少天？",
+          "headerLabel": "快速入门",
+          "answers": {
+            "a1": "7",
+            "a2": "5",
+            "a3": "6"
+          }
+        },
+        "memory-gk-s1q7": {
+          "question": "在英语字母表中，哪个字母紧接在Q之后？",
+          "headerLabel": "快速入门",
+          "answers": {
+            "a1": "P",
+            "a2": "R",
+            "a3": "S"
+          }
+        }
+      }
+    },
+    "stage-2": {
+      "title": "身体基础知识",
+      "questions": {
+        "memory-gk-s2q1": {
+          "question": "哪个器官将血液输送到全身？",
+          "headerLabel": "身体基础知识",
+          "answers": {
+            "a1": "肾",
+            "a2": "肺",
+            "a3": "心"
+          }
+        },
+        "memory-gk-s2q2": {
+          "question": "人的心脏有几个腔室？",
+          "headerLabel": "身体基础知识",
+          "answers": {
+            "a1": "六个",
+            "a2": "四个",
+            "a3": "三个"
+          }
+        },
+        "memory-gk-s2q3": {
+          "question": "哪对器官从空气中吸收氧气？",
+          "headerLabel": "身体基础知识",
+          "answers": {
+            "a1": "卵巢",
+            "a2": "肾脏",
+            "a3": "肺"
+          }
+        },
+        "memory-gk-s2q4": {
+          "question": "小脑属于哪个器官？",
+          "headerLabel": "身体基础知识",
+          "answers": {
+            "a1": "泵血的心脏",
+            "a2": "大脑",
+            "a3": "肝脏"
+          }
+        },
+        "memory-gk-s2q5": {
+          "question": "哪些器官过滤血液以产生尿液？",
+          "headerLabel": "身体基础知识",
+          "answers": {
+            "a1": "卵巢",
+            "a2": "肺",
+            "a3": "肾脏"
+          }
+        },
+        "memory-gk-s2q6": {
+          "question": "哪个器官搅拌食物并将其与酸混合？",
+          "headerLabel": "身体基础知识",
+          "answers": {
+            "a1": "胃",
+            "a2": "脾脏",
+            "a3": "膀胱"
+          }
+        },
+        "memory-gk-s2q7": {
+          "question": "哪个器官在尿液离开身体之前储存尿液？",
+          "headerLabel": "身体基础知识",
+          "answers": {
+            "a1": "胃",
+            "a2": "肝脏",
+            "a3": "膀胱"
+          }
+        }
+      }
+    },
+    "stage-3": {
+      "title": "认识菜品",
+      "questions": {
+        "memory-gk-s3q1": {
+          "question": "意式烩饭的主要谷物是什么？",
+          "headerLabel": "认识菜品",
+          "answers": {
+            "a1": "燕麦",
+            "a2": "黑麦",
+            "a3": "大米"
+          }
+        },
+        "memory-gk-s3q2": {
+          "question": "传统玉米粥的主要淀粉成分是什么？",
+          "headerLabel": "认识菜品",
+          "answers": {
+            "a1": "马铃薯淀粉",
+            "a2": "玉米粉",
+            "a3": "扁豆粉"
+          }
+        },
+        "memory-gk-s3q3": {
+          "question": "哪道菜是用多层意大利面和馅料或酱汁制成的？",
+          "headerLabel": "认识菜品",
+          "answers": {
+            "a1": "千层面",
+            "a2": "布鲁舍塔",
+            "a3": "烩饭"
+          }
+        },
+        "memory-gk-s3q4": {
+          "question": "什么是蔬菜通心粉汤？",
+          "headerLabel": "认识菜品",
+          "answers": {
+            "a1": "具有地域差异的蔬菜汤",
+            "a2": "腌制火腿",
+            "a3": "一块硬奶酪"
+          }
+        },
+        "memory-gk-s3q5": {
+          "question": "意式烤面包通常是用什么做的？",
+          "headerLabel": "认识菜品",
+          "answers": {
+            "a1": "一张明胶",
+            "a2": "烤或烤面包",
+            "a3": "一碗八宝粥"
+          }
+        },
+        "memory-gk-s3q6": {
+          "question": "哪道菜通常结合了西红柿、马苏里拉奶酪和罗勒？",
+          "headerLabel": "认识菜品",
+          "answers": {
+            "a1": "意式卡普雷塞",
+            "a2": "米兰烩饭",
+            "a3": "提拉米苏"
+          }
+        },
+        "memory-gk-s3q7": {
+          "question": "什么是菜肉馅煎蛋饼？",
+          "headerLabel": "认识菜品",
+          "answers": {
+            "a1": "以鸡蛋为基础的菜肴，配以各种可能的馅料",
+            "a2": "柑橘冰糕",
+            "a3": "一种干意大利面管"
+          }
+        }
+      }
+    },
+    "stage-4": {
+      "title": "环游世界",
+      "questions": {
         "memory-gk-s4q1": {
           "question": "地球上最大的海洋是哪个？",
           "headerLabel": "环游世界",
@@ -127,22 +403,13 @@
             "a3": "印度洋"
           }
         },
-        "memory-gk-s3q1": {
-          "question": "意式烩饭的主要谷物是什么？",
-          "headerLabel": "美食知识",
+        "memory-gk-s4q2": {
+          "question": "日本位于哪个洲？",
+          "headerLabel": "环游世界",
           "answers": {
-            "a1": "燕麦",
-            "a2": "黑麦",
-            "a3": "大米"
-          }
-        },
-        "memory-gk-s2q2": {
-          "question": "人的心脏有几个腔室？",
-          "headerLabel": "人体常识",
-          "answers": {
-            "a1": "六个",
-            "a2": "四个",
-            "a3": "三个"
+            "a1": "欧洲",
+            "a2": "亚洲",
+            "a3": "非洲"
           }
         },
         "memory-gk-s4q3": {
@@ -154,6 +421,115 @@
             "a3": "墨尔本"
           }
         },
+        "memory-gk-s4q4": {
+          "question": "开罗流经哪条河？",
+          "headerLabel": "环游世界",
+          "answers": {
+            "a1": "尼罗河",
+            "a2": "亚马逊",
+            "a3": "泰晤士河"
+          }
+        },
+        "memory-gk-s4q5": {
+          "question": "安第斯山脉沿着哪个大陆的西侧延伸？",
+          "headerLabel": "环游世界",
+          "answers": {
+            "a1": "北美",
+            "a2": "非洲",
+            "a3": "南美洲"
+          }
+        },
+        "memory-gk-s4q6": {
+          "question": "大堡礁位于哪个国家的海岸附近？",
+          "headerLabel": "环游世界",
+          "answers": {
+            "a1": "巴西",
+            "a2": "澳大利亚",
+            "a3": "南非"
+          }
+        },
+        "memory-gk-s4q7": {
+          "question": "罗马是哪个国家的首都？",
+          "headerLabel": "环游世界",
+          "answers": {
+            "a1": "意大利",
+            "a2": "希腊",
+            "a3": "西班牙"
+          }
+        }
+      }
+    },
+    "stage-5": {
+      "title": "细胞内",
+      "questions": {
+        "memory-gk-s5q1": {
+          "question": "典型人体细胞中哪种结构含有大部分 DNA？",
+          "headerLabel": "细胞内",
+          "answers": {
+            "a1": "溶酶体",
+            "a2": "核糖体",
+            "a3": "细胞核"
+          }
+        },
+        "memory-gk-s5q2": {
+          "question": "哪些结构产生蛋白质？",
+          "headerLabel": "细胞内",
+          "answers": {
+            "a1": "脂滴",
+            "a2": "核糖体",
+            "a3": "仅染色体"
+          }
+        },
+        "memory-gk-s5q3": {
+          "question": "线粒体的主要作用是什么？",
+          "headerLabel": "细胞内",
+          "answers": {
+            "a1": "将空气带入肺部",
+            "a2": "产生可用的细胞能量",
+            "a3": "在细胞外制造牙釉质"
+          }
+        },
+        "memory-gk-s5q4": {
+          "question": "人体细胞的主要边界是什么？",
+          "headerLabel": "细胞内",
+          "answers": {
+            "a1": "细胞膜",
+            "a2": "角蛋白壳",
+            "a3": "骨胶囊"
+          }
+        },
+        "memory-gk-s5q5": {
+          "question": "什么是扩散？",
+          "headerLabel": "细胞内",
+          "answers": {
+            "a1": "运动永远需要一颗心",
+            "a2": "颗粒从较高浓度到较低浓度的净运动",
+            "a3": "所有染色体的复制"
+          }
+        },
+        "memory-gk-s5q6": {
+          "question": "典型的人体细胞有丝分裂期间会发生什么？",
+          "headerLabel": "细胞内",
+          "answers": {
+            "a1": "重复的染色体被分成两个细胞核",
+            "a2": "两个鸡蛋熔断",
+            "a3": "所有遗传物质都被破坏"
+          }
+        },
+        "memory-gk-s5q7": {
+          "question": "哪种分子携带遗传指令？",
+          "headerLabel": "细胞内",
+          "answers": {
+            "a1": "葡萄糖",
+            "a2": "胆固醇",
+            "a3": "DNA"
+          }
+        }
+      }
+    },
+    "stage-6": {
+      "title": "历史与文化",
+      "questions": {
         "memory-gk-s6q1": {
           "question": "《蒙娜丽莎》是谁画的？",
           "headerLabel": "历史与文化",
@@ -163,13 +539,40 @@
             "a3": "列奥纳多·达·芬奇"
           }
         },
-        "memory-gk-s8q4": {
-          "question": "书是用来读的。那音乐是用来做什么的？",
-          "headerLabel": "词语联想",
+        "memory-gk-s6q2": {
+          "question": "第一个在月球上行走的人是谁？",
+          "headerLabel": "历史与文化",
           "answers": {
-            "a1": "看",
-            "a2": "听",
-            "a3": "写"
+            "a1": "尤里·加加林",
+            "a2": "巴兹·奥尔德林",
+            "a3": "尼尔·阿姆斯特朗"
+          }
+        },
+        "memory-gk-s6q3": {
+          "question": "吉萨金字塔在哪个国家？",
+          "headerLabel": "历史与文化",
+          "answers": {
+            "a1": "墨西哥",
+            "a2": "希腊",
+            "a3": "埃及"
+          }
+        },
+        "memory-gk-s6q4": {
+          "question": "哈姆雷特是谁写的？",
+          "headerLabel": "历史与文化",
+          "answers": {
+            "a1": "查尔斯·狄更斯",
+            "a2": "威廉·莎士比亚",
+            "a3": "简·奥斯汀"
+          }
+        },
+        "memory-gk-s6q5": {
+          "question": "以欢乐颂为主题的第九交响曲是谁创作的？",
+          "headerLabel": "历史与文化",
+          "answers": {
+            "a1": "路德维希·凡·贝多芬",
+            "a2": "沃尔夫冈·阿玛多伊斯·莫扎特",
+            "a3": "约翰·塞巴斯蒂安·巴赫"
           }
         },
         "memory-gk-s6q6": {
@@ -181,13 +584,285 @@
             "a3": "维京文明"
           }
         },
+        "memory-gk-s6q7": {
+          "question": "约翰内斯·古腾堡因在 15 世纪欧洲开发了哪种技术而闻名？",
+          "headerLabel": "历史与文化",
+          "answers": {
+            "a1": "活字印刷",
+            "a2": "电话",
+            "a3": "蒸汽机"
+          }
+        }
+      }
+    },
+    "stage-7": {
+      "title": "飞行力",
+      "questions": {
+        "memory-gk-s7q1": {
+          "question": "哪种力阻碍飞机在空中的运动？",
+          "headerLabel": "飞行力",
+          "answers": {
+            "a1": "空气动力阻力",
+            "a2": "机舱压力",
+            "a3": "单独电梯"
+          }
+        },
+        "memory-gk-s7q2": {
+          "question": "发动机推力主要提供什么？",
+          "headerLabel": "飞行力",
+          "answers": {
+            "a1": "去除所有重量",
+            "a2": "平飞的保证",
+            "a3": "推动力"
+          }
+        },
+        "memory-gk-s7q3": {
+          "question": "在匀速稳定的直线水平飞行中，升力和重量如何比较？",
+          "headerLabel": "飞行力",
+          "answers": {
+            "a1": "他们平衡",
+            "a2": "重量变为零",
+            "a3": "他们朝着同一个方向行动"
+          }
+        },
+        "memory-gk-s7q4": {
+          "question": "翼型这个词描述了什么？",
+          "headerLabel": "飞行力",
+          "answers": {
+            "a1": "仅机翼内的燃料",
+            "a2": "一个无线电频率",
+            "a3": "设计用于当空气在其周围流动时产生空气动力的形状"
+          }
+        },
+        "memory-gk-s7q5": {
+          "question": "飞机的机身是哪一部分？",
+          "headerLabel": "飞行力",
+          "answers": {
+            "a1": "只有舵",
+            "a2": "主体",
+            "a3": "跑道接触面"
+          }
+        },
+        "memory-gk-s7q6": {
+          "question": "机翼的前缘是什么？",
+          "headerLabel": "飞行力",
+          "answers": {
+            "a1": "它的后缘",
+            "a2": "整个下表面",
+            "a3": "它的前缘"
+          }
+        },
+        "memory-gk-s7q7": {
+          "question": "飞机重量包括什么？",
+          "headerLabel": "飞行力",
+          "answers": {
+            "a1": "飞机及其携带的所有物品",
+            "a2": "只有空结构",
+            "a3": "仅燃料"
+          }
+        }
+      }
+    },
+    "stage-8": {
+      "title": "单词连接",
+      "questions": {
+        "memory-gk-s8q1": {
+          "question": "鸟儿使用巢。蜂群使用...",
+          "headerLabel": "单词连接",
+          "answers": {
+            "a1": "狗舍",
+            "a2": "网络",
+            "a3": "蜂巢"
+          }
+        },
+        "memory-gk-s8q2": {
+          "question": "温度计测量温度。时钟测量…",
+          "headerLabel": "单词连接",
+          "answers": {
+            "a1": "体积",
+            "a2": "距离",
+            "a3": "时间"
+          }
+        },
+        "memory-gk-s8q3": {
+          "question": "手之于手套，脚之于……",
+          "headerLabel": "单词连接",
+          "answers": {
+            "a1": "袖子",
+            "a2": "围巾",
+            "a3": "鞋"
+          }
+        },
+        "memory-gk-s8q4": {
+          "question": "书是用来读的。那音乐是用来做什么的？",
+          "headerLabel": "单词连接",
+          "answers": {
+            "a1": "看",
+            "a2": "听",
+            "a3": "写"
+          }
+        },
+        "memory-gk-s8q5": {
+          "question": "刀是用来切割的。笔是用来做什么的？",
+          "headerLabel": "单词连接",
+          "answers": {
+            "a1": "烹饪",
+            "a2": "写作",
+            "a3": "测量温度"
+          }
+        },
+        "memory-gk-s8q6": {
+          "question": "哪一对个体与群体的关系与鸟 → 群相同？",
+          "headerLabel": "单词连接",
+          "answers": {
+            "a1": "鱼 → 学校",
+            "a2": "蜜蜂→蜂蜜",
+            "a3": "狮子 → 巢穴"
+          }
+        },
+        "memory-gk-s8q7": {
+          "question": "哪一对是相反的？",
+          "headerLabel": "单词连接",
+          "answers": {
+            "a1": "又小又小",
+            "a2": "安静又安静",
+            "a3": "扩大和缩小"
+          }
+        }
+      }
+    },
+    "stage-9": {
+      "title": "生活里的数字谜题",
+      "questions": {
+        "memory-gk-s9q8": {
+          "question": "一个比萨切成了12块。3个朋友每人吃了2块，第4个朋友吃了1块。还剩几块？",
+          "headerLabel": "生活里的数字谜题",
+          "answers": {
+            "a1": "4",
+            "a2": "5",
+            "a3": "7"
+          }
+        },
+        "memory-gk-s9q9": {
+          "question": "预告片19:10开始，放映15分钟。正片紧接着开始，片长95分钟。正片几点结束？",
+          "headerLabel": "生活里的数字谜题",
+          "answers": {
+            "a1": "20:45",
+            "a2": "21:10",
+            "a3": "21:00"
+          }
+        },
+        "memory-gk-s9q10": {
+          "question": "一个背包原价60积分，现在打七五折。折后要付多少积分？",
+          "headerLabel": "生活里的数字谜题",
+          "answers": {
+            "a1": "45",
+            "a2": "35",
+            "a3": "48"
+          }
+        },
+        "memory-gk-s9q11": {
+          "question": "一幅壁画里，每有3条小龙就有2条大龙，一共有20条龙。小龙有几条？",
+          "headerLabel": "生活里的数字谜题",
+          "answers": {
+            "a1": "12",
+            "a2": "8",
+            "a3": "15"
+          }
+        },
+        "memory-gk-s9q12": {
+          "question": "袋子里有4枚蓝色、3枚红色和1枚金色筹码。每枚筹码被抽中的机会都一样。第一次就抽到金色筹码的概率是多少？",
+          "headerLabel": "生活里的数字谜题",
+          "answers": {
+            "a1": "1/4",
+            "a2": "1/3",
+            "a3": "1/8"
+          }
+        },
+        "memory-gk-s9q13": {
+          "question": "一个两位数密码的两个数字之和是9，第一位是第二位的两倍。密码是多少？",
+          "headerLabel": "生活里的数字谜题",
+          "answers": {
+            "a1": "36",
+            "a2": "72",
+            "a3": "63"
+          }
+        },
+        "memory-gk-s9q14": {
+          "question": "5个朋友想让每两个人单独合照一张，每种搭配只拍一次。一共需要拍几张？",
+          "headerLabel": "生活里的数字谜题",
+          "answers": {
+            "a1": "5",
+            "a2": "10",
+            "a3": "20"
+          }
+        }
+      }
+    },
+    "stage-10": {
+      "title": "最后的综合挑战",
+      "questions": {
+        "memory-gk-s10q1": {
+          "question": "3:00 整时，时钟指针之间较小的角度是多少？",
+          "headerLabel": "最后的综合挑战",
+          "answers": {
+            "a1": "45度",
+            "a2": "90度",
+            "a3": "60度"
+          }
+        },
         "memory-gk-s10q2": {
           "question": "赛跑时，你超过了排在第二的人。现在你排第几？",
-          "headerLabel": "最后一题",
+          "headerLabel": "最后的综合挑战",
           "answers": {
             "a1": "第二",
             "a2": "第一",
             "a3": "第三"
+          }
+        },
+        "memory-gk-s10q3": {
+          "question": "哪个数字不是完全平方数？",
+          "headerLabel": "最后的综合挑战",
+          "answers": {
+            "a1": "16",
+            "a2": "45",
+            "a3": "25"
+          }
+        },
+        "memory-gk-s10q4": {
+          "question": "如果 A = 1，B = 2 且C = 3，CAB 的总价值是多少？",
+          "headerLabel": "最后的综合挑战",
+          "answers": {
+            "a1": "4",
+            "a2": "5",
+            "a3": "6"
+          }
+        },
+        "memory-gk-s10q5": {
+          "question": "哪一个说法永远正确？",
+          "headerLabel": "最后的综合挑战",
+          "answers": {
+            "a1": "每只鸟都能飞翔",
+            "a2": "正方形有四个边",
+            "a3": "每个月有31天"
+          }
+        },
+        "memory-gk-s10q6": {
+          "question": "一个农民有 17 只羊。除了 9 个人之外，其他人都走开了。还剩多少？",
+          "headerLabel": "最后的综合挑战",
+          "answers": {
+            "a1": "8",
+            "a2": "9",
+            "a3": "17"
+          }
+        },
+        "memory-gk-s10q7": {
+          "question": "加拿大的首都是哪里？",
+          "headerLabel": "最后的综合挑战",
+          "answers": {
+            "a1": "多伦多",
+            "a2": "渥太华",
+            "a3": "温哥华"
           }
         }
       }

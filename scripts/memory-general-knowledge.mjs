@@ -14,7 +14,9 @@ const read = name => JSON.parse(fs.readFileSync(`${directory}/${name}.json`, 'ut
 const editions = {...balkan, ...dravidian, ...eastAsia, ...europe, ...more, ...southAsia};
 
 export function buildMemoryGeneralKnowledge() {
-  const manifest = memoryShortManifest(read('quiz'));
+  const source = read('quiz');
+  assert.equal(source.template, 'single-stage-rewarded-v1', 'Legacy short-edition authoring script: edit the published ten-stage edition directly.');
+  const manifest = memoryShortManifest(source);
   assert.deepEqual([...Object.keys(memorySteps), ...Object.keys(editions)].sort(), manifest.activeLocales);
   const copies = Object.fromEntries(manifest.activeLocales.map(locale => [locale, memorySteps[locale]
     ? reuseShortMemoryCopy(read(locale), manifest, locale)

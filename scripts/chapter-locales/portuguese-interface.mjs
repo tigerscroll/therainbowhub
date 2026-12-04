@@ -34,6 +34,13 @@ export function polishPortugueseInterface(slug, copy) {
     copy.summary = editorialCambridgePortugueseIntro.summary;
     copy.about.body = editorialCambridgePortugueseIntro.about;
   }
+  if (['harvard', 'oxford', 'cambridge'].includes(slug) && Object.keys(copy.stages).length === 10) {
+    const counting = 'Cada uma das dez etapas tem sete perguntas. Acerte 56 de 70 para atingir a meta de 80%.';
+    const parts = copy.about.body.split('\n\n');
+    parts[1] = `${counting} ${copy.about.howToPlay.steps.at(-1)}`;
+    copy.about.body = parts.join('\n\n');
+    copy.about.howToPlay.steps[1] = counting;
+  }
   if (slug === 'chef') copy.about.body = 'Explore utensílios, ingredientes, técnicas de cozinha, cálculos de receitas e decisões práticas. Cada tema apresenta um novo desafio.\n\nEscolha uma resposta e veja como correu o tema antes de continuar. No final, descubra a pontuação geral e consulte a revisão das respostas, se desejar.\n\nTodas as medidas indicam as unidades. As perguntas de segurança alimentar usam princípios gerais, sem depender das regras de um país. O resultado descreve apenas esta tentativa; não é uma avaliação prática de cozinha.';
   if (slug === 'iq') copy.about.body = 'Explore sequências numéricas, relações entre palavras, lógica, direções e atenção aos detalhes. Cada tema propõe uma forma diferente de raciocinar.\n\nCada pergunta apresenta as regras ou pistas necessárias. Use o tempo que precisar: a rapidez não altera a pontuação. Em cada pausa, veja como correu o tema. No final, descubra o resultado geral e consulte a revisão das respostas, se desejar.\n\nEste desafio é apenas para entretenimento. A pontuação não corresponde a um QI e não constitui uma avaliação clínica ou profissional das capacidades cognitivas.';
   if (slug === 'mechanic') copy.about.body = 'Explore sistemas do veículo, sinais de alerta, medições e identificação de avarias através de situações práticas. Cada tema apresenta uma nova parte do automóvel ou um tipo diferente de pista.\n\nEscolha a resposta com base nas informações apresentadas. Em cada pausa, veja como correu o tema. No final, descubra o resultado geral e consulte a revisão das respostas, se desejar.\n\nAs perguntas não dependem das regras de trânsito de um país nem de uma marca ou modelo específico. As pistas indicam o que pode ser necessário investigar, mas não confirmam uma avaria sem testes. As orientações do fabricante variam conforme o veículo.';

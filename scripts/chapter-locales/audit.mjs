@@ -18,9 +18,10 @@ for (const slug of slugs) {
   const root = `data/quizzes/${slug}`, manifest = read(`${root}/quiz.json`), english = read(`${root}/en.json`);
   for (const locale of locales.filter(locale => !manifest.activeLocales || manifest.activeLocales.includes(locale))) try {
     const copy = read(`${root}/${locale}.json`), expanded = expandQuizLocale(manifest, copy, locale);
-    if (slug === 'memory') assert.equal(copy.landing.cta, read(`data/i18n/${locale}.json`).quiz.start);
+    const shared = read(`data/i18n/${locale}.json`).quiz;
+    if (slug === 'memory') assert.equal(copy.landing.cta, shared.start);
     else if (slug === 'years-left') assert.ok(copy.landing.cta.trim());
-    else assert.equal(copy.landing.cta, ui[locale].start);
+    else assert.equal(copy.landing.cta, ui[locale]?.start ?? shared.start);
     assert.equal(copy.results.share, undefined);
     const contract = quizTemplateContract(resolveQuizLocaleManifest(manifest, locale).template);
     assert.deepEqual(expanded.stages.map(stage => stage.questions.length), Array(contract.stageCount).fill(contract.questionsPerStage));
@@ -28,7 +29,11 @@ for (const slug of slugs) {
       const checkpoint = copy.career.stages[stage.id];
       if (slug === 'memory') assert.ok(expanded.career.stages[index].preAdButton.trim());
       else if (slug === 'years-left') assert.equal(checkpoint.preAdButton,
-        index === manifest.structure.stages.length - 1 ? (ui[locale]?.result ?? checkpoint.preAdButton.trim()) : (ui[locale]?.next ?? read(`data/i18n/${locale}.json`).quiz.continue));
+        index === manifest.structure.stages.length - 1 ? (ui[locale]?.result ?? checkpoint.preAdButton.trim()) : (ui[locale]?.next ?? shared.continue));
+      else if (!ui[locale]) {
+        if (index === manifest.structure.stages.length - 1) assert.ok(expanded.career.stages[index].preAdButton.trim());
+        else assert.equal(checkpoint.preAdButton, shared.continue);
+      }
       else assert.equal(checkpoint.preAdButton, index === manifest.structure.stages.length - 1 ? slug === 'marry' ? marryRevealLabels[locale] : ui[locale].result : ui[locale].next);
       if (index < manifest.structure.stages.length - 1) assert.equal(checkpoint.preAdCopy.match(/\{profile\}/g)?.length ?? 0, slug === 'marry' ? 0 : 1);
       for (const id of stage.questionIds) {

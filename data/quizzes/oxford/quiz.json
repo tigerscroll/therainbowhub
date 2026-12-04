@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "slug": "oxford",
   "engine": {
-    "localeParity": "independent",
+    "localeParity": "strict",
     "scoring": "correct-answer",
     "targetRatio": 0.8,
     "tieBreaks": {
@@ -63,23 +63,6 @@
     }
   },
   "template": "ten-stage-seven-question-v1",
-  "localeExtensions": {
-    "en": {
-      "template": "single-stage-rewarded-v1",
-      "select": [
-        "oxford-s1q5",
-        "oxford-s2q6",
-        "oxford-s3q5",
-        "oxford-s4q6",
-        "oxford-s5q4",
-        "oxford-s6q1",
-        "oxford-s7q7",
-        "oxford-s8q2",
-        "oxford-s9q7",
-        "oxford-s10q1"
-      ]
-    }
-  },
   "structure": {
     "stages": [
       {
@@ -443,7 +426,64 @@
           "a4"
         ],
         "correctAnswerId": "a3",
-        "category": "formal_logic"
+        "category": "formal_logic",
+        "protectedTokens": [
+          {
+            "path": "question",
+            "value": "LUM",
+            "count": 1
+          },
+          {
+            "path": "question",
+            "value": "PAV",
+            "count": 2
+          },
+          {
+            "path": "question",
+            "value": "ZET",
+            "count": 1
+          },
+          {
+            "path": "answers.a1",
+            "value": "LUM",
+            "count": 1
+          },
+          {
+            "path": "answers.a1",
+            "value": "PAV",
+            "count": 1
+          },
+          {
+            "path": "answers.a2",
+            "value": "LUM",
+            "count": 1
+          },
+          {
+            "path": "answers.a2",
+            "value": "ZET",
+            "count": 1
+          },
+          {
+            "path": "answers.a3",
+            "value": "LUM",
+            "count": 1
+          },
+          {
+            "path": "answers.a3",
+            "value": "ZET",
+            "count": 1
+          },
+          {
+            "path": "answers.a4",
+            "value": "LUM",
+            "count": 1
+          },
+          {
+            "path": "answers.a4",
+            "value": "ZET",
+            "count": 1
+          }
+        ]
       },
       "oxford-s4q1": {
         "presentation": "text",
@@ -1046,12 +1086,53 @@
   },
   "activeLocales": [
     "ar",
+    "bg",
+    "bn",
+    "cs",
+    "da",
     "de",
+    "el",
     "en",
     "es",
+    "fa",
+    "fi",
+    "fil",
     "fr",
+    "gu",
+    "he",
+    "hi",
+    "hr",
+    "hu",
+    "id",
     "it",
+    "ja",
+    "jv",
+    "km",
+    "kn",
+    "ko",
+    "ml",
+    "mr",
+    "ms",
+    "nb",
+    "ne",
     "nl",
-    "pt"
+    "pa",
+    "pl",
+    "pt",
+    "ro",
+    "ru",
+    "si",
+    "sk",
+    "sr",
+    "sv",
+    "sw",
+    "ta",
+    "te",
+    "th",
+    "tr",
+    "uk",
+    "ur",
+    "vi",
+    "zh"
   ]
 }

@@ -27,6 +27,8 @@ async function check(slug,locale){
   await page.locator('.quiz-engine__landing').waitFor();
   assert.equal(await page.locator('html').getAttribute('lang'),localeLanguageTag(locale));
   await page.locator('.quiz-engine__landing .quiz-engine__primary').click();
+ const total=manifest.structure.stages.reduce((sum,s)=>sum+s.questionIds.length,0);
+ const checkpoints=manifest.structure.stages.length;
   for(const[index,stage]of manifest.structure.stages.entries()){
    for(const id of stage.questionIds){
     const q=page.locator(`[data-question-id="${id}"]`);await q.waitFor();
@@ -59,8 +61,8 @@ async function check(slug,locale){
   await page.locator('.quiz-engine__results').waitFor();
   if(slug==='memory'){
    const correct=Object.values(manifest.structure.questions).filter(q=>q.answerIds[0]===q.correctAnswerId).length;
-   assert.equal(await page.locator('.quiz-engine__result-fraction strong').innerText(),`${correct} / 10`);
-   const profile=manifest.structure.results.profiles.find(p=>correct/10>=p.min);
+   assert.equal(await page.locator('.quiz-engine__result-fraction strong').innerText(),`${correct} / ${total}`);
+   const profile=manifest.structure.results.profiles.find(p=>correct/total>=p.min);
    assert.equal(await page.locator('.quiz-engine__result-copy').textContent(),copy.results.profiles[profile.key].copy);
   }else{
    const age=await page.locator('.quiz-engine__result-age strong').innerText();
@@ -68,10 +70,10 @@ async function check(slug,locale){
    assert.ok(Object.values(copy.results.profiles).some(p=>p.title===undefined)===false);
    assert.ok(Object.values(copy.results.profiles).map(p=>p.title).includes(await page.locator('.quiz-engine__results h2').first().textContent()));
   }
-  assert.equal(priorRewards+await page.evaluate(()=>window.adCalls.length),2);
+  assert.equal(priorRewards+await page.evaluate(()=>window.adCalls.length),checkpoints+1);
   assert.equal(await page.evaluate(()=>window.adCalls.every(a=>a.path==='/22677279144/rewarded'&&a.format==='REWARDED')),true);
-  assert.equal(documents,manifest.engine.hardRefreshCheckpoints?2:1);assert.deepEqual(errors,[]);
-  console.log(`${slug}/${locale}: 10 questions, one result checkpoint, two mocked rewards, stable answers, no overflow PASS`);
+  assert.equal(documents,manifest.engine.hardRefreshCheckpoints?checkpoints+1:1);assert.deepEqual(errors,[]);
+  console.log(`${slug}/${locale}: ${total} questions, ${checkpoints} checkpoints, stable answers, no overflow PASS`);
  }finally{await context.close();}
 }
 try{await Promise.all(Array.from({length:6},async()=>{while(queue.length){const{slug,locale}=queue.shift();try{await check(slug,locale);}catch(error){failures.push({slug,locale,error:String(error)});console.error(slug,locale,String(error));}}}));}finally{await browser.close();}

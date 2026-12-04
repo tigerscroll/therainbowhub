@@ -1,6 +1,6 @@
 # Rainbow Hub quiz engine
 
-The standard quiz is **10 themed rounds × 7 questions**. All quizzes use the same chapter layout, automatic question progression, topic-profile checkpoints and final result screen. The supported languages are English, French, German, Italian, Dutch, Spanish, Portuguese and Arabic.
+Published quizzes use **10 themed rounds × 7 questions**, the same chapter layout, automatic question progression, topic-profile checkpoints and a final result screen. They currently support 49 languages.
 
 ## Add a quiz
 
@@ -21,7 +21,7 @@ my-quiz/
   assets/         # Optional artwork
 ```
 
-Folders containing `quiz.json` are discovered automatically. The home page, routes, recommendations, sitemap, assets and validation use this catalogue. There is no quiz registration list and no runner code to edit. Rebuild the static site after adding or changing content.
+Folders containing `quiz.json` are discovered automatically for authoring and validation. Add the slug to [the publication list](lib/quiz/publication.mjs) to include it on the home page, in recommendations, and in the static routes, sitemap, and public assets. Remove it from that list to unpublish it without deleting its source. Rebuild the static site after adding or changing content.
 
 For an authoring scaffold:
 
@@ -29,7 +29,7 @@ For an authoring scaffold:
 npm run create:quiz -- my-quiz --title "My Quiz"
 ```
 
-This creates the 70-question English structure. Replace its placeholder questions, answers, result profiles and artwork, then add the seven translated JSON files. The scaffold is a starting point, not finished quiz content.
+This creates the 70-question English structure. Replace its placeholder questions, answers, result profiles and artwork, then add the required localized JSON files before publishing. The scaffold is a starting point, not finished quiz content.
 
 ## JSON structure
 

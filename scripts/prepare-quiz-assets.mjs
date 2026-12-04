@@ -4,6 +4,7 @@ import process from "node:process";
 import { createHash } from "node:crypto";
 
 import sharp from "sharp";
+import { publishedQuizSlugs } from "../lib/quiz/publication.mjs";
 
 const sourceRoot = path.join(process.cwd(), "data", "quizzes");
 const publicRoot = path.join(process.cwd(), "public", "quizzes");
@@ -86,10 +87,9 @@ async function prepareQuiz(slug) {
     .map((value) => copyRequired(path.join(source, value), path.join(destination, value), slug)));
 }
 
-const entries = await fs.readdir(sourceRoot, { withFileTypes: true });
-const slugs = [];
-for (const entry of entries) {
-  if (entry.isDirectory() && await exists(path.join(sourceRoot, entry.name, "quiz.json"))) slugs.push(entry.name);
+const slugs = publishedQuizSlugs;
+for (const slug of slugs) {
+  if (!await exists(path.join(sourceRoot, slug, "quiz.json"))) throw new Error(`Published quiz has no manifest: ${slug}.`);
 }
 
 await fs.rm(publicRoot, { recursive: true, force: true });

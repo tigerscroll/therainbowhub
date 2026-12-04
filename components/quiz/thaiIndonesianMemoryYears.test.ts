@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import {getQuizSlugs, getQuizLocaleFiles} from '../../scripts/quiz-catalogue.mjs';
-import {buildMemoryGeneralKnowledge} from '../../scripts/memory-general-knowledge.mjs';
 import {expandQuizLocale} from '../../scripts/quiz-schema-v2.mjs';
 import {baseQuizLocaleText, resolveQuizLocaleManifest} from '../../lib/quiz/localeManifest.mjs';
 
@@ -21,7 +20,7 @@ function leaves(value: any, path = '', output: Record<string, string> = {}) {
 
 for (const locale of ['id', 'th']) {
   test(`${locale}: only Memory and Years Left activate the new quiz editions`, () => {
-    assert.deepEqual(getQuizSlugs().filter((slug: string) => getQuizLocaleFiles(slug).includes(locale)), ['memory', 'years-left']);
+    assert.deepEqual(getQuizSlugs().filter((slug: string) => getQuizLocaleFiles(slug).includes(locale)), ['cambridge', 'harvard', 'memory', 'oxford', 'years-left']);
     const shared = JSON.parse(fs.readFileSync(`data/i18n/${locale}.json`, 'utf8'));
     const english = JSON.parse(fs.readFileSync('data/i18n/en.json', 'utf8'));
     assert.deepEqual(Object.keys(leaves(shared)).sort(), Object.keys(leaves(english)).sort());
@@ -40,7 +39,6 @@ for (const locale of ['id', 'th']) {
   for (const slug of ['memory', 'years-left']) test(`${locale}/${slug}: complete translation with unchanged answer relationships`, () => {
     const manifest = read(slug, 'quiz'), english = baseQuizLocaleText(read(slug, 'en')), copy = read(slug, locale);
     const before = structuredClone(manifest);
-    if (slug === 'memory') assert.deepEqual(copy, buildMemoryGeneralKnowledge().copies[locale]);
     assert.deepEqual(manifest, before);
     const source = leaves(english), native = leaves(copy);
     const optionalIntro = slug === 'years-left' && source['/landing/intro'] === undefined;
@@ -53,7 +51,7 @@ for (const locale of ['id', 'th']) {
     }
     const expanded = expandQuizLocale(manifest, copy, locale);
     const sourceExpanded = expandQuizLocale(resolveQuizLocaleManifest(manifest, locale), english, 'en');
-    assert.deepEqual(expanded.stages.map((s: any) => s.questions.length), slug === 'memory' ? [10] : Array(10).fill(7));
+    assert.deepEqual(expanded.stages.map((s: any) => s.questions.length), Array(10).fill(7));
     const relationships = (data: any) => data.stages.flatMap((s: any) => s.questions.map((q: any) => [q.id, q.answerIds, q.correct, q.weights, q.calibration]));
     assert.deepEqual(relationships(expanded), relationships(sourceExpanded));
     for (const stage of Object.values(copy.stages) as any[]) for (const question of Object.values(stage.questions) as any[]) {

@@ -3,11 +3,11 @@
   "eyebrow": "Genel kültür testi",
   "summary": "Bilim, coğrafya, tarih, yemek, kelimeler ve mantık. %80’e ulaşabilir misin?",
   "about": {
-    "body": "Bilim, coğrafya, tarih, yemek, kelimeler ve mantık. %80’e ulaşabilir misin?\n\n10 sorunun her biri için bir cevap seç. %80’e ulaşmak için en az 8 soruyu doğru cevapla. Sonucunu gör ve yanlış cevapladığın soruları incele.\n\nYalnızca eğlence ve genel bilgi edinme amaçlıdır. Resmî bir zekâ veya eğitim değerlendirmesi değildir.",
+    "body": "Bilim, coğrafya, tarih, yemek, kelimeler ve mantık. %80’e ulaşabilir misin?\n\nOn turun her birinde yedi soru vardır. %80 hedefine ulaşmak için 70 üzerinden 56'sını doğru yapın. Sonucunu gör ve yanlış cevapladığın soruları incele.\n\nYalnızca eğlence ve genel bilgi edinme amaçlıdır. Resmî bir zekâ veya eğitim değerlendirmesi değildir.",
     "howToPlay": {
       "steps": [
-        "10 sorunun her biri için bir cevap seç.",
-        "%80’e ulaşmak için en az 8 soruyu doğru cevapla.",
+        "İpuçlarını okuyun ve bir cevap seçin.",
+        "On turun her birinde yedi soru vardır. %80 hedefine ulaşmak için 70 üzerinden 56'sını doğru yapın.",
         "Sonucunu gör ve yanlış cevapladığın soruları incele."
       ]
     },
@@ -20,15 +20,105 @@
     "resultProgressLabel": "Senin meydan okuman",
     "stages": {
       "stage-1": {
-        "difficulty": "Son sorular",
-        "preAdTitle": "Sonucun hazır",
-        "preAdCopy": "%80’e ulaştın mı? Puanını ve güçlü olduğun konuları gör.",
-        "preAdButton": "Sonucumu Gör",
+        "difficulty": "Hızlı Başlangıç",
+        "preAdTitle": "Hızlı Başlangıç: yanıtlar kaydedildi",
+        "preAdCopy": "Bu konu: {profile}.",
+        "next": {
+          "eyebrow": "Sırada geliyor",
+          "tagline": "Bir sonraki mücadeleniz insan vücudunda bir tur. Hangi gerçekler aklınıza takıldı?"
+        },
+        "preAdButton": "Devam et"
+      },
+      "stage-2": {
+        "difficulty": "Vücut Temelleri",
+        "preAdTitle": "Temel Temel Bilgiler: yanıtlar kaydedildi",
+        "preAdCopy": "Bu konu: {profile}.",
+        "next": {
+          "eyebrow": "Sırada geliyor",
+          "tagline": "Yeni bir menü geliyor. Yemeği içindeki maddelerden ayırt edebilir misiniz?"
+        },
+        "preAdButton": "Devam et"
+      },
+      "stage-3": {
+        "difficulty": "Yemeği tanıyın",
+        "preAdTitle": "Yemeği tanıyın: yanıtlar kaydedildi",
+        "preAdCopy": "Bu konu: {profile}.",
+        "next": {
+          "eyebrow": "Sırada geliyor",
+          "tagline": "Menüyü haritayla değiştirmenin zamanı geldi. Dünyayı ne kadar iyi tanıyorsun?"
+        },
+        "preAdButton": "Devam et"
+      },
+      "stage-4": {
+        "difficulty": "Dünya çapında",
+        "preAdTitle": "Dünya çapında: yanıtlar kaydedildi",
+        "preAdCopy": "Bu konu: {profile}.",
+        "next": {
+          "eyebrow": "Sırada geliyor",
+          "tagline": "Tüm dünyadan tek bir hücreye: Hayatın devam etmesini sağlayan minik parçalarla tanışın."
+        },
+        "preAdButton": "Devam et"
+      },
+      "stage-5": {
+        "difficulty": "Hücrenin içinde",
+        "preAdTitle": "Hücrenin içinde: yanıtlar kaydedildi",
+        "preAdCopy": "Bu konu: {profile}.",
+        "next": {
+          "eyebrow": "Sırada geliyor",
+          "tagline": "Daha sonra zamanda geriye gidin ve tarih ve kültürden hangi hikayeleri bildiğinizi görün."
+        },
+        "preAdButton": "Devam et"
+      },
+      "stage-6": {
+        "difficulty": "Tarih ve Kültür",
+        "preAdTitle": "Tarih ve Kültür: yanıtlar kaydedildi",
+        "preAdCopy": "Bu konu: {profile}.",
+        "next": {
+          "eyebrow": "Sırada geliyor",
+          "tagline": "Kalkışa hazır mısınız? Bir uçağı neyin kaldırdığını ve neyin yavaşlattığını görün."
+        },
+        "preAdButton": "Devam et"
+      },
+      "stage-7": {
+        "difficulty": "Uçuş kuvvetleri",
+        "preAdTitle": "Uçuş kuvvetleri: yanıtlar kaydedildi",
+        "preAdCopy": "Bu konu: {profile}.",
+        "next": {
+          "eyebrow": "Sırada geliyor",
+          "tagline": "Podyumdan çıkın ve kelimeler arasındaki bağlantıları takip edin."
+        },
+        "preAdButton": "Devam et"
+      },
+      "stage-8": {
+        "difficulty": "Kelime Bağlantıları",
+        "preAdTitle": "Kelime Bağlantıları: yanıtlar kaydedildi",
+        "preAdCopy": "Bu konu: {profile}.",
+        "next": {
+          "eyebrow": "Sırada geliyor",
+          "tagline": "Bir pizza, bir gizli kod ve bir oda dolusu arkadaş. Günlük yaşamda saklanan sayıları fark edebilir misiniz?"
+        },
+        "preAdButton": "Devam et"
+      },
+      "stage-9": {
+        "difficulty": "Günlük Sayı Püf Noktaları",
+        "preAdTitle": "Günlük yaşamda saklanan sayıları buldunuz",
+        "preAdCopy": "Bu konu: {profile}.",
+        "next": {
+          "eyebrow": "Sırada geliyor",
+          "tagline": "Son bir konu karışımı. Bir sonraki soru her yerden gelebilir."
+        },
+        "preAdButton": "Devam et"
+      },
+      "stage-10": {
+        "difficulty": "Nihai Karışım",
+        "preAdTitle": "Sonucunuz hazır",
+        "preAdCopy": "%80'e ulaştınız mı? Puanınız ve güçlü yönleriniz hazır.",
         "preAdChecks": [
-          "Cevaplar kontrol edildi",
-          "Konulardaki başarı karşılaştırıldı",
+          "Yanıtlar kontrol edildi",
+          "Konunun güçlü yönleri karşılaştırıldı",
           "Puan hesaplandı"
-        ]
+        ],
+        "preAdButton": "Sonucumu Gör"
       }
     }
   },
@@ -98,7 +188,7 @@
   },
   "stages": {
     "stage-1": {
-      "title": "Isınma soruları",
+      "title": "Hızlı Başlangıç",
       "questions": {
         "memory-gk-s1q1": {
           "question": "Hangi gezegen Kızıl Gezegen olarak bilinir?",
@@ -109,85 +199,670 @@
             "a3": "Mars"
           }
         },
+        "memory-gk-s1q2": {
+          "question": "Hangi yön kuzeyin tersidir?",
+          "headerLabel": "Hızlı Başlangıç",
+          "answers": {
+            "a1": "Doğu",
+            "a2": "Güney",
+            "a3": "Batı"
+          }
+        },
         "memory-gk-s1q3": {
           "question": "Bu hayvanlardan hangisi memelidir?",
-          "headerLabel": "Isınma soruları",
+          "headerLabel": "Hızlı Başlangıç",
           "answers": {
             "a1": "Yunus",
             "a2": "Köpek balığı",
             "a3": "Ahtapot"
           }
         },
-        "memory-gk-s4q1": {
-          "question": "Dünya’nın en büyük okyanusu hangisidir?",
-          "headerLabel": "Dünya turu",
+        "memory-gk-s1q4": {
+          "question": "2:30'dan 15 dakika sonra saat kaçtır?",
+          "headerLabel": "Hızlı Başlangıç",
           "answers": {
-            "a1": "Atlas Okyanusu",
-            "a2": "Pasifik Okyanusu",
-            "a3": "Hint Okyanusu"
+            "a1": "2:45",
+            "a2": "2:35",
+            "a3": "3:15"
           }
         },
-        "memory-gk-s3q1": {
-          "question": "Risottonun temel malzemesi hangi tahıldır?",
-          "headerLabel": "Yemeği tanı",
+        "memory-gk-s1q5": {
+          "question": "Bunlardan hangisi donmuş sudur?",
+          "headerLabel": "Hızlı Başlangıç",
           "answers": {
-            "a1": "Yulaf",
-            "a2": "Çavdar",
-            "a3": "Pirinç"
+            "a1": "Buz",
+            "a2": "Buhar",
+            "a3": "Yağmur"
+          }
+        },
+        "memory-gk-s1q6": {
+          "question": "Bir haftada kaç gün var?",
+          "headerLabel": "Hızlı Başlangıç",
+          "answers": {
+            "a1": "7",
+            "a2": "5",
+            "a3": "6"
+          }
+        },
+        "memory-gk-s1q7": {
+          "question": "İngiliz alfabesinde Q'den hemen sonra hangi harf gelir?",
+          "headerLabel": "Hızlı Başlangıç",
+          "answers": {
+            "a1": "P",
+            "a2": "R",
+            "a3": "S"
+          }
+        }
+      }
+    },
+    "stage-2": {
+      "title": "Vücut Temelleri",
+      "questions": {
+        "memory-gk-s2q1": {
+          "question": "Kanı vücuda pompalayan organ hangisidir?",
+          "headerLabel": "Vücut Temelleri",
+          "answers": {
+            "a1": "Böbrek",
+            "a2": "Akciğer",
+            "a3": "Kalp"
           }
         },
         "memory-gk-s2q2": {
           "question": "İnsan kalbinin kaç odacığı vardır?",
-          "headerLabel": "İnsan vücudu",
+          "headerLabel": "Vücut Temelleri",
           "answers": {
             "a1": "Altı",
             "a2": "Dört",
             "a3": "Üç"
           }
         },
+        "memory-gk-s2q3": {
+          "question": "Havadaki oksijeni hangi organ çifti alır?",
+          "headerLabel": "Vücut Temelleri",
+          "answers": {
+            "a1": "Yumurtalıklar",
+            "a2": "Böbrekler",
+            "a3": "Akciğerler"
+          }
+        },
+        "memory-gk-s2q4": {
+          "question": "Beyincik hangi organa aittir?",
+          "headerLabel": "Vücut Temelleri",
+          "answers": {
+            "a1": "Kan pompalayan kalp",
+            "a2": "Beyin",
+            "a3": "Karaciğer"
+          }
+        },
+        "memory-gk-s2q5": {
+          "question": "İdrar üretmek için kanı hangi organlar filtreler?",
+          "headerLabel": "Vücut Temelleri",
+          "answers": {
+            "a1": "Yumurtalıklar",
+            "a2": "Akciğerler",
+            "a3": "Böbrekler"
+          }
+        },
+        "memory-gk-s2q6": {
+          "question": "Besinleri çalkalayıp asitle karıştıran organ hangisidir?",
+          "headerLabel": "Vücut Temelleri",
+          "answers": {
+            "a1": "Mide",
+            "a2": "Dalak",
+            "a3": "Mesane"
+          }
+        },
+        "memory-gk-s2q7": {
+          "question": "Hangi organ idrarı vücuttan ayrılmadan önce depolar?",
+          "headerLabel": "Vücut Temelleri",
+          "answers": {
+            "a1": "Mide",
+            "a2": "Karaciğer",
+            "a3": "Mesane"
+          }
+        }
+      }
+    },
+    "stage-3": {
+      "title": "Yemeği tanıyın",
+      "questions": {
+        "memory-gk-s3q1": {
+          "question": "Risottonun temel malzemesi hangi tahıldır?",
+          "headerLabel": "Yemeği tanıyın",
+          "answers": {
+            "a1": "Yulaf",
+            "a2": "Çavdar",
+            "a3": "Pirinç"
+          }
+        },
+        "memory-gk-s3q2": {
+          "question": "Geleneksel polentanın ana nişastalı maddesi nedir?",
+          "headerLabel": "Yemeği tanıyın",
+          "answers": {
+            "a1": "Patates nişastası",
+            "a2": "Mısır unu",
+            "a3": "Öğütülmüş mercimek"
+          }
+        },
+        "memory-gk-s3q3": {
+          "question": "Hangi yemek katmanlar halinde makarna ve dolgu veya sosla yapılır?",
+          "headerLabel": "Yemeği tanıyın",
+          "answers": {
+            "a1": "Lazanya",
+            "a2": "Bruschetta",
+            "a3": "Risotto"
+          }
+        },
+        "memory-gk-s3q4": {
+          "question": "Sebzeli çorba nedir?",
+          "headerLabel": "Yemeği tanıyın",
+          "answers": {
+            "a1": "Bölgesel farklılıkları olan bir sebze çorbası",
+            "a2": "Tedavi edilmiş bir jambon",
+            "a3": "Sert bir peynir"
+          }
+        },
+        "memory-gk-s3q5": {
+          "question": "Bruschetta genellikle neyin üzerine kuruludur?",
+          "headerLabel": "Yemeği tanıyın",
+          "answers": {
+            "a1": "Bir tabaka jelatin",
+            "a2": "Kızartılmış veya ızgara ekmek",
+            "a3": "Bir kase sütlaç"
+          }
+        },
+        "memory-gk-s3q6": {
+          "question": "Hangi yemek tipik olarak domates, mozzarella ve fesleğeni birleştirir?",
+          "headerLabel": "Yemeği tanıyın",
+          "answers": {
+            "a1": "Insalata caprese",
+            "a2": "Risotto alla milanese",
+            "a3": "Tiramisu"
+          }
+        },
+        "memory-gk-s3q7": {
+          "question": "Frittata nedir?",
+          "headerLabel": "Yemeği tanıyın",
+          "answers": {
+            "a1": "Çeşitli olası dolgularla pişirilen yumurta bazlı bir yemek",
+            "a2": "Narenciye şerbeti",
+            "a3": "Bir tür kuru makarna tüpü"
+          }
+        }
+      }
+    },
+    "stage-4": {
+      "title": "Dünya çapında",
+      "questions": {
+        "memory-gk-s4q1": {
+          "question": "Dünya’nın en büyük okyanusu hangisidir?",
+          "headerLabel": "Dünya çapında",
+          "answers": {
+            "a1": "Atlas Okyanusu",
+            "a2": "Pasifik Okyanusu",
+            "a3": "Hint Okyanusu"
+          }
+        },
+        "memory-gk-s4q2": {
+          "question": "Japonya hangi kıtadadır?",
+          "headerLabel": "Dünya çapında",
+          "answers": {
+            "a1": "Avrupa",
+            "a2": "Asya",
+            "a3": "Afrika"
+          }
+        },
         "memory-gk-s4q3": {
           "question": "Avustralya’nın başkenti neresidir?",
-          "headerLabel": "Dünya turu",
+          "headerLabel": "Dünya çapında",
           "answers": {
             "a1": "Kanberra",
             "a2": "Sidney",
             "a3": "Melbourne"
           }
         },
+        "memory-gk-s4q4": {
+          "question": "Kahire'den hangi nehir akıyor?",
+          "headerLabel": "Dünya çapında",
+          "answers": {
+            "a1": "Nil",
+            "a2": "Amazon",
+            "a3": "Thames"
+          }
+        },
+        "memory-gk-s4q5": {
+          "question": "And Dağları hangi kıtanın batı yakasında uzanır?",
+          "headerLabel": "Dünya çapında",
+          "answers": {
+            "a1": "Kuzey Amerika",
+            "a2": "Afrika",
+            "a3": "Güney Amerika"
+          }
+        },
+        "memory-gk-s4q6": {
+          "question": "Büyük Set Resifi hangi ülkenin kıyısındadır?",
+          "headerLabel": "Dünya çapında",
+          "answers": {
+            "a1": "Brezilya",
+            "a2": "Avustralya",
+            "a3": "Güney Afrika"
+          }
+        },
+        "memory-gk-s4q7": {
+          "question": "Roma hangi ülkenin başkentidir?",
+          "headerLabel": "Dünya çapında",
+          "answers": {
+            "a1": "İtalya",
+            "a2": "Yunanistan",
+            "a3": "İspanya"
+          }
+        }
+      }
+    },
+    "stage-5": {
+      "title": "Hücrenin içinde",
+      "questions": {
+        "memory-gk-s5q1": {
+          "question": "Tipik bir insan hücresindeki DNA'nın çoğu hangi yapıda bulunur?",
+          "headerLabel": "Hücrenin içinde",
+          "answers": {
+            "a1": "Lizozom",
+            "a2": "Ribozom",
+            "a3": "çekirdek"
+          }
+        },
+        "memory-gk-s5q2": {
+          "question": "Hangi yapılar proteinleri oluşturur?",
+          "headerLabel": "Hücrenin içinde",
+          "answers": {
+            "a1": "Lipid damlacıkları",
+            "a2": "Ribozomlar",
+            "a3": "Tek başına kromozomlar"
+          }
+        },
+        "memory-gk-s5q3": {
+          "question": "Mitokondrinin önemli rolü nedir?",
+          "headerLabel": "Hücrenin içinde",
+          "answers": {
+            "a1": "Havanın akciğerlere taşınması",
+            "a2": "Kullanılabilir hücresel enerji üretmek",
+            "a3": "Hücrelerin dışında diş minesinin yapılması"
+          }
+        },
+        "memory-gk-s5q4": {
+          "question": "İnsan hücresinin ana sınırını ne oluşturur?",
+          "headerLabel": "Hücrenin içinde",
+          "answers": {
+            "a1": "Hücre zarı",
+            "a2": "Keratin kabuğu",
+            "a3": "Kemik kapsülü"
+          }
+        },
+        "memory-gk-s5q5": {
+          "question": "Difüzyon nedir?",
+          "headerLabel": "Hücrenin içinde",
+          "answers": {
+            "a1": "Her zaman yürek gerektiren hareket",
+            "a2": "Parçacıkların yüksek konsantrasyondan düşük konsantrasyona net hareketi",
+            "a3": "Tüm kromozomların kopyalanması"
+          }
+        },
+        "memory-gk-s5q6": {
+          "question": "Tipik bir insan vücut hücresinde mitoz sırasında ne olur?",
+          "headerLabel": "Hücrenin içinde",
+          "answers": {
+            "a1": "Çoğaltılan kromozomlar iki çekirdeğe ayrılır",
+            "a2": "İki yumurta sigorta",
+            "a3": "Tüm genetik materyal yok ediliyor"
+          }
+        },
+        "memory-gk-s5q7": {
+          "question": "Hangi molekül kalıtsal genetik talimatları taşır?",
+          "headerLabel": "Hücrenin içinde",
+          "answers": {
+            "a1": "Glikoz",
+            "a2": "Kolesterol",
+            "a3": "DNA"
+          }
+        }
+      }
+    },
+    "stage-6": {
+      "title": "Tarih ve Kültür",
+      "questions": {
         "memory-gk-s6q1": {
           "question": "Mona Lisa’yı kim yaptı?",
-          "headerLabel": "Tarih ve kültür",
+          "headerLabel": "Tarih ve Kültür",
           "answers": {
             "a1": "Vincent van Gogh",
             "a2": "Pablo Picasso",
             "a3": "Leonardo da Vinci"
           }
         },
-        "memory-gk-s8q4": {
-          "question": "Kitap okunur. Peki müzik ne yapılır?",
-          "headerLabel": "Kelime ilişkileri",
+        "memory-gk-s6q2": {
+          "question": "Ay'da yürüyen ilk insan kimdi?",
+          "headerLabel": "Tarih ve Kültür",
           "answers": {
-            "a1": "İzlenir",
-            "a2": "Dinlenir",
-            "a3": "Yazılır"
+            "a1": "Yuri Gagarin",
+            "a2": "Buzz Aldrin",
+            "a3": "Neil Armstrong"
+          }
+        },
+        "memory-gk-s6q3": {
+          "question": "Gize piramitleri hangi ülkededir?",
+          "headerLabel": "Tarih ve Kültür",
+          "answers": {
+            "a1": "Meksika",
+            "a2": "Yunanistan",
+            "a3": "Mısır"
+          }
+        },
+        "memory-gk-s6q4": {
+          "question": "Hamlet'i kim yazdı?",
+          "headerLabel": "Tarih ve Kültür",
+          "answers": {
+            "a1": "Charles Dickens",
+            "a2": "William Shakespeare",
+            "a3": "Jane Austen"
+          }
+        },
+        "memory-gk-s6q5": {
+          "question": "Neşeye Övgü'nün yer aldığı Dokuzuncu Senfoni'yi kim besteledi?",
+          "headerLabel": "Tarih ve Kültür",
+          "answers": {
+            "a1": "Ludwig van Beethoven",
+            "a2": "Wolfgang Amadeus Mozart",
+            "a3": "Johann Sebastián Bach"
           }
         },
         "memory-gk-s6q6": {
           "question": "Machu Picchu’yu hangi uygarlık inşa etti?",
-          "headerLabel": "Tarih ve kültür",
+          "headerLabel": "Tarih ve Kültür",
           "answers": {
             "a1": "İnkalar",
             "a2": "Antik Mısırlılar",
             "a3": "Vikingler"
           }
         },
+        "memory-gk-s6q7": {
+          "question": "Johannes Gutenberg, 15. yüzyıl Avrupa'sında hangi teknolojiyi geliştirmesiyle tanınır?",
+          "headerLabel": "Tarih ve Kültür",
+          "answers": {
+            "a1": "Hareketli tipte baskı",
+            "a2": "Telefon",
+            "a3": "Buhar motoru"
+          }
+        }
+      }
+    },
+    "stage-7": {
+      "title": "Uçuş kuvvetleri",
+      "questions": {
+        "memory-gk-s7q1": {
+          "question": "Uçağın havadaki hareketine hangi kuvvet engel olur?",
+          "headerLabel": "Uçuş kuvvetleri",
+          "answers": {
+            "a1": "Aerodinamik sürükleme",
+            "a2": "Kabin basıncı",
+            "a3": "Tek başına kaldır"
+          }
+        },
+        "memory-gk-s7q2": {
+          "question": "Motor itme kuvveti öncelikle ne sağlar?",
+          "headerLabel": "Uçuş kuvvetleri",
+          "answers": {
+            "a1": "Tüm ağırlığın kaldırılması",
+            "a2": "Düz uçuş garantisi",
+            "a3": "İtici bir güç"
+          }
+        },
+        "memory-gk-s7q3": {
+          "question": "Sabit hızda sabit düz ve yatay uçuşta kaldırma ve ağırlık nasıl karşılaştırılır?",
+          "headerLabel": "Uçuş kuvvetleri",
+          "answers": {
+            "a1": "Dengeliyorlar",
+            "a2": "Ağırlık sıfır olur",
+            "a3": "Aynı yönde hareket ediyorlar"
+          }
+        },
+        "memory-gk-s7q4": {
+          "question": "Kanat profili kelimesi neyi tanımlar?",
+          "headerLabel": "Uçuş kuvvetleri",
+          "answers": {
+            "a1": "Sadece kanadın içindeki yakıt",
+            "a2": "Bir radyo frekansı",
+            "a3": "Etrafındaki hava akışı sırasında aerodinamik kuvvet üretecek şekilde tasarlanmış bir şekil"
+          }
+        },
+        "memory-gk-s7q5": {
+          "question": "Uçağın gövdesi hangi kısmıdır?",
+          "headerLabel": "Uçuş kuvvetleri",
+          "answers": {
+            "a1": "Sadece dümen",
+            "a2": "Ana gövde",
+            "a3": "Pist temas yüzeyi"
+          }
+        },
+        "memory-gk-s7q6": {
+          "question": "Kanadın ön kenarı nedir?",
+          "headerLabel": "Uçuş kuvvetleri",
+          "answers": {
+            "a1": "Onun arka kenarı",
+            "a2": "Alt yüzeyin tamamı",
+            "a3": "Onun ön kenarı"
+          }
+        },
+        "memory-gk-s7q7": {
+          "question": "Uçak ağırlığına neler dahildir?",
+          "headerLabel": "Uçuş kuvvetleri",
+          "answers": {
+            "a1": "Uçak ve taşıdığı her şey",
+            "a2": "Sadece boş yapı",
+            "a3": "Sadece yakıt"
+          }
+        }
+      }
+    },
+    "stage-8": {
+      "title": "Kelime Bağlantıları",
+      "questions": {
+        "memory-gk-s8q1": {
+          "question": "Bir kuş yuvayı kullanır. Bir arı kolonisi şunu kullanır:",
+          "headerLabel": "Kelime Bağlantıları",
+          "answers": {
+            "a1": "köpek kulübesi",
+            "a2": "ağ",
+            "a3": "Kovan"
+          }
+        },
+        "memory-gk-s8q2": {
+          "question": "Bir termometre sıcaklığı ölçer. Bir saat ölçer…",
+          "headerLabel": "Kelime Bağlantıları",
+          "answers": {
+            "a1": "Hacim",
+            "a2": "Mesafe",
+            "a3": "Zaman"
+          }
+        },
+        "memory-gk-s8q3": {
+          "question": "Ayak nasıl eldiven giyiyorsa, el de öyledir…",
+          "headerLabel": "Kelime Bağlantıları",
+          "answers": {
+            "a1": "Kol",
+            "a2": "Eşarp",
+            "a3": "Ayakkabı"
+          }
+        },
+        "memory-gk-s8q4": {
+          "question": "Kitap okunur. Peki müzik ne yapılır?",
+          "headerLabel": "Kelime Bağlantıları",
+          "answers": {
+            "a1": "İzlenir",
+            "a2": "Dinlenir",
+            "a3": "Yazılır"
+          }
+        },
+        "memory-gk-s8q5": {
+          "question": "Kesmek için bıçak kullanılır. Kalem ne için kullanılır?",
+          "headerLabel": "Kelime Bağlantıları",
+          "answers": {
+            "a1": "Yemek Pişirme",
+            "a2": "Yazma",
+            "a3": "Sıcaklık ölçümü"
+          }
+        },
+        "memory-gk-s8q6": {
+          "question": "Hangi çift kuş → sürü ile aynı birey-grup ilişkisine sahiptir?",
+          "headerLabel": "Kelime Bağlantıları",
+          "answers": {
+            "a1": "Balık → okul",
+            "a2": "Arı → bal",
+            "a3": "Aslan → den"
+          }
+        },
+        "memory-gk-s8q7": {
+          "question": "Hangi çift zıttır?",
+          "headerLabel": "Kelime Bağlantıları",
+          "answers": {
+            "a1": "Küçük ve minik",
+            "a2": "Sessiz ve sessiz",
+            "a3": "Genişlet ve küçült"
+          }
+        }
+      }
+    },
+    "stage-9": {
+      "title": "Günlük Sayı Püf Noktaları",
+      "questions": {
+        "memory-gk-s9q8": {
+          "question": "Bir pizza 12 dilimden oluşur. Üç arkadaş 2’şer dilim, dördüncü arkadaş ise 1 dilim yiyor. Kaç dilim kaldı?",
+          "headerLabel": "Günlük Sayı Püf Noktaları",
+          "answers": {
+            "a1": "4",
+            "a2": "5",
+            "a3": "7"
+          }
+        },
+        "memory-gk-s9q9": {
+          "question": "Fragmanlar 19:10'da başlıyor ve 15 dakika sürüyor. Film, fragmanların hemen ardından başlıyor ve 95 dakika sürüyor. Film ne zaman bitiyor?",
+          "headerLabel": "Günlük Sayı Püf Noktaları",
+          "answers": {
+            "a1": "20:45",
+            "a2": "21:10",
+            "a3": "21:00"
+          }
+        },
+        "memory-gk-s9q10": {
+          "question": "Bir sırt çantasının maliyeti %25 indirimden önce 60 kredidir. İndirimden sonra kaç kredi ödersiniz?",
+          "headerLabel": "Günlük Sayı Püf Noktaları",
+          "answers": {
+            "a1": "45",
+            "a2": "35",
+            "a3": "48"
+          }
+        },
+        "memory-gk-s9q11": {
+          "question": "Bir duvar resminde her 2 büyük ejderhaya karşılık 3 küçük ejderha görülüyor. Toplamda 20 ejderha var. Kaç tanesi küçük?",
+          "headerLabel": "Günlük Sayı Püf Noktaları",
+          "answers": {
+            "a1": "12",
+            "a2": "8",
+            "a3": "15"
+          }
+        },
+        "memory-gk-s9q12": {
+          "question": "Bir torbada 4 mavi jeton, 3 kırmızı jeton ve 1 altın jeton bulunur. Tüm jetonların çekilme olasılığı eşitse, ilk çekilişte altın jetonun çekilme şansı nedir?",
+          "headerLabel": "Günlük Sayı Püf Noktaları",
+          "answers": {
+            "a1": "1/4",
+            "a2": "1/3",
+            "a3": "1/8"
+          }
+        },
+        "memory-gk-s9q13": {
+          "question": "İki basamaklı bir kodun toplamı 9'a ulaşan rakamlardan oluşur. İlk rakamı, ikinci rakamının iki katıdır. Kod nedir?",
+          "headerLabel": "Günlük Sayı Püf Noktaları",
+          "answers": {
+            "a1": "36",
+            "a2": "72",
+            "a3": "63"
+          }
+        },
+        "memory-gk-s9q14": {
+          "question": "Beş arkadaş, mümkün olan her arkadaş çiftinin tekrarı olmayan bir fotoğrafını istiyor. Kaç fotoğrafa ihtiyaçları var?",
+          "headerLabel": "Günlük Sayı Püf Noktaları",
+          "answers": {
+            "a1": "5",
+            "a2": "10",
+            "a3": "20"
+          }
+        }
+      }
+    },
+    "stage-10": {
+      "title": "Nihai Karışım",
+      "questions": {
+        "memory-gk-s10q1": {
+          "question": "Tam olarak saat 3:00'te saatin ibreleri arasındaki en küçük açı nedir?",
+          "headerLabel": "Nihai Karışım",
+          "answers": {
+            "a1": "45 derece",
+            "a2": "90 derece",
+            "a3": "60 derece"
+          }
+        },
         "memory-gk-s10q2": {
           "question": "Bir yarışta ikinci sıradaki kişiyi geçiyorsun. Şimdi kaçıncı sıradasın?",
-          "headerLabel": "Son sorular",
+          "headerLabel": "Nihai Karışım",
           "answers": {
             "a1": "İkinci",
             "a2": "Birinci",
             "a3": "Üçüncü"
+          }
+        },
+        "memory-gk-s10q3": {
+          "question": "Hangi sayı tam kare DEĞİLDİR?",
+          "headerLabel": "Nihai Karışım",
+          "answers": {
+            "a1": "16",
+            "a2": "45",
+            "a3": "25"
+          }
+        },
+        "memory-gk-s10q4": {
+          "question": "A = 1, B = 2 ve C = 3 ise CAB'nin toplam değeri nedir?",
+          "headerLabel": "Nihai Karışım",
+          "answers": {
+            "a1": "4",
+            "a2": "5",
+            "a3": "6"
+          }
+        },
+        "memory-gk-s10q5": {
+          "question": "Hangi ifade her zaman doğrudur?",
+          "headerLabel": "Nihai Karışım",
+          "answers": {
+            "a1": "Her kuş uçabilir",
+            "a2": "Karenin dört kenarı vardır",
+            "a3": "Her ay 31 günden oluşur"
+          }
+        },
+        "memory-gk-s10q6": {
+          "question": "Bir çiftçinin 17 koyunu var. 9'u hariç hepsi uzaklaşıyor. Kaç tane kaldı?",
+          "headerLabel": "Nihai Karışım",
+          "answers": {
+            "a1": "8",
+            "a2": "9",
+            "a3": "17"
+          }
+        },
+        "memory-gk-s10q7": {
+          "question": "Kanada'nın başkenti nedir?",
+          "headerLabel": "Nihai Karışım",
+          "answers": {
+            "a1": "Toronto",
+            "a2": "Ottawa",
+            "a3": "Vancouver"
           }
         }
       }

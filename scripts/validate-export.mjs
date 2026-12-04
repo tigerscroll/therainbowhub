@@ -3,6 +3,8 @@ import path from "node:path";
 import process from "node:process";
 import { createHash } from "node:crypto";
 import { restoredCampaignRoutes } from "./restored-campaign-routes.mjs";
+import { publishedQuizSlugs } from "../lib/quiz/publication.mjs";
+import { getQuizSlugs } from "./quiz-catalogue.mjs";
 
 const root = process.cwd();
 const outputRoot = path.join(root, "out");
@@ -53,10 +55,15 @@ function assetFile(url) {
 if (!fs.existsSync(outputRoot)) {
   addError("Static export directory is missing. Run the production build first.");
 } else {
-  const slugs = fs.readdirSync(quizRoot, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory() && fs.existsSync(path.join(quizRoot, entry.name, "quiz.json")))
-    .map((entry) => entry.name)
-    .sort();
+  const slugs = publishedQuizSlugs;
+  const unpublishedSlugs = getQuizSlugs(quizRoot).filter(slug => !slugs.includes(slug));
+  for (const slug of unpublishedSlugs) {
+    for (const locale of locales) {
+      const route = locale === "en" ? `/${slug}` : `/${locale}/${slug}`;
+      if (routeFile(route)) addError(`Unpublished quiz route is still exported: ${route}.`);
+      if (fs.existsSync(path.join(outputRoot, "quiz-data", locale, `${slug}.json`))) addError(`Unpublished quiz payload: ${locale}/${slug}.`);
+    }
+  }
 
   for (const slug of slugs) {
     const quizConfig = JSON.parse(fs.readFileSync(path.join(quizRoot, slug, "quiz.json"), "utf8"));
@@ -192,6 +199,9 @@ if (!fs.existsSync(outputRoot)) {
   }
   const sitemap = fs.readFileSync(path.join(outputRoot, "sitemap.xml"), "utf8");
   const sitemapPaths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname);
+  for (const route of sitemapPaths) {
+    if (unpublishedSlugs.includes(route.split("/").at(-1))) addError(`Unpublished quiz is still in the sitemap: ${route}.`);
+  }
   const photoTranslations = JSON.parse(fs.readFileSync(path.join(root, "data", "media", "perfectly-timed-photos-ui.json"), "utf8"));
   for (const locale of ["en", ...Object.keys(photoTranslations)]) {
     const route = `${locale === "en" ? "" : `/${locale}`}/perfectly-timed-photos`;
