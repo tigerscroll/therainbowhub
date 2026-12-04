@@ -3,7 +3,7 @@ import test from "node:test";
 import fs from "node:fs";
 import { expandQuizLocale } from "../../scripts/quiz-schema-v2.mjs";
 import { QUIZ_TEMPLATE_CONTRACTS } from "../../scripts/quiz-template-contracts.mjs";
-import { resolveQuizLocaleManifest } from "../../lib/quiz/localeManifest.mjs";
+import { resolveQuizLocaleManifest, resolveQuizLocaleText } from "../../lib/quiz/localeManifest.mjs";
 import { scoreQuiz } from "./scoring.ts";
 import type { Quiz } from "../../lib/quizzes.ts";
 
@@ -103,8 +103,9 @@ test("Years Left and Memory use rewarded Start while Vision, Nursing, Midwifery,
   }
 });
 test("Years Left keeps each choice's score and calibration regardless of answer order", () => {
-  const manifest = resolveQuizLocaleManifest(JSON.parse(fs.readFileSync("data/quizzes/years-left/quiz.json", "utf8")), "en");
-  const copy = JSON.parse(fs.readFileSync("data/quizzes/years-left/en.json", "utf8"));
+  const source = JSON.parse(fs.readFileSync("data/quizzes/years-left/quiz.json", "utf8"));
+  const manifest = resolveQuizLocaleManifest(source, "en");
+  const copy = resolveQuizLocaleText(source, JSON.parse(fs.readFileSync("data/quizzes/years-left/en.json", "utf8")), "en");
   const originalOrder = structuredClone(manifest);
   for (const question of Object.values(originalOrder.structure.questions) as { answerIds: string[] }[]) question.answerIds.sort();
   const expanded = expandQuizLocale(manifest, copy, "en");

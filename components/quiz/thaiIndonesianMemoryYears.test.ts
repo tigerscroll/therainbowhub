@@ -5,7 +5,7 @@ import {getQuizSlugs, getQuizLocaleFiles} from '../../scripts/quiz-catalogue.mjs
 import {buildMemoryGeneralKnowledge} from '../../scripts/memory-general-knowledge.mjs';
 import {translateYearsLeft} from '../../scripts/localize-years-left-de-fr.mjs';
 import {expandQuizLocale} from '../../scripts/quiz-schema-v2.mjs';
-import {resolveQuizLocaleManifest} from '../../lib/quiz/localeManifest.mjs';
+import {baseQuizLocaleText, resolveQuizLocaleManifest} from '../../lib/quiz/localeManifest.mjs';
 
 const read = (slug: string, file: string) => JSON.parse(fs.readFileSync(`data/quizzes/${slug}/${file}.json`, 'utf8'));
 
@@ -39,7 +39,7 @@ for (const locale of ['id', 'th']) {
   });
 
   for (const slug of ['memory', 'years-left']) test(`${locale}/${slug}: complete repeatable translation with unchanged answer relationships`, () => {
-    const manifest = read(slug, 'quiz'), english = read(slug, 'en'), copy = read(slug, locale);
+    const manifest = read(slug, 'quiz'), english = baseQuizLocaleText(read(slug, 'en')), copy = read(slug, locale);
     const before = structuredClone(manifest);
     assert.deepEqual(copy, slug === 'memory' ? buildMemoryGeneralKnowledge().copies[locale] : translateYearsLeft(locale, english, manifest));
     assert.deepEqual(manifest, before);

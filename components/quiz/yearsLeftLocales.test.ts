@@ -5,9 +5,11 @@ import type {Quiz} from '../../lib/quizzes.ts';
 import {expandQuizLocale} from '../../scripts/quiz-schema-v2.mjs';
 import {translateYearsLeft} from '../../scripts/localize-years-left-de-fr.mjs';
 import {scoreQuiz} from './scoring.ts';
+import {baseQuizLocaleText} from '../../lib/quiz/localeManifest.mjs';
 
 const read = (name: string) => JSON.parse(fs.readFileSync(`data/quizzes/years-left/${name}.json`, 'utf8'));
-const manifest = read('quiz'), english = read('en');
+const manifest = read('quiz'), english = baseQuizLocaleText(read('en'));
+const {localeExtensions: _extensions, ...shortManifest} = manifest;
 function leaves(value: any, path = '', output: Record<string, string> = {}) {
   if (typeof value === 'string') output[path] = value;
   else if (value && typeof value === 'object') for (const [key, item] of Object.entries(value)) leaves(item, `${path}/${key}`, output);
@@ -36,7 +38,7 @@ for (const locale of ['ar', 'de', 'es', 'fr', 'hi', 'id', 'it', 'nl', 'pt', 'th'
     const expanded = expandQuizLocale(manifest, copy, locale);
     assert.deepEqual(expanded.stages.map((s: any) => s.questions.length), [10]);
     const nativeQuestions = expanded.stages.flatMap((s: any) => s.questions);
-    const sourceQuestions = expandQuizLocale(manifest, english, 'en').stages.flatMap((s: any) => s.questions);
+    const sourceQuestions = expandQuizLocale(shortManifest, english, 'en').stages.flatMap((s: any) => s.questions);
     assert.deepEqual(nativeQuestions.map((q: any) => [q.id, q.answerIds, Object.values(q.answers), q.calibration]), sourceQuestions.map((q: any) => [q.id, q.answerIds, Object.values(q.answers), q.calibration]));
     assert.equal(nativeQuestions.at(-1).id, 'yl-s10q7');
     for (const stage of Object.values(copy.stages) as any[]) for (const [id, question] of Object.entries(stage.questions) as [string, any][]) {
@@ -48,7 +50,7 @@ for (const locale of ['ar', 'de', 'es', 'fr', 'hi', 'id', 'it', 'nl', 'pt', 'th'
 }
 
 function scoringQuiz(locale: string): Quiz {
-  const data = expandQuizLocale(manifest, read(locale), locale);
+  const data = expandQuizLocale(shortManifest, locale === 'en' ? english : read(locale), locale);
   return {
     engine: {scoring: {type: 'weighted-profile'}, estimate: manifest.engine.estimate},
     questions: data.stages.flatMap((s: any, stage: number) => s.questions.map((q: any) => ({id: q.id, stage, choiceWeights: Object.values(q.answers), calibrationValues: q.calibration}))),
@@ -56,7 +58,7 @@ function scoringQuiz(locale: string): Quiz {
   } as Quiz;
 }
 
-test('identical choices produce the same age, profile and consistency in all active editions', () => {
+test('identical choices produce the same age, profile and consistency across the short editions', () => {
   const source = scoringQuiz('en');
   for (let pattern = 0; pattern < 20; pattern++) {
     const answers = Object.fromEntries(source.questions.map((q, i) => [q.id, (i * (pattern + 1) + pattern) % 4]));

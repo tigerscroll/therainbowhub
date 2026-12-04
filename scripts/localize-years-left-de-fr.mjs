@@ -18,10 +18,12 @@ import {indonesianYearsQuestions} from './chapter-locales/years-left-id-100.mjs'
 import {thaiYearsQuestions} from './chapter-locales/years-left-th-100.mjs';
 import {additionalYearsCopies, additionalYearsStageTitles} from './chapter-locales/years-left-id-th-copy.mjs';
 import {yearsLeftSingleCopy} from './chapter-locales/years-left-single-copy.mjs';
+import {baseQuizLocaleText} from '../lib/quiz/localeManifest.mjs';
 
 // Author by stable stage/question/answer IDs, never by the shuffled display
 // order. In particular, yl-s10q7 remains the final calibration question.
 export function translateYearsLeft(locale, english, manifest) {
+  english = baseQuizLocaleText(english);
   assert.ok(['ar', 'de', 'es', 'fr', 'hi', 'id', 'it', 'nl', 'pt', 'th'].includes(locale));
   const reviewed = locale === 'de' ? germanYears : locale === 'fr' ? frenchYears : undefined;
   if (reviewed) assert.equal(reviewed.length, 70);

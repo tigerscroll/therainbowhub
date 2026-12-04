@@ -3,7 +3,7 @@ import path from "node:path";
 import { SOCIAL_PROOF_COUNTS } from "./social-proof.mjs";
 import { expandQuizLocale } from "./quiz-schema-v2.mjs";
 import { quizTemplateContract } from "./quiz-template-contracts.mjs";
-import { resolveQuizLocaleManifest, resolveQuizLocaleText } from "../lib/quiz/localeManifest.mjs";
+import { baseQuizLocaleText, resolveQuizLocaleManifest, resolveQuizLocaleText } from "../lib/quiz/localeManifest.mjs";
 
 const root = path.join(process.cwd(), "data", "quizzes");
 const supportedLocales = new Set(fs.readdirSync(path.join(process.cwd(), "data", "i18n"))
@@ -405,7 +405,12 @@ for (const folder of folders) {
   const sourceRaw = read(path.join(directory, "en.json"));
   const englishConfig = resolveQuizLocaleManifest(config, "en");
   const englishContract = quizTemplateContract(englishConfig.template);
-  if (sourceRaw) validateTextOnlyLocale(sourceRaw, config.localeExtensions?.en?.select ? config : englishConfig, `${folder.name}/en.json`, "en");
+  if (sourceRaw) {
+    const extended = config.localeExtensions?.en?.stages !== undefined;
+    fail(extended === Object.hasOwn(sourceRaw, "extended"), `${folder.name}/en.json: extended copy must match a declared journey.`);
+    if (extended) validateTextOnlyLocale(baseQuizLocaleText(sourceRaw), config, `${folder.name}/en.json (base)`, "en");
+    validateTextOnlyLocale(extended ? resolveQuizLocaleText(config, sourceRaw, "en") : sourceRaw, config.localeExtensions?.en?.select ? config : englishConfig, `${folder.name}/en.json`, "en");
+  }
   const source = sourceRaw ? expandQuizLocale(config, sourceRaw, "en") : null;
   if (!source) continue;
   fail(!source.landing?.intro?.includes("—"), `${folder.name}/en.json: landing subtitles must not use em dashes.`);
@@ -478,6 +483,11 @@ for (const folder of folders) {
     const comparableSource = locale === "en" ? source : expandQuizLocale(localeConfig, sourceRaw, "en");
     const comparableQuestions = comparableSource.stages.flatMap((stage) => stage.questions);
     const localizedRaw = read(path.join(directory, localeFile));
+    if (localizedRaw && locale !== "en") {
+      const extended = config.localeExtensions?.[locale]?.stages !== undefined;
+      fail(extended === Object.hasOwn(localizedRaw, "extended"), `${folder.name}/${localeFile}: extended copy must match a declared journey.`);
+      if (extended) validateTextOnlyLocale(baseQuizLocaleText(localizedRaw), config, `${folder.name}/${localeFile} (base)`, locale);
+    }
     if (localizedRaw) validateTextOnlyLocale(resolveQuizLocaleText(config, localizedRaw, locale), localeConfig, `${folder.name}/${localeFile}`, locale);
     const localized = localizedRaw ? expandQuizLocale(config, localizedRaw, localeFile.replace(/\.json$/, "")) : null;
     if (!localized) continue;

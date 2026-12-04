@@ -4,6 +4,7 @@ import test from 'node:test';
 import {getQuizSlugs, getQuizLocaleFiles} from '../../scripts/quiz-catalogue.mjs';
 import {buildMemoryGeneralKnowledge} from '../../scripts/memory-general-knowledge.mjs';
 import {expandQuizLocale} from '../../scripts/quiz-schema-v2.mjs';
+import {baseQuizLocaleText} from '../../lib/quiz/localeManifest.mjs';
 
 const read = (slug: string, name: string) => JSON.parse(fs.readFileSync(`data/quizzes/${slug}/${name}.json`, 'utf8'));
 const shared = JSON.parse(fs.readFileSync('data/i18n/hi.json', 'utf8'));
@@ -24,7 +25,7 @@ test('Hindi launches only the two requested quiz editions, with Hindi shared con
   for (const slug of ['memory', 'years-left']) {
     const manifest = read(slug, 'quiz'), copy = read(slug, 'hi');
     assert.ok(manifest.activeLocales.includes('hi'));
-    const english = leaves(read(slug, 'en')), hindi = leaves(copy);
+    const english = leaves(baseQuizLocaleText(read(slug, 'en'))), hindi = leaves(copy);
     const optionalIntro = slug === 'years-left' && english['/landing/intro'] === undefined;
     assert.deepEqual(Object.keys(hindi).filter(path => !optionalIntro || path !== '/landing/intro').sort(), Object.keys(english).sort());
     for (const [path, value] of Object.entries(hindi)) {

@@ -47,6 +47,35 @@ test('locale extensions reject missing, reordered, duplicate and unreferenced qu
   }
 });
 
+test('an extended journey reuses the original questions and cannot leak into other editions', () => {
+  const manifest = JSON.parse(fs.readFileSync('data/quizzes/years-left/quiz.json', 'utf8'));
+  const source = JSON.parse(fs.readFileSync('data/quizzes/years-left/en.json', 'utf8'));
+  const english = resolveQuizLocaleManifest(manifest, 'en');
+  const copy = resolveQuizLocaleText(manifest, source, 'en');
+  const original = manifest.structure.stages[0].questionIds[0];
+  const first = english.structure.stages[0];
+  const {headerLabel: shortLabel, ...originalQuestion} = source.stages['stage-1'].questions[original];
+  assert.ok(shortLabel);
+  assert.deepEqual(copy.stages[first.id].questions[original], {...originalQuestion, headerLabel: copy.stages[first.id].title});
+  assert.equal(Object.hasOwn(source.extended.stages[first.id].questions, original), false);
+  assert.deepEqual(resolveQuizLocaleText(manifest, source, 'fr').stages, source.stages);
+  assert.deepEqual(resolveQuizLocaleManifest(manifest, 'fr').structure, manifest.structure);
+  for (const corrupt of [
+    (extension: any) => extension.stages[1].id = extension.stages[0].id,
+    (extension: any) => extension.stages[0].questionIds.pop(),
+    (extension: any) => extension.stages[0].questionIds[0] = extension.stages[1].questionIds[0],
+    (extension: any) => extension.stages.reverse(),
+    (extension: any) => extension.questions[original] = {},
+  ]) {
+    const candidate = structuredClone(manifest);
+    corrupt(candidate.localeExtensions.en);
+    assert.throws(() => resolveQuizLocaleManifest(candidate, 'en'), /extended quiz journey|must retain original/);
+  }
+  const duplicatedCopy = structuredClone(source);
+  duplicatedCopy.extended.stages[first.id].questions[original] = source.stages['stage-1'].questions[original];
+  assert.throws(() => resolveQuizLocaleText(manifest, duplicatedCopy, 'en'), /Invalid added question copy/);
+});
+
 test('a short edition reuses only its selected questions and keeps the authored final checkpoint', () => {
   const read = (name: string) => JSON.parse(fs.readFileSync(`data/quizzes/memory/${name}.json`, 'utf8'));
   const manifest = read('quiz'), source = read('en');
