@@ -1,4 +1,5 @@
 import { GalleryExperience } from "@/components/gallery/GalleryExperience";
+import { SlideGallery } from "@/components/gallery/SlideGallery";
 import { ExperienceThemeBoundary } from "@/components/experience/ExperienceThemeBoundary";
 import type { GalleryManifest } from "@/lib/galleries";
 import { galleryArticleTheme } from "@/lib/galleries";
@@ -19,17 +20,26 @@ export function GalleryTemplate({ gallery }: { gallery: GalleryManifest }) {
     inLanguage: localeLanguageTag(gallery.locale),
     datePublished: gallery.publishedAt,
     url: absoluteUrl(path),
+    ...(gallery.gallery.flow === "slides" && gallery.items[0].image ? { image: absoluteUrl(gallery.items[0].image.src) } : {}),
     publisher: {
       "@type": "Organization",
       name: siteConfig.name,
       url: siteConfig.siteUrl,
     },
   };
+  const articleSchema = JSON.stringify(structuredData).replace(/</g, "\\u003c");
+
+  if (gallery.gallery.flow === "slides") return (
+    <>
+      <script dangerouslySetInnerHTML={{ __html: articleSchema }} type="application/ld+json" />
+      <SlideGallery gallery={gallery} path={path} />
+    </>
+  );
 
   return (
     <>
       <script
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
+        dangerouslySetInnerHTML={{ __html: articleSchema }}
         type="application/ld+json"
       />
       <style dangerouslySetInnerHTML={{ __html: `html,body{background:${galleryArticleTheme.colors.page}}` }} />

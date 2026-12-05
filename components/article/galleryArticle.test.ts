@@ -246,20 +246,39 @@ for (const [locale, popupTitle, cta, continueLabel] of [
   assert.notEqual(localized.gallery.introduction[0], english.gallery.introduction[0]);
 });
 
-test("nurse gallery preserves all 70 supplied stories and matching CDN images", () => {
+test("nurse uses one originally worded paragraph and the matching local image on each of 70 slides", () => {
   const gallery = JSON.parse(fs.readFileSync("data/galleries/hospice-nurses.json", "utf8"));
   assert.equal(gallery.slug, "nurse");
-  assert.equal(gallery.landing.title, "What Nurses See Before The End");
-  assert.equal(gallery.landing.presentation, "overlay");
-  assert.equal(gallery.gallery.flow, "article");
-  assert.equal(gallery.gallery.continueLabel, "Continue Reading");
+  assert.equal(gallery.landing.title, "10+ Things That Hospice Nurses Notice When Someone Is Near the End");
+  assert.equal(gallery.gallery.flow, "slides");
+  assert.equal(gallery.gallery.nextLabel, "Next Slide");
+  assert.equal(gallery.landing.presentation, undefined);
+  assert.equal(gallery.landing.adNote, "");
   assert.equal(gallery.items.length, 70);
-  assert.equal(gallery.landing.cta, "Start");
-  assert.match(gallery.landing.adNote, /short ad/i);
   assert.equal(new Set(gallery.items.map(item => item.id)).size, 70);
-  assert.equal(new Set(gallery.items.map(item => item.image.src)).size, 70);
-  assert.equal(gallery.items.every(item => item.image.src.startsWith("https://jobs.therainbowhub.com/media/")), true);
-  assert.equal(gallery.items.every(item => item.image.src.endsWith(".webp") && item.image.alt.length > 0), true);
+  assert.equal(new Set(gallery.items.map(item => item.paragraphs[0])).size, 70);
+  for (const [index, item] of gallery.items.entries()) {
+    assert.equal(item.number, index + 1);
+    assert.equal(item.paragraphs.length, 1);
+    assert.ok(item.paragraphs[0].length > 90);
+    assert.equal(item.image.src, `/images/nurse/${String(item.number).padStart(2, "0")}.webp`);
+    assert.ok(item.image.alt);
+    assert.equal(item.image.width, 600);
+    assert.ok(item.image.height > 300);
+    assert.equal(fs.readFileSync(`public${item.image.src}`).subarray(8, 12).toString(), "WEBP");
+  }
+  assert.match(gallery.items[0].paragraphs[0], /No single sign/);
+  assert.ok(gallery.gallery.sources.links.some(link => link.url.startsWith("https://www.nhs.uk/")));
+});
+
+test("simple slide galleries bypass the rewarded gate and mark Next as an interstitial opportunity", () => {
+  const template = fs.readFileSync("components/GalleryTemplate.tsx", "utf8");
+  const slides = fs.readFileSync("components/gallery/SlideGallery.tsx", "utf8");
+  assert.match(template, /flow === "slides"\) return \([\s\S]*?<SlideGallery/);
+  assert.doesNotMatch(slides, /useRewarded|runGate|location\.reload/);
+  assert.match(slides, /mountQuizInterstitial\(siteConfig\.displayAdUnitPath/);
+  assert.match(slides, /data-google-interstitial=\{atEnd \? "false" : "true"\}/);
+  assert.match(slides, /addEventListener\("popstate"/);
 });
 
 test("gallery uses rewarded article gates and keeps interstitials out of article flow", () => {

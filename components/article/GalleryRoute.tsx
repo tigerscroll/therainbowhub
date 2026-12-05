@@ -19,7 +19,7 @@ export function GalleryRoute({ gallery }: { gallery: GalleryManifest }) {
       currentPath={path}
       locale={locale}
       localePaths={localePaths}
-      quizTheme={campaign ? undefined : galleryArticleTheme}
+      quizTheme={campaign || gallery.gallery.flow === "slides" ? undefined : galleryArticleTheme}
       translations={getTranslations(locale)}
     >
       {campaign ? (

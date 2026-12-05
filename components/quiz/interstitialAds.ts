@@ -37,9 +37,9 @@ function hasVisibleOverlay() {
  * a viewed slot only when real input reaches a quiz link again. An impression
  * or an overlay selector on its own is never evidence that an ad has closed.
  */
-type InterstitialOptions = { rearm?: "quiz-input" | "legacy"; onViewable?: () => void };
+type InterstitialOptions = { rearm?: "quiz-input" | "legacy"; inputSelector?: string; onViewable?: () => void };
 
-export function mountQuizInterstitial(adUnitPath: string, { rearm = "legacy", onViewable }: InterstitialOptions = {}) {
+export function mountQuizInterstitial(adUnitPath: string, { rearm = "legacy", inputSelector = QUIZ_LINK_SELECTOR, onViewable }: InterstitialOptions = {}) {
   const usesLegacyRearm = rearm === "legacy";
   let disposed = false;
   let googletag: GoogleTag | undefined;
@@ -144,7 +144,7 @@ export function mountQuizInterstitial(adUnitPath: string, { rearm = "legacy", on
     if (viewableAt === null || !event.isTrusted || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     if (event instanceof KeyboardEvent ? event.key !== "Enter" || event.repeat : event.button !== 0) return;
     if (event.type === "pointerdown" && !(event as PointerEvent).isPrimary) return;
-    const link = event.target instanceof Element ? event.target.closest(QUIZ_LINK_SELECTOR) : null;
+    const link = event.target instanceof Element ? event.target.closest(inputSelector) : null;
     if (!link || link.getAttribute("aria-disabled") === "true" || isRearmBlocked()) return;
 
     // An overlay could leave an underlying answer focused. For Enter or an

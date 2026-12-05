@@ -5,6 +5,7 @@ import path from "node:path";
 const root = path.resolve(process.cwd(), "out");
 const port = Number.parseInt(process.argv[2] ?? "3010", 10);
 const photoDemo = process.argv.includes("--photo-demo");
+const nurseDemo = process.argv.includes("--nurse-demo");
 const photoDemoPaths = photoDemo ? new Set([
   "/perfectly-timed-photos",
   ...Object.keys(JSON.parse(fs.readFileSync(new URL("../data/media/perfectly-timed-photos-ui.json", import.meta.url), "utf8")))
@@ -157,6 +158,7 @@ const server = http.createServer((request, response) => {
   const isQuizPayload = file.startsWith(path.join(root, "quiz-data") + path.sep);
   const mockAds = status === 200 && (
     photoDemoPaths?.has(pathname.replace(/\/$/, "")) ||
+    nurseDemo && /^\/nurse\/?$/.test(pathname) ||
     mockQuizPaths.has(pathname.replace(/\/$/, "")) ||
     dentalDemo && /^\/dental\/?$/.test(pathname) ||
     mobilityDemo && /^(?:\/[a-z]{2,3})?\/mobility\/?$/.test(pathname) ||
@@ -195,7 +197,7 @@ const server = http.createServer((request, response) => {
   else fs.createReadStream(file).pipe(response);
 });
 
-const defaultHost = photoDemo || mockQuizPaths.size || dentalDemo || mobilityDemo || retiredDemo || retreatsDemo || beachesDemo || resortsDemo || jobsDemo || paradiseDemo || makeMoneyDemo || governmentHelpDemo || fullyFundedDemo || eventsDemo || prostateDemo || tvDemo || datingDemo || escapesDemo || cruisesDemo || safariDemo || streamingDemo ? "127.0.0.1" : "0.0.0.0";
+const defaultHost = nurseDemo || photoDemo || mockQuizPaths.size || dentalDemo || mobilityDemo || retiredDemo || retreatsDemo || beachesDemo || resortsDemo || jobsDemo || paradiseDemo || makeMoneyDemo || governmentHelpDemo || fullyFundedDemo || eventsDemo || prostateDemo || tvDemo || datingDemo || escapesDemo || cruisesDemo || safariDemo || streamingDemo ? "127.0.0.1" : "0.0.0.0";
 const host = process.argv.find(arg => arg.startsWith("--host="))?.slice("--host=".length) || defaultHost;
 server.listen(port, host, () => {
   console.log(`Static export ready at http://${host}:${port}`);
