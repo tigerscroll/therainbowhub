@@ -14,14 +14,15 @@ const expectedEditions = [
   'te', 'th', 'tr', 'uk', 'ur', 'vi', 'zh',
 ];
 
-test('Years Left has a single rewarded Start, ten questions and direct results in every locale', () => {
+test('Years Left has twenty distinct seven-question rounds and managed interstitials in every locale', () => {
   const source = read('quiz');
-  assert.equal(source.template, 'single-stage-start-rewarded-v1');
-  assert.deepEqual(quizTemplateContract(source.template), {stageCount: 1, questionsPerStage: 10, flow: 'linear', rewardedStages: false, rewardedAttempts: 1, directResults: true});
+  assert.equal(source.template, 'twenty-stage-seven-question-interstitial-v1');
+  assert.deepEqual(quizTemplateContract(source.template), {stageCount: 20, questionsPerStage: 7, flow: 'staged', interstitials: true});
   assert.equal(source.engine.entry, 'landing');
   assert.equal(source.engine.localeParity, 'strict');
   assert.equal(source.engine.displayAds, undefined);
-  assert.equal(source.engine.interstitials, undefined);
+  assert.equal(source.engine.interstitialAdUnit, 'rewarded');
+  assert.equal(source.engine.metaQuizStartOnViewable, true);
   assert.equal(source.engine.hardRefreshCheckpoints, false);
   assert.equal(source.structure.results.estimate.reviewUnlockRewarded, false);
   assert.equal(source.localeExtensions, undefined);
@@ -35,16 +36,19 @@ test('Years Left has a single rewarded Start, ten questions and direct results i
     assert.equal(shared.locale.direction, ['ar', 'fa', 'he', 'ur'].includes(locale) ? 'rtl' : 'ltr');
     assert.equal(copy.extended, undefined);
     const quiz = expandQuizLocale(source, copy, locale);
-    assert.deepEqual(quiz.stages.map((stage: any) => stage.questions.length), [10]);
+    assert.deepEqual(quiz.stages.map((stage: any) => stage.questions.length), Array(20).fill(7));
     const ids = quiz.stages.flatMap((stage: any) => stage.questions.map((question: {id: string}) => question.id));
-    assert.equal(new Set(ids).size, 10);
+    assert.equal(new Set(ids).size, 140);
     assert.deepEqual(ids, source.structure.stages.flatMap((stage: any) => stage.questionIds));
-    assert.equal(new Set(quiz.stages[0].questions.map((question: any) => question.headerLabel)).size, 10, locale);
-    if (locale === 'en') assert.deepEqual(quiz.stages[0].questions.map((question: any) => question.headerLabel), [
+    assert.equal(new Set(quiz.stages.flatMap((stage: any) => stage.questions.map((question: any) => question.question))).size, 140, locale);
+    for (const stage of quiz.stages) assert.deepEqual([...new Set(stage.questions.map((question: any) => question.headerLabel))], [stage.title], locale);
+    if (locale === 'en') assert.deepEqual(quiz.stages.map((stage: any) => stage.title), [
         'Morning Mayhem', 'Snack Instincts', 'Move or Mellow', 'The Night Shift', 'Pressure Cooker',
-        'Social Radar', 'Creature of Habit', 'The Fun Switch', 'Future You', 'The Clock Finale',
+        'Social Radar', 'Creature of Habit', 'The Fun Switch', 'Future You', 'A Little Patience',
+        'Taking a Detour', 'Feeling at Home', 'Helping Others', 'Playful Ideas', 'Choosing What Matters',
+        'Learning by Doing', 'A Sense of Humour', 'Small Victories', 'A Note for Tomorrow', 'The Clock Finale',
     ]);
-    assert.equal(quiz.career.stages.length, 1);
+    assert.equal(quiz.career.stages.length, 20);
     assert.equal(quiz.career.stages.at(-1).next, undefined);
     assert.equal(quiz.career.stages.at(-1).preAdChecks.length, 3);
     assert.ok(copy.landing.cta.trim());
@@ -64,7 +68,7 @@ test('Years Left has a single rewarded Start, ten questions and direct results i
   assert.deepEqual(read('en').landing, {cta: 'Start'});
 });
 
-test('all eight clock personalities remain reachable and calibrated after 10 questions', () => {
+test('all eight clock personalities remain reachable and calibrated after 140 questions', () => {
   const manifest = read('quiz');
   const expanded = expandQuizLocale(manifest, read('en'), 'en');
   const quiz = {

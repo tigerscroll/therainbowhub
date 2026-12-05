@@ -1,4 +1,10 @@
 export const QUIZ_TEMPLATE_CONTRACTS = {
+  "twenty-stage-seven-question-interstitial-v1": {
+    stageCount: 20,
+    questionsPerStage: 7,
+    flow: "staged",
+    interstitials: true,
+  },
   "ten-stage-ten-question-interstitial-v1": {
     stageCount: 10,
     questionsPerStage: 10,

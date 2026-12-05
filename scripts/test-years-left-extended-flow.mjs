@@ -431,7 +431,9 @@ async function run(width) {
         for (const [profile, weight] of Object.entries(logic.choiceMeanings?.[answerIds[choice]] ?? {})) profileWeights[profile] += weight;
       }
       const answerControl = question.locator('.quiz-engine__answer').nth(choice);
-      const rearmThisAnswer = inputRearm && index === 0 && stageIndex < 2;
+      const lateInterstitial = slug === 'years-left'
+        && (stageIndex === Math.floor(manifest.structure.stages.length / 2) || stageIndex === manifest.structure.stages.length - 1);
+      const rearmThisAnswer = inputRearm && index === 0 && (stageIndex < 2 || lateInterstitial);
       if (rearmThisAnswer) await simulateDismissal(question);
       if (rearmThisAnswer && stageIndex === 1) await answerControl.press('Enter');
       else if (rearmThisAnswer && width < 500) await answerControl.tap();
@@ -637,7 +639,7 @@ async function run(width) {
   assert.deepEqual(errors, []);
   fs.writeFileSync(`/tmp/${artifactPrefix}-engagement-browser-${width}.json`, JSON.stringify({ width, reducedMotion: reduced, chapters: checkpoints, age, totalCorrect: scored ? totalCorrect : undefined, result: 'PASS' }, null, 2));
   await context.close();
-  console.log(`${width}px PASS: ${totalQuestions} questions, ${checkpoints.length} checkpoint(s), mobile CTA visibility, rewarded flow and no sharing`);
+  console.log(`${width}px PASS: ${totalQuestions} questions, ${checkpoints.length} checkpoint(s), mobile CTA visibility, ${interstitials ? 'SPA interstitial flow' : 'rewarded flow'} and no sharing`);
 }
 
 try {

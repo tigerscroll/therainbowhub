@@ -24,6 +24,8 @@
         "0": 0
       }
     },
+    "interstitialAdUnit": "rewarded",
+    "metaQuizStartOnViewable": true,
     "hardRefreshCheckpoints": false
   },
   "listing": {
@@ -77,22 +79,266 @@
       "icon": "⌛"
     }
   },
-  "template": "single-stage-start-rewarded-v1",
+  "template": "twenty-stage-seven-question-interstitial-v1",
   "structure": {
     "stages": [
       {
         "id": "stage-1",
-        "difficultyLevel": "final",
+        "difficultyLevel": "foundation",
         "questionIds": [
           "yl-s1q1",
+          "yl-s1q2",
+          "yl-s1q3",
+          "yl-s1q4",
+          "yl-s1q5",
+          "yl-s1q7",
+          "yl-s1q9"
+        ]
+      },
+      {
+        "id": "stage-2",
+        "difficultyLevel": "foundation",
+        "questionIds": [
           "yl-s2q1",
+          "yl-s2q2",
+          "yl-s2q3",
+          "yl-s2q4",
+          "yl-s2q5",
+          "yl-s2q6",
+          "yl-s2q9"
+        ]
+      },
+      {
+        "id": "stage-3",
+        "difficultyLevel": "developing",
+        "questionIds": [
+          "yl-s3q1",
+          "yl-s3q2",
+          "yl-s3q3",
           "yl-s3q4",
+          "yl-s3q5",
+          "yl-s3q6",
+          "yl-s3q9"
+        ]
+      },
+      {
+        "id": "stage-4",
+        "difficultyLevel": "developing",
+        "questionIds": [
           "yl-s4q1",
+          "yl-s4q2",
+          "yl-s4q3",
+          "yl-s4q4",
+          "yl-s4q5",
+          "yl-s4q7",
+          "yl-s4q8"
+        ]
+      },
+      {
+        "id": "stage-5",
+        "difficultyLevel": "skilled",
+        "questionIds": [
+          "yl-s5q1",
           "yl-s5q2",
+          "yl-s5q3",
+          "yl-s5q4",
+          "yl-s5q5",
+          "yl-s5q7",
+          "yl-s5q9"
+        ]
+      },
+      {
+        "id": "stage-6",
+        "difficultyLevel": "skilled",
+        "questionIds": [
           "yl-s6q1",
+          "yl-s6q2",
+          "yl-s6q3",
+          "yl-s6q4",
+          "yl-s6q5",
+          "yl-s6q6",
+          "yl-s6q8"
+        ]
+      },
+      {
+        "id": "stage-7",
+        "difficultyLevel": "advanced",
+        "questionIds": [
+          "yl-s7q1",
+          "yl-s7q2",
+          "yl-s7q3",
+          "yl-s7q4",
+          "yl-s7q5",
           "yl-s7q6",
+          "yl-s7q10"
+        ]
+      },
+      {
+        "id": "stage-8",
+        "difficultyLevel": "advanced",
+        "questionIds": [
           "yl-s8q1",
-          "yl-s9q9",
+          "yl-s8q2",
+          "yl-s8q3",
+          "yl-s8q4",
+          "yl-s8q5",
+          "yl-s8q6",
+          "yl-s8q8"
+        ]
+      },
+      {
+        "id": "stage-9",
+        "difficultyLevel": "advanced",
+        "questionIds": [
+          "yl-s9q1",
+          "yl-s9q2",
+          "yl-s9q3",
+          "yl-s9q4",
+          "yl-s9q6",
+          "yl-s9q8",
+          "yl-s9q9"
+        ]
+      },
+      {
+        "id": "stage-10",
+        "difficultyLevel": "advanced",
+        "questionIds": [
+          "yl-ext-1-1",
+          "yl-ext-1-2",
+          "yl-ext-1-3",
+          "yl-ext-1-4",
+          "yl-ext-1-5",
+          "yl-ext-1-6",
+          "yl-ext-1-7"
+        ]
+      },
+      {
+        "id": "stage-11",
+        "difficultyLevel": "advanced",
+        "questionIds": [
+          "yl-ext-2-1",
+          "yl-ext-2-2",
+          "yl-ext-2-3",
+          "yl-ext-2-4",
+          "yl-ext-2-5",
+          "yl-ext-2-6",
+          "yl-ext-2-7"
+        ]
+      },
+      {
+        "id": "stage-12",
+        "difficultyLevel": "advanced",
+        "questionIds": [
+          "yl-ext-3-1",
+          "yl-ext-3-2",
+          "yl-ext-3-3",
+          "yl-ext-3-4",
+          "yl-ext-3-5",
+          "yl-ext-3-6",
+          "yl-ext-3-7"
+        ]
+      },
+      {
+        "id": "stage-13",
+        "difficultyLevel": "advanced",
+        "questionIds": [
+          "yl-ext-4-1",
+          "yl-ext-4-2",
+          "yl-ext-4-3",
+          "yl-ext-4-4",
+          "yl-ext-4-5",
+          "yl-ext-4-6",
+          "yl-ext-4-7"
+        ]
+      },
+      {
+        "id": "stage-14",
+        "difficultyLevel": "advanced",
+        "questionIds": [
+          "yl-ext-5-1",
+          "yl-ext-5-2",
+          "yl-ext-5-3",
+          "yl-ext-5-4",
+          "yl-ext-5-5",
+          "yl-ext-5-6",
+          "yl-ext-5-7"
+        ]
+      },
+      {
+        "id": "stage-15",
+        "difficultyLevel": "advanced",
+        "questionIds": [
+          "yl-ext-6-1",
+          "yl-ext-6-2",
+          "yl-ext-6-3",
+          "yl-ext-6-4",
+          "yl-ext-6-5",
+          "yl-ext-6-6",
+          "yl-ext-6-7"
+        ]
+      },
+      {
+        "id": "stage-16",
+        "difficultyLevel": "advanced",
+        "questionIds": [
+          "yl-ext-7-1",
+          "yl-ext-7-2",
+          "yl-ext-7-3",
+          "yl-ext-7-4",
+          "yl-ext-7-5",
+          "yl-ext-7-6",
+          "yl-ext-7-7"
+        ]
+      },
+      {
+        "id": "stage-17",
+        "difficultyLevel": "advanced",
+        "questionIds": [
+          "yl-ext-8-1",
+          "yl-ext-8-2",
+          "yl-ext-8-3",
+          "yl-ext-8-4",
+          "yl-ext-8-5",
+          "yl-ext-8-6",
+          "yl-ext-8-7"
+        ]
+      },
+      {
+        "id": "stage-18",
+        "difficultyLevel": "advanced",
+        "questionIds": [
+          "yl-ext-9-1",
+          "yl-ext-9-2",
+          "yl-ext-9-3",
+          "yl-ext-9-4",
+          "yl-ext-9-5",
+          "yl-ext-9-6",
+          "yl-ext-9-7"
+        ]
+      },
+      {
+        "id": "stage-19",
+        "difficultyLevel": "advanced",
+        "questionIds": [
+          "yl-ext-10-1",
+          "yl-ext-10-2",
+          "yl-ext-10-3",
+          "yl-ext-10-4",
+          "yl-ext-10-5",
+          "yl-ext-10-6",
+          "yl-ext-10-7"
+        ]
+      },
+      {
+        "id": "stage-20",
+        "difficultyLevel": "final",
+        "questionIds": [
+          "yl-s10q1",
+          "yl-s10q2",
+          "yl-s10q3",
+          "yl-s10q4",
+          "yl-s10q5",
+          "yl-s10q8",
           "yl-s10q7"
         ]
       }
@@ -323,6 +569,2876 @@
           "a2": -0.25,
           "a3": 0.5,
           "a4": 1
+        }
+      },
+      "yl-s1q2": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "adventure_fuse": 1
+          },
+          "a2": {
+            "comfort_creature": 1
+          },
+          "a3": {
+            "balanced_realist": 1
+          },
+          "a4": {
+            "reset_needed": 1
+          }
+        }
+      },
+      "yl-s1q3": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "weekend_chaos": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "stress_sprinter": 1
+          },
+          "a4": {
+            "balanced_realist": 1
+          }
+        }
+      },
+      "yl-s1q4": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "comfort_creature": 1
+          },
+          "a2": {
+            "weekend_chaos": 1
+          },
+          "a3": {
+            "reset_needed": 1
+          },
+          "a4": {
+            "centenarian_energy": 1
+          }
+        }
+      },
+      "yl-s1q5": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "stress_sprinter": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "adventure_fuse": 1
+          },
+          "a4": {
+            "balanced_realist": 1
+          }
+        }
+      },
+      "yl-s1q7": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "weekend_chaos": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "centenarian_energy": 1
+          },
+          "a4": {
+            "comfort_creature": 1
+          }
+        }
+      },
+      "yl-s1q9": {
+        "presentation": "text",
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "balanced_realist": 1
+          },
+          "a3": {
+            "stress_sprinter": 1
+          },
+          "a4": {
+            "weekend_chaos": 1
+          }
+        }
+      },
+      "yl-s2q2": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "balanced_realist": 1
+          },
+          "a2": {
+            "comfort_creature": 1
+          },
+          "a3": {
+            "centenarian_energy": 1
+          },
+          "a4": {
+            "weekend_chaos": 1
+          }
+        }
+      },
+      "yl-s2q3": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "adventure_fuse": 1
+          },
+          "a2": {
+            "comfort_creature": 1
+          },
+          "a3": {
+            "balanced_realist": 1
+          },
+          "a4": {
+            "steady_long_game": 1
+          }
+        }
+      },
+      "yl-s2q4": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "stress_sprinter": 1
+          },
+          "a3": {
+            "balanced_realist": 1
+          },
+          "a4": {
+            "reset_needed": 1
+          }
+        }
+      },
+      "yl-s2q5": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "balanced_realist": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "weekend_chaos": 1
+          },
+          "a4": {
+            "comfort_creature": 1
+          }
+        }
+      },
+      "yl-s2q6": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "adventure_fuse": 1
+          },
+          "a3": {
+            "stress_sprinter": 1
+          },
+          "a4": {
+            "weekend_chaos": 1
+          }
+        }
+      },
+      "yl-s2q9": {
+        "presentation": "text",
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "comfort_creature": 1
+          },
+          "a4": {
+            "weekend_chaos": 1
+          }
+        }
+      },
+      "yl-s3q1": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "comfort_creature": 1
+          },
+          "a2": {
+            "balanced_realist": 1
+          },
+          "a3": {
+            "adventure_fuse": 1
+          },
+          "a4": {
+            "steady_long_game": 1
+          }
+        }
+      },
+      "yl-s3q2": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "adventure_fuse": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "comfort_creature": 1
+          },
+          "a4": {
+            "stress_sprinter": 1
+          }
+        }
+      },
+      "yl-s3q3": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "weekend_chaos": 1
+          },
+          "a3": {
+            "balanced_realist": 1
+          },
+          "a4": {
+            "reset_needed": 1
+          }
+        }
+      },
+      "yl-s3q5": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "stress_sprinter": 1
+          },
+          "a3": {
+            "balanced_realist": 1
+          },
+          "a4": {
+            "reset_needed": 1
+          }
+        }
+      },
+      "yl-s3q6": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "adventure_fuse": 1
+          },
+          "a3": {
+            "comfort_creature": 1
+          },
+          "a4": {
+            "stress_sprinter": 1
+          }
+        }
+      },
+      "yl-s3q9": {
+        "presentation": "text",
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "comfort_creature": 1
+          },
+          "a4": {
+            "weekend_chaos": 1
+          }
+        }
+      },
+      "yl-s4q2": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "comfort_creature": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "adventure_fuse": 1
+          },
+          "a4": {
+            "reset_needed": 1
+          }
+        }
+      },
+      "yl-s4q3": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "balanced_realist": 1
+          },
+          "a2": {
+            "centenarian_energy": 1
+          },
+          "a3": {
+            "stress_sprinter": 1
+          },
+          "a4": {
+            "comfort_creature": 1
+          }
+        }
+      },
+      "yl-s4q4": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "weekend_chaos": 1
+          },
+          "a3": {
+            "balanced_realist": 1
+          },
+          "a4": {
+            "centenarian_energy": 1
+          }
+        }
+      },
+      "yl-s4q5": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "balanced_realist": 1
+          },
+          "a2": {
+            "stress_sprinter": 1
+          },
+          "a3": {
+            "reset_needed": 1
+          },
+          "a4": {
+            "steady_long_game": 1
+          }
+        }
+      },
+      "yl-s4q7": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "comfort_creature": 1
+          },
+          "a3": {
+            "centenarian_energy": 1
+          },
+          "a4": {
+            "reset_needed": 1
+          }
+        }
+      },
+      "yl-s4q8": {
+        "presentation": "text",
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "comfort_creature": 1
+          },
+          "a3": {
+            "stress_sprinter": 1
+          },
+          "a4": {
+            "adventure_fuse": 1
+          }
+        }
+      },
+      "yl-s5q1": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "stress_sprinter": 1
+          },
+          "a2": {
+            "balanced_realist": 1
+          },
+          "a3": {
+            "reset_needed": 1
+          },
+          "a4": {
+            "steady_long_game": 1
+          }
+        }
+      },
+      "yl-s5q3": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "weekend_chaos": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "comfort_creature": 1
+          },
+          "a4": {
+            "stress_sprinter": 1
+          }
+        }
+      },
+      "yl-s5q4": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "adventure_fuse": 1
+          },
+          "a2": {
+            "balanced_realist": 1
+          },
+          "a3": {
+            "reset_needed": 1
+          },
+          "a4": {
+            "stress_sprinter": 1
+          }
+        }
+      },
+      "yl-s5q5": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "stress_sprinter": 1
+          },
+          "a2": {
+            "centenarian_energy": 1
+          },
+          "a3": {
+            "weekend_chaos": 1
+          },
+          "a4": {
+            "comfort_creature": 1
+          }
+        }
+      },
+      "yl-s5q7": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "stress_sprinter": 1
+          },
+          "a2": {
+            "reset_needed": 1
+          },
+          "a3": {
+            "comfort_creature": 1
+          },
+          "a4": {
+            "steady_long_game": 1
+          }
+        }
+      },
+      "yl-s5q9": {
+        "presentation": "text",
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "stress_sprinter": 1
+          },
+          "a4": {
+            "reset_needed": 1
+          }
+        }
+      },
+      "yl-s6q2": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "adventure_fuse": 1
+          },
+          "a3": {
+            "centenarian_energy": 1
+          },
+          "a4": {
+            "reset_needed": 1
+          }
+        }
+      },
+      "yl-s6q3": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "stress_sprinter": 1
+          },
+          "a3": {
+            "comfort_creature": 1
+          },
+          "a4": {
+            "balanced_realist": 1
+          }
+        }
+      },
+      "yl-s6q4": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "adventure_fuse": 1
+          },
+          "a3": {
+            "weekend_chaos": 1
+          },
+          "a4": {
+            "balanced_realist": 1
+          }
+        }
+      },
+      "yl-s6q5": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "reset_needed": 1
+          },
+          "a4": {
+            "weekend_chaos": 1
+          }
+        }
+      },
+      "yl-s6q6": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "comfort_creature": 1
+          },
+          "a2": {
+            "weekend_chaos": 1
+          },
+          "a3": {
+            "balanced_realist": 1
+          },
+          "a4": {
+            "adventure_fuse": 1
+          }
+        }
+      },
+      "yl-s6q8": {
+        "presentation": "text",
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "balanced_realist": 1
+          },
+          "a2": {
+            "comfort_creature": 1
+          },
+          "a3": {
+            "adventure_fuse": 1
+          },
+          "a4": {
+            "weekend_chaos": 1
+          }
+        }
+      },
+      "yl-s7q1": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "reset_needed": 1
+          },
+          "a3": {
+            "balanced_realist": 1
+          },
+          "a4": {
+            "adventure_fuse": 1
+          }
+        }
+      },
+      "yl-s7q2": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "balanced_realist": 1
+          },
+          "a3": {
+            "weekend_chaos": 1
+          },
+          "a4": {
+            "reset_needed": 1
+          }
+        }
+      },
+      "yl-s7q3": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "adventure_fuse": 1
+          },
+          "a3": {
+            "reset_needed": 1
+          },
+          "a4": {
+            "balanced_realist": 1
+          }
+        }
+      },
+      "yl-s7q4": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "adventure_fuse": 1
+          },
+          "a3": {
+            "centenarian_energy": 1
+          },
+          "a4": {
+            "weekend_chaos": 1
+          }
+        }
+      },
+      "yl-s7q5": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "reset_needed": 1
+          },
+          "a3": {
+            "stress_sprinter": 1
+          },
+          "a4": {
+            "balanced_realist": 1
+          }
+        }
+      },
+      "yl-s7q10": {
+        "presentation": "text",
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "adventure_fuse": 1
+          },
+          "a3": {
+            "balanced_realist": 1
+          },
+          "a4": {
+            "reset_needed": 1
+          }
+        }
+      },
+      "yl-s8q2": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "adventure_fuse": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "weekend_chaos": 1
+          },
+          "a4": {
+            "reset_needed": 1
+          }
+        }
+      },
+      "yl-s8q3": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "adventure_fuse": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "weekend_chaos": 1
+          },
+          "a4": {
+            "comfort_creature": 1
+          }
+        }
+      },
+      "yl-s8q4": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "adventure_fuse": 1
+          },
+          "a3": {
+            "balanced_realist": 1
+          },
+          "a4": {
+            "stress_sprinter": 1
+          }
+        }
+      },
+      "yl-s8q5": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "weekend_chaos": 1
+          },
+          "a2": {
+            "comfort_creature": 1
+          },
+          "a3": {
+            "adventure_fuse": 1
+          },
+          "a4": {
+            "steady_long_game": 1
+          }
+        }
+      },
+      "yl-s8q6": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "weekend_chaos": 1
+          },
+          "a2": {
+            "centenarian_energy": 1
+          },
+          "a3": {
+            "balanced_realist": 1
+          },
+          "a4": {
+            "stress_sprinter": 1
+          }
+        }
+      },
+      "yl-s8q8": {
+        "presentation": "text",
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "adventure_fuse": 1
+          },
+          "a3": {
+            "balanced_realist": 1
+          },
+          "a4": {
+            "comfort_creature": 1
+          }
+        }
+      },
+      "yl-s9q1": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "weekend_chaos": 1
+          },
+          "a3": {
+            "reset_needed": 1
+          },
+          "a4": {
+            "balanced_realist": 1
+          }
+        }
+      },
+      "yl-s9q2": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "adventure_fuse": 1
+          },
+          "a3": {
+            "comfort_creature": 1
+          },
+          "a4": {
+            "centenarian_energy": 1
+          }
+        }
+      },
+      "yl-s9q3": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "stress_sprinter": 1
+          },
+          "a3": {
+            "balanced_realist": 1
+          },
+          "a4": {
+            "reset_needed": 1
+          }
+        }
+      },
+      "yl-s9q4": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "adventure_fuse": 1
+          },
+          "a3": {
+            "comfort_creature": 1
+          },
+          "a4": {
+            "weekend_chaos": 1
+          }
+        }
+      },
+      "yl-s9q6": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "balanced_realist": 1
+          },
+          "a2": {
+            "stress_sprinter": 1
+          },
+          "a3": {
+            "adventure_fuse": 1
+          },
+          "a4": {
+            "steady_long_game": 1
+          }
+        }
+      },
+      "yl-s9q8": {
+        "presentation": "text",
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "adventure_fuse": 1
+          },
+          "a3": {
+            "balanced_realist": 1
+          },
+          "a4": {
+            "weekend_chaos": 1
+          }
+        }
+      },
+      "yl-s10q1": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "stress_sprinter": 1
+          },
+          "a2": {
+            "adventure_fuse": 1
+          },
+          "a3": {
+            "comfort_creature": 1
+          },
+          "a4": {
+            "centenarian_energy": 1
+          }
+        }
+      },
+      "yl-s10q2": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "weekend_chaos": 1
+          },
+          "a3": {
+            "balanced_realist": 1
+          },
+          "a4": {
+            "reset_needed": 1
+          }
+        }
+      },
+      "yl-s10q3": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "adventure_fuse": 1
+          },
+          "a2": {
+            "centenarian_energy": 1
+          },
+          "a3": {
+            "comfort_creature": 1
+          },
+          "a4": {
+            "weekend_chaos": 1
+          }
+        }
+      },
+      "yl-s10q4": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "comfort_creature": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "adventure_fuse": 1
+          },
+          "a4": {
+            "reset_needed": 1
+          }
+        }
+      },
+      "yl-s10q5": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "balanced_realist": 1
+          },
+          "a3": {
+            "weekend_chaos": 1
+          },
+          "a4": {
+            "centenarian_energy": 1
+          }
+        }
+      },
+      "yl-s10q8": {
+        "presentation": "text",
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "adventure_fuse": 1
+          },
+          "a4": {
+            "reset_needed": 1
+          }
+        }
+      },
+      "yl-ext-1-1": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "centenarian_energy": 1
+          },
+          "a3": {
+            "comfort_creature": 1
+          },
+          "a4": {
+            "stress_sprinter": 1
+          }
+        }
+      },
+      "yl-ext-1-2": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "comfort_creature": 1
+          },
+          "a3": {
+            "stress_sprinter": 1
+          },
+          "a4": {
+            "steady_long_game": 1
+          }
+        }
+      },
+      "yl-ext-1-3": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "comfort_creature": 1
+          },
+          "a2": {
+            "stress_sprinter": 1
+          },
+          "a3": {
+            "steady_long_game": 1
+          },
+          "a4": {
+            "centenarian_energy": 1
+          }
+        }
+      },
+      "yl-ext-1-4": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "stress_sprinter": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "centenarian_energy": 1
+          },
+          "a4": {
+            "comfort_creature": 1
+          }
+        }
+      },
+      "yl-ext-1-5": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "centenarian_energy": 1
+          },
+          "a3": {
+            "comfort_creature": 1
+          },
+          "a4": {
+            "stress_sprinter": 1
+          }
+        }
+      },
+      "yl-ext-1-6": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "comfort_creature": 1
+          },
+          "a3": {
+            "stress_sprinter": 1
+          },
+          "a4": {
+            "steady_long_game": 1
+          }
+        }
+      },
+      "yl-ext-1-7": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "comfort_creature": 1
+          },
+          "a2": {
+            "stress_sprinter": 1
+          },
+          "a3": {
+            "steady_long_game": 1
+          },
+          "a4": {
+            "centenarian_energy": 1
+          }
+        }
+      },
+      "yl-ext-2-1": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "adventure_fuse": 1
+          },
+          "a2": {
+            "comfort_creature": 1
+          },
+          "a3": {
+            "weekend_chaos": 1
+          },
+          "a4": {
+            "balanced_realist": 1
+          }
+        }
+      },
+      "yl-ext-2-2": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "comfort_creature": 1
+          },
+          "a2": {
+            "weekend_chaos": 1
+          },
+          "a3": {
+            "balanced_realist": 1
+          },
+          "a4": {
+            "adventure_fuse": 1
+          }
+        }
+      },
+      "yl-ext-2-3": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "weekend_chaos": 1
+          },
+          "a2": {
+            "balanced_realist": 1
+          },
+          "a3": {
+            "adventure_fuse": 1
+          },
+          "a4": {
+            "comfort_creature": 1
+          }
+        }
+      },
+      "yl-ext-2-4": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "balanced_realist": 1
+          },
+          "a2": {
+            "adventure_fuse": 1
+          },
+          "a3": {
+            "comfort_creature": 1
+          },
+          "a4": {
+            "weekend_chaos": 1
+          }
+        }
+      },
+      "yl-ext-2-5": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "adventure_fuse": 1
+          },
+          "a2": {
+            "comfort_creature": 1
+          },
+          "a3": {
+            "weekend_chaos": 1
+          },
+          "a4": {
+            "balanced_realist": 1
+          }
+        }
+      },
+      "yl-ext-2-6": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "comfort_creature": 1
+          },
+          "a2": {
+            "weekend_chaos": 1
+          },
+          "a3": {
+            "balanced_realist": 1
+          },
+          "a4": {
+            "adventure_fuse": 1
+          }
+        }
+      },
+      "yl-ext-2-7": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "weekend_chaos": 1
+          },
+          "a2": {
+            "balanced_realist": 1
+          },
+          "a3": {
+            "adventure_fuse": 1
+          },
+          "a4": {
+            "comfort_creature": 1
+          }
+        }
+      },
+      "yl-ext-3-1": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "comfort_creature": 1
+          },
+          "a2": {
+            "reset_needed": 1
+          },
+          "a3": {
+            "steady_long_game": 1
+          },
+          "a4": {
+            "centenarian_energy": 1
+          }
+        }
+      },
+      "yl-ext-3-2": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "reset_needed": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "centenarian_energy": 1
+          },
+          "a4": {
+            "comfort_creature": 1
+          }
+        }
+      },
+      "yl-ext-3-3": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "centenarian_energy": 1
+          },
+          "a3": {
+            "comfort_creature": 1
+          },
+          "a4": {
+            "reset_needed": 1
+          }
+        }
+      },
+      "yl-ext-3-4": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "comfort_creature": 1
+          },
+          "a3": {
+            "reset_needed": 1
+          },
+          "a4": {
+            "steady_long_game": 1
+          }
+        }
+      },
+      "yl-ext-3-5": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "comfort_creature": 1
+          },
+          "a2": {
+            "reset_needed": 1
+          },
+          "a3": {
+            "steady_long_game": 1
+          },
+          "a4": {
+            "centenarian_energy": 1
+          }
+        }
+      },
+      "yl-ext-3-6": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "reset_needed": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "centenarian_energy": 1
+          },
+          "a4": {
+            "comfort_creature": 1
+          }
+        }
+      },
+      "yl-ext-3-7": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "centenarian_energy": 1
+          },
+          "a3": {
+            "comfort_creature": 1
+          },
+          "a4": {
+            "reset_needed": 1
+          }
+        }
+      },
+      "yl-ext-4-1": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "stress_sprinter": 1
+          },
+          "a2": {
+            "balanced_realist": 1
+          },
+          "a3": {
+            "centenarian_energy": 1
+          },
+          "a4": {
+            "steady_long_game": 1
+          }
+        }
+      },
+      "yl-ext-4-2": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "balanced_realist": 1
+          },
+          "a2": {
+            "centenarian_energy": 1
+          },
+          "a3": {
+            "steady_long_game": 1
+          },
+          "a4": {
+            "stress_sprinter": 1
+          }
+        }
+      },
+      "yl-ext-4-3": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "stress_sprinter": 1
+          },
+          "a4": {
+            "balanced_realist": 1
+          }
+        }
+      },
+      "yl-ext-4-4": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "stress_sprinter": 1
+          },
+          "a3": {
+            "balanced_realist": 1
+          },
+          "a4": {
+            "centenarian_energy": 1
+          }
+        }
+      },
+      "yl-ext-4-5": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "stress_sprinter": 1
+          },
+          "a2": {
+            "balanced_realist": 1
+          },
+          "a3": {
+            "centenarian_energy": 1
+          },
+          "a4": {
+            "steady_long_game": 1
+          }
+        }
+      },
+      "yl-ext-4-6": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "balanced_realist": 1
+          },
+          "a2": {
+            "centenarian_energy": 1
+          },
+          "a3": {
+            "steady_long_game": 1
+          },
+          "a4": {
+            "stress_sprinter": 1
+          }
+        }
+      },
+      "yl-ext-4-7": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "stress_sprinter": 1
+          },
+          "a4": {
+            "balanced_realist": 1
+          }
+        }
+      },
+      "yl-ext-5-1": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "adventure_fuse": 1
+          },
+          "a3": {
+            "comfort_creature": 1
+          },
+          "a4": {
+            "weekend_chaos": 1
+          }
+        }
+      },
+      "yl-ext-5-2": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "adventure_fuse": 1
+          },
+          "a2": {
+            "comfort_creature": 1
+          },
+          "a3": {
+            "weekend_chaos": 1
+          },
+          "a4": {
+            "steady_long_game": 1
+          }
+        }
+      },
+      "yl-ext-5-3": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "comfort_creature": 1
+          },
+          "a2": {
+            "weekend_chaos": 1
+          },
+          "a3": {
+            "steady_long_game": 1
+          },
+          "a4": {
+            "adventure_fuse": 1
+          }
+        }
+      },
+      "yl-ext-5-4": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "weekend_chaos": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "adventure_fuse": 1
+          },
+          "a4": {
+            "comfort_creature": 1
+          }
+        }
+      },
+      "yl-ext-5-5": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "adventure_fuse": 1
+          },
+          "a3": {
+            "comfort_creature": 1
+          },
+          "a4": {
+            "weekend_chaos": 1
+          }
+        }
+      },
+      "yl-ext-5-6": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "adventure_fuse": 1
+          },
+          "a2": {
+            "comfort_creature": 1
+          },
+          "a3": {
+            "weekend_chaos": 1
+          },
+          "a4": {
+            "steady_long_game": 1
+          }
+        }
+      },
+      "yl-ext-5-7": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "comfort_creature": 1
+          },
+          "a2": {
+            "weekend_chaos": 1
+          },
+          "a3": {
+            "steady_long_game": 1
+          },
+          "a4": {
+            "adventure_fuse": 1
+          }
+        }
+      },
+      "yl-ext-6-1": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "adventure_fuse": 1
+          },
+          "a2": {
+            "comfort_creature": 1
+          },
+          "a3": {
+            "reset_needed": 1
+          },
+          "a4": {
+            "steady_long_game": 1
+          }
+        }
+      },
+      "yl-ext-6-2": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "comfort_creature": 1
+          },
+          "a2": {
+            "reset_needed": 1
+          },
+          "a3": {
+            "steady_long_game": 1
+          },
+          "a4": {
+            "adventure_fuse": 1
+          }
+        }
+      },
+      "yl-ext-6-3": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "reset_needed": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "adventure_fuse": 1
+          },
+          "a4": {
+            "comfort_creature": 1
+          }
+        }
+      },
+      "yl-ext-6-4": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "adventure_fuse": 1
+          },
+          "a3": {
+            "comfort_creature": 1
+          },
+          "a4": {
+            "reset_needed": 1
+          }
+        }
+      },
+      "yl-ext-6-5": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "adventure_fuse": 1
+          },
+          "a2": {
+            "comfort_creature": 1
+          },
+          "a3": {
+            "reset_needed": 1
+          },
+          "a4": {
+            "steady_long_game": 1
+          }
+        }
+      },
+      "yl-ext-6-6": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "comfort_creature": 1
+          },
+          "a2": {
+            "reset_needed": 1
+          },
+          "a3": {
+            "steady_long_game": 1
+          },
+          "a4": {
+            "adventure_fuse": 1
+          }
+        }
+      },
+      "yl-ext-6-7": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "reset_needed": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "adventure_fuse": 1
+          },
+          "a4": {
+            "comfort_creature": 1
+          }
+        }
+      },
+      "yl-ext-7-1": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "balanced_realist": 1
+          },
+          "a2": {
+            "stress_sprinter": 1
+          },
+          "a3": {
+            "steady_long_game": 1
+          },
+          "a4": {
+            "adventure_fuse": 1
+          }
+        }
+      },
+      "yl-ext-7-2": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "stress_sprinter": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "adventure_fuse": 1
+          },
+          "a4": {
+            "balanced_realist": 1
+          }
+        }
+      },
+      "yl-ext-7-3": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "adventure_fuse": 1
+          },
+          "a3": {
+            "balanced_realist": 1
+          },
+          "a4": {
+            "stress_sprinter": 1
+          }
+        }
+      },
+      "yl-ext-7-4": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "adventure_fuse": 1
+          },
+          "a2": {
+            "balanced_realist": 1
+          },
+          "a3": {
+            "stress_sprinter": 1
+          },
+          "a4": {
+            "steady_long_game": 1
+          }
+        }
+      },
+      "yl-ext-7-5": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "balanced_realist": 1
+          },
+          "a2": {
+            "stress_sprinter": 1
+          },
+          "a3": {
+            "steady_long_game": 1
+          },
+          "a4": {
+            "adventure_fuse": 1
+          }
+        }
+      },
+      "yl-ext-7-6": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "stress_sprinter": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "adventure_fuse": 1
+          },
+          "a4": {
+            "balanced_realist": 1
+          }
+        }
+      },
+      "yl-ext-7-7": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "adventure_fuse": 1
+          },
+          "a3": {
+            "balanced_realist": 1
+          },
+          "a4": {
+            "stress_sprinter": 1
+          }
+        }
+      },
+      "yl-ext-8-1": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "weekend_chaos": 1
+          },
+          "a2": {
+            "balanced_realist": 1
+          },
+          "a3": {
+            "centenarian_energy": 1
+          },
+          "a4": {
+            "comfort_creature": 1
+          }
+        }
+      },
+      "yl-ext-8-2": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "balanced_realist": 1
+          },
+          "a2": {
+            "centenarian_energy": 1
+          },
+          "a3": {
+            "comfort_creature": 1
+          },
+          "a4": {
+            "weekend_chaos": 1
+          }
+        }
+      },
+      "yl-ext-8-3": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "comfort_creature": 1
+          },
+          "a3": {
+            "weekend_chaos": 1
+          },
+          "a4": {
+            "balanced_realist": 1
+          }
+        }
+      },
+      "yl-ext-8-4": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "comfort_creature": 1
+          },
+          "a2": {
+            "weekend_chaos": 1
+          },
+          "a3": {
+            "balanced_realist": 1
+          },
+          "a4": {
+            "centenarian_energy": 1
+          }
+        }
+      },
+      "yl-ext-8-5": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "weekend_chaos": 1
+          },
+          "a2": {
+            "balanced_realist": 1
+          },
+          "a3": {
+            "centenarian_energy": 1
+          },
+          "a4": {
+            "comfort_creature": 1
+          }
+        }
+      },
+      "yl-ext-8-6": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "balanced_realist": 1
+          },
+          "a2": {
+            "centenarian_energy": 1
+          },
+          "a3": {
+            "comfort_creature": 1
+          },
+          "a4": {
+            "weekend_chaos": 1
+          }
+        }
+      },
+      "yl-ext-8-7": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "comfort_creature": 1
+          },
+          "a3": {
+            "weekend_chaos": 1
+          },
+          "a4": {
+            "balanced_realist": 1
+          }
+        }
+      },
+      "yl-ext-9-1": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "centenarian_energy": 1
+          },
+          "a3": {
+            "comfort_creature": 1
+          },
+          "a4": {
+            "reset_needed": 1
+          }
+        }
+      },
+      "yl-ext-9-2": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "comfort_creature": 1
+          },
+          "a3": {
+            "reset_needed": 1
+          },
+          "a4": {
+            "steady_long_game": 1
+          }
+        }
+      },
+      "yl-ext-9-3": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "comfort_creature": 1
+          },
+          "a2": {
+            "reset_needed": 1
+          },
+          "a3": {
+            "steady_long_game": 1
+          },
+          "a4": {
+            "centenarian_energy": 1
+          }
+        }
+      },
+      "yl-ext-9-4": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "reset_needed": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "centenarian_energy": 1
+          },
+          "a4": {
+            "comfort_creature": 1
+          }
+        }
+      },
+      "yl-ext-9-5": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "centenarian_energy": 1
+          },
+          "a3": {
+            "comfort_creature": 1
+          },
+          "a4": {
+            "reset_needed": 1
+          }
+        }
+      },
+      "yl-ext-9-6": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "centenarian_energy": 1
+          },
+          "a2": {
+            "comfort_creature": 1
+          },
+          "a3": {
+            "reset_needed": 1
+          },
+          "a4": {
+            "steady_long_game": 1
+          }
+        }
+      },
+      "yl-ext-9-7": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "comfort_creature": 1
+          },
+          "a2": {
+            "reset_needed": 1
+          },
+          "a3": {
+            "steady_long_game": 1
+          },
+          "a4": {
+            "centenarian_energy": 1
+          }
+        }
+      },
+      "yl-ext-10-1": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "adventure_fuse": 1
+          },
+          "a2": {
+            "balanced_realist": 1
+          },
+          "a3": {
+            "comfort_creature": 1
+          },
+          "a4": {
+            "steady_long_game": 1
+          }
+        }
+      },
+      "yl-ext-10-2": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "balanced_realist": 1
+          },
+          "a2": {
+            "comfort_creature": 1
+          },
+          "a3": {
+            "steady_long_game": 1
+          },
+          "a4": {
+            "adventure_fuse": 1
+          }
+        }
+      },
+      "yl-ext-10-3": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "comfort_creature": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "adventure_fuse": 1
+          },
+          "a4": {
+            "balanced_realist": 1
+          }
+        }
+      },
+      "yl-ext-10-4": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "steady_long_game": 1
+          },
+          "a2": {
+            "adventure_fuse": 1
+          },
+          "a3": {
+            "balanced_realist": 1
+          },
+          "a4": {
+            "comfort_creature": 1
+          }
+        }
+      },
+      "yl-ext-10-5": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "adventure_fuse": 1
+          },
+          "a2": {
+            "balanced_realist": 1
+          },
+          "a3": {
+            "comfort_creature": 1
+          },
+          "a4": {
+            "steady_long_game": 1
+          }
+        }
+      },
+      "yl-ext-10-6": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "balanced_realist": 1
+          },
+          "a2": {
+            "comfort_creature": 1
+          },
+          "a3": {
+            "steady_long_game": 1
+          },
+          "a4": {
+            "adventure_fuse": 1
+          }
+        }
+      },
+      "yl-ext-10-7": {
+        "answerIds": [
+          "a1",
+          "a2",
+          "a3",
+          "a4"
+        ],
+        "choiceMeanings": {
+          "a1": {
+            "comfort_creature": 1
+          },
+          "a2": {
+            "steady_long_game": 1
+          },
+          "a3": {
+            "adventure_fuse": 1
+          },
+          "a4": {
+            "balanced_realist": 1
+          }
         }
       }
     },

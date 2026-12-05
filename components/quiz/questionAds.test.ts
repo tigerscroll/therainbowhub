@@ -44,10 +44,10 @@ test("display, rewarded and managed interstitial ads remain explicit opt-in mode
   assert.match(config, /displayAdUnitPath: "\/22677279144\/display"/);
   assert.match(config, /rewardedAdUnitPath: "\/22677279144\/rewarded"/);
   const templates = fs.readFileSync("lib/quizzes.ts", "utf8").split("export type QuizTemplateId")[0];
-  assert.equal((templates.match(/rewarded: \{ start: true, stages: true, attempts: 3, confirmStart: false \}/g) ?? []).length, Object.keys(QUIZ_TEMPLATE_CONTRACTS).length - 3);
+  assert.equal((templates.match(/rewarded: \{ start: true, stages: true, attempts: 3, confirmStart: false \}/g) ?? []).length, Object.values(QUIZ_TEMPLATE_CONTRACTS).filter(template => !template.interstitials && template.rewardedStart !== false && template.rewardedStages !== false).length);
   assert.equal((templates.match(/rewarded: \{ start: true, stages: false, attempts: 1, confirmStart: false \}/g) ?? []).length, 1);
   assert.equal((templates.match(/rewarded: \{ start: false, stages: true, attempts: 3, confirmStart: false \}/g) ?? []).length, 1);
-  assert.equal((templates.match(/rewarded: \{ start: false, stages: false, attempts: 3, confirmStart: false \}/g) ?? []).length, 1);
+  assert.equal((templates.match(/rewarded: \{ start: false, stages: false, attempts: 3, confirmStart: false \}/g) ?? []).length, Object.values(QUIZ_TEMPLATE_CONTRACTS).filter(template => template.interstitials).length);
   for (const file of fs.readdirSync("data/i18n")) {
     if (!file.endsWith(".json")) continue;
     const copy = JSON.parse(fs.readFileSync(`data/i18n/${file}`, "utf8"));
@@ -86,16 +86,17 @@ test("Meta QuizComplete is sent at the final result, never from an ad or answer 
   assert.doesNotMatch(fs.readFileSync("components/quiz/rewardedAds.ts", "utf8"), /AdClick|QuizComplete/);
 });
 
-test("Years Left uses only a standard rewarded Start; other quizzes retain their entry modes", () => {
+test("Years Left restores managed interstitials; other quizzes retain their entry modes", () => {
   const locales = fs.readdirSync("data/i18n").filter(name => name.endsWith(".json")).map(file => file.slice(0, -5));
   for (const slug of fs.readdirSync("data/quizzes")) {
     const file = `data/quizzes/${slug}/quiz.json`;
     if (!fs.existsSync(file)) continue;
     const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
     if (slug === "years-left") {
-      assert.equal(manifest.template, "single-stage-start-rewarded-v1");
-      assert.equal(manifest.engine.interstitials, undefined);
-      assert.equal(manifest.engine.metaQuizStartOnViewable, undefined);
+      assert.equal(manifest.template, "twenty-stage-seven-question-interstitial-v1");
+      assert.equal(QUIZ_TEMPLATE_CONTRACTS[manifest.template].interstitials, true);
+      assert.equal(manifest.engine.interstitialAdUnit, "rewarded");
+      assert.equal(manifest.engine.metaQuizStartOnViewable, true);
       assert.equal(manifest.engine.hardRefreshCheckpoints, false);
     }
     const firstAnswerEntry = ["vision", "nursing", "midwifery", "iq", "marry"].includes(slug);

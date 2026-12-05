@@ -36,14 +36,14 @@ for (const slug of slugs) test(`${slug}: its normal folder supplies its intended
   const marry = slug === 'marry';
   const mobility = slug === 'mobility_scooter';
   const manualYears = slug === 'years-left2';
-  const yearsLeft = slug === 'years-left' || manualYears;
+  const yearsLeft = slug === 'years-left';
   const challenge = slug === 'challenge';
   const memory = slug === 'memory';
-  const short = mobility || yearsLeft;
-  const stageCount = short ? 1 : 10;
+  const short = mobility || manualYears;
+  const stageCount = yearsLeft ? 20 : short ? 1 : 10;
   const questionsPerStage = manualYears ? 20 : short ? 10 : marry || challenge ? 8 : 7;
   const expectedLocales = manifest.activeLocales ?? locales;
-  assert.equal(manifest.template, manualYears ? 'single-stage-twenty-question-manual-v1' : yearsLeft ? 'single-stage-start-rewarded-v1' : short ? 'single-stage-rewarded-v1' : marry || challenge ? 'ten-stage-eight-question-v1' : 'ten-stage-seven-question-v1');
+  assert.equal(manifest.template, manualYears ? 'single-stage-twenty-question-manual-v1' : yearsLeft ? 'twenty-stage-seven-question-interstitial-v1' : short ? 'single-stage-rewarded-v1' : marry || challenge ? 'ten-stage-eight-question-v1' : 'ten-stage-seven-question-v1');
   assert.equal(manifest.engine.hardRefreshCheckpoints, !mobility && slug !== 'years-left');
   assert.equal(manifest.listing.showSocialProof, false);
   assert.equal(manifest.listing.compactLanding, true);
@@ -68,7 +68,7 @@ for (const slug of slugs) test(`${slug}: its normal folder supplies its intended
     for (const [index, stage] of effective.structure.stages.entries()) {
       const checkpoint = copy.career.stages[stage.id];
       if (memory) assert.ok(expanded.career.stages[index].preAdButton.trim());
-      else if (yearsLeft && locale !== 'en') assert.ok(checkpoint.preAdButton.trim());
+      else if ((yearsLeft || manualYears) && locale !== 'en') assert.ok(checkpoint.preAdButton.trim());
       else if (publishedQuizSlugs.includes(slug) && !ui[locale] && locale !== 'en') {
         if (index < contract.stageCount - 1) assert.equal(checkpoint.preAdButton, shared.continue);
         else assert.ok(expanded.career.stages[index].preAdButton.trim());

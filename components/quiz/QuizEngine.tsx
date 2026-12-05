@@ -155,7 +155,7 @@ export function QuizEngine({ locale, quiz, recommendations, translations, onRead
     preload: Boolean(quiz.engine.startPrelude?.preload && hydrated && screen === "landing" && !startOverlay),
   });
   const currentQuestion = quiz.questions[questionIndex];
-  const isChapterFlow = quiz.engine.flow.type === "staged" && quiz.stages.length === 10;
+  const isChapterFlow = quiz.engine.flow.type === "staged" && quiz.stages.length >= 10;
   const selectedAnswer = currentQuestion ? answers[currentQuestion.id] : undefined;
   const firstAnswerReward = quiz.engine.startOnLoad && quiz.engine.rewarded.start && questionIndex === 0;
   const studyComplete = currentQuestion ? studiedQuestions.includes(currentQuestion.id) : true;
