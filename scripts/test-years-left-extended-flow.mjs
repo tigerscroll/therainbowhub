@@ -55,6 +55,7 @@ async function run(width) {
   await page.addInitScript(() => {
     window.adCalls = [];
     window.interstitialCalls = [];
+    window.interstitialDestroys = 0;
     window.displayCalls = [];
     window.displayRefreshes = [];
     window.initialScrollSamples = [];
@@ -99,7 +100,14 @@ async function run(width) {
         window.adCalls.push(slot);
         return window.noAdFill ? null : slot;
       },
-      pubads: () => pubads, enableServices() {}, setConfig() {}, destroySlots() {},
+      pubads: () => pubads, enableServices() {}, setConfig() {},
+      destroySlots(slots) {
+        if (slots.some(slot => slot.format === 'INTERSTITIAL')) {
+          window.interstitialDestroys++;
+          document.getElementById('simulated-gpt-vignette')?.remove();
+        }
+        return true;
+      },
       enums: { OutOfPageFormat: { REWARDED: 'REWARDED', INTERSTITIAL: 'INTERSTITIAL' } },
       display(slot) {
         if (typeof slot === 'string') { renderDisplay(window.displayCalls.find(value => value.id === slot)); return; }
@@ -155,25 +163,19 @@ async function run(width) {
   }
   }
   await page.locator('[data-question-id]').waitFor();
-  let expectedInterstitialSlots = 1;
   if (interstitials && manifest.engine.interstitialAdUnit === 'rewarded') {
     await page.evaluate(() => {
       const overlay = document.createElement('div');
-      overlay.dataset.adOverlay = 'true';
+      // GPT's markup is not an application API. The live regression was that
+      // an unrecognized vignette was mistaken for a closed interstitial.
+      overlay.id = 'simulated-gpt-vignette';
       overlay.style.cssText = 'position:fixed;inset:0;pointer-events:none;';
       document.body.append(overlay);
       window.simulateInterstitialImpression();
     });
-    assert.equal(await page.evaluate(() => window.interstitialCalls.length), 1, 'the open interstitial is not interrupted');
-    const countAfterDismissal = await page.evaluate(async () => {
-      document.querySelector('[data-ad-overlay="true"]').remove();
-      // MutationObserver runs at the microtask checkpoint, without advancing
-      // the clock or waiting for another navigation.
-      await Promise.resolve();
-      return window.interstitialCalls.length;
-    });
-    assert.equal(countAfterDismissal, 2, 'dismissing the interstitial immediately re-arms the same path');
-    expectedInterstitialSlots = 2;
+    assert.equal(await page.evaluate(() => window.interstitialDestroys), 0, 'GPT alone owns the open interstitial');
+    assert.equal(await page.locator('#simulated-gpt-vignette').count(), 1, 'the unrecognized vignette is still open');
+    await page.locator('#simulated-gpt-vignette').evaluate(node => node.remove());
   }
   let expectedRewards = !firstAnswerEntry && rewardedStart ? 1 : 0;
   let rewardsBeforeReload = 0;
@@ -194,7 +196,8 @@ async function run(width) {
       await question.waitFor();
       if (interstitials) {
         assert.equal(new URL(page.url()).searchParams.get('quizStep'), String(stageIndex * template.questionsPerStage + index + 1));
-        assert.deepEqual(await page.evaluate(() => window.interstitialCalls.map(({ path, format }) => [path, format])), Array.from({length: expectedInterstitialSlots}, () => [interstitialPath, 'INTERSTITIAL']), 'the same path stays prepared without requests on ordinary question navigation');
+        assert.deepEqual(await page.evaluate(() => window.interstitialCalls.map(({ path, format }) => [path, format])), [[interstitialPath, 'INTERSTITIAL']], 'one GPT-owned slot throughout the SPA');
+        assert.equal(await page.evaluate(() => window.interstitialDestroys), 0, 'the quiz does not destroy interstitials between answers');
         assert.equal(await question.locator('a.quiz-engine__answer[data-google-interstitial="true"]').count(), manifest.structure.questions[id].answerIds.length);
       }
       // Drain the app's post-transition scroll frame before clicking an answer

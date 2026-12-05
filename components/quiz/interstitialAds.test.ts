@@ -14,22 +14,8 @@ function fixture(context: TestContext) {
   const gptListeners = new Map<string, Set<(event: GptEvent) => void>>();
   const timers = new Map<number, () => void>();
   const slots: GptSlot[] = [];
-  const observers = new Set<() => void>();
   let nextTimer = 1;
   let now = 0;
-  let overlayOpen = false;
-
-  class Overlay {
-    getBoundingClientRect() { return { width: 800, height: 800 }; }
-    matches() { return false; }
-  }
-
-  class OverlayObserver {
-    private callback: () => void;
-    constructor(callback: () => void) { this.callback = callback; }
-    observe() { observers.add(this.callback); }
-    disconnect() { observers.delete(this.callback); }
-  }
 
   const add = (map: Map<string, Set<(event: Event) => void>>, name: string, listener: (event: Event) => void) => {
     const listeners = map.get(name) ?? new Set();
@@ -73,15 +59,14 @@ function fixture(context: TestContext) {
     setTimeout(callback: () => void) { const id = nextTimer++; timers.set(id, callback); return id; },
   };
   const fakeDocument = {
-    documentElement: {},
     addEventListener(name: string, listener: (event: Event) => void) { add(documentListeners, name, listener); },
     removeEventListener(name: string, listener: (event: Event) => void) { remove(documentListeners, name, listener); },
-    querySelectorAll() { return overlayOpen ? [new Overlay()] : []; },
+    querySelectorAll() { return []; },
     visibilityState: "visible",
   };
 
   const originalNow = Date.now;
-  const globals = { window: fakeWindow, document: fakeDocument, MutationObserver: OverlayObserver, HTMLElement: Overlay };
+  const globals = { window: fakeWindow, document: fakeDocument };
   for (const [key, value] of Object.entries(globals)) {
     const previous = Object.getOwnPropertyDescriptor(globalThis, key);
     Object.defineProperty(globalThis, key, { configurable: true, value });
@@ -94,9 +79,8 @@ function fixture(context: TestContext) {
   context.after(() => { Date.now = originalNow; });
 
   return {
-    queued, definitions, configs, displayed, destroyed, documentListeners, gptListeners, timers, slots, fakeDocument, observers,
+    queued, definitions, configs, displayed, destroyed, eventListeners, documentListeners, gptListeners, timers, slots, fakeDocument,
     setNow: (time: number) => { now = time; },
-    setOverlay: (open: boolean) => { overlayOpen = open; for (const observer of [...observers]) observer(); },
     flush: () => queued.splice(0).forEach(command => command()),
     view: (slot: GptSlot) => { for (const listener of gptListeners.get("impressionViewable") ?? []) listener({ slot }); },
   };
@@ -151,45 +135,26 @@ test("the default interstitial behavior still re-arms after one minute and only 
   assert.deepEqual(destroyed, [[slots[0]], [slots[1]], [slots[2]]]);
 });
 
-test("Years Left immediately re-arms on the same path without any client cooldown", async (context) => {
+test("Google manages Years Left's interstitial across the SPA without client-side resets", async (context) => {
   const env = fixture(context);
   const placement = "/22677279144/rewarded";
-  const cleanup = mountQuizInterstitial(placement, { rearmDelayMs: 0 });
+  const cleanup = mountQuizInterstitial(placement, { rearm: "google" });
   await Promise.resolve();
   env.flush();
-  env.setOverlay(true);
   env.view(env.slots[0]);
   await Promise.resolve();
-  assert.deepEqual(env.destroyed, [], "the open advert is not interrupted");
-  assert.equal(env.observers.size, 1);
-  assert.equal(env.timers.size, 0);
-
-  // Removing the overlay is enough, even if the page was backgrounded.
-  env.fakeDocument.visibilityState = "hidden";
-  env.setOverlay(false);
-  env.flush();
-  assert.deepEqual(env.displayed, [env.slots[0], env.slots[1]]);
-  assert.deepEqual(env.destroyed, [[env.slots[0]]]);
-  assert.equal(env.observers.size, 0);
-
-  // Late events from the old slot and duplicate events from the new one
-  // cannot create duplicate reservations. No passage of time is simulated.
+  env.setNow(INTERSTITIAL_REARM_MS * 2);
+  for (const name of ["rainbowhub:spa-navigation", "popstate", "hashchange"]) {
+    for (const listener of env.eventListeners.get(name) ?? []) listener(new Event(name));
+  }
+  for (const listener of env.documentListeners.get("visibilitychange") ?? []) listener(new Event("visibilitychange"));
   env.view(env.slots[0]);
-  env.view(env.slots[1]);
-  env.view(env.slots[1]);
-  await Promise.resolve();
   env.flush();
-  assert.deepEqual(env.definitions, Array.from({length: 3}, () => [placement, "INTERSTITIAL"]));
-  assert.deepEqual(env.destroyed, [[env.slots[0]], [env.slots[1]]]);
+  assert.deepEqual(env.definitions, [[placement, "INTERSTITIAL"]]);
+  assert.deepEqual(env.displayed, [env.slots[0]]);
+  assert.deepEqual(env.destroyed, [], "nothing in the app closes a viewable interstitial");
+  assert.equal(env.gptListeners.size, 0);
   assert.equal(env.timers.size, 0);
-
-  env.setOverlay(true);
-  env.view(env.slots[2]);
-  await Promise.resolve();
-  assert.equal(env.observers.size, 1);
   cleanup();
-  env.setOverlay(false);
-  env.flush();
-  assert.equal(env.observers.size, 0);
-  assert.equal(env.displayed.length, 3);
+  assert.deepEqual(env.destroyed, [[env.slots[0]]], "the only teardown is when the quiz unmounts");
 });

@@ -169,7 +169,7 @@ export function QuizEngine({ locale, quiz, recommendations, translations, onRead
 
   useEffect(() => {
     if (!hydrated || !quiz.engine.interstitials) return;
-    if (quiz.engine.interstitialAdUnit === "rewarded") return mountQuizInterstitial(siteConfig.rewardedAdUnitPath, { rearmDelayMs: 0 });
+    if (quiz.engine.interstitialAdUnit === "rewarded") return mountQuizInterstitial(siteConfig.rewardedAdUnitPath, { rearm: "google" });
     return mountQuizInterstitial(siteConfig.displayAdUnitPath);
   }, [hydrated, quiz.engine.interstitials, quiz.engine.interstitialAdUnit]);
 
