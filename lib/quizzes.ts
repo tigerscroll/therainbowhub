@@ -30,7 +30,7 @@ export type QuizFlow = {
   feedback: "instant" | "selection-only" | "after-results";
 };
 
-const QUIZ_TEMPLATE_IDS = ["single-stage-rewarded-v1", "single-stage-twenty-question-manual-v1", "five-stage-six-question-v1", "five-stage-eight-question-v1", "ten-stage-seven-question-v1", "ten-stage-eight-question-v1", "ten-stage-ten-question-v1", "ten-stage-ten-question-interstitial-v1"] as const;
+const QUIZ_TEMPLATE_IDS = ["single-stage-rewarded-v1", "single-stage-start-rewarded-v1", "single-stage-twenty-question-manual-v1", "five-stage-six-question-v1", "five-stage-eight-question-v1", "ten-stage-seven-question-v1", "ten-stage-eight-question-v1", "ten-stage-ten-question-v1", "ten-stage-ten-question-interstitial-v1"] as const;
 type QuizTemplateId = (typeof QUIZ_TEMPLATE_IDS)[number];
 const QUIZ_TEMPLATE_CONTRACTS = {
   "ten-stage-ten-question-interstitial-v1": {
@@ -106,6 +106,18 @@ const QUIZ_TEMPLATE_CONTRACTS = {
       advanceDelayMs: 450,
       hardRefreshQuestions: true,
       nextButtonDisplayAd: true,
+    },
+  },
+  "single-stage-start-rewarded-v1": {
+    stageCount: 1,
+    questionsPerStage: 10,
+    levels: ["final"],
+    engine: {
+      flow: "linear", advance: "automatic", feedback: "selection-only", checkpoint: "ai",
+      startOnLoad: false,
+      rewarded: { start: true, stages: false, attempts: 1, confirmStart: false },
+      advanceDelayMs: 450,
+      directResults: true,
     },
   },
   "ten-stage-seven-question-v1": {
@@ -215,6 +227,7 @@ export type QuizEngineConfig = {
   advanceDelayMs: number;
   hardRefreshCheckpoints: boolean;
   hardRefreshQuestions?: boolean;
+  directResults?: boolean;
   nextButtonDisplayAd?: boolean;
   targetRatio?: number;
   estimate?: QuizEstimateConfig;
@@ -504,6 +517,7 @@ type QuizManifest = {
     advanceDelayMs?: number;
     hardRefreshCheckpoints?: boolean;
     hardRefreshQuestions?: boolean;
+    directResults?: boolean;
     nextButtonDisplayAd?: boolean;
     targetRatio?: number;
     estimate?: QuizEstimateConfig;
@@ -1183,7 +1197,7 @@ function validateManifest(value: unknown, file: string): QuizManifest {
   if (raw.schemaVersion !== 2) throw new Error(`${file}: schemaVersion must be 2.`);
   if (!QUIZ_TEMPLATE_IDS.includes(raw.template as QuizTemplateId)) throw new Error(`${file}: template must be one of ${QUIZ_TEMPLATE_IDS.join(", ")}.`);
   const template = raw.template as QuizTemplateId;
-  for (const key of ["flow", "advance", "feedback", "checkpoint", "startOnLoad", "rewarded", "advanceDelayMs", "hardRefreshQuestions", "nextButtonDisplayAd"]) {
+  for (const key of ["flow", "advance", "feedback", "checkpoint", "startOnLoad", "rewarded", "advanceDelayMs", "hardRefreshQuestions", "nextButtonDisplayAd", "directResults"]) {
     if (engine[key] !== undefined) throw new Error(`${file}: engine.${key} is owned by template ${template}.`);
   }
   if (!["correct-answer", "weighted-profile", "hybrid-match"].includes(String(engine.scoring))) throw new Error(`${file}: invalid scoring mode.`);
@@ -1763,6 +1777,7 @@ function normalizeLocale(
       advanceDelayMs: manifest.engine.advanceDelayMs ?? 275,
       hardRefreshCheckpoints: manifest.engine.hardRefreshCheckpoints ?? false,
       hardRefreshQuestions: manifest.engine.hardRefreshQuestions,
+      directResults: manifest.engine.directResults,
       nextButtonDisplayAd: manifest.engine.nextButtonDisplayAd,
       targetRatio: manifest.engine.targetRatio,
       estimate: manifest.engine.estimate,

@@ -1,4 +1,5 @@
 import type { GoogleTag, GptEvent, GptSlot } from "./gpt.ts";
+import { queueGptAd } from "./gptStartup.mjs";
 
 export const LARGE_RECTANGLE: [number, number] = [336, 280];
 export const DISPLAY_AD_SIZES: Array<[number, number]> = [LARGE_RECTANGLE, [300, 250]];
@@ -17,7 +18,7 @@ export function createDisplayAd(
   let requestedContent: string | undefined;
   let listener: ((event: GptEvent) => void) | undefined;
 
-  tag.cmd.push(() => {
+  const cancelInitialRequest = queueGptAd(tag, () => {
     if (disposed || !element.isConnected || !tag.defineSlot || !tag.pubads || !tag.display) return;
     const sizes = eligibleSizes.filter(([width]) => width <= element.clientWidth);
     if (!sizes.length) { onEmpty(true); return; }
@@ -33,10 +34,9 @@ export function createDisplayAd(
       if (!disposed && event.slot === slot) onEmpty(event.isEmpty === true);
     };
     pubads.addEventListener("slotRenderEnded", listener);
-    tag.enableServices?.();
     requestedContent = content;
     tag.display(element.id);
-  });
+  }, () => onEmpty(true));
 
   return {
     update(nextContent: string) {
@@ -51,6 +51,7 @@ export function createDisplayAd(
     },
     destroy() {
       disposed = true;
+      cancelInitialRequest();
       tag.cmd.push(() => {
         if (listener) tag.pubads?.().removeEventListener?.("slotRenderEnded", listener);
         if (slot) tag.destroySlots?.([slot]);

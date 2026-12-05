@@ -58,7 +58,7 @@ export function RootDocument({ children, direction, head, locale }: RootDocument
         />
         <Script
           async
-          src="https://www.googletagmanager.com/gtag/js?id=G-44LV753KWN"
+          src={siteConfig.googleTagScriptUrl}
           strategy="afterInteractive"
         />
         <Script id="meta-pixel" strategy="afterInteractive">

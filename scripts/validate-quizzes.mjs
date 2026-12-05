@@ -331,7 +331,7 @@ for (const folder of folders) {
     fail(Number.isInteger(prelude.delayMs) && prelude.delayMs >= 0 && prelude.delayMs <= 10000 && typeof prelude.preload === "boolean", `${folder.name}: invalid start prelude.`);
   }
   const startOnLoad = manifestEngine.entry === "first-answer" || (templateContract.startOnLoad ?? false);
-  const templateKeys = ["flow", "advance", "feedback", "checkpoint", "startOnLoad", "rewarded", "advanceDelayMs", "hardRefreshQuestions", "nextButtonDisplayAd"];
+  const templateKeys = ["flow", "advance", "feedback", "checkpoint", "startOnLoad", "rewarded", "advanceDelayMs", "hardRefreshQuestions", "nextButtonDisplayAd", "directResults"];
   fail(templateKeys.every((key) => manifestEngine[key] === undefined), `${folder.name}: shared flow settings must come from the template, not individual manifests.`);
   config.engine = {
     flow: templateContract.flow,
@@ -339,7 +339,7 @@ for (const folder of folders) {
     feedback: "selection-only",
     checkpoint: "ai",
     startOnLoad,
-    rewarded: { start: !interstitials && (templateContract.rewardedStart ?? true), stages: !interstitials, attempts: 3, confirmStart: false },
+    rewarded: { start: !interstitials && (templateContract.rewardedStart ?? true), stages: !interstitials && (templateContract.rewardedStages ?? true), attempts: templateContract.rewardedAttempts ?? 3, confirmStart: false },
     advanceDelayMs: 450,
     ...manifestEngine,
   };
@@ -354,7 +354,7 @@ for (const folder of folders) {
     && config.engine.startOnLoad === startOnLoad
     && config.engine.advanceDelayMs === 450
     && config.engine.rewarded.start === (!interstitials && (templateContract.rewardedStart ?? true))
-    && config.engine.rewarded.stages === !interstitials, `${folder.name}: quiz must resolve to its shared template engine.`);
+    && config.engine.rewarded.stages === (!interstitials && (templateContract.rewardedStages ?? true)), `${folder.name}: quiz must resolve to its shared template engine.`);
   const proofCount = config.listing?.socialProofCount;
   fail(Number.isInteger(proofCount) && (proofCount >= 1000 || (proofCount === 0 && config.listing.showSocialProof === false)), `${folder.name}/quiz.json: social proof needs a valid count, or zero with social proof disabled.`);
   fail(config.listing?.showSocialProof === undefined || typeof config.listing.showSocialProof === "boolean", `${folder.name}/quiz.json: listing.showSocialProof must be a boolean when provided.`);

@@ -17,19 +17,20 @@ test('only five quizzes are public; unpublished authoring sources are retained',
   }
 });
 
-for (const slug of publishedQuizSlugs) test(`${slug}: 49 complete editions with ten distinct stages and nine distinct next-stage teasers`, () => {
+for (const slug of publishedQuizSlugs) test(`${slug}: 49 complete editions with the intended rounds and distinct teasers`, () => {
   const manifest = read(slug, 'quiz');
   const allLocales = getQuizLocaleFiles('years-left');
   assert.equal(allLocales.length, 49);
   assert.deepEqual(getQuizLocaleFiles(slug), allLocales);
   assert.deepEqual(manifest.activeLocales, allLocales);
+  const short = slug === 'years-left';
   for (const locale of allLocales) {
     const expanded = expandQuizLocale(manifest, read(slug, locale), locale);
-    assert.deepEqual(expanded.stages.map((stage: any) => stage.questions.length), Array(10).fill(7), locale);
-    assert.equal(new Set(expanded.stages.map((stage: any) => stage.title)).size, 10, locale);
+    assert.deepEqual(expanded.stages.map((stage: any) => stage.questions.length), short ? [10] : Array(10).fill(7), locale);
+    assert.equal(new Set(expanded.stages.map((stage: any) => stage.title)).size, short ? 1 : 10, locale);
     const teasers = expanded.career.stages.slice(0, -1).map((stage: any) => stage.next.tagline);
-    assert.equal(teasers.length, 9, locale);
-    assert.equal(new Set(teasers).size, 9, locale);
+    assert.equal(teasers.length, short ? 0 : 9, locale);
+    assert.equal(new Set(teasers).size, teasers.length, locale);
     assert.equal(expanded.career.stages.at(-1).next, undefined, locale);
   }
 });
@@ -37,8 +38,8 @@ for (const slug of publishedQuizSlugs) test(`${slug}: 49 complete editions with 
 test('the five public quizzes do not repeat English stage titles or questions', () => {
   const stages = publishedQuizSlugs.flatMap(slug => Object.values(read(slug, 'en').stages)) as {title: string; questions: Record<string, {question: string}>}[];
   const prompts = stages.flatMap(stage => Object.values(stage.questions).map(q => q.question.toLowerCase()));
-  assert.equal(stages.length, 50);
-  assert.equal(new Set(stages.map(stage => stage.title.toLowerCase())).size, 50);
-  assert.equal(prompts.length, 350);
-  assert.equal(new Set(prompts).size, 350);
+  assert.equal(stages.length, 41);
+  assert.equal(new Set(stages.map(stage => stage.title.toLowerCase())).size, 41);
+  assert.equal(prompts.length, 290);
+  assert.equal(new Set(prompts).size, 290);
 });

@@ -25,6 +25,14 @@ export const QUIZ_TEMPLATE_CONTRACTS = {
     questionsPerStage: 10,
     flow: "linear",
   },
+  "single-stage-start-rewarded-v1": {
+    stageCount: 1,
+    questionsPerStage: 10,
+    flow: "linear",
+    rewardedStages: false,
+    rewardedAttempts: 1,
+    directResults: true,
+  },
   "single-stage-twenty-question-manual-v1": {
     stageCount: 1,
     questionsPerStage: 20,

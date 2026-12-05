@@ -21,6 +21,7 @@ export type PubAds = {
 };
 
 export type GoogleTag = {
+  apiReady?: boolean;
   cmd: { push(command: () => void): unknown };
   defineSlot?: (path: string, sizes: Array<[number, number] | "fluid">, elementId: string) => GptSlot | null;
   defineOutOfPageSlot?: (path: string, format: unknown) => GptSlot | null;

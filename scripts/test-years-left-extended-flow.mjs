@@ -10,6 +10,7 @@ const base = process.env.QUIZ_TEST_URL ?? 'http://localhost:3198';
 const slug = process.env.QUIZ_TEST_SLUG ?? 'years-left';
 const locale = process.env.QUIZ_TEST_LOCALE ?? 'en';
 const fast = process.env.QUIZ_TEST_FAST === '1';
+const gatewayTestPath = process.env.QUIZ_TEST_GOOGLE_TAG_GATEWAY_PATH;
 const artifactPrefix = locale === 'en' ? slug : `${slug}-${locale}`;
 const root = `data/quizzes/${slug}`;
 const sourceManifest = JSON.parse(fs.readFileSync(`${root}/quiz.json`, 'utf8'));
@@ -27,7 +28,8 @@ const interstitialPath = `/22677279144/${manifest.engine.interstitialAdUnit ?? '
 const inputRearm = interstitials && manifest.engine.interstitialAdUnit === 'rewarded';
 const tracksInterstitials = manifest.engine.metaQuizStartOnViewable === true;
 const rewardedStart = !interstitials && (template.rewardedStart ?? true);
-const rewardedStages = !interstitials;
+const rewardedStages = !interstitials && (template.rewardedStages ?? true);
+const directResults = template.directResults === true;
 const preloadsStart = manifest.engine.startPrelude?.preload === true;
 const totalQuestions = manifest.structure.stages.reduce((count, stage) => count + stage.questionIds.length, 0);
 const copy = resolveQuizLocaleText(sourceManifest, JSON.parse(fs.readFileSync(`${root}/${locale}.json`, 'utf8')), locale);
@@ -57,7 +59,14 @@ async function run(width) {
     if (message.text().startsWith('[QuizStart]')) quizStartLogs.push([message.type(), message.text()]);
   });
   page.on('request', request => { if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents++; });
-  await page.route('**/*', route => new URL(route.request().url()).origin === new URL(base).origin ? route.continue() : route.abort());
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== new URL(base).origin) return route.abort();
+    if (gatewayTestPath && url.pathname === gatewayTestPath) {
+      return route.fulfill({ contentType: 'application/javascript', body: 'window.gatewayLoaderRuns = (window.gatewayLoaderRuns || 0) + 1;' });
+    }
+    return route.continue();
+  });
   await page.addInitScript(() => {
     window.metaEvents = [];
     window.fbq = (...args) => window.metaEvents.push(args);
@@ -127,6 +136,12 @@ async function run(width) {
     };
   });
   await page.goto(`${base}/${locale === 'en' ? '' : `${locale}/`}${slug}?test_keep=1`);
+  if (gatewayTestPath) {
+    await page.waitForFunction(() => window.gatewayLoaderRuns === 1);
+    const destinations = await page.evaluate(() => window.dataLayer.filter(command => command[0] === 'config' && (command[1] === 'AW-18146485081' || command[2]?.send_page_view === false)).map(command => command[1]));
+    assert.deepEqual(destinations, ['G-44LV753KWN', 'AW-18146485081'], 'both Google destinations still initialize once');
+    assert.equal(await page.locator(`script[src="${gatewayTestPath}"]`).count(), 1, 'the app uses a single first-party loader');
+  }
   assert.equal(await page.locator('html').getAttribute('lang'), localeLanguageTag(locale));
   if (['ar', 'fa', 'he', 'ur'].includes(locale)) assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
   const landing = page.locator('.quiz-engine__landing');
@@ -450,6 +465,11 @@ async function run(width) {
       }
       await question.waitFor({ state: 'detached' });
     }
+    if (directResults) {
+      await page.locator('.quiz-engine__results').waitFor();
+      assert.equal(await page.locator('.quiz-engine__preparing, .quiz-engine__checkpoint').count(), 0);
+      continue;
+    }
     const checkpoint = page.locator('.quiz-engine__checkpoint');
     await checkpoint.waitFor();
     if (interstitials) {
@@ -573,7 +593,14 @@ async function run(width) {
   }
   if (rewardedBreakdown) expectedRewards++;
   assert.equal(await page.evaluate(() => window.adCalls.length), expectedRewards, 'optional breakdown follows the existing rewarded/free configuration');
-  if (width === 390 && !reloadQuestions && !interstitials) {
+  if (directResults && width === 390 && locale === 'en') {
+    await page.evaluate(() => { window.noAdFill = true; });
+    await page.locator('.quiz-engine__about-restart').click();
+    await landing.locator('.quiz-engine__primary').click();
+    await page.locator('[data-question-id]').waitFor();
+    assert.equal(await page.evaluate(() => window.adCalls.length), expectedRewards + 1, 'a no-fill Start makes one attempt and still opens the quiz');
+  }
+  if (width === 390 && !reloadQuestions && !interstitials && !directResults) {
     await page.evaluate(() => { window.noAdFill = true; });
     await page.locator('.quiz-engine__about-restart').click();
     if (!firstAnswerEntry) {
@@ -610,7 +637,7 @@ async function run(width) {
   assert.deepEqual(errors, []);
   fs.writeFileSync(`/tmp/${artifactPrefix}-engagement-browser-${width}.json`, JSON.stringify({ width, reducedMotion: reduced, chapters: checkpoints, age, totalCorrect: scored ? totalCorrect : undefined, result: 'PASS' }, null, 2));
   await context.close();
-  console.log(`${width}px PASS: ${totalQuestions} questions, ${manifest.structure.stages.length} checkpoint(s), mobile CTA visibility, rewarded flow and no sharing`);
+  console.log(`${width}px PASS: ${totalQuestions} questions, ${checkpoints.length} checkpoint(s), mobile CTA visibility, rewarded flow and no sharing`);
 }
 
 try {

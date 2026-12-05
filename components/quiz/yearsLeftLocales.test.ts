@@ -32,7 +32,7 @@ for (const locale of manifest.activeLocales.filter((item: string) => item !== 'e
       assert.match(copy.title, /\u202f\?/);
     }
     const expanded = expandQuizLocale(manifest, copy, locale);
-    assert.deepEqual(expanded.stages.map((s: any) => s.questions.length), Array(10).fill(7));
+    assert.deepEqual(expanded.stages.map((s: any) => s.questions.length), [10]);
     const nativeQuestions = expanded.stages.flatMap((s: any) => s.questions);
     const sourceQuestions = expandQuizLocale(manifest, english, 'en').stages.flatMap((s: any) => s.questions);
     assert.deepEqual(nativeQuestions.map((q: any) => [q.id, q.answerIds, Object.values(q.answers), q.calibration]), sourceQuestions.map((q: any) => [q.id, q.answerIds, Object.values(q.answers), q.calibration]));
@@ -72,15 +72,15 @@ test('identical choices produce the same age, profile and consistency across all
 test('Years Left Italian never receives French answer prefixes from shared authoring', () => {
   const copy = read('it');
   assert.equal(copy.landing.cta, 'Inizia');
-  assert.match(copy.stages['stage-8'].questions['yl-s8q1'].question, /martedì/);
-  assert.match(copy.stages['stage-5'].questions['yl-s5q2'].answers.a1, /^Dico sì/);
+  assert.match(copy.stages['stage-1'].questions['yl-s8q1'].question, /martedì/);
+  assert.match(copy.stages['stage-1'].questions['yl-s5q2'].answers.a1, /^Dico sì/);
   assert.doesNotMatch(Object.values(leaves(copy)).join('\n'), /\bJe\b|\bIch\b|\bJ’/u);
 });
 
 test('Years Left Dutch keeps native question wording and translated review actions', () => {
   const copy = read('nl');
   assert.equal(copy.landing.cta, 'Begin');
-  assert.match(copy.stages['stage-8'].questions['yl-s8q1'].question, /dinsdag/);
+  assert.match(copy.stages['stage-1'].questions['yl-s8q1'].question, /dinsdag/);
   assert.equal(copy.results.estimate.reviewUnlock.raisedCopy, 'Deze keuze verhoogde de schatting.');
   assert.equal(copy.results.estimate.reviewUnlock.loweredCopy, 'Deze keuze verlaagde de schatting.');
 });
@@ -90,7 +90,7 @@ test('Years Left Spanish uses consistent international Spanish with complete que
   const visible = Object.values(leaves(copy)).join('\n');
   assert.equal(copy.landing.cta, 'Empezar');
   assert.doesNotMatch(visible, /\b(?:vosotros|vosotras|vos|che|órale|móvil|celular)\b/iu);
-  assert.match(copy.stages['stage-8'].questions['yl-s8q1'].question, /martes/);
+  assert.match(copy.stages['stage-1'].questions['yl-s8q1'].question, /martes/);
   for (const [path, text] of Object.entries(leaves(copy))) {
     assert.equal((text.match(/¿/g) ?? []).length, (text.match(/\?/g) ?? []).length, `${path}: paired Spanish question marks`);
     assert.equal((text.match(/¡/g) ?? []).length, (text.match(/!/g) ?? []).length, `${path}: paired Spanish exclamation marks`);
@@ -101,8 +101,8 @@ test('Years Left Portuguese uses neutral vocabulary and avoids region-specific a
   const copy = read('pt');
   const visible = Object.values(leaves(copy)).join('\n');
   assert.equal(copy.landing.cta, 'Começar');
-  assert.match(copy.stages['stage-2'].questions['yl-s2q1'].question, /primeira refeição do dia/);
-  assert.match(copy.stages['stage-4'].questions['yl-s4q1'].question, /telefone/);
+  assert.match(copy.stages['stage-1'].questions['yl-s2q1'].question, /primeira refeição do dia/);
+  assert.match(copy.stages['stage-1'].questions['yl-s4q1'].question, /telefone/);
   assert.doesNotMatch(visible, /\b(?:telemóvel|celular|frigorífico|geladeira|autocarro|ônibus|comboio|trem|ecrã|tela|fixe|bacana|olhadela|algures|apetecer|planeei|você|tu)\b|pequeno-almoço|café da manhã|\b(?:estou|está|estamos|ando) a\b|\bpara si\b/iu);
   assert.doesNotMatch(visible, /\([^)]*(?:Portugal|Brasil|PT|BR)[^)]*\)/u, 'no paired national variants in the reader-facing copy');
 });

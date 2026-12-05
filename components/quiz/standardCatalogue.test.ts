@@ -39,11 +39,11 @@ for (const slug of slugs) test(`${slug}: its normal folder supplies its intended
   const yearsLeft = slug === 'years-left' || manualYears;
   const challenge = slug === 'challenge';
   const memory = slug === 'memory';
-  const short = mobility || manualYears;
+  const short = mobility || yearsLeft;
   const stageCount = short ? 1 : 10;
   const questionsPerStage = manualYears ? 20 : short ? 10 : marry || challenge ? 8 : 7;
   const expectedLocales = manifest.activeLocales ?? locales;
-  assert.equal(manifest.template, manualYears ? 'single-stage-twenty-question-manual-v1' : short ? 'single-stage-rewarded-v1' : marry || challenge ? 'ten-stage-eight-question-v1' : 'ten-stage-seven-question-v1');
+  assert.equal(manifest.template, manualYears ? 'single-stage-twenty-question-manual-v1' : yearsLeft ? 'single-stage-start-rewarded-v1' : short ? 'single-stage-rewarded-v1' : marry || challenge ? 'ten-stage-eight-question-v1' : 'ten-stage-seven-question-v1');
   assert.equal(manifest.engine.hardRefreshCheckpoints, !mobility && slug !== 'years-left');
   assert.equal(manifest.listing.showSocialProof, false);
   assert.equal(manifest.listing.compactLanding, true);

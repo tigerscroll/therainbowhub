@@ -315,6 +315,13 @@ export function QuizEngine({ locale, quiz, recommendations, translations, onRead
   function moveForward() {
     const nextIndex = questionIndex + 1;
     if (nextIndex >= quiz.questions.length) {
+      if (quiz.engine.directResults) {
+        setCompletedStage(currentStage);
+        setScreen("results");
+        trackQuizComplete(quiz, locale);
+        scrollToTop();
+        return;
+      }
       if ((quiz.engine.hardRefreshCheckpoints || quiz.engine.hardRefreshQuestions) && reloadWithProgress(questionIndex, currentStage, "preparing")) return;
       setCompletedStage(currentStage);
       setScreen("preparing");

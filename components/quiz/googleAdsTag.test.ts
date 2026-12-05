@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import test from 'node:test';
+import { resolveGoogleTagScriptUrl } from '../../lib/siteConfig.ts';
 
 const source = fs.readFileSync('components/RootDocument.tsx', 'utf8');
 const head = source.match(/<head>([\s\S]*?)<\/head>/)?.[1];
@@ -12,8 +13,8 @@ const expectedConfigs = [
 ];
 
 test('the shared head configures Analytics and Ads once without adding an Ads loader or conversion event', () => {
-  assert.equal([...source.matchAll(/src="https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=/g)].length, 1);
-  assert.match(source, /src="https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=G-44LV753KWN"/);
+  assert.equal([...source.matchAll(/src=\{siteConfig\.googleTagScriptUrl\}/g)].length, 1);
+  assert.doesNotMatch(source, /src="https:\/\/www\.googletagmanager\.com\/gtag\/js\?id=/);
   assert(initialization, 'Google tag configuration is in the shared HTML head');
   const context = vm.createContext({});
   context.window = context;
@@ -33,6 +34,13 @@ test('the shared head reuses the Cloudflare gateway gtag and its initialized dat
   assert.equal(context.gtag, gtag);
   assert.equal(context.dataLayer, dataLayer);
   assert.deepEqual(JSON.parse(JSON.stringify(dataLayer)), [['js', 'already initialized'], ...expectedConfigs]);
+});
+
+test('the app can load the Google tag through the existing first-party gateway without a second loader', () => {
+  assert.equal(resolveGoogleTagScriptUrl(), 'https://www.googletagmanager.com/gtag/js?id=G-44LV753KWN');
+  assert.equal(resolveGoogleTagScriptUrl('/suwg'), '/suwg/');
+  assert.equal(resolveGoogleTagScriptUrl('/suwg/'), '/suwg/');
+  assert.throws(() => resolveGoogleTagScriptUrl('//example.com/js'));
 });
 
 test('English, localized and not-found documents all use the tagged shared root', () => {

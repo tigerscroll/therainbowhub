@@ -51,7 +51,7 @@ for (const locale of ['id', 'th']) {
     }
     const expanded = expandQuizLocale(manifest, copy, locale);
     const sourceExpanded = expandQuizLocale(resolveQuizLocaleManifest(manifest, locale), english, 'en');
-    assert.deepEqual(expanded.stages.map((s: any) => s.questions.length), Array(10).fill(7));
+    assert.deepEqual(expanded.stages.map((s: any) => s.questions.length), slug === 'years-left' ? [10] : Array(10).fill(7));
     const relationships = (data: any) => data.stages.flatMap((s: any) => s.questions.map((q: any) => [q.id, q.answerIds, q.correct, q.weights, q.calibration]));
     assert.deepEqual(relationships(expanded), relationships(sourceExpanded));
     for (const stage of Object.values(copy.stages) as any[]) for (const question of Object.values(stage.questions) as any[]) {

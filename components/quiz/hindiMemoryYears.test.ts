@@ -34,7 +34,7 @@ test('Hindi launches only the two requested quiz editions, with Hindi shared con
       assert.deepEqual(tokens(value), tokens(english[path]), path);
     }
     const expanded = expandQuizLocale(manifest, copy, 'hi');
-    assert.deepEqual(expanded.stages.map((stage: any) => stage.questions.length), Array(10).fill(7));
+    assert.deepEqual(expanded.stages.map((stage: any) => stage.questions.length), slug === 'years-left' ? [10] : Array(10).fill(7));
     for (const stage of Object.values(copy.stages) as any[]) for (const question of Object.values(stage.questions) as any[]) {
       assert.match(question.question, /\p{Script=Devanagari}/u);
     }

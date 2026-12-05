@@ -50,9 +50,9 @@ test('locale extensions reject missing, reordered, duplicate and unreferenced qu
 test('an extended journey reuses the original questions and cannot leak into other editions', () => {
   const config = JSON.parse(fs.readFileSync('data/quizzes/years-left/quiz.json', 'utf8'));
   const originalCopy = JSON.parse(fs.readFileSync('data/quizzes/years-left/en.json', 'utf8'));
-  const [firstStage, secondStage] = config.structure.stages;
-  const [one, two] = firstStage.questionIds;
-  const [three] = secondStage.questionIds;
+  const [firstStage] = config.structure.stages;
+  const [one, two, three] = firstStage.questionIds;
+  const secondStage = {...firstStage, id: 'stage-2'};
   const manifest = {
     ...config, engine: {...config.engine, localeParity: 'independent'},
     structure: {...config.structure, stages: [{...firstStage, questionIds: [one, two]}],
@@ -67,7 +67,7 @@ test('an extended journey reuses the original questions and cannot leak into oth
       [two]: originalCopy.stages['stage-1'].questions[two],
     }}}, extended: {summary: originalCopy.summary, about: originalCopy.about, career: originalCopy.career, stages: {
       'stage-1': {title: 'Long', questions: {}},
-      'stage-2': {title: 'Second', questions: {[three]: originalCopy.stages['stage-2'].questions[three]}},
+      'stage-2': {title: 'Second', questions: {[three]: originalCopy.stages['stage-1'].questions[three]}},
     }},
   };
   const english = resolveQuizLocaleManifest(manifest, 'en');

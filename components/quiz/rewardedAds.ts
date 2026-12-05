@@ -1,6 +1,7 @@
 "use client";
 
 import type { GptSlot } from "./gpt";
+import { queueGptAd } from "./gptStartup.mjs";
 
 export type RewardedResult = "granted" | "closed" | "unavailable";
 
@@ -19,7 +20,6 @@ type ActiveRequest = {
 let activeRequest: ActiveRequest | null = null;
 let listenersInstalled = false;
 let requestId = 0;
-let servicesEnabled = false;
 
 function trackRewardedAdStarted() {
   const sendTo = "AW-18146485081/0p8ACLL9tv4cENnG9cxD";
@@ -116,10 +116,14 @@ function requestOnce(
     const onAbort = () => {
       if (activeRequest?.id === id) finish("closed");
     };
+    let cancelInitialRequest: (() => void) | undefined;
     window.googletag = window.googletag ?? { cmd: [] };
     activeRequest = {
       beforeVisible,
-      cleanup: signal ? () => signal.removeEventListener("abort", onAbort) : undefined,
+      cleanup: () => {
+        signal?.removeEventListener("abort", onAbort);
+        cancelInitialRequest?.();
+      },
       displayed: false,
       granted: false,
       id,
@@ -136,7 +140,7 @@ function requestOnce(
       return;
     }
 
-    window.googletag.cmd.push(() => {
+    cancelInitialRequest = queueGptAd(window.googletag, () => {
       if (!activeRequest || activeRequest.id !== id) return;
       try {
         installListeners();
@@ -154,10 +158,6 @@ function requestOnce(
         }
         activeRequest.slot = slot;
         slot.addService(googletag.pubads());
-        if (!servicesEnabled) {
-          googletag.enableServices?.();
-          servicesEnabled = true;
-        }
         googletag.display(slot);
       } catch {
         finish("unavailable");

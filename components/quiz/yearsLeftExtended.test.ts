@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import test from 'node:test';
 import {expandQuizLocale} from '../../scripts/quiz-schema-v2.mjs';
+import {quizTemplateContract} from '../../scripts/quiz-template-contracts.mjs';
 import type {Quiz} from '../../lib/quizzes.ts';
 import {scoreQuiz} from './scoring.ts';
 
@@ -13,15 +14,16 @@ const expectedEditions = [
   'te', 'th', 'tr', 'uk', 'ur', 'vi', 'zh',
 ];
 
-test('Years Left has one shared 70-question journey and ten themed stages in every language', () => {
+test('Years Left has a single rewarded Start, ten questions and direct results in every locale', () => {
   const source = read('quiz');
-  assert.equal(source.template, 'ten-stage-seven-question-v1');
+  assert.equal(source.template, 'single-stage-start-rewarded-v1');
+  assert.deepEqual(quizTemplateContract(source.template), {stageCount: 1, questionsPerStage: 10, flow: 'linear', rewardedStages: false, rewardedAttempts: 1, directResults: true});
   assert.equal(source.engine.entry, 'landing');
   assert.equal(source.engine.localeParity, 'strict');
   assert.equal(source.engine.displayAds, undefined);
-  assert.equal(source.engine.interstitials, true);
-  assert.equal(source.engine.interstitialAdUnit, 'rewarded');
-  assert.equal(source.engine.hardRefreshCheckpoints, false, 'SPA interstitials keep checkpoints in the same document');
+  assert.equal(source.engine.interstitials, undefined);
+  assert.equal(source.engine.hardRefreshCheckpoints, false);
+  assert.equal(source.structure.results.estimate.reviewUnlockRewarded, false);
   assert.equal(source.localeExtensions, undefined);
   const files = fs.readdirSync('data/quizzes/years-left').filter(file => /^[a-z]{2,3}(?:-[a-z]{4})?\.json$/.test(file));
   assert.deepEqual(source.activeLocales, files.map(file => file.slice(0, -5)).sort());
@@ -33,25 +35,16 @@ test('Years Left has one shared 70-question journey and ten themed stages in eve
     assert.equal(shared.locale.direction, ['ar', 'fa', 'he', 'ur'].includes(locale) ? 'rtl' : 'ltr');
     assert.equal(copy.extended, undefined);
     const quiz = expandQuizLocale(source, copy, locale);
-    assert.deepEqual(quiz.stages.map((stage: any) => stage.questions.length), Array(10).fill(7));
+    assert.deepEqual(quiz.stages.map((stage: any) => stage.questions.length), [10]);
     const ids = quiz.stages.flatMap((stage: any) => stage.questions.map((question: {id: string}) => question.id));
-    assert.equal(new Set(ids).size, 70);
+    assert.equal(new Set(ids).size, 10);
     assert.deepEqual(ids, source.structure.stages.flatMap((stage: any) => stage.questionIds));
-    assert.equal(new Set(quiz.stages.map((stage: any) => stage.title)).size, 10, locale);
-    assert.ok(quiz.stages.every((stage: any) => stage.questions.every((question: any) => question.headerLabel === stage.title)), 'every question displays its current theme');
-    if (locale === 'en') {
-      assert.deepEqual(quiz.stages.map((stage: any) => stage.title), [
+    assert.equal(new Set(quiz.stages[0].questions.map((question: any) => question.headerLabel)).size, 10, locale);
+    if (locale === 'en') assert.deepEqual(quiz.stages[0].questions.map((question: any) => question.headerLabel), [
         'Morning Mayhem', 'Snack Instincts', 'Move or Mellow', 'The Night Shift', 'Pressure Cooker',
         'Social Radar', 'Creature of Habit', 'The Fun Switch', 'Future You', 'The Clock Finale',
-      ]);
-      assert.deepEqual(quiz.career.stages.map((stage: any) => stage.difficulty), quiz.stages.map((stage: any) => stage.title.toUpperCase()));
-    }
-    assert.equal(quiz.career.stages.length, 10);
-    for (const checkpoint of quiz.career.stages.slice(0, -1)) {
-      assert.ok(checkpoint.preAdButton.trim());
-      assert.equal(checkpoint.preAdCopy.match(/\{profile\}/g)?.length, 1);
-      assert.ok(checkpoint.next?.tagline);
-    }
+    ]);
+    assert.equal(quiz.career.stages.length, 1);
     assert.equal(quiz.career.stages.at(-1).next, undefined);
     assert.equal(quiz.career.stages.at(-1).preAdChecks.length, 3);
     assert.ok(copy.landing.cta.trim());
@@ -71,7 +64,7 @@ test('Years Left has one shared 70-question journey and ten themed stages in eve
   assert.deepEqual(read('en').landing, {cta: 'Start'});
 });
 
-test('all eight clock personalities remain reachable and calibrated after 70 questions', () => {
+test('all eight clock personalities remain reachable and calibrated after 10 questions', () => {
   const manifest = read('quiz');
   const expanded = expandQuizLocale(manifest, read('en'), 'en');
   const quiz = {

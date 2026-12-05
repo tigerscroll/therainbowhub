@@ -1,4 +1,5 @@
 import type { GoogleTag, GptEvent, GptSlot, PubAds } from "./gpt";
+import { queueGptAd } from "./gptStartup.mjs";
 
 export const INTERSTITIAL_REARM_MS = 60_000;
 const SPA_NAVIGATION_EVENT = "rainbowhub:spa-navigation";
@@ -47,6 +48,7 @@ export function mountQuizInterstitial(adUnitPath: string, { rearm = "legacy", on
   let impressionListener: ((event: GptEvent) => void) | null = null;
   let viewableAt: number | null = null;
   let rearmTimer: number | null = null;
+  let cancelInitialRequest: (() => void) | undefined;
   let rearming = false;
 
   const clearRearmTimer = () => {
@@ -100,7 +102,6 @@ export function mountQuizInterstitial(adUnitPath: string, { rearm = "legacy", on
     };
     pubads.addEventListener("impressionViewable", impressionListener);
 
-    if (!googletag.pubadsReady) googletag.enableServices?.();
     googletag.display(nextSlot);
   };
 
@@ -174,9 +175,9 @@ export function mountQuizInterstitial(adUnitPath: string, { rearm = "legacy", on
   queueMicrotask(() => {
     if (disposed) return;
     window.googletag ??= { cmd: [] };
-    window.googletag.cmd.push(() => {
+    googletag = window.googletag;
+    cancelInitialRequest = queueGptAd(googletag, () => {
       if (disposed) return;
-      googletag = window.googletag;
       try { defineAndDisplaySlot(); } catch { destroyCurrentSlot(); }
     });
   });
@@ -184,6 +185,7 @@ export function mountQuizInterstitial(adUnitPath: string, { rearm = "legacy", on
   return () => {
     if (disposed) return;
     disposed = true;
+    cancelInitialRequest?.();
     clearRearmTimer();
     if (usesLegacyRearm) {
       window.removeEventListener(SPA_NAVIGATION_EVENT, recheck);
