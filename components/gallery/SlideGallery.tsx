@@ -77,7 +77,11 @@ export function SlideGallery({ gallery, path }: { gallery: GalleryManifest; path
       <p className={styles.copy}>{item.paragraphs[0]}</p>
       <a className={styles.next} data-google-interstitial={atEnd ? "false" : "true"} href={href} onClick={navigate}>
         {atEnd ? gallery.gallery.restartLabel : gallery.gallery.nextLabel}
-        {!atEnd && <span aria-hidden="true">&gt;</span>}
+        {!atEnd && (
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M5 12h14m-7-7 7 7-7 7" />
+          </svg>
+        )}
       </a>
     </article>
   );

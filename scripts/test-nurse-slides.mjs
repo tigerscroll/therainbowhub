@@ -69,14 +69,23 @@ async function run({ width, noFill = false }) {
       assert.equal(await article.locator("h1").innerText(), index === 1 ? gallery.landing.title : expected.title);
       assert.equal(await article.locator(":scope > p").count(), 1);
       assert.equal(await article.locator(":scope > p").innerText(), expected.paragraphs[0]);
+      assert.ok(await article.locator(":scope > p").evaluate(el => parseFloat(getComputedStyle(el).fontSize)) >= 18);
       assert.equal(await article.evaluate(el => el.scrollWidth <= el.clientWidth), true);
+      if (width <= 700) {
+        assert.ok(await page.locator(".site-footer").evaluate(el => el.getBoundingClientRect().top + scrollY >= innerHeight), "footer sits below the initial mobile viewport");
+        const imageBox = await article.locator("img").boundingBox();
+        assert.equal(imageBox.x, 0, "mobile images start at the screen edge");
+        assert.equal(imageBox.width, width, "mobile images fill the viewport width");
+        assert.ok((await article.locator(":scope > p").boundingBox()).x >= 16, "mobile text retains its gutter");
+      }
       if (index < gallery.items.length) {
         const href = new URL(await next.getAttribute("href"), base);
         assert.equal(href.searchParams.get("utm_source"), "test");
         assert.equal(href.searchParams.get("preview"), "1");
         assert.equal(href.searchParams.get("story"), String(index + 1));
         assert.equal(await next.getAttribute("data-google-interstitial"), "true");
-        assert.equal(await next.locator("span").innerText(), ">");
+        assert.equal(await next.locator('svg[aria-hidden="true"]').count(), 1);
+        assert.ok((await next.boundingBox()).height >= 60);
       }
     }
 
