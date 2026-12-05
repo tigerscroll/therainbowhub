@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
 import { resolveQuizLocaleManifest, resolveQuizLocaleText } from "./quiz/localeManifest.mjs";
-import { publishedQuizSlugs } from "./quiz/publication.mjs";
+import { publishedQuizSlugs, routableQuizSlugs } from "./quiz/publication.mjs";
 
 import {
   getDefaultLocale,
@@ -30,7 +30,7 @@ export type QuizFlow = {
   feedback: "instant" | "selection-only" | "after-results";
 };
 
-const QUIZ_TEMPLATE_IDS = ["single-stage-rewarded-v1", "five-stage-six-question-v1", "five-stage-eight-question-v1", "ten-stage-seven-question-v1", "ten-stage-eight-question-v1", "ten-stage-ten-question-v1", "ten-stage-ten-question-interstitial-v1"] as const;
+const QUIZ_TEMPLATE_IDS = ["single-stage-rewarded-v1", "single-stage-twenty-question-manual-v1", "five-stage-six-question-v1", "five-stage-eight-question-v1", "ten-stage-seven-question-v1", "ten-stage-eight-question-v1", "ten-stage-ten-question-v1", "ten-stage-ten-question-interstitial-v1"] as const;
 type QuizTemplateId = (typeof QUIZ_TEMPLATE_IDS)[number];
 const QUIZ_TEMPLATE_CONTRACTS = {
   "ten-stage-ten-question-interstitial-v1": {
@@ -90,6 +90,22 @@ const QUIZ_TEMPLATE_CONTRACTS = {
       startOnLoad: false,
       rewarded: { start: true, stages: true, attempts: 3, confirmStart: false },
       advanceDelayMs: 450,
+    },
+  },
+  "single-stage-twenty-question-manual-v1": {
+    stageCount: 1,
+    questionsPerStage: 20,
+    levels: ["final"],
+    engine: {
+      flow: "linear",
+      advance: "manual",
+      feedback: "selection-only",
+      checkpoint: "ai",
+      startOnLoad: false,
+      rewarded: { start: false, stages: true, attempts: 3, confirmStart: false },
+      advanceDelayMs: 450,
+      hardRefreshQuestions: true,
+      nextButtonDisplayAd: true,
     },
   },
   "ten-stage-seven-question-v1": {
@@ -188,6 +204,7 @@ export type QuizEngineConfig = {
   startPrelude?: {delayMs: number; preload: boolean};
   displayAds?: boolean;
   interstitials: boolean;
+  interstitialAdUnit?: "rewarded" | "display";
   flow: QuizFlow;
   scoring: QuizScoring;
   checkpoint: "standard" | "ai";
@@ -196,6 +213,8 @@ export type QuizEngineConfig = {
   rewarded: QuizRewardedConfig;
   advanceDelayMs: number;
   hardRefreshCheckpoints: boolean;
+  hardRefreshQuestions?: boolean;
+  nextButtonDisplayAd?: boolean;
   targetRatio?: number;
   estimate?: QuizEstimateConfig;
   derivedScore?: QuizDerivedScoreConfig;
@@ -477,10 +496,13 @@ type QuizManifest = {
     startPrelude?: QuizEngineConfig["startPrelude"];
     displayAds?: boolean;
     interstitials?: boolean;
+    interstitialAdUnit?: QuizEngineConfig["interstitialAdUnit"];
     localeParity?: QuizEngineConfig["localeParity"];
     rewarded?: Partial<QuizRewardedConfig>;
     advanceDelayMs?: number;
     hardRefreshCheckpoints?: boolean;
+    hardRefreshQuestions?: boolean;
+    nextButtonDisplayAd?: boolean;
     targetRatio?: number;
     estimate?: QuizEstimateConfig;
     derivedScore?: QuizDerivedScoreConfig;
@@ -1159,7 +1181,7 @@ function validateManifest(value: unknown, file: string): QuizManifest {
   if (raw.schemaVersion !== 2) throw new Error(`${file}: schemaVersion must be 2.`);
   if (!QUIZ_TEMPLATE_IDS.includes(raw.template as QuizTemplateId)) throw new Error(`${file}: template must be one of ${QUIZ_TEMPLATE_IDS.join(", ")}.`);
   const template = raw.template as QuizTemplateId;
-  for (const key of ["flow", "advance", "feedback", "checkpoint", "startOnLoad", "rewarded", "advanceDelayMs"]) {
+  for (const key of ["flow", "advance", "feedback", "checkpoint", "startOnLoad", "rewarded", "advanceDelayMs", "hardRefreshQuestions", "nextButtonDisplayAd"]) {
     if (engine[key] !== undefined) throw new Error(`${file}: engine.${key} is owned by template ${template}.`);
   }
   if (!["correct-answer", "weighted-profile", "hybrid-match"].includes(String(engine.scoring))) throw new Error(`${file}: invalid scoring mode.`);
@@ -1175,6 +1197,10 @@ function validateManifest(value: unknown, file: string): QuizManifest {
   }
   const advanceDelayMs = templateContract.engine.advanceDelayMs;
   if (engine.displayAds !== undefined && typeof engine.displayAds !== "boolean") throw new Error(`${file}: engine.displayAds must be a boolean.`);
+  if (engine.interstitials !== undefined && typeof engine.interstitials !== "boolean") throw new Error(`${file}: engine.interstitials must be a boolean.`);
+  const interstitials = engine.interstitials === true || ("interstitials" in templateContract.engine && templateContract.engine.interstitials);
+  if (engine.interstitialAdUnit !== undefined && (!interstitials || !["rewarded", "display"].includes(String(engine.interstitialAdUnit)))) throw new Error(`${file}: engine.interstitialAdUnit must be rewarded or display on a managed interstitial quiz.`);
+  if (interstitials && (engine.hardRefreshCheckpoints || engine.displayAds || startPrelude)) throw new Error(`${file}: managed interstitial quizzes use SPA navigation without display placements or a rewarded Start prelude.`);
   if (engine.hardRefreshCheckpoints !== undefined && typeof engine.hardRefreshCheckpoints !== "boolean") throw new Error(`${file}: engine.hardRefreshCheckpoints must be a boolean.`);
   const targetRatio = engine.targetRatio === undefined ? undefined : Number(engine.targetRatio);
   if (targetRatio !== undefined && (!Number.isFinite(targetRatio) || targetRatio <= 0 || targetRatio > 1)) throw new Error(`${file}: engine.targetRatio must be greater than 0 and at most 1.`);
@@ -1290,6 +1316,8 @@ function validateManifest(value: unknown, file: string): QuizManifest {
     engine: {
       ...engine,
       ...templateContract.engine,
+      interstitials,
+      rewarded: interstitials ? { ...templateContract.engine.rewarded, start: false, stages: false } : templateContract.engine.rewarded,
       advance: engine.displayAds === true ? "manual" : templateContract.engine.advance,
       startOnLoad: engine.entry === "first-answer" || templateContract.engine.startOnLoad,
       startPrelude,
@@ -1720,6 +1748,7 @@ function normalizeLocale(
       startPrelude: manifest.engine.startPrelude,
       displayAds: manifest.engine.displayAds,
       interstitials: manifest.engine.interstitials ?? false,
+      interstitialAdUnit: manifest.engine.interstitialAdUnit,
       localeParity: manifest.engine.localeParity ?? "strict",
       rewarded: {
         start: manifest.engine.rewarded?.start ?? false,
@@ -1729,6 +1758,8 @@ function normalizeLocale(
       },
       advanceDelayMs: manifest.engine.advanceDelayMs ?? 275,
       hardRefreshCheckpoints: manifest.engine.hardRefreshCheckpoints ?? false,
+      hardRefreshQuestions: manifest.engine.hardRefreshQuestions,
+      nextButtonDisplayAd: manifest.engine.nextButtonDisplayAd,
       targetRatio: manifest.engine.targetRatio,
       estimate: manifest.engine.estimate,
       derivedScore: manifest.engine.derivedScore,
@@ -1786,7 +1817,7 @@ function normalizeLocale(
 
 function directory(slug: string) { return path.join(ROOT, slug); }
 function hasLocale(slug: string, locale: SupportedLocale) { return fs.existsSync(path.join(directory(slug), `${locale}.json`)); }
-function slugs() { return publishedQuizSlugs; }
+function slugs() { return routableQuizSlugs; }
 
 function readQuiz(slug: string, locale: SupportedLocale) {
   const cacheKey = `${slug}:${locale}`;
@@ -1858,12 +1889,12 @@ export function getQuizBySlug(slug: string, locale?: string, options: { includeF
   return readQuiz(slug, safeLocale);
 }
 
-export function getAllQuizzes(locale?: string, options: { includeFallback?: boolean } = {}) {
+export function getAllQuizzes(locale?: string, options: { includeFallback?: boolean; includeUnlisted?: boolean } = {}) {
   const safeLocale = locale && isSupportedLocale(locale) ? locale : getDefaultLocale();
-  const cacheKey = `${safeLocale}:${options.includeFallback === true}`;
+  const cacheKey = `${safeLocale}:${options.includeFallback === true}:${options.includeUnlisted === true}`;
   const cached = quizListCache.get(cacheKey);
   if (cached) return [...cached];
-  const quizzes = slugs().flatMap((slug) => {
+  const quizzes = (options.includeUnlisted ? routableQuizSlugs : publishedQuizSlugs).flatMap((slug) => {
     const quiz = getQuizBySlug(slug, locale, options);
     return quiz ? [quiz] : [];
   });

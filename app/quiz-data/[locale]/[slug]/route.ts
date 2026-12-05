@@ -5,7 +5,7 @@ export const dynamicParams = false;
 export const dynamic = "force-static";
 
 export function generateStaticParams() {
-  return getSupportedLocales().flatMap(locale => getAllQuizzes(locale).map(quiz => ({ locale, slug: `${quiz.slug}.json` })));
+  return getSupportedLocales().flatMap(locale => getAllQuizzes(locale, { includeUnlisted: true }).map(quiz => ({ locale, slug: `${quiz.slug}.json` })));
 }
 
 export async function GET(_request: Request, { params }: { params: Promise<{ locale: string; slug: string }> }) {

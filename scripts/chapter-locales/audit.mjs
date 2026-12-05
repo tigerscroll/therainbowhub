@@ -20,7 +20,7 @@ for (const slug of slugs) {
     const copy = read(`${root}/${locale}.json`), expanded = expandQuizLocale(manifest, copy, locale);
     const shared = read(`data/i18n/${locale}.json`).quiz;
     if (slug === 'memory') assert.equal(copy.landing.cta, shared.start);
-    else if (slug === 'years-left') assert.ok(copy.landing.cta.trim());
+    else if (slug === 'years-left' || slug === 'years-left2') assert.ok(copy.landing.cta.trim());
     else assert.equal(copy.landing.cta, ui[locale]?.start ?? shared.start);
     assert.equal(copy.results.share, undefined);
     const contract = quizTemplateContract(resolveQuizLocaleManifest(manifest, locale).template);

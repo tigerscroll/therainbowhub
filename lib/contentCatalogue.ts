@@ -32,7 +32,7 @@ export function getTopLevelContentRoutes(): TopLevelContentRoute[] {
     assertUniqueRoute(keys, gallery.slug, `Gallery route /${gallery.slug}`);
     routes.push({ kind: "gallery", segment: gallery.slug });
   }
-  for (const quiz of getAllQuizzes(defaultLocale)) {
+  for (const quiz of getAllQuizzes(defaultLocale, { includeUnlisted: true })) {
     assertUniqueRoute(keys, quiz.slug, `Quiz route /${quiz.slug}`);
     routes.push({ kind: "quiz", segment: quiz.slug });
   }
@@ -55,7 +55,7 @@ export function getTwoSegmentContentRoutes(): TwoSegmentContentRoute[] {
       assertUniqueRoute(keys, key, `Localized gallery route /${key}`);
       routes.push({ first: locale, kind: "localized-gallery", second: gallery.slug });
     }
-    for (const quiz of getAllQuizzes(locale)) {
+    for (const quiz of getAllQuizzes(locale, { includeUnlisted: true })) {
       const key = `${locale}/${quiz.slug}`;
       assertUniqueRoute(keys, key, `Localized quiz route /${key}`);
       routes.push({ first: locale, kind: "localized-quiz", second: quiz.slug });

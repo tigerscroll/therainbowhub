@@ -52,6 +52,13 @@ test("reduced motion and already-at-top navigation still refresh once", () => {
   assert.equal(refreshes, 1);
 });
 
+test("an instant quiz transition does not animate even when motion is enabled", () => {
+  const env = setup();
+  scrollQuizToTop(undefined, "instant");
+  env.frame(500, 0);
+  assert.deepEqual(env.scrolls, [{ top: 0, behavior: "instant" }]);
+});
+
 test("leaving the question or interrupting the scroll cannot cause a delayed refresh", () => {
   const env = setup();
   let refreshes = 0;

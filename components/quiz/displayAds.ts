@@ -1,6 +1,7 @@
 import type { GoogleTag, GptEvent, GptSlot } from "./gpt.ts";
 
-export const DISPLAY_AD_SIZES: Array<[number, number]> = [[336, 280], [300, 250]];
+export const LARGE_RECTANGLE: [number, number] = [336, 280];
+export const DISPLAY_AD_SIZES: Array<[number, number]> = [LARGE_RECTANGLE, [300, 250]];
 
 export function createDisplayAd(
   tag: GoogleTag,
@@ -8,6 +9,7 @@ export function createDisplayAd(
   path: string,
   initialContent: string,
   onEmpty: (empty: boolean) => void,
+  eligibleSizes = DISPLAY_AD_SIZES,
 ) {
   let disposed = false;
   let slot: GptSlot | null = null;
@@ -17,7 +19,7 @@ export function createDisplayAd(
 
   tag.cmd.push(() => {
     if (disposed || !element.isConnected || !tag.defineSlot || !tag.pubads || !tag.display) return;
-    const sizes = DISPLAY_AD_SIZES.filter(([width]) => width <= element.clientWidth);
+    const sizes = eligibleSizes.filter(([width]) => width <= element.clientWidth);
     if (!sizes.length) { onEmpty(true); return; }
     const pubads = tag.pubads();
     slot = tag.defineSlot(path, sizes, element.id);

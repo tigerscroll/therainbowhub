@@ -3,7 +3,7 @@ import path from "node:path";
 import { expandQuizLocale } from "./quiz-schema-v2.mjs";
 import { quizTemplateContract } from "./quiz-template-contracts.mjs";
 import { resolveQuizLocaleManifest } from "../lib/quiz/localeManifest.mjs";
-import { publishedQuizSlugs } from "../lib/quiz/publication.mjs";
+import { routableQuizSlugs } from "../lib/quiz/publication.mjs";
 import process from "node:process";
 import { SOCIAL_PROOF_COUNTS } from "./social-proof.mjs";
 import { restoredCampaignRoutes } from "./restored-campaign-routes.mjs";
@@ -185,7 +185,7 @@ const rewardedGateText = fs.readFileSync(path.join(rootDir, "components", "exper
 const rewardedAdsText = fs.readFileSync(path.join(rootDir, "components", "quiz", "rewardedAds.ts"), "utf8");
 const rootDocumentText = fs.readFileSync(path.join(rootDir, "components", "RootDocument.tsx"), "utf8");
 const siteConfigText = fs.readFileSync(path.join(rootDir, "lib", "siteConfig.ts"), "utf8");
-for (const declaration of ["useRewardedGate", "onStart={startQuiz}", "onAnswer={answerQuestion}", "window.setTimeout(moveForward", "reloadAtCheckpoint", "mountQuizInterstitial", "quiz.engine.interstitials"]) {
+for (const declaration of ["useRewardedGate", "onStart={startQuiz}", "onAnswer={answerQuestion}", "window.setTimeout(moveForward", "reloadWithProgress", "mountQuizInterstitial", "quiz.engine.interstitials"]) {
   if (!quizEngineText.includes(declaration)) addError(`Rewarded quiz contract is missing: ${declaration}`);
 }
 if (/QuizNativeAd|data-quiz-next/.test(quizEngineText)) {
@@ -391,7 +391,7 @@ for (const entry of fs.readdirSync(quizRoot, { withFileTypes: true })) {
   const themePath = path.join(rootDir, themeRelativePath);
   // The shared shell and manifest theme are sufficient for JSON-only quizzes.
   // Responsive images are generated only when a local thumbnail is supplied.
-  if (publishedQuizSlugs.includes(entry.name) && typeof quizConfig.listing?.thumbnail === "string" && !quizConfig.listing.thumbnail.startsWith("/")) {
+  if (routableQuizSlugs.includes(entry.name) && typeof quizConfig.listing?.thumbnail === "string" && !quizConfig.listing.thumbnail.startsWith("/")) {
     requireFile(`public/quizzes/${entry.name}/assets/thumbnail-480.webp`);
     requireFile(`public/quizzes/${entry.name}/assets/thumbnail-960.webp`);
   }
@@ -445,7 +445,7 @@ const articleRoot = path.join(rootDir, "data", "articles");
 const supportedLocaleSegments = new Set(fs.readdirSync(infoRoot)
   .filter((name) => name.endsWith(".json"))
   .map((name) => name.slice(0, -5)));
-const quizRouteSegments = new Set(publishedQuizSlugs);
+const quizRouteSegments = new Set(routableQuizSlugs);
 const articleRoutesByLocale = new Map();
 
 for (const entry of fs.readdirSync(articleRoot, { withFileTypes: true })) {

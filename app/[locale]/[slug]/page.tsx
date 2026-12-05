@@ -10,6 +10,7 @@ import { getGalleryBySlug } from "@/lib/galleries";
 import { getDefaultLocale, getTranslations, isSupportedLocale } from "@/lib/i18n";
 import { isPhotoLocale, perfectlyTimedPhotos } from "@/lib/perfectlyTimedPhotos";
 import { getQuizBySlug } from "@/lib/quizzes";
+import { unlistedQuizSlugs } from "@/lib/quiz/publication.mjs";
 import { buildMetadata, galleryAlternates, getGalleryPath, getQuizPath, localizedQuizAlternates } from "@/lib/seo";
 
 type LocalizedQuizPageProps = {
@@ -39,7 +40,7 @@ export async function generateMetadata({ params }: LocalizedQuizPageProps): Prom
   const quiz = getQuizBySlug(slug, locale);
   if (!quiz) return {};
 
-  return buildMetadata({
+  return { ...buildMetadata({
     alternates: localizedQuizAlternates(locale, quiz.slug),
     description: quiz.summary,
     image: quiz.thumbnailUrl ? {
@@ -51,7 +52,7 @@ export async function generateMetadata({ params }: LocalizedQuizPageProps): Prom
     locale,
     path: getQuizPath(locale, quiz.slug),
     title: quiz.title,
-  });
+  }), ...(unlistedQuizSlugs.includes(quiz.slug) ? { robots: { index: false, follow: true } } : {}) };
 }
 
 export default async function LocalizedQuizPage({ params }: LocalizedQuizPageProps) {

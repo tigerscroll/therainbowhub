@@ -320,13 +320,17 @@ for (const folder of folders) {
   }
   const manifestEngine = config.engine ?? {};
   fail(manifestEngine.displayAds === undefined || typeof manifestEngine.displayAds === "boolean", `${folder.name}: engine.displayAds must be a boolean.`);
+  fail(manifestEngine.interstitials === undefined || typeof manifestEngine.interstitials === "boolean", `${folder.name}: engine.interstitials must be a boolean.`);
+  const interstitials = manifestEngine.interstitials === true || templateContract.interstitials === true;
+  fail(manifestEngine.interstitialAdUnit === undefined || (interstitials && ["rewarded", "display"].includes(manifestEngine.interstitialAdUnit)), `${folder.name}: engine.interstitialAdUnit must be rewarded or display on a managed interstitial quiz.`);
+  fail(!interstitials || !(manifestEngine.hardRefreshCheckpoints || manifestEngine.displayAds || manifestEngine.startPrelude), `${folder.name}: interstitial quizzes must remain a SPA without display placements or a rewarded Start prelude.`);
   fail([undefined, "landing", "first-answer"].includes(manifestEngine.entry), `${folder.name}: engine.entry must be landing or first-answer.`);
   if (manifestEngine.startPrelude !== undefined) {
     const prelude = exactObjectKeys(manifestEngine.startPrelude, ["delayMs", "preload"], `${folder.name}: engine.startPrelude`);
     fail(Number.isInteger(prelude.delayMs) && prelude.delayMs >= 0 && prelude.delayMs <= 10000 && typeof prelude.preload === "boolean", `${folder.name}: invalid start prelude.`);
   }
   const startOnLoad = manifestEngine.entry === "first-answer" || (templateContract.startOnLoad ?? false);
-  const templateKeys = ["flow", "advance", "feedback", "checkpoint", "startOnLoad", "rewarded", "advanceDelayMs"];
+  const templateKeys = ["flow", "advance", "feedback", "checkpoint", "startOnLoad", "rewarded", "advanceDelayMs", "hardRefreshQuestions", "nextButtonDisplayAd"];
   fail(templateKeys.every((key) => manifestEngine[key] === undefined), `${folder.name}: shared flow settings must come from the template, not individual manifests.`);
   config.engine = {
     flow: templateContract.flow,
@@ -334,7 +338,7 @@ for (const folder of folders) {
     feedback: "selection-only",
     checkpoint: "ai",
     startOnLoad,
-    rewarded: { start: true, stages: true, attempts: 3, confirmStart: false },
+    rewarded: { start: !interstitials && (templateContract.rewardedStart ?? true), stages: !interstitials, attempts: 3, confirmStart: false },
     advanceDelayMs: 450,
     ...manifestEngine,
   };
@@ -348,7 +352,8 @@ for (const folder of folders) {
     && config.engine.checkpoint === "ai"
     && config.engine.startOnLoad === startOnLoad
     && config.engine.advanceDelayMs === 450
-    && JSON.stringify(config.engine.rewarded) === JSON.stringify({ start: true, stages: true, attempts: 3, confirmStart: false }), `${folder.name}: quiz must resolve to its shared template engine.`);
+    && config.engine.rewarded.start === (!interstitials && (templateContract.rewardedStart ?? true))
+    && config.engine.rewarded.stages === !interstitials, `${folder.name}: quiz must resolve to its shared template engine.`);
   const proofCount = config.listing?.socialProofCount;
   fail(Number.isInteger(proofCount) && (proofCount >= 1000 || (proofCount === 0 && config.listing.showSocialProof === false)), `${folder.name}/quiz.json: social proof needs a valid count, or zero with social proof disabled.`);
   fail(config.listing?.showSocialProof === undefined || typeof config.listing.showSocialProof === "boolean", `${folder.name}/quiz.json: listing.showSocialProof must be a boolean when provided.`);

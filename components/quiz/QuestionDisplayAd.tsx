@@ -2,9 +2,9 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { siteConfig } from "@/lib/siteConfig";
-import { createDisplayAd } from "./displayAds";
+import { createDisplayAd, LARGE_RECTANGLE } from "./displayAds";
 
-export function QuestionDisplayAd({ contentKey, placement }: { contentKey: string; placement: string }) {
+export function QuestionDisplayAd({ contentKey, placement, largeRectangleOnly }: { contentKey: string; placement: string; largeRectangleOnly?: boolean }) {
   const id = `display-${useId().replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const element = useRef<HTMLDivElement>(null);
   const ad = useRef<ReturnType<typeof createDisplayAd> | null>(null);
@@ -15,9 +15,9 @@ export function QuestionDisplayAd({ contentKey, placement }: { contentKey: strin
   useEffect(() => {
     if (!element.current) return;
     const tag = window.googletag ??= { cmd: [] };
-    ad.current = createDisplayAd(tag, element.current, siteConfig.displayAdUnitPath, latestContent.current, setEmpty);
+    ad.current = createDisplayAd(tag, element.current, siteConfig.displayAdUnitPath, latestContent.current, setEmpty, largeRectangleOnly ? [LARGE_RECTANGLE] : undefined);
     return () => { ad.current?.destroy(); ad.current = null; };
-  }, []);
+  }, [largeRectangleOnly]);
 
   useEffect(() => { ad.current?.update(contentKey); }, [contentKey]);
 

@@ -1,9 +1,10 @@
 "use client";
 
-import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
 
 import { ExperienceLanding } from "@/components/experience/ExperienceLanding";
 import { ExperienceIcon } from "@/components/experience/ExperienceIcon";
+import { signalSpaNavigation } from "@/components/experience/spaNavigation";
 import { useRewardedGate } from "@/components/experience/useRewardedGate";
 import type { SupportedLocale, Translations } from "@/lib/i18n";
 import type { Quiz, QuizQuestion, QuizRecommendation } from "@/lib/quizzes";
@@ -36,7 +37,7 @@ type SavedScreen = Exclude<QuizScreen, "landing">;
 
 const RESULT_PREPARATION_FALLBACK_MS = 1600;
 const RESULT_READY_CTA_DELAY_MS = 600;
-const focusedLandingQuizzes = new Set(["years-left", "memory", "harvard", "cambridge", "oxford"]);
+const focusedLandingQuizzes = new Set(["years-left", "years-left2", "memory", "harvard", "cambridge", "oxford"]);
 
 type SavedProgress = {
   version: typeof STORAGE_VERSION;
@@ -109,6 +110,7 @@ export function QuizEngine({ locale, quiz, recommendations, translations, onRead
         scoring: quiz.engine.scoring,
         startOnLoad: quiz.engine.startOnLoad,
         hardRefreshCheckpoints: quiz.engine.hardRefreshCheckpoints,
+        hardRefreshQuestions: quiz.engine.hardRefreshQuestions,
         targetRatio: quiz.engine.targetRatio,
         estimate: quiz.engine.estimate,
         derivedScore: quiz.engine.derivedScore,
@@ -160,19 +162,26 @@ export function QuizEngine({ locale, quiz, recommendations, translations, onRead
   const stageQuestions = quiz.questions.filter((question) => question.stage === currentStage);
   const stageQuestionIndex = Math.max(0, stageQuestions.findIndex((question) => question.id === currentQuestion?.id));
   const progress = getStageCompletionPercentage(quiz.questions, answers, currentStage);
-  const displayedStageProgress = progress;
+  const showCompletion = quiz.engine.hardRefreshQuestions === true;
+  const questionProgress = showCompletion ? Math.round(stageQuestionIndex * 100 / stageQuestions.length) : progress;
+  const completionLabel = (value: number) => translations.quiz.progressComplete.replace("{value}", String(value));
   const result = useMemo(() => scoreQuiz(quiz, answers), [answers, quiz]);
 
   useEffect(() => {
     if (!hydrated || !quiz.engine.interstitials) return;
+    if (quiz.engine.interstitialAdUnit === "rewarded") return mountQuizInterstitial(siteConfig.rewardedAdUnitPath, { rearmDelayMs: 0 });
     return mountQuizInterstitial(siteConfig.displayAdUnitPath);
-  }, [hydrated, quiz.engine.interstitials]);
+  }, [hydrated, quiz.engine.interstitials, quiz.engine.interstitialAdUnit]);
 
   useLayoutEffect(() => {
     try {
       const stored = readQuizProgress(storageKey);
       const saved = stored ? safeSavedProgress(JSON.parse(stored), quiz, progressSignature) : null;
       if (saved) {
+        if (quiz.engine.hardRefreshQuestions) {
+          window.history.scrollRestoration = "manual";
+          window.scrollTo({ top: 0, behavior: "instant" });
+        }
         setAnswers(saved.answers);
         setQuestionIndex(saved.questionIndex);
         setCompletedStage(saved.completedStage);
@@ -258,10 +267,10 @@ export function QuizEngine({ locale, quiz, recommendations, translations, onRead
 
   function scrollToTop(onTop?: () => void) {
     cancelScroll.current?.();
-    cancelScroll.current = scrollQuizToTop(onTop);
+    cancelScroll.current = scrollQuizToTop(onTop, showCompletion ? "instant" : undefined);
   }
 
-  function quizStepHref(step: number | "results") {
+  function quizStepHref(step: number | "results" | `checkpoint-${number}`) {
     const fallback = `?quizStep=${step}`;
     if (typeof window === "undefined") return fallback;
     const url = new URL(window.location.href);
@@ -276,7 +285,7 @@ export function QuizEngine({ locale, quiz, recommendations, translations, onRead
     }, { scrollAfter: false, retryOnClose: false });
   }
 
-  function reloadAtCheckpoint(nextQuestionIndex: number, nextCompletedStage: number, nextScreen: "preparing" | "checkpoint") {
+  function reloadWithProgress(nextQuestionIndex: number, nextCompletedStage: number, nextScreen: "question" | "preparing" | "checkpoint") {
     const saved: SavedProgress = {
       version: STORAGE_VERSION,
       signature: progressSignature,
@@ -293,6 +302,7 @@ export function QuizEngine({ locale, quiz, recommendations, translations, onRead
       updatedAt: new Date().toISOString(),
     };
     if (!writeQuizProgress(storageKey, JSON.stringify(saved))) return false;
+    if (quiz.engine.hardRefreshQuestions) window.history.scrollRestoration = "manual";
     window.location.reload();
     return true;
   }
@@ -300,7 +310,7 @@ export function QuizEngine({ locale, quiz, recommendations, translations, onRead
   function moveForward() {
     const nextIndex = questionIndex + 1;
     if (nextIndex >= quiz.questions.length) {
-      if (quiz.engine.hardRefreshCheckpoints && reloadAtCheckpoint(questionIndex, currentStage, "preparing")) return;
+      if ((quiz.engine.hardRefreshCheckpoints || quiz.engine.hardRefreshQuestions) && reloadWithProgress(questionIndex, currentStage, "preparing")) return;
       setCompletedStage(currentStage);
       setScreen("preparing");
       scrollToTop();
@@ -309,12 +319,13 @@ export function QuizEngine({ locale, quiz, recommendations, translations, onRead
 
     const nextQuestion = quiz.questions[nextIndex];
     if (quiz.engine.flow.type === "staged" && nextQuestion.stage !== currentStage) {
-      if (quiz.engine.hardRefreshCheckpoints && reloadAtCheckpoint(nextIndex, currentStage, "checkpoint")) return;
+      if ((quiz.engine.hardRefreshCheckpoints || quiz.engine.hardRefreshQuestions) && reloadWithProgress(nextIndex, currentStage, "checkpoint")) return;
       setQuestionIndex(nextIndex);
       setCompletedStage(currentStage);
       setScreen("checkpoint");
       scrollToTop();
     } else {
+      if (quiz.engine.hardRefreshQuestions && reloadWithProgress(nextIndex, completedStage, "question")) return;
       setQuestionIndex(nextIndex);
       setScreen("question");
       scrollToTop();
@@ -414,6 +425,14 @@ export function QuizEngine({ locale, quiz, recommendations, translations, onRead
     };
     if (quiz.engine.rewarded.stages) void runRewardedGate(next, false);
     else next();
+  }
+
+  function continueAfterCheckpointInSpa(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    window.history.pushState(null, "", event.currentTarget.href);
+    continueAfterCheckpoint();
+    signalSpaNavigation();
   }
 
   function unlockIncorrectAnswers() {
@@ -561,6 +580,14 @@ export function QuizEngine({ locale, quiz, recommendations, translations, onRead
             {careerStage.preAdChecks.map((item) => <li key={item}><span>✓</span>{item}</li>)}
           </ul>
         ) : null}
+        {showCompletion && isFinalStage ? (
+          <div className="quiz-engine__final-completion">
+            <span>{completionLabel(progress)}</span>
+            <div className="quiz-engine__progress" role="progressbar" aria-label={translations.quiz.challengeProgress} aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-valuetext={completionLabel(progress)}>
+              <i style={{ width: `${progress}%` }} />
+            </div>
+          </div>
+        ) : null}
         {!isSingleStage && !isChapterFlow ? (
           <section className="quiz-engine__career-result-progress quiz-engine__checkpoint-journey-progress" style={{ "--career-result-progress": `${checkpointPercent}%`, "--career-result-progress-from": `${Math.round((completedStageCount - 1) / quiz.stages.length * 100)}%` } as CSSProperties}>
             <div>
@@ -578,9 +605,15 @@ export function QuizEngine({ locale, quiz, recommendations, translations, onRead
           </div>
         ) : null}
         {quiz.engine.displayAds ? <QuestionDisplayAd contentKey={`checkpoint-${completedStage}`} placement="before-result" /> : null}
-        <button className="quiz-engine__primary" data-google-interstitial="false" disabled={adBusy || (isFinalStage && !checkpointCtaReady)} onClick={continueAfterCheckpoint} type="button">
-          {checkpointCtaContent}
-        </button>
+        {quiz.engine.interstitials && (!isFinalStage || checkpointCtaReady) ? (
+          <a className="quiz-engine__primary" data-google-interstitial="true" href={quizStepHref(isFinalStage ? "results" : questionIndex + 1)} onClick={continueAfterCheckpointInSpa}>
+            {checkpointCtaContent}
+          </a>
+        ) : (
+          <button className="quiz-engine__primary" data-google-interstitial="false" disabled={adBusy || (isFinalStage && !checkpointCtaReady)} onClick={continueAfterCheckpoint} type="button">
+            {checkpointCtaContent}
+          </button>
+        )}
         {quiz.engine.rewarded.stages ? (
           <p className="quiz-engine__ad-note quiz-engine__checkpoint-ad-note">
             <span aria-hidden="true">✓</span>
@@ -851,13 +884,11 @@ export function QuizEngine({ locale, quiz, recommendations, translations, onRead
 
   return (
     <>
-    <section className={`quiz-engine__question-shell quiz-engine__continuous-shell${isChapterFlow ? " quiz-engine__question-shell--chapters" : ""}`} data-round={currentStage + 1} data-display-ads={quiz.engine.displayAds || undefined}>
+    <section className={`quiz-engine__question-shell quiz-engine__continuous-shell${isChapterFlow ? " quiz-engine__question-shell--chapters" : ""}`} data-round={currentStage + 1} data-display-ads={quiz.engine.displayAds || quiz.engine.nextButtonDisplayAd || undefined}>
       <div className="quiz-engine__progress-head">
-        <span>{quiz.career && !isChapterFlow
-          ? `${stageQuestionIndex + 1} ${translations.quiz.of} ${stageQuestions.length}`
-          : isChapterFlow
-            ? `${stageQuestionIndex + 1} ${translations.quiz.of} ${stageQuestions.length}`
-            : translations.quiz.progressComplete.replace("{value}", String(progress))}</span>
+        <span>{showCompletion || (!quiz.career && !isChapterFlow)
+          ? completionLabel(questionProgress)
+          : `${stageQuestionIndex + 1} ${translations.quiz.of} ${stageQuestions.length}`}</span>
         <strong data-entry={quiz.engine.startOnLoad && questionIndex === 0 || undefined}>
           {quiz.engine.startOnLoad && questionIndex === 0 ? (
             <span aria-hidden="true" className="quiz-engine__entry-mark">{quiz.cardIcon}</span>
@@ -866,8 +897,11 @@ export function QuizEngine({ locale, quiz, recommendations, translations, onRead
         </strong>
       </div>
       {!isChapterFlow ? (
-        <div className="quiz-engine__progress" data-complete={quiz.career && displayedStageProgress === 100 ? true : undefined}>
-          <i style={{ width: `${quiz.career ? displayedStageProgress : progress}%` }} />
+        <div className="quiz-engine__progress" data-complete={quiz.career && questionProgress === 100 ? true : undefined}
+          role={showCompletion ? "progressbar" : undefined} aria-label={showCompletion ? translations.quiz.challengeProgress : undefined}
+          aria-valuemin={showCompletion ? 0 : undefined} aria-valuemax={showCompletion ? 100 : undefined}
+          aria-valuenow={showCompletion ? questionProgress : undefined} aria-valuetext={showCompletion ? completionLabel(questionProgress) : undefined}>
+          <i style={{ width: `${questionProgress}%` }} />
         </div>
       ) : null}
       <article className="quiz-engine__question quiz-engine__card" data-question-id={currentQuestion.id}>
@@ -881,7 +915,7 @@ export function QuizEngine({ locale, quiz, recommendations, translations, onRead
           answerNoteId={firstAnswerReward && selectedAnswer === undefined ? "quiz-first-answer-note" : undefined}
           answerLabels={locale === "ar" ? ["أ", "ب", "ج", "د", "هـ", "و"] : undefined}
           feedback={quiz.engine.flow.feedback}
-          interstitialHref={quiz.engine.interstitials ? () => quizStepHref(questionIndex + 1 >= quiz.questions.length ? "results" : questionIndex + 2) : undefined}
+          interstitialHref={quiz.engine.interstitials ? () => quizStepHref(quiz.questions[questionIndex + 1]?.stage !== currentStage ? `checkpoint-${currentStage + 1}` : questionIndex + 2) : undefined}
           onAnswer={answerQuestion}
           onStudyComplete={completeStudy}
           pendingAnswer={adBusy && pendingAnswer?.questionId === currentQuestion.id ? pendingAnswer.choiceIndex : undefined}
@@ -896,6 +930,7 @@ export function QuizEngine({ locale, quiz, recommendations, translations, onRead
           </p>
         ) : null}
         {quiz.engine.displayAds && questionIndex > 0 ? <QuestionDisplayAd contentKey={currentQuestion.id} placement="below-answers" /> : null}
+        {quiz.engine.nextButtonDisplayAd ? <QuestionDisplayAd contentKey={currentQuestion.id} placement="above-next" largeRectangleOnly /> : null}
         {quiz.engine.flow.advance === "manual" ? (
           <div className="quiz-engine__next-question">
             <button className="quiz-engine__primary" data-google-interstitial="false" disabled={!hydrated || adBusy || selectedAnswer === undefined} onClick={moveForward} type="button">

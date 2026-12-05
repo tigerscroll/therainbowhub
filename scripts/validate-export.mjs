@@ -3,7 +3,7 @@ import path from "node:path";
 import process from "node:process";
 import { createHash } from "node:crypto";
 import { restoredCampaignRoutes } from "./restored-campaign-routes.mjs";
-import { publishedQuizSlugs } from "../lib/quiz/publication.mjs";
+import { routableQuizSlugs, unlistedQuizSlugs } from "../lib/quiz/publication.mjs";
 import { getQuizSlugs } from "./quiz-catalogue.mjs";
 
 const root = process.cwd();
@@ -55,7 +55,7 @@ function assetFile(url) {
 if (!fs.existsSync(outputRoot)) {
   addError("Static export directory is missing. Run the production build first.");
 } else {
-  const slugs = publishedQuizSlugs;
+  const slugs = routableQuizSlugs;
   const unpublishedSlugs = getQuizSlugs(quizRoot).filter(slug => !slugs.includes(slug));
   for (const slug of unpublishedSlugs) {
     for (const locale of locales) {
@@ -88,6 +88,9 @@ if (!fs.existsSync(outputRoot)) {
         continue;
       }
       const html = fs.readFileSync(file, "utf8");
+      if (unlistedQuizSlugs.includes(slug) && !/<meta name="robots" content="noindex, follow"\s*\/?>/.test(html)) {
+        addError(`${route}: direct-link quiz must be marked noindex.`);
+      }
       if (/<section\b[^>]*class="quiz-engine__landing\b/.test(html)) {
         const start = html.match(/<(?:button|a)\b[^>]*\bdata-quiz-start=""[^>]*>/)?.[0];
         if (!start || /\sdisabled(?:[\s=>])/.test(start)) addError(`${route}: Start must be enabled on first paint.`);
@@ -200,7 +203,7 @@ if (!fs.existsSync(outputRoot)) {
   const sitemap = fs.readFileSync(path.join(outputRoot, "sitemap.xml"), "utf8");
   const sitemapPaths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname);
   for (const route of sitemapPaths) {
-    if (unpublishedSlugs.includes(route.split("/").at(-1))) addError(`Unpublished quiz is still in the sitemap: ${route}.`);
+    if ([...unpublishedSlugs, ...unlistedQuizSlugs].includes(route.split("/").at(-1))) addError(`Non-listed quiz is still in the sitemap: ${route}.`);
   }
   const photoTranslations = JSON.parse(fs.readFileSync(path.join(root, "data", "media", "perfectly-timed-photos-ui.json"), "utf8"));
   for (const locale of ["en", ...Object.keys(photoTranslations)]) {

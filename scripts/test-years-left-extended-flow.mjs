@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { chromium } from 'playwright-core';
 import { resolveQuizLocaleManifest, resolveQuizLocaleText } from '../lib/quiz/localeManifest.mjs';
 import { localeLanguageTag } from '../lib/localePath.ts';
+import { quizTemplateContract } from './quiz-template-contracts.mjs';
 
 const base = process.env.QUIZ_TEST_URL ?? 'http://localhost:3198';
 const slug = process.env.QUIZ_TEST_SLUG ?? 'years-left';
@@ -16,6 +17,15 @@ const manifest = resolveQuizLocaleManifest(sourceManifest, locale);
 const firstAnswerEntry = manifest.engine.entry === 'first-answer';
 const hardRefreshCheckpoints = manifest.engine.hardRefreshCheckpoints === true;
 const displayAds = manifest.engine.displayAds === true;
+const template = quizTemplateContract(manifest.template);
+const reloadQuestions = template.hardRefreshQuestions === true;
+const mockTime = fast && !reloadQuestions;
+const manualAdvance = displayAds || template.advance === 'manual';
+const nextButtonDisplayAd = template.nextButtonDisplayAd === true;
+const interstitials = manifest.engine.interstitials === true || template.interstitials === true;
+const interstitialPath = `/22677279144/${manifest.engine.interstitialAdUnit ?? 'display'}`;
+const rewardedStart = !interstitials && (template.rewardedStart ?? true);
+const rewardedStages = !interstitials;
 const preloadsStart = manifest.engine.startPrelude?.preload === true;
 const totalQuestions = manifest.structure.stages.reduce((count, stage) => count + stage.questionIds.length, 0);
 const copy = resolveQuizLocaleText(sourceManifest, JSON.parse(fs.readFileSync(`${root}/${locale}.json`, 'utf8')), locale);
@@ -32,7 +42,7 @@ async function run(width) {
   const page = await context.newPage();
   // The full locale matrix can advance through intentional answer delays. The
   // normal mode still tests real timing and animations on representative flows.
-  if (fast) await page.clock.install();
+  if (mockTime) await page.clock.install();
   const capture = async options => { if (!fast) await page.screenshot(options); };
   testPages.set(width, page);
   page.setDefaultTimeout(15_000);
@@ -44,8 +54,15 @@ async function run(width) {
   await page.route('**/*', route => new URL(route.request().url()).origin === new URL(base).origin ? route.continue() : route.abort());
   await page.addInitScript(() => {
     window.adCalls = [];
+    window.interstitialCalls = [];
     window.displayCalls = [];
     window.displayRefreshes = [];
+    window.initialScrollSamples = [];
+    function sampleScroll() {
+      window.initialScrollSamples.push(window.scrollY);
+      if (window.initialScrollSamples.length < 15) requestAnimationFrame(sampleScroll);
+    }
+    requestAnimationFrame(sampleScroll);
     const listeners = new Map();
     const pubads = {
       addEventListener(name, cb) { const callbacks = listeners.get(name) ?? []; callbacks.push(cb); listeners.set(name, callbacks); },
@@ -54,6 +71,7 @@ async function run(width) {
       refresh(slots) { window.displayRefreshes.push(...slots.map(slot => slot.id)); slots.forEach(renderDisplay); },
     };
     const emit = (name, slot, extra = {}) => (listeners.get(name) ?? []).forEach(cb => cb({ slot, ...extra }));
+    window.simulateInterstitialImpression = () => emit('impressionViewable', window.interstitialCalls.at(-1));
     const renderDisplay = slot => {
       const node = document.getElementById(slot.id);
       if (!node) return;
@@ -77,13 +95,15 @@ async function run(width) {
       },
       defineOutOfPageSlot(path, format) {
         const slot = { path, format, addService() { return this; } };
+        if (format === 'INTERSTITIAL') { window.interstitialCalls.push(slot); return slot; }
         window.adCalls.push(slot);
         return window.noAdFill ? null : slot;
       },
       pubads: () => pubads, enableServices() {}, setConfig() {}, destroySlots() {},
-      enums: { OutOfPageFormat: { REWARDED: 'REWARDED' } },
+      enums: { OutOfPageFormat: { REWARDED: 'REWARDED', INTERSTITIAL: 'INTERSTITIAL' } },
       display(slot) {
         if (typeof slot === 'string') { renderDisplay(window.displayCalls.find(value => value.id === slot)); return; }
+        if (slot.format === 'INTERSTITIAL') return;
         queueMicrotask(() => emit('rewardedSlotReady', slot, {
           makeRewardedVisible() { window.adShows = (window.adShows ?? 0) + 1; queueMicrotask(() => { emit('rewardedSlotGranted', slot); emit('rewardedSlotClosed', slot); });  return true; },
         }));
@@ -116,8 +136,14 @@ async function run(width) {
   }
   await capture({ path: `/tmp/${artifactPrefix}-engagement-landing-${width}.png`, animations: 'disabled' });
   const startButton = landing.locator('.quiz-engine__primary');
+  if (!rewardedStart) assert.equal(await landing.locator('.quiz-engine__ad-note').count(), 0, 'there is no ad disclosure for free entry');
+  if (interstitials) {
+    assert.equal(await startButton.getAttribute('data-google-interstitial'), 'true');
+    assert.equal(new URL(await startButton.getAttribute('href'), page.url()).searchParams.get('quizStep'), '1');
+    await page.waitForFunction(() => window.interstitialCalls.length === 1);
+  }
   if (['years-left', 'memory'].includes(slug) && !reduced) await startButton.hover({ force: true });
-  await startButton.click();
+  await startButton.click({ force: reloadQuestions && !reduced });
   if (manifest.engine.startPrelude?.delayMs > 0) {
     const overlay = page.locator('.quiz-engine__start-overlay');
     await overlay.waitFor();
@@ -129,7 +155,27 @@ async function run(width) {
   }
   }
   await page.locator('[data-question-id]').waitFor();
-  let expectedRewards = firstAnswerEntry ? 0 : 1;
+  let expectedInterstitialSlots = 1;
+  if (interstitials && manifest.engine.interstitialAdUnit === 'rewarded') {
+    await page.evaluate(() => {
+      const overlay = document.createElement('div');
+      overlay.dataset.adOverlay = 'true';
+      overlay.style.cssText = 'position:fixed;inset:0;pointer-events:none;';
+      document.body.append(overlay);
+      window.simulateInterstitialImpression();
+    });
+    assert.equal(await page.evaluate(() => window.interstitialCalls.length), 1, 'the open interstitial is not interrupted');
+    const countAfterDismissal = await page.evaluate(async () => {
+      document.querySelector('[data-ad-overlay="true"]').remove();
+      // MutationObserver runs at the microtask checkpoint, without advancing
+      // the clock or waiting for another navigation.
+      await Promise.resolve();
+      return window.interstitialCalls.length;
+    });
+    assert.equal(countAfterDismissal, 2, 'dismissing the interstitial immediately re-arms the same path');
+    expectedInterstitialSlots = 2;
+  }
+  let expectedRewards = !firstAnswerEntry && rewardedStart ? 1 : 0;
   let rewardsBeforeReload = 0;
   let reloads = 0;
   let totalCorrect = 0;
@@ -146,9 +192,14 @@ async function run(width) {
     for (const [index, id] of stage.questionIds.entries()) {
       const question = page.locator(`[data-question-id="${id}"]`);
       await question.waitFor();
+      if (interstitials) {
+        assert.equal(new URL(page.url()).searchParams.get('quizStep'), String(stageIndex * template.questionsPerStage + index + 1));
+        assert.deepEqual(await page.evaluate(() => window.interstitialCalls.map(({ path, format }) => [path, format])), Array.from({length: expectedInterstitialSlots}, () => [interstitialPath, 'INTERSTITIAL']), 'the same path stays prepared without requests on ordinary question navigation');
+        assert.equal(await question.locator('a.quiz-engine__answer[data-google-interstitial="true"]').count(), manifest.structure.questions[id].answerIds.length);
+      }
       // Drain the app's post-transition scroll frame before clicking an answer
       // below the fold. Forced clicks can otherwise hit a moving coordinate.
-      if (fast) await page.clock.runFor(50);
+      if (mockTime) await page.clock.runFor(50);
       const logic = manifest.structure.questions[id];
       const answerIds = logic.answerIds;
       if (logic.study) {
@@ -173,12 +224,26 @@ async function run(width) {
       }
       assert.deepEqual(await question.locator('.quiz-engine__answer strong').allTextContents(), answerIds.map(answerId => copy.stages[stage.id].questions[id].answers[answerId]));
       const header = page.locator('.quiz-engine__progress-head');
+      if (reloadQuestions) {
+        const percent = Math.round(index * 100 / stage.questionIds.length);
+        const bar = page.getByRole('progressbar');
+        assert.equal(await bar.getAttribute('aria-valuenow'), String(percent), 'progress reflects all completed questions after reload');
+        assert.equal(await bar.locator('i').evaluate(node => node.style.width), `${percent}%`);
+        assert.match(await header.locator(':scope > span').innerText(), new RegExp(String(percent)));
+        assert.equal(await question.locator('h1').evaluate(node => getComputedStyle(node).animationName), 'none', 'the heading does not slide on load');
+        if (index > 0) {
+          await page.waitForFunction(() => window.initialScrollSamples.length >= 15);
+          assert.equal(await page.evaluate(() => performance.getEntriesByType('navigation')[0].type), 'reload');
+          assert.equal(await page.evaluate(() => history.scrollRestoration), 'manual');
+          assert.equal(await page.evaluate(() => window.initialScrollSamples.every(y => y === 0) && scrollY === 0), true, 'Next reloads at the top without restoring the old scroll position');
+        }
+      }
       if (['cambridge', 'harvard', 'memory', 'oxford', 'years-left'].includes(slug) && manifest.structure.stages.length > 1) {
         const label = copy.stages[stage.id].questions[id].headerLabel;
         assert.equal(await header.getByText(label, {exact: true}).count(), 1, `${id}: current topic label is visible`);
       }
       assert.equal(await header.evaluate(node => node.getAnimations({subtree: true}).length), 0, 'the progress heading never fades between questions');
-      if (index === 0) await header.evaluate(node => { window.quizTestProgressHeader = node.firstElementChild; });
+      if (index === 0 || reloadQuestions) await header.evaluate(node => { window.quizTestProgressHeader = node.firstElementChild; });
       else assert.equal(await header.evaluate(node => window.quizTestProgressHeader === node.firstElementChild), true, 'the heading stays mounted as the question changes');
       assert.equal(await question.locator('.quiz-engine__answer').evaluateAll(nodes => nodes.every(node => getComputedStyle(node).animationName === 'none')), true, 'answers appear immediately');
       assert.equal(await page.locator('.quiz-engine__question-shell [role="progressbar"], .quiz-engine__chapter-progress, .quiz-engine__progress').count(), manifest.structure.stages.length === 1 ? 1 : 0, 'short quizzes show progress; chapter journeys keep it hidden');
@@ -218,6 +283,49 @@ async function run(width) {
           await page.evaluate(() => { window.noDisplayFill = false; });
         }
         await capture({path:`/tmp/${artifactPrefix}-display-q${index + 1}-${width}.png`, fullPage:true, animations:'disabled'});
+      }
+      if (nextButtonDisplayAd) {
+        const slot = question.locator('[data-display-placement="above-next"]');
+        assert.equal(await question.locator('.quiz-engine__display').count(), 1);
+        assert.equal(await slot.locator('xpath=following-sibling::*[1]').getAttribute('class'), 'quiz-engine__next-question');
+        if (width >= 336) {
+          const frame = slot.locator('iframe');
+          await frame.waitFor();
+          const creative = await frame.evaluate(node => {
+            const {width, height, left, right} = node.getBoundingClientRect();
+            return {width, height, fits: left >= -0.5 && right <= innerWidth + 0.5};
+          });
+          assert.deepEqual(creative, {width: 336, height: 280, fits: true}, 'the creative is never clipped');
+          assert.equal(await page.evaluate(() => window.displayCalls.length), 1);
+          assert.equal(await page.evaluate(() => window.displayRefreshes.length), 0, 'each full reload defines the slot once, without a manual refresh');
+          assert.deepEqual(await page.evaluate(() => window.displayCalls.map(slot => [slot.path, slot.sizes, slot.config.adExpansion.enabled])), [['/22677279144/display', [[336, 280]], true]]);
+          if (index === 0) {
+            const pageWidth = await page.evaluate(() => document.documentElement.clientWidth);
+            const slotBox = await slot.boundingBox();
+            assert.ok(Math.abs(slotBox.x) < 1 && Math.abs(slotBox.width - pageWidth) < 1, 'the slot spans the full available page width');
+            const expanded = await frame.evaluate(node => {
+              const container = node.closest('.quiz-engine__display');
+              const next = container.nextElementSibling;
+              const { height, width } = node;
+              node.width = String(container.clientWidth);
+              node.height = '400';
+              const bounds = node.getBoundingClientRect();
+              const containerBounds = container.getBoundingClientRect();
+              const supportsExpansion = Math.abs(bounds.left - containerBounds.left) < 1
+                && Math.abs(bounds.right - containerBounds.right) < 1
+                && containerBounds.height >= 400
+                && next.getBoundingClientRect().top - containerBounds.bottom >= 24
+                && document.documentElement.scrollWidth === document.documentElement.clientWidth;
+              node.height = height;
+              node.width = width;
+              return supportsExpansion;
+            });
+            assert.equal(expanded, true, 'expansion fills the available width without clipping, overflow, or crowding Next');
+          }
+        } else {
+          assert.equal(await page.evaluate(() => window.displayCalls.length), 0);
+          assert.equal(await slot.isVisible(), false);
+        }
       }
       if (slug === 'marry') {
         assert.equal(await page.locator('.quiz-engine__profile-portrait').count(), 0, 'no portrait reveal during questions');
@@ -274,6 +382,8 @@ async function run(width) {
         await capture({path:`/tmp/${artifactPrefix}-${id}-symbols-${width}.png`,animations:'disabled'});
       }
       const correctIndex = answerIds.indexOf(logic.correctAnswerId);
+      const next = question.locator('.quiz-engine__next-question button');
+      if (manualAdvance) assert.equal(await next.isDisabled(), true, 'Next is disabled before choosing an answer');
       const choice = scored && (width === 320 || (width === 390 && stageIndex === 0))
         ? correctIndex
         : scored && width === 1440 ? (correctIndex + 1) % answerIds.length : (stageIndex + index) % answerIds.length;
@@ -285,8 +395,22 @@ async function run(width) {
       await question.locator('.quiz-engine__answer').nth(choice).click();
       expectedAnswers[id] = answerIds[choice];
       if (firstAnswerEntry && stageIndex === 0 && index === 0) expectedRewards++;
-      if (fast) await page.clock.fastForward(700);
-      if (displayAds) {
+      if (mockTime) await page.clock.fastForward(700);
+      if (reloadQuestions) {
+        if (!fast) await page.waitForTimeout(700);
+        assert.equal(await question.isVisible(), true, 'selection does not change the question');
+        if (locale === 'en') assert.equal(await next.innerText(), 'Next');
+        const priorDocuments = documents;
+        assert.equal(await page.evaluate(() => window.adCalls.length), expectedRewards, 'choosing an answer requests no ad');
+        assert.equal(await page.getByRole('progressbar').getAttribute('aria-valuenow'), String(Math.round(index * 100 / stage.questionIds.length)), 'choosing an answer does not commit it until Next');
+        await next.evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        if (width === 390) assert.ok(await page.evaluate(() => scrollY > 0), 'Next is tested from a scrolled viewport');
+        await Promise.all([page.waitForEvent('domcontentloaded'), next.click()]);
+        assert.equal(documents, priorDocuments + 1, 'each Next causes one full document request');
+        rewardsBeforeReload += expectedRewards;
+        expectedRewards = 0;
+        reloads++;
+      } else if (displayAds) {
         assert.equal(await question.isVisible(), true, 'an answer does not advance the question');
         assert.equal(await page.evaluate(() => window.displayRefreshes.length), index === 0 ? 0 : 2 * index - 1, 'answer selection never refreshes ads');
         await question.locator('.quiz-engine__next-question button').click();
@@ -295,14 +419,19 @@ async function run(width) {
     }
     const checkpoint = page.locator('.quiz-engine__checkpoint');
     await checkpoint.waitFor();
-    if (hardRefreshCheckpoints) {
+    if (interstitials) {
+      assert.equal(new URL(page.url()).searchParams.get('quizStep'), `checkpoint-${stageIndex + 1}`);
+      assert.equal(documents, initialDocuments, 'all checkpoints stay in the same document');
+      assert.equal(await checkpoint.locator('.quiz-engine__ad-note').count(), 0, 'no rewarded ad note at SPA checkpoints');
+    }
+    if (hardRefreshCheckpoints && !reloadQuestions) {
       rewardsBeforeReload += expectedRewards;
       expectedRewards = 0;
       reloads++;
       assert.equal(documents, documentsBeforeStage + reloads - reloadsBeforeStage, 'only the checkpoint reload and deliberate resume-test reloads occur');
       // Playwright's virtual clock replaces Performance entries. Document counts
       // and saved state above/below still verify every reload in accelerated runs.
-      if (!fast) assert.equal(await page.evaluate(() => performance.getEntriesByType('navigation')[0].type), 'reload');
+      if (!mockTime) assert.equal(await page.evaluate(() => performance.getEntriesByType('navigation')[0].type), 'reload');
       assert.equal(new URL(page.url()).searchParams.get('test_keep'), '1', 'checkpoint reload preserves the URL parameters');
     }
     const savedCheckpoint = await page.evaluate(key => JSON.parse(sessionStorage.getItem(key)), storageKey);
@@ -311,7 +440,12 @@ async function run(width) {
     assert.equal(savedCheckpoint.questionIndex, Math.min(Object.keys(expectedAnswers).length, totalQuestions - 1));
     assert.equal(savedCheckpoint.rewardClosedSent, undefined, 'retired tracking state is not persisted at checkpoints');
     assert.equal(await checkpoint.getAttribute('data-round'), String(stageIndex + 1));
-    assert.equal(await checkpoint.getByRole('progressbar').count(), 0, 'checkpoints focus on the next topic without progress indicators');
+    assert.equal(await checkpoint.getByRole('progressbar').count(), reloadQuestions ? 1 : 0, 'only the manual reload quiz shows final completion');
+    if (reloadQuestions) {
+      assert.equal(await checkpoint.getByRole('progressbar').getAttribute('aria-valuenow'), '100', 'the result gate shows 100% complete');
+      assert.equal(await page.evaluate(() => window.initialScrollSamples.every(y => y === 0) && scrollY === 0), true, 'the final reload stays at the top');
+      assert.equal(await page.evaluate(() => window.displayCalls.length), 0, 'the result gate does not request a display ad');
+    }
     assert.doesNotMatch(await checkpoint.innerText(), /halfway|\b(?:one|two|\d+) chapters? (?:left|to go)\b/i);
     assert.equal(await page.evaluate(() => window.adCalls.length), expectedRewards, 'gate waits for a click');
     assert.doesNotMatch(await checkpoint.innerText(), /\{profile\}/);
@@ -342,7 +476,7 @@ async function run(width) {
       const adBox = await checkpoint.locator('.quiz-engine__display').boundingBox();
       assert.ok(geometry.top - adBox.y - adBox.height >= 20, 'result button is separated from the display creative');
     }
-    if (!displayAds && (slug === 'vision' || textChapters)) {
+    if (rewardedStages && !displayAds && (slug === 'vision' || textChapters)) {
       assert.equal(await checkpoint.locator('.quiz-engine__ad-note').evaluate(node => node.getBoundingClientRect().bottom <= innerHeight), true, `chapter ${stageIndex + 1} ad note remains visible with its button`);
     }
     if ((slug === 'vision' || textChapters) && stageIndex === manifest.structure.stages.length - 1) {
@@ -350,7 +484,7 @@ async function run(width) {
     }
     checkpoints.push({ chapter: stageIndex + 1, button: copy.career.stages[stage.id].preAdButton, animation: animationNames });
     if ([0, 4, 8, 9].includes(stageIndex)) await capture({ path: `/tmp/${artifactPrefix}-engagement-checkpoint-${stageIndex + 1}-${width}.png`, animations: 'disabled' });
-    if (stageIndex === 0 && width === 390) {
+    if (stageIndex === 0 && width === 390 && !interstitials) {
       rewardsBeforeReload += expectedRewards;
       await page.reload();
       reloads++;
@@ -359,14 +493,16 @@ async function run(width) {
       assert.equal(await page.evaluate(() => window.adCalls.length), 0, 'restore does not request another ad');
       expectedRewards = 0;
     }
-    await button.click();
-    expectedRewards++;
+    if (interstitials) await checkpoint.locator('a.quiz-engine__primary[data-google-interstitial="true"]').click();
+    else await button.click();
+    if (rewardedStages) expectedRewards++;
     console.log(`${width}px: chapter ${stageIndex + 1} passed`);
   }
   const result = page.locator('.quiz-engine__results');
   await result.waitFor();
+  if (interstitials) assert.equal(new URL(page.url()).searchParams.get('quizStep'), 'results');
   if (displayAds) assert.equal(await result.locator('.quiz-engine__display').count(), 2, 'results have summary and lower placements');
-  assert.equal(expectedRewards + rewardsBeforeReload, manifest.structure.stages.length + 1, 'one reward per checkpoint plus the existing Start reward');
+  assert.equal(expectedRewards + rewardsBeforeReload, Number(rewardedStages) * manifest.structure.stages.length + Number(rewardedStart), 'rewards apply only when configured');
   assert.equal(await page.evaluate(() => window.adCalls.length), expectedRewards);
   assert.equal(await page.evaluate(() => window.adCalls.every(ad => ad.format === 'REWARDED' && ad.path === '/22677279144/rewarded')), true);
   assert.equal(documents, initialDocuments + reloads, 'only requested checkpoint and explicit test reloads occur');
@@ -387,7 +523,7 @@ async function run(width) {
     assert.equal(await result.locator('.quiz-engine__result-fraction strong').innerText(), `${totalCorrect} / ${totalQuestions}`);
     assert.equal(await result.locator('.quiz-engine__result-percentage strong').innerText(), `${Math.round(totalCorrect / totalQuestions * 100)}%`);
     assert.equal(await result.locator('h2').first().innerText(), totalCorrect >= Math.ceil(totalQuestions * (manifest.engine.targetRatio ?? .8)) ? copy.results.score.passed : copy.results.score.finished);
-  } else if (slug === 'years-left') {
+  } else if (slug === 'years-left' || slug === 'years-left2') {
     age = Number(await result.locator('.quiz-engine__result-age strong').innerText());
     assert.ok(age >= 73 && age <= 95);
   }
@@ -403,7 +539,7 @@ async function run(width) {
   }
   if (rewardedBreakdown) expectedRewards++;
   assert.equal(await page.evaluate(() => window.adCalls.length), expectedRewards, 'optional breakdown follows the existing rewarded/free configuration');
-  if (width === 390) {
+  if (width === 390 && !reloadQuestions && !interstitials) {
     await page.evaluate(() => { window.noAdFill = true; });
     await page.locator('.quiz-engine__about-restart').click();
     if (!firstAnswerEntry) {
@@ -416,10 +552,10 @@ async function run(width) {
     for (const id of manifest.structure.stages[0].questionIds) {
       const question = page.locator(`[data-question-id="${id}"]`);
       await question.waitFor();
-      if (fast) await page.clock.runFor(50);
+      if (mockTime) await page.clock.runFor(50);
       if (manifest.structure.questions[id].study) await question.getByRole('button', { name: copy.stages[manifest.structure.stages[0].id].questions[id].study.continueLabel, exact: true }).click();
       await question.locator('.quiz-engine__answer').first().click();
-      if (fast) await page.clock.runFor(firstAnswerEntry && id === manifest.structure.stages[0].questionIds[0] ? 1800 : 700);
+      if (mockTime) await page.clock.runFor(firstAnswerEntry && id === manifest.structure.stages[0].questionIds[0] ? 1800 : 700);
       if (displayAds) await question.locator('.quiz-engine__next-question button').click();
       await question.waitFor({ state: 'detached' });
       if (id === manifest.structure.stages[0].questionIds[0]) {

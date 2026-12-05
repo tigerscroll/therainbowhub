@@ -4,7 +4,7 @@ import process from "node:process";
 import { createHash } from "node:crypto";
 
 import sharp from "sharp";
-import { publishedQuizSlugs } from "../lib/quiz/publication.mjs";
+import { routableQuizSlugs } from "../lib/quiz/publication.mjs";
 
 const sourceRoot = path.join(process.cwd(), "data", "quizzes");
 const publicRoot = path.join(process.cwd(), "public", "quizzes");
@@ -87,7 +87,7 @@ async function prepareQuiz(slug) {
     .map((value) => copyRequired(path.join(source, value), path.join(destination, value), slug)));
 }
 
-const slugs = publishedQuizSlugs;
+const slugs = routableQuizSlugs;
 for (const slug of slugs) {
   if (!await exists(path.join(sourceRoot, slug, "quiz.json"))) throw new Error(`Published quiz has no manifest: ${slug}.`);
 }

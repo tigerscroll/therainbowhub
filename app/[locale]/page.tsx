@@ -9,6 +9,7 @@ import { getTopLevelContentRoutes } from "@/lib/contentCatalogue";
 import { getDefaultLocale, getTranslations, isSiteLocale } from "@/lib/i18n";
 import { getGalleryBySlug } from "@/lib/galleries";
 import { getQuizBySlug } from "@/lib/quizzes";
+import { unlistedQuizSlugs } from "@/lib/quiz/publication.mjs";
 import { buildMetadata, galleryAlternates, getGalleryPath, getHomePath, getQuizPath, localizedHomeAlternates, quizAlternates } from "@/lib/seo";
 
 type SegmentPageProps = {
@@ -54,7 +55,7 @@ export async function generateMetadata({ params }: SegmentPageProps): Promise<Me
   const quiz = getQuizBySlug(segment, getDefaultLocale());
 
   if (quiz) {
-    return buildMetadata({
+    return { ...buildMetadata({
       alternates: quizAlternates(quiz.slug),
       description: quiz.summary,
       image: quiz.thumbnailUrl ? {
@@ -65,7 +66,7 @@ export async function generateMetadata({ params }: SegmentPageProps): Promise<Me
       } : undefined,
       path: getQuizPath(getDefaultLocale(), quiz.slug),
       title: quiz.title,
-    });
+    }), ...(unlistedQuizSlugs.includes(quiz.slug) ? { robots: { index: false, follow: true } } : {}) };
   }
 
   return {};

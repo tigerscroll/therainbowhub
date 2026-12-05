@@ -31,11 +31,12 @@ function hasVisibleOverlay() {
 
 /**
  * Keeps one GPT-managed interstitial opportunity prepared throughout a quiz
- * SPA. A viewable impression starts the re-arm window; replacing the slot only
- * prepares fresh inventory. Google still decides whether a later eligible
- * navigation may show an ad and applies its own frequency cap.
+ * SPA. After a viewable impression, replace the slot when its overlay is gone.
+ * Replacing the slot only prepares inventory for a later eligible navigation;
+ * Google decides whether to serve and applies its own frequency cap.
  */
-export function mountQuizInterstitial(adUnitPath: string) {
+export function mountQuizInterstitial(adUnitPath: string, { rearmDelayMs = INTERSTITIAL_REARM_MS }: { rearmDelayMs?: number } = {}) {
+  const rearmImmediately = rearmDelayMs === 0;
   let disposed = false;
   let googletag: GoogleTag | undefined;
   let pubads: PubAds | undefined;
@@ -43,6 +44,7 @@ export function mountQuizInterstitial(adUnitPath: string) {
   let impressionListener: ((event: GptEvent) => void) | null = null;
   let viewableAt: number | null = null;
   let rearmTimer: number | null = null;
+  let overlayObserver: MutationObserver | null = null;
   let rearming = false;
 
   const clearRearmTimer = () => {
@@ -91,7 +93,8 @@ export function mountQuizInterstitial(adUnitPath: string) {
     impressionListener = (event) => {
       if (disposed || event.slot !== nextSlot || slot !== nextSlot || viewableAt !== null) return;
       viewableAt = Date.now();
-      scheduleRearm(INTERSTITIAL_REARM_MS);
+      if (rearmImmediately) queueMicrotask(checkRearmEligibility);
+      else scheduleRearm(rearmDelayMs);
     };
     pubads.addEventListener("impressionViewable", impressionListener);
 
@@ -99,29 +102,66 @@ export function mountQuizInterstitial(adUnitPath: string) {
     googletag.display(nextSlot);
   };
 
+  const isRearmBlocked = () => (!rearmImmediately && document.visibilityState !== "visible") || hasVisibleOverlay();
+
+  const stopWatchingOverlay = () => {
+    if (!overlayObserver) return;
+    overlayObserver.disconnect();
+    overlayObserver = null;
+    document.removeEventListener("transitionend", checkRearmEligibility, true);
+    document.removeEventListener("animationend", checkRearmEligibility, true);
+  };
+
+  const waitForOverlay = () => {
+    if (!rearmImmediately) {
+      scheduleRearm(BLOCKED_RECHECK_MS);
+      return;
+    }
+    if (overlayObserver) return;
+    // Web interstitials don't expose a public closed event. Observe dismissal
+    // only while the viewed slot is pending, without polling or a cooldown.
+    overlayObserver = new MutationObserver(checkRearmEligibility);
+    overlayObserver.observe(document.documentElement, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ["class", "style", "hidden", "open", "aria-modal", "data-overlay-open", "data-ad-overlay", "data-state"],
+    });
+    document.addEventListener("transitionend", checkRearmEligibility, true);
+    document.addEventListener("animationend", checkRearmEligibility, true);
+  };
+
   const checkRearmEligibility = () => {
     clearRearmTimer();
     if (disposed || rearming || viewableAt === null || !slot) return;
 
-    const remaining = INTERSTITIAL_REARM_MS - (Date.now() - viewableAt);
+    const remaining = rearmImmediately ? 0 : rearmDelayMs - (Date.now() - viewableAt);
     if (remaining > 0) {
       scheduleRearm(remaining);
       return;
     }
-    if (document.visibilityState !== "visible" || hasVisibleOverlay()) {
-      scheduleRearm(BLOCKED_RECHECK_MS);
+    if (isRearmBlocked()) {
+      waitForOverlay();
       return;
     }
 
+    stopWatchingOverlay();
     rearming = true;
     window.googletag?.cmd.push(() => {
       try {
         if (disposed) return;
-        destroyCurrentSlot();
+        if (isRearmBlocked()) {
+          waitForOverlay();
+          return;
+        }
+        // Don't create a second slot if GPT can't retire the one it owns.
+        if (!slot || !googletag?.destroySlots || googletag.destroySlots([slot]) === false) return;
+        removeImpressionListener();
+        slot = null;
         viewableAt = null;
         defineAndDisplaySlot();
       } catch {
-        destroyCurrentSlot();
+        // A failed replacement should not block the quiz or start a retry loop.
       } finally {
         rearming = false;
       }
@@ -153,6 +193,7 @@ export function mountQuizInterstitial(adUnitPath: string) {
     if (disposed) return;
     disposed = true;
     clearRearmTimer();
+    stopWatchingOverlay();
     window.removeEventListener(SPA_NAVIGATION_EVENT, recheck);
     window.removeEventListener("popstate", recheck);
     window.removeEventListener("hashchange", recheck);

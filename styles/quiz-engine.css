@@ -14,6 +14,7 @@
 .quiz-resuming .quiz-engine__landing > *,
 .quiz-resuming .quiz-engine__about { visibility: hidden; }
 .quiz-resuming .quiz-engine__landing { pointer-events: none; }
+html:has([data-quiz-reload]) { overflow-anchor: none; }
 
 .quiz-engine__start-overlay {
   display: flex;

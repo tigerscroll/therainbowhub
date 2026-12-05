@@ -11,6 +11,7 @@ const photoDemoPaths = photoDemo ? new Set([
     .map(locale => `/${locale}/perfectly-timed-photos`),
 ]) : undefined;
 const yearsLeftDemo = process.argv.includes("--years-left-demo");
+const yearsLeft2Demo = process.argv.includes("--years-left2-demo");
 const memoryDemo = process.argv.includes("--memory-demo");
 const dentalDemo = process.argv.includes("--dental-demo");
 const mobilityDemo = process.argv.includes("--mobility-demo");
@@ -42,7 +43,9 @@ const cruisesDemo = process.argv.includes("--cruises-demo");
 const safariDemo = process.argv.includes("--safari-demo");
 const streamingDemo = process.argv.includes("--streaming-demo");
 const mockQuizPaths = new Set(
-  ["years-left", "memory"].filter(slug => slug === "years-left" ? yearsLeftDemo : memoryDemo)
+  Object.entries({ "years-left": yearsLeftDemo, "years-left2": yearsLeft2Demo, memory: memoryDemo })
+    .filter(([, enabled]) => enabled)
+    .map(([slug]) => slug)
     .flatMap(slug => JSON.parse(fs.readFileSync(`data/quizzes/${slug}/quiz.json`, "utf8")).activeLocales
       .map(locale => locale === "en" ? `/${slug}` : `/${locale}/${slug}`)),
 );
@@ -53,16 +56,39 @@ const explicitRedirects = new Map(fs.readFileSync("public/_redirects", "utf8").s
 const demoScript = `<script>
   (() => {
     const listeners = new Map();
-    const service = { addEventListener: (name, callback) => listeners.set(name, callback) };
+    const service = {
+      addEventListener: (name, callback) => listeners.set(name, callback),
+      removeEventListener: (name, callback) => { if (listeners.get(name) === callback) listeners.delete(name); },
+    };
     const emit = (name, slot, args) => listeners.get(name)?.({slot, ...args});
+    const slots = new Map();
+    const renderDisplay = id => {
+      const node = document.getElementById(id);
+      const slot = slots.get(id);
+      if (!node || !slot) return;
+      const [width, height] = slot.size;
+      const creative = document.createElement("div");
+      creative.setAttribute("aria-hidden", "true");
+      creative.style.cssText = "box-sizing:border-box;margin-inline:auto;max-width:100%;background:#e5ddd0;border:1px dashed #8b7964";
+      creative.style.width = width + "px";
+      creative.style.height = height + "px";
+      node.replaceChildren(creative);
+      emit("slotRenderEnded", slot, { isEmpty: false });
+    };
     window.gtag = () => {};
     window.fbq = () => {};
-    window.googletag = {
+    window.googletag ??= {
       cmd: { push: callback => callback() },
       pubads: () => service,
       enums: { OutOfPageFormat: { REWARDED: "rewarded" } },
+      defineSlot(_path, sizes, id) {
+        const slot = { id, size: sizes[0], addService() {}, setConfig() {} };
+        slots.set(id, slot);
+        return slot;
+      },
       defineOutOfPageSlot: () => ({ addService() {} }),
-      display: slot => queueMicrotask(() => emit("rewardedSlotReady", slot, {
+      destroySlots: removed => removed.forEach(slot => slots.delete(slot.id)),
+      display: slot => queueMicrotask(() => typeof slot === "string" ? renderDisplay(slot) : emit("rewardedSlotReady", slot, {
         makeRewardedVisible() {
           setTimeout(() => {
             emit("rewardedSlotGranted", slot);

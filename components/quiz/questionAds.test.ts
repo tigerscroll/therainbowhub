@@ -44,7 +44,8 @@ test("display, rewarded and managed interstitial ads remain explicit opt-in mode
   assert.match(config, /displayAdUnitPath: "\/22677279144\/display"/);
   assert.match(config, /rewardedAdUnitPath: "\/22677279144\/rewarded"/);
   const templates = fs.readFileSync("lib/quizzes.ts", "utf8").split("export type QuizTemplateId")[0];
-  assert.equal((templates.match(/rewarded: \{ start: true, stages: true, attempts: 3, confirmStart: false \}/g) ?? []).length, Object.keys(QUIZ_TEMPLATE_CONTRACTS).length - 1);
+  assert.equal((templates.match(/rewarded: \{ start: true, stages: true, attempts: 3, confirmStart: false \}/g) ?? []).length, Object.keys(QUIZ_TEMPLATE_CONTRACTS).length - 2);
+  assert.equal((templates.match(/rewarded: \{ start: false, stages: true, attempts: 3, confirmStart: false \}/g) ?? []).length, 1);
   assert.equal((templates.match(/rewarded: \{ start: false, stages: false, attempts: 3, confirmStart: false \}/g) ?? []).length, 1);
   for (const file of fs.readdirSync("data/i18n")) {
     if (!file.endsWith(".json")) continue;
@@ -69,7 +70,7 @@ test("manual Next is opt-in; automatic flows and checkpoint persistence stay int
   assert.doesNotMatch(source, /data-quiz-next/);
   assert.match(source, /quiz\.engine\.flow\.advance === "manual" \?/);
   assert.match(source, /disabled=\{!hydrated \|\| adBusy \|\| selectedAnswer === undefined\} onClick=\{moveForward\}/);
-  assert.match(source, /if \(!writeQuizProgress\(storageKey, JSON\.stringify\(saved\)\)\) return false;\s*window\.location\.reload\(\);/);
+  assert.match(source, /if \(!writeQuizProgress\(storageKey, JSON\.stringify\(saved\)\)\) return false;\s*if \(quiz\.engine\.hardRefreshQuestions\) window\.history\.scrollRestoration = "manual";\s*window\.location\.reload\(\);/);
   assert.match(renderer, /"data-google-interstitial": interstitialHref \? "true" : "false"/);
   assert.match(renderer, /window\.history\.pushState/);
 });
@@ -84,12 +85,14 @@ test("Meta QuizComplete is sent at the final result, never from an ad or answer 
   assert.doesNotMatch(fs.readFileSync("components/quiz/rewardedAds.ts", "utf8"), /AdClick|QuizComplete/);
 });
 
-test("Years Left and Memory use rewarded Start while Vision, Nursing, Midwifery, IQ and Marry keep first-answer entry", () => {
+test("Years Left alone opts into SPA interstitials; other quizzes retain their entry modes", () => {
   const locales = fs.readdirSync("data/i18n").filter(name => name.endsWith(".json")).map(file => file.slice(0, -5));
   for (const slug of fs.readdirSync("data/quizzes")) {
     const file = `data/quizzes/${slug}/quiz.json`;
     if (!fs.existsSync(file)) continue;
     const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
+    assert.equal(manifest.engine.interstitials === true, slug === "years-left", slug);
+    if (slug === "years-left") assert.equal(manifest.engine.hardRefreshCheckpoints, false);
     const firstAnswerEntry = ["vision", "nursing", "midwifery", "iq", "marry"].includes(slug);
     assert.equal(manifest.engine.entry === "first-answer", firstAnswerEntry, slug);
     if (firstAnswerEntry) {

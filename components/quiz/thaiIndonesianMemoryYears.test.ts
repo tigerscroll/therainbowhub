@@ -20,7 +20,7 @@ function leaves(value: any, path = '', output: Record<string, string> = {}) {
 
 for (const locale of ['id', 'th']) {
   test(`${locale}: only Memory and Years Left activate the new quiz editions`, () => {
-    assert.deepEqual(getQuizSlugs().filter((slug: string) => getQuizLocaleFiles(slug).includes(locale)), ['cambridge', 'harvard', 'memory', 'oxford', 'years-left']);
+    assert.deepEqual(getQuizSlugs().filter((slug: string) => getQuizLocaleFiles(slug).includes(locale)), ['cambridge', 'harvard', 'memory', 'oxford', 'years-left', 'years-left2']);
     const shared = JSON.parse(fs.readFileSync(`data/i18n/${locale}.json`, 'utf8'));
     const english = JSON.parse(fs.readFileSync('data/i18n/en.json', 'utf8'));
     assert.deepEqual(Object.keys(leaves(shared)).sort(), Object.keys(leaves(english)).sort());

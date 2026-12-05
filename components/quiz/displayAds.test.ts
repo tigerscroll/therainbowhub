@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createDisplayAd, DISPLAY_AD_SIZES } from "./displayAds.ts";
+import { createDisplayAd, DISPLAY_AD_SIZES, LARGE_RECTANGLE } from "./displayAds.ts";
 import type { GoogleTag, GptEvent } from "./gpt.ts";
 
-function fixture(width = 390, deferred = false) {
+function fixture(width = 390, deferred = false, sizes = DISPLAY_AD_SIZES) {
   const calls: unknown[][] = [];
   const commands: Array<() => void> = [];
   const listeners = new Map<string, (event: GptEvent) => void>();
@@ -26,7 +26,7 @@ function fixture(width = 390, deferred = false) {
   };
   const element = {id: "display-test", clientWidth: width, isConnected: true} as HTMLElement;
   const empty: boolean[] = [];
-  const ad = createDisplayAd(tag, element, "/22677279144/display", "q1", value => empty.push(value));
+  const ad = createDisplayAd(tag, element, "/22677279144/display", "q1", value => empty.push(value), sizes);
   const flush = () => { while (commands.length) commands.shift()!(); };
   return {ad, calls, empty, element, listeners, slot, flush};
 }
@@ -43,6 +43,13 @@ test("small phones never request a fixed creative wider than their placement", (
   assert.deepEqual(fixture(304).calls[0][2], [[300,250]]);
   const narrow = fixture(299);
   assert.equal(narrow.calls.length, 0);
+  assert.deepEqual(narrow.empty, [true]);
+});
+
+test("Years Left 2 uses the single 336×280 size without a smaller fallback", () => {
+  assert.deepEqual(fixture(336, false, [LARGE_RECTANGLE]).calls[0][2], [[336, 280]]);
+  const narrow = fixture(335, false, [LARGE_RECTANGLE]);
+  assert.deepEqual(narrow.calls, []);
   assert.deepEqual(narrow.empty, [true]);
 });
 

@@ -3,6 +3,7 @@ export const QUIZ_TEMPLATE_CONTRACTS = {
     stageCount: 10,
     questionsPerStage: 10,
     flow: "staged",
+    interstitials: true,
   },
   "ten-stage-eight-question-v1": {
     stageCount: 10,
@@ -23,6 +24,15 @@ export const QUIZ_TEMPLATE_CONTRACTS = {
     stageCount: 1,
     questionsPerStage: 10,
     flow: "linear",
+  },
+  "single-stage-twenty-question-manual-v1": {
+    stageCount: 1,
+    questionsPerStage: 20,
+    flow: "linear",
+    advance: "manual",
+    hardRefreshQuestions: true,
+    nextButtonDisplayAd: true,
+    rewardedStart: false,
   },
   "ten-stage-seven-question-v1": {
     stageCount: 10,

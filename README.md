@@ -23,6 +23,8 @@ my-quiz/
 
 Folders containing `quiz.json` are discovered automatically for authoring and validation. Add the slug to [the publication list](lib/quiz/publication.mjs) to include it on the home page, in recommendations, and in the static routes, sitemap, and public assets. Remove it from that list to unpublish it without deleting its source. Rebuild the static site after adding or changing content.
 
+Direct-link variants go in `unlistedQuizSlugs` in the same file. They are exported with their quiz data, but excluded from the home page, recommendations and sitemap. `/years-left2` uses a 20-question template that saves progress and reloads on Next.
+
 For an authoring scaffold:
 
 ```sh

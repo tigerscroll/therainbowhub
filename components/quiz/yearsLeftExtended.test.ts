@@ -19,7 +19,9 @@ test('Years Left has one shared 70-question journey and ten themed stages in eve
   assert.equal(source.engine.entry, 'landing');
   assert.equal(source.engine.localeParity, 'strict');
   assert.equal(source.engine.displayAds, undefined);
-  assert.equal(source.engine.hardRefreshCheckpoints, true, 'rewarded stage transitions preserve progress across checkpoints');
+  assert.equal(source.engine.interstitials, true);
+  assert.equal(source.engine.interstitialAdUnit, 'rewarded');
+  assert.equal(source.engine.hardRefreshCheckpoints, false, 'SPA interstitials keep checkpoints in the same document');
   assert.equal(source.localeExtensions, undefined);
   const files = fs.readdirSync('data/quizzes/years-left').filter(file => /^[a-z]{2,3}(?:-[a-z]{4})?\.json$/.test(file));
   assert.deepEqual(source.activeLocales, files.map(file => file.slice(0, -5)).sort());

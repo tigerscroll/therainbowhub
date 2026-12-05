@@ -1,5 +1,5 @@
 // Refreshes are tied to a completed quiz navigation, never to ordinary scrolling.
-export function scrollQuizToTop(onTop?: () => void) {
+export function scrollQuizToTop(onTop?: () => void, behavior?: ScrollBehavior) {
   let cancelled = false;
   let frame = 0;
   let startedAt: number | undefined;
@@ -21,7 +21,7 @@ export function scrollQuizToTop(onTop?: () => void) {
     if (cancelled) return;
     window.scrollTo({
       top: 0,
-      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      behavior: behavior ?? (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"),
     });
     frame = window.requestAnimationFrame(check);
   });

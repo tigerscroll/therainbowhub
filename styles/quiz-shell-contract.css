@@ -1188,6 +1188,17 @@
 
 .quiz-engine__display[data-empty] { display: none; }
 
+/* Measure the actual page width, excluding any vertical scrollbar, so the ad
+ * can expand edge to edge without widening the quiz card or causing overflow. */
+.site-content:has([data-display-placement="above-next"]) {
+  container-type: inline-size;
+}
+
+.quiz-theme[data-quiz-flow="continuous"] .quiz-engine__continuous-shell[data-display-ads] .quiz-engine__display[data-display-placement="above-next"] {
+  width: 100cqw;
+  margin-inline: calc((100% - 100cqw) / 2);
+}
+
 .quiz-theme[data-quiz-flow="continuous"] .quiz-engine__continuous-shell[data-display-ads] .quiz-engine__display[data-display-placement="below-question"] {
   margin-top: 0;
 }

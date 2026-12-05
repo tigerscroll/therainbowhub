@@ -14,7 +14,7 @@ test('Arabic Memory and Years Left translate every narrative field without direc
     const copy = read(slug, 'ar'), manifest = read(slug, 'quiz');
     assert.ok(manifest.activeLocales.includes('ar'));
     assert.equal(manifest.engine.entry, 'landing');
-    assert.equal(manifest.engine.hardRefreshCheckpoints, true);
+    assert.equal(manifest.engine.hardRefreshCheckpoints, slug !== 'years-left');
     assert.equal(manifest.engine.displayAds, undefined);
     for (const [path, text] of Object.entries(leaves(copy))) {
       if (!path.includes('/answers/') && !path.endsWith('/tier')) assert.match(text, /\p{Script=Arabic}/u, `${slug}${path}`);

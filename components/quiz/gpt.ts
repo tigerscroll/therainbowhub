@@ -24,7 +24,7 @@ export type GoogleTag = {
   cmd: { push(command: () => void): unknown };
   defineSlot?: (path: string, sizes: Array<[number, number] | "fluid">, elementId: string) => GptSlot | null;
   defineOutOfPageSlot?: (path: string, format: unknown) => GptSlot | null;
-  destroySlots?: (slots: GptSlot[]) => void;
+  destroySlots?: (slots: GptSlot[]) => boolean | void;
   display?: (slotOrElementId: GptSlot | string) => void;
   enableServices?: () => void;
   enums?: { OutOfPageFormat?: { REWARDED?: unknown; INTERSTITIAL?: unknown } };

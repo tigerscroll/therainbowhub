@@ -15,7 +15,7 @@ function leaves(value: any, path = '', output: Record<string, string> = {}) {
 }
 
 test('Hindi launches only the two requested quiz editions, with Hindi shared controls', () => {
-  assert.deepEqual(getQuizSlugs().filter((slug: string) => getQuizLocaleFiles(slug).includes('hi')), ['cambridge', 'harvard', 'memory', 'oxford', 'years-left']);
+  assert.deepEqual(getQuizSlugs().filter((slug: string) => getQuizLocaleFiles(slug).includes('hi')), ['cambridge', 'harvard', 'memory', 'oxford', 'years-left', 'years-left2']);
   assert.equal(shared.locale.code, 'hi');
   assert.equal(shared.locale.direction, 'ltr');
   assert.equal(shared.locale.name, 'Hindi');
