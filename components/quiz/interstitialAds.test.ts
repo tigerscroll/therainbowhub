@@ -135,10 +135,10 @@ test("the default interstitial behavior still re-arms after one minute and only 
   assert.deepEqual(destroyed, [[slots[0]], [slots[1]], [slots[2]]]);
 });
 
-test("Google manages Years Left's interstitial across the SPA without client-side resets", async (context) => {
+test("a Years Left impression never resets the slot by itself or on passive SPA events", async (context) => {
   const env = fixture(context);
   const placement = "/22677279144/rewarded";
-  const cleanup = mountQuizInterstitial(placement, { rearm: "google" });
+  const cleanup = mountQuizInterstitial(placement, { rearm: "quiz-input" });
   await Promise.resolve();
   env.flush();
   env.view(env.slots[0]);
@@ -153,7 +153,7 @@ test("Google manages Years Left's interstitial across the SPA without client-sid
   assert.deepEqual(env.definitions, [[placement, "INTERSTITIAL"]]);
   assert.deepEqual(env.displayed, [env.slots[0]]);
   assert.deepEqual(env.destroyed, [], "nothing in the app closes a viewable interstitial");
-  assert.equal(env.gptListeners.size, 0);
+  assert.equal(env.gptListeners.get("impressionViewable")?.size, 1);
   assert.equal(env.timers.size, 0);
   cleanup();
   assert.deepEqual(env.destroyed, [[env.slots[0]]], "the only teardown is when the quiz unmounts");

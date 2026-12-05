@@ -24,6 +24,7 @@ const manualAdvance = displayAds || template.advance === 'manual';
 const nextButtonDisplayAd = template.nextButtonDisplayAd === true;
 const interstitials = manifest.engine.interstitials === true || template.interstitials === true;
 const interstitialPath = `/22677279144/${manifest.engine.interstitialAdUnit ?? 'display'}`;
+const inputRearm = interstitials && manifest.engine.interstitialAdUnit === 'rewarded';
 const rewardedStart = !interstitials && (template.rewardedStart ?? true);
 const rewardedStages = !interstitials;
 const preloadsStart = manifest.engine.startPrelude?.preload === true;
@@ -38,7 +39,7 @@ const browser = await chromium.launch({ executablePath: '/Applications/Google Ch
 async function run(width) {
   const reduced = width === 320 || fast;
   const height = (slug === 'vision' || textChapters) && width === 320 ? 568 : width < 500 ? 844 : 960;
-  const context = await browser.newContext({ viewport: { width, height }, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+  const context = await browser.newContext({ viewport: { width, height }, hasTouch: width < 500, reducedMotion: reduced ? 'reduce' : 'no-preference' });
   const page = await context.newPage();
   // The full locale matrix can advance through intentional answer delays. The
   // normal mode still tests real timing and animations on representative flows.
@@ -163,19 +164,23 @@ async function run(width) {
   }
   }
   await page.locator('[data-question-id]').waitFor();
-  if (interstitials && manifest.engine.interstitialAdUnit === 'rewarded') {
+  let interstitialReplacements = 0;
+  async function simulateDismissal(question) {
     await page.evaluate(() => {
       const overlay = document.createElement('div');
       // GPT's markup is not an application API. The live regression was that
       // an unrecognized vignette was mistaken for a closed interstitial.
       overlay.id = 'simulated-gpt-vignette';
-      overlay.style.cssText = 'position:fixed;inset:0;pointer-events:none;';
+      overlay.style.cssText = 'position:fixed;inset:0;z-index:100000;';
       document.body.append(overlay);
       window.simulateInterstitialImpression();
     });
-    assert.equal(await page.evaluate(() => window.interstitialDestroys), 0, 'GPT alone owns the open interstitial');
+    await page.locator('#simulated-gpt-vignette').click();
+    assert.equal(await page.evaluate(() => window.interstitialDestroys), interstitialReplacements, 'neither a viewable impression nor a click on the vignette can reset its slot');
     assert.equal(await page.locator('#simulated-gpt-vignette').count(), 1, 'the unrecognized vignette is still open');
     await page.locator('#simulated-gpt-vignette').evaluate(node => node.remove());
+    await question.locator('.quiz-engine__answer').first().dispatchEvent('pointerdown', { button: 0, isPrimary: true });
+    assert.equal(await page.evaluate(() => window.interstitialDestroys), interstitialReplacements, 'dismissal without a real quiz input does not reset the slot');
   }
   let expectedRewards = !firstAnswerEntry && rewardedStart ? 1 : 0;
   let rewardsBeforeReload = 0;
@@ -196,8 +201,8 @@ async function run(width) {
       await question.waitFor();
       if (interstitials) {
         assert.equal(new URL(page.url()).searchParams.get('quizStep'), String(stageIndex * template.questionsPerStage + index + 1));
-        assert.deepEqual(await page.evaluate(() => window.interstitialCalls.map(({ path, format }) => [path, format])), [[interstitialPath, 'INTERSTITIAL']], 'one GPT-owned slot throughout the SPA');
-        assert.equal(await page.evaluate(() => window.interstitialDestroys), 0, 'the quiz does not destroy interstitials between answers');
+        assert.deepEqual(await page.evaluate(() => window.interstitialCalls.map(({ path, format }) => [path, format])), Array.from({length: 1 + interstitialReplacements}, () => [interstitialPath, 'INTERSTITIAL']), 'only consumed slots are replaced, always on the same placement');
+        assert.equal(await page.evaluate(() => window.interstitialDestroys), interstitialReplacements, 'ordinary quiz navigation does not reset the interstitial');
         assert.equal(await question.locator('a.quiz-engine__answer[data-google-interstitial="true"]').count(), manifest.structure.questions[id].answerIds.length);
       }
       // Drain the app's post-transition scroll frame before clicking an answer
@@ -395,7 +400,17 @@ async function run(width) {
       } else {
         for (const [profile, weight] of Object.entries(logic.choiceMeanings?.[answerIds[choice]] ?? {})) profileWeights[profile] += weight;
       }
-      await question.locator('.quiz-engine__answer').nth(choice).click();
+      const answerControl = question.locator('.quiz-engine__answer').nth(choice);
+      const rearmThisAnswer = inputRearm && index === 0 && stageIndex < 2;
+      if (rearmThisAnswer) await simulateDismissal(question);
+      if (rearmThisAnswer && stageIndex === 1) await answerControl.press('Enter');
+      else if (rearmThisAnswer && width < 500) await answerControl.tap();
+      else await answerControl.click();
+      if (rearmThisAnswer) {
+        interstitialReplacements++;
+        assert.equal(await page.evaluate(() => window.interstitialDestroys), interstitialReplacements, 'the next real answer replaces the viewed slot exactly once without a cooldown');
+        assert.equal(await page.evaluate(() => window.interstitialCalls.length), 1 + interstitialReplacements);
+      }
       expectedAnswers[id] = answerIds[choice];
       if (firstAnswerEntry && stageIndex === 0 && index === 0) expectedRewards++;
       if (mockTime) await page.clock.fastForward(700);

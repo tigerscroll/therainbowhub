@@ -3,6 +3,8 @@ import type { GoogleTag, GptEvent, GptSlot, PubAds } from "./gpt";
 export const INTERSTITIAL_REARM_MS = 60_000;
 const SPA_NAVIGATION_EVENT = "rainbowhub:spa-navigation";
 const BLOCKED_RECHECK_MS = 1_000;
+const QUIZ_LINK_SELECTOR = ".quiz-engine__flow-container a[data-google-interstitial='true']";
+const QUIZ_INPUT_EVENTS = ["pointerdown", "keydown", "click"] as const;
 
 const OVERLAY_SELECTOR = [
   "dialog[open]",
@@ -30,11 +32,11 @@ function hasVisibleOverlay() {
 }
 
 /**
- * Keeps one GPT slot mounted across SPA navigation. In Google-managed mode,
- * never infer that an ad was dismissed from the DOM or destroy a displayed
- * slot mid-flow. GPT manages subsequent eligible navigations itself.
+ * Keeps one GPT slot mounted across SPA navigation. Quiz-input mode replaces
+ * a viewed slot only when real input reaches a quiz link again. An impression
+ * or an overlay selector on its own is never evidence that an ad has closed.
  */
-export function mountQuizInterstitial(adUnitPath: string, { rearm = "legacy" }: { rearm?: "google" | "legacy" } = {}) {
+export function mountQuizInterstitial(adUnitPath: string, { rearm = "legacy" }: { rearm?: "quiz-input" | "legacy" } = {}) {
   const usesLegacyRearm = rearm === "legacy";
   let disposed = false;
   let googletag: GoogleTag | undefined;
@@ -88,14 +90,12 @@ export function mountQuizInterstitial(adUnitPath: string, { rearm = "legacy" }: 
     });
     nextSlot.addService(pubads);
 
-    if (usesLegacyRearm) {
-      impressionListener = (event) => {
-        if (disposed || event.slot !== nextSlot || slot !== nextSlot || viewableAt !== null) return;
-        viewableAt = Date.now();
-        scheduleRearm(INTERSTITIAL_REARM_MS);
-      };
-      pubads.addEventListener("impressionViewable", impressionListener);
-    }
+    impressionListener = (event) => {
+      if (disposed || event.slot !== nextSlot || slot !== nextSlot || viewableAt !== null) return;
+      viewableAt = Date.now();
+      if (usesLegacyRearm) scheduleRearm(INTERSTITIAL_REARM_MS);
+    };
+    pubads.addEventListener("impressionViewable", impressionListener);
 
     if (!googletag.pubadsReady) googletag.enableServices?.();
     googletag.display(nextSlot);
@@ -103,26 +103,14 @@ export function mountQuizInterstitial(adUnitPath: string, { rearm = "legacy" }: 
 
   const isRearmBlocked = () => document.visibilityState !== "visible" || hasVisibleOverlay();
 
-  const checkRearmEligibility = () => {
-    clearRearmTimer();
+  const replaceViewedSlot = () => {
     if (disposed || rearming || viewableAt === null || !slot) return;
-
-    const remaining = INTERSTITIAL_REARM_MS - (Date.now() - viewableAt);
-    if (remaining > 0) {
-      scheduleRearm(remaining);
-      return;
-    }
-    if (isRearmBlocked()) {
-      scheduleRearm(BLOCKED_RECHECK_MS);
-      return;
-    }
-
     rearming = true;
     window.googletag?.cmd.push(() => {
       try {
         if (disposed) return;
         if (isRearmBlocked()) {
-          scheduleRearm(BLOCKED_RECHECK_MS);
+          if (usesLegacyRearm) scheduleRearm(BLOCKED_RECHECK_MS);
           return;
         }
         // Don't create a second slot if GPT can't retire the one it owns.
@@ -139,6 +127,32 @@ export function mountQuizInterstitial(adUnitPath: string, { rearm = "legacy" }: 
     });
   };
 
+  const checkRearmEligibility = () => {
+    clearRearmTimer();
+    if (disposed || rearming || viewableAt === null || !slot) return;
+    const remaining = INTERSTITIAL_REARM_MS - (Date.now() - viewableAt);
+    if (remaining > 0) scheduleRearm(remaining);
+    else if (isRearmBlocked()) scheduleRearm(BLOCKED_RECHECK_MS);
+    else replaceViewedSlot();
+  };
+
+  const onQuizInput = (event: KeyboardEvent | MouseEvent | PointerEvent) => {
+    if (viewableAt === null || !event.isTrusted || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (event instanceof KeyboardEvent ? event.key !== "Enter" || event.repeat : event.button !== 0) return;
+    if (event.type === "pointerdown" && !(event as PointerEvent).isPrimary) return;
+    const link = event.target instanceof Element ? event.target.closest(QUIZ_LINK_SELECTOR) : null;
+    if (!link || link.getAttribute("aria-disabled") === "true" || isRearmBlocked()) return;
+
+    // An overlay could leave an underlying answer focused. For Enter or an
+    // assistive click, also confirm no foreground element covers the link.
+    const rect = link.getBoundingClientRect();
+    const keyboardOrAssistive = event instanceof KeyboardEvent || (event.type === "click" && event.detail === 0);
+    const x = keyboardOrAssistive ? rect.left + rect.width / 2 : (event as MouseEvent).clientX;
+    const y = keyboardOrAssistive ? rect.top + rect.height / 2 : (event as MouseEvent).clientY;
+    if (!link.contains(document.elementFromPoint(x, y))) return;
+    replaceViewedSlot();
+  };
+
   function scheduleRearm(delay: number) {
     if (disposed || rearmTimer !== null) return;
     rearmTimer = window.setTimeout(checkRearmEligibility, Math.max(0, delay));
@@ -150,6 +164,8 @@ export function mountQuizInterstitial(adUnitPath: string, { rearm = "legacy" }: 
     window.addEventListener("popstate", recheck);
     window.addEventListener("hashchange", recheck);
     document.addEventListener("visibilitychange", recheck);
+  } else {
+    for (const event of QUIZ_INPUT_EVENTS) window.addEventListener(event, onQuizInput, true);
   }
 
   queueMicrotask(() => {
@@ -171,6 +187,8 @@ export function mountQuizInterstitial(adUnitPath: string, { rearm = "legacy" }: 
       window.removeEventListener("popstate", recheck);
       window.removeEventListener("hashchange", recheck);
       document.removeEventListener("visibilitychange", recheck);
+    } else {
+      for (const event of QUIZ_INPUT_EVENTS) window.removeEventListener(event, onQuizInput, true);
     }
     destroyCurrentSlot();
   };
