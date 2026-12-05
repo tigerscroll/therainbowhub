@@ -9,7 +9,6 @@ import styles from "./SlideGallery.module.css";
 
 export function SlideGallery({ gallery, path }: { gallery: GalleryManifest; path: string }) {
   const [search, setSearch] = useState("");
-  const titleRef = useRef<HTMLHeadingElement>(null);
   const preloadedImage = useRef<HTMLImageElement | null>(null);
   const lastSlide = gallery.items.length;
   const params = new URLSearchParams(search);
@@ -54,15 +53,12 @@ export function SlideGallery({ gallery, path }: { gallery: GalleryManifest; path
     window.history.pushState(null, "", destination);
     setSearch(destination.search);
     if (!atEnd) signalSpaNavigation();
-    window.requestAnimationFrame(() => {
-      titleRef.current?.focus({ preventScroll: true });
-      window.scrollTo({ top: 0, behavior: "instant" });
-    });
+    window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "instant" }));
   }
 
   return (
     <article aria-label={`Slide ${slide} of ${lastSlide}`} className={styles.gallery} data-slide-gallery={slide}>
-      <h1 className={styles.title} ref={titleRef} tabIndex={-1}>{title}</h1>
+      <h1 className={styles.title}>{title}</h1>
       {item.image && (
         <img
           alt={item.image.alt}

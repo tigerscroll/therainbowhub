@@ -114,6 +114,11 @@ async function run({ width, noFill = false }) {
         await page.locator("#fake-vignette").evaluate(node => node.remove());
         await next.click();
         assert.equal(await page.evaluate(() => window.nurseAds.destroys), before + 1, "the next genuine navigation re-arms just once");
+      } else if (index === 1) {
+        await next.press("Enter");
+        await page.locator('[data-slide-gallery="2"]').waitFor();
+        assert.equal(await article.locator("h1").getAttribute("tabindex"), null);
+        assert.equal(await article.locator("h1").evaluate(el => el === document.activeElement), false, "keyboard navigation does not move focus to the heading");
       } else await next.click();
     }
     assert.equal(documents, 1, "slide navigation never requests a new document");
