@@ -323,6 +323,7 @@ for (const folder of folders) {
   fail(manifestEngine.interstitials === undefined || typeof manifestEngine.interstitials === "boolean", `${folder.name}: engine.interstitials must be a boolean.`);
   const interstitials = manifestEngine.interstitials === true || templateContract.interstitials === true;
   fail(manifestEngine.interstitialAdUnit === undefined || (interstitials && ["rewarded", "display"].includes(manifestEngine.interstitialAdUnit)), `${folder.name}: engine.interstitialAdUnit must be rewarded or display on a managed interstitial quiz.`);
+  fail(manifestEngine.metaQuizStartOnViewable === undefined || (interstitials && typeof manifestEngine.metaQuizStartOnViewable === "boolean"), `${folder.name}: engine.metaQuizStartOnViewable must be set only on a managed interstitial quiz.`);
   fail(!interstitials || !(manifestEngine.hardRefreshCheckpoints || manifestEngine.displayAds || manifestEngine.startPrelude), `${folder.name}: interstitial quizzes must remain a SPA without display placements or a rewarded Start prelude.`);
   fail([undefined, "landing", "first-answer"].includes(manifestEngine.entry), `${folder.name}: engine.entry must be landing or first-answer.`);
   if (manifestEngine.startPrelude !== undefined) {

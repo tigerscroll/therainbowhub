@@ -9,6 +9,7 @@ import { useRewardedGate } from "@/components/experience/useRewardedGate";
 import type { SupportedLocale, Translations } from "@/lib/i18n";
 import type { Quiz, QuizQuestion, QuizRecommendation } from "@/lib/quizzes";
 import { siteConfig } from "@/lib/siteConfig";
+import { trackInterstitialQuizStart } from "@/lib/tracking";
 import { getStageCompletionPercentage } from "./engineState";
 import { quizStartSelector, takeEarlyQuizStart } from "./earlyQuizStart";
 import { getQuizStorageKey, isProgressTimestampFresh, quizProgressSignaturesMatch, readQuizProgress, removeQuizProgress, writeQuizProgress, STORAGE_VERSION } from "./progressStorage";
@@ -169,9 +170,13 @@ export function QuizEngine({ locale, quiz, recommendations, translations, onRead
 
   useEffect(() => {
     if (!hydrated || !quiz.engine.interstitials) return;
-    if (quiz.engine.interstitialAdUnit === "rewarded") return mountQuizInterstitial(siteConfig.rewardedAdUnitPath, { rearm: "quiz-input" });
-    return mountQuizInterstitial(siteConfig.displayAdUnitPath);
-  }, [hydrated, quiz.engine.interstitials, quiz.engine.interstitialAdUnit]);
+    const onViewable = quiz.engine.metaQuizStartOnViewable ? trackInterstitialQuizStart : undefined;
+    if (quiz.engine.interstitialAdUnit === "rewarded") return mountQuizInterstitial(siteConfig.rewardedAdUnitPath, {
+      rearm: "quiz-input",
+      onViewable,
+    });
+    return mountQuizInterstitial(siteConfig.displayAdUnitPath, { onViewable });
+  }, [hydrated, quiz.engine.interstitials, quiz.engine.interstitialAdUnit, quiz.engine.metaQuizStartOnViewable]);
 
   useLayoutEffect(() => {
     try {

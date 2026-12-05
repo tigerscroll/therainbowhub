@@ -24,3 +24,17 @@ export function trackPageView(payload: TrackingPayload = {}) {
   window.fbq?.("track", "PageView", payload);
   window.gtag?.("config", "G-44LV753KWN", payload);
 }
+
+export function trackInterstitialQuizStart() {
+  if (typeof window === "undefined") return;
+  if (typeof window.fbq !== "function") {
+    console.warn("[QuizStart] Interstitial viewable; Meta Pixel unavailable.");
+    return;
+  }
+  try {
+    window.fbq("trackCustom", "QuizStart");
+    console.log("[QuizStart] Interstitial viewable; Meta event queued.");
+  } catch {
+    console.warn("[QuizStart] Interstitial viewable; Meta event could not be queued.");
+  }
+}

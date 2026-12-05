@@ -20,9 +20,10 @@ test('Years Left 2 is a direct-link manual edition with one round and 20 transla
   const ids = variant.structure.stages[0].questionIds;
   assert.equal(new Set(ids).size, 20);
   assert.equal(ids.at(-1), 'yl-s10q7');
-  const { interstitials, interstitialAdUnit, hardRefreshCheckpoints, ...sourceEngine } = source.engine;
+  const { interstitials, interstitialAdUnit, metaQuizStartOnViewable, hardRefreshCheckpoints, ...sourceEngine } = source.engine;
   assert.equal(interstitials, true);
   assert.equal(interstitialAdUnit, 'rewarded');
+  assert.equal(metaQuizStartOnViewable, true);
   assert.equal(hardRefreshCheckpoints, false);
   assert.deepEqual(variant.engine, { ...sourceEngine, hardRefreshCheckpoints: true });
   assert.equal(variant.structure.results.estimate.reviewUnlockRewarded, false);

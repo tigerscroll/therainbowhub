@@ -31,7 +31,7 @@ test("display, rewarded and managed interstitial ads remain explicit opt-in mode
   assert.match(engine, /if \(quiz\.engine\.rewarded\.start\) void runRewardedGate/);
   assert.match(engine, /if \(quiz\.engine\.rewarded\.stages\) void runRewardedGate/);
   assert.match(engine, /if \(!hydrated \|\| !quiz\.engine\.interstitials\) return;/);
-  assert.match(engine, /mountQuizInterstitial\(siteConfig\.displayAdUnitPath\)/);
+  assert.match(engine, /mountQuizInterstitial\(siteConfig\.displayAdUnitPath, \{ onViewable \}\)/);
   assert.doesNotMatch(engine, /QuizNativeAd/);
   assert.match(engine, /quiz\.engine\.displayAds \? <QuestionDisplayAd/);
   assert.match(engine, /quiz\.engine\.displayAds && questionIndex > 0/);
@@ -92,6 +92,7 @@ test("Years Left alone opts into SPA interstitials; other quizzes retain their e
     if (!fs.existsSync(file)) continue;
     const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
     assert.equal(manifest.engine.interstitials === true, slug === "years-left", slug);
+    assert.equal(manifest.engine.metaQuizStartOnViewable === true, slug === "years-left", slug);
     if (slug === "years-left") assert.equal(manifest.engine.hardRefreshCheckpoints, false);
     const firstAnswerEntry = ["vision", "nursing", "midwifery", "iq", "marry"].includes(slug);
     assert.equal(manifest.engine.entry === "first-answer", firstAnswerEntry, slug);

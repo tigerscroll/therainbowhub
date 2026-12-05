@@ -205,6 +205,7 @@ export type QuizEngineConfig = {
   displayAds?: boolean;
   interstitials: boolean;
   interstitialAdUnit?: "rewarded" | "display";
+  metaQuizStartOnViewable?: boolean;
   flow: QuizFlow;
   scoring: QuizScoring;
   checkpoint: "standard" | "ai";
@@ -497,6 +498,7 @@ type QuizManifest = {
     displayAds?: boolean;
     interstitials?: boolean;
     interstitialAdUnit?: QuizEngineConfig["interstitialAdUnit"];
+    metaQuizStartOnViewable?: boolean;
     localeParity?: QuizEngineConfig["localeParity"];
     rewarded?: Partial<QuizRewardedConfig>;
     advanceDelayMs?: number;
@@ -1200,6 +1202,7 @@ function validateManifest(value: unknown, file: string): QuizManifest {
   if (engine.interstitials !== undefined && typeof engine.interstitials !== "boolean") throw new Error(`${file}: engine.interstitials must be a boolean.`);
   const interstitials = engine.interstitials === true || ("interstitials" in templateContract.engine && templateContract.engine.interstitials);
   if (engine.interstitialAdUnit !== undefined && (!interstitials || !["rewarded", "display"].includes(String(engine.interstitialAdUnit)))) throw new Error(`${file}: engine.interstitialAdUnit must be rewarded or display on a managed interstitial quiz.`);
+  if (engine.metaQuizStartOnViewable !== undefined && (typeof engine.metaQuizStartOnViewable !== "boolean" || !interstitials)) throw new Error(`${file}: engine.metaQuizStartOnViewable must be set only on a managed interstitial quiz.`);
   if (interstitials && (engine.hardRefreshCheckpoints || engine.displayAds || startPrelude)) throw new Error(`${file}: managed interstitial quizzes use SPA navigation without display placements or a rewarded Start prelude.`);
   if (engine.hardRefreshCheckpoints !== undefined && typeof engine.hardRefreshCheckpoints !== "boolean") throw new Error(`${file}: engine.hardRefreshCheckpoints must be a boolean.`);
   const targetRatio = engine.targetRatio === undefined ? undefined : Number(engine.targetRatio);
@@ -1749,6 +1752,7 @@ function normalizeLocale(
       displayAds: manifest.engine.displayAds,
       interstitials: manifest.engine.interstitials ?? false,
       interstitialAdUnit: manifest.engine.interstitialAdUnit,
+      metaQuizStartOnViewable: manifest.engine.metaQuizStartOnViewable,
       localeParity: manifest.engine.localeParity ?? "strict",
       rewarded: {
         start: manifest.engine.rewarded?.start ?? false,

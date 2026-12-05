@@ -239,5 +239,5 @@ test("rewarded ads send one Google conversion per successful display without cha
   assert.equal(await requestRewardedAd({adUnitPath: "/test", attempts: 1}), "granted", "tracking failures never prevent an earned reward");
   assert.equal(logs.length, 10, "missing or throwing tags do not log success");
   assert.equal(warnings.length, 2, "missing and throwing tags are logged without breaking reward delivery");
-  assert.deepEqual(metaEvents, [], "QuizStart remains removed");
+  assert.deepEqual(metaEvents, [], "rewarded ads do not emit the interstitial QuizStart event");
 });

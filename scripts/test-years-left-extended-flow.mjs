@@ -25,6 +25,7 @@ const nextButtonDisplayAd = template.nextButtonDisplayAd === true;
 const interstitials = manifest.engine.interstitials === true || template.interstitials === true;
 const interstitialPath = `/22677279144/${manifest.engine.interstitialAdUnit ?? 'display'}`;
 const inputRearm = interstitials && manifest.engine.interstitialAdUnit === 'rewarded';
+const tracksInterstitials = manifest.engine.metaQuizStartOnViewable === true;
 const rewardedStart = !interstitials && (template.rewardedStart ?? true);
 const rewardedStages = !interstitials;
 const preloadsStart = manifest.engine.startPrelude?.preload === true;
@@ -49,11 +50,17 @@ async function run(width) {
   page.setDefaultTimeout(15_000);
   page.setDefaultNavigationTimeout(30_000);
   const errors = [];
+  const quizStartLogs = [];
   let documents = 0;
   page.on('pageerror', error => errors.push(error.message));
+  page.on('console', message => {
+    if (message.text().startsWith('[QuizStart]')) quizStartLogs.push([message.type(), message.text()]);
+  });
   page.on('request', request => { if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents++; });
   await page.route('**/*', route => new URL(route.request().url()).origin === new URL(base).origin ? route.continue() : route.abort());
   await page.addInitScript(() => {
+    window.metaEvents = [];
+    window.fbq = (...args) => window.metaEvents.push(args);
     window.adCalls = [];
     window.interstitialCalls = [];
     window.interstitialDestroys = 0;
@@ -165,7 +172,9 @@ async function run(width) {
   }
   await page.locator('[data-question-id]').waitFor();
   let interstitialReplacements = 0;
+  const quizStartEvents = () => page.evaluate(() => window.metaEvents.filter(([, event]) => event === 'QuizStart'));
   async function simulateDismissal(question) {
+    assert.equal((await quizStartEvents()).length, tracksInterstitials ? interstitialReplacements : 0, 'requests, preloads, and ordinary quiz clicks do not count as QuizStart');
     await page.evaluate(() => {
       const overlay = document.createElement('div');
       // GPT's markup is not an application API. The live regression was that
@@ -174,7 +183,13 @@ async function run(width) {
       overlay.style.cssText = 'position:fixed;inset:0;z-index:100000;';
       document.body.append(overlay);
       window.simulateInterstitialImpression();
+      window.simulateInterstitialImpression();
     });
+    if (tracksInterstitials) {
+      const expected = interstitialReplacements + 1;
+      assert.deepEqual(await quizStartEvents(), Array.from({length: expected}, () => ['trackCustom', 'QuizStart']), 'only one custom event per viewed interstitial, without quiz answers or additional payload');
+      assert.deepEqual(quizStartLogs, Array.from({length: expected}, () => ['log', '[QuizStart] Interstitial viewable; Meta event queued.']));
+    }
     await page.locator('#simulated-gpt-vignette').click();
     assert.equal(await page.evaluate(() => window.interstitialDestroys), interstitialReplacements, 'neither a viewable impression nor a click on the vignette can reset its slot');
     assert.equal(await page.locator('#simulated-gpt-vignette').count(), 1, 'the unrecognized vignette is still open');
@@ -518,6 +533,7 @@ async function run(width) {
   }
   const result = page.locator('.quiz-engine__results');
   await result.waitFor();
+  assert.equal((await quizStartEvents()).length, tracksInterstitials ? interstitialReplacements : 0, 'unrewarded quiz actions and results do not emit extra QuizStart events');
   if (interstitials) assert.equal(new URL(page.url()).searchParams.get('quizStep'), 'results');
   if (displayAds) assert.equal(await result.locator('.quiz-engine__display').count(), 2, 'results have summary and lower placements');
   assert.equal(expectedRewards + rewardsBeforeReload, Number(rewardedStages) * manifest.structure.stages.length + Number(rewardedStart), 'rewards apply only when configured');
