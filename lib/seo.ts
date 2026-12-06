@@ -6,6 +6,7 @@ import { getTvPath, tvLocales, type TvLocale } from "@/lib/tvRoutes";
 import { getInfoPage, infoPageSlugs, type InfoPageSlug } from "@/lib/infoPages";
 import { getDefaultLocale, getSiteLocales, type SupportedLocale } from "@/lib/i18n";
 import { getAllGalleries, getGalleryLocales } from "@/lib/galleries";
+import { intelligenceTest } from "@/lib/intelligenceTest";
 import { getAllQuizzes, getQuizLocales } from "@/lib/quizzes";
 import { siteConfig } from "@/lib/siteConfig";
 import { localeLanguageTag } from "@/lib/localeConfig";
@@ -234,6 +235,12 @@ export function getSitemapEntries() {
       lastModified: localeContentDate(defaultLocale),
       changeFrequency: "daily" as const,
       priority: 1,
+    },
+    {
+      url: absoluteUrl(intelligenceTest.path),
+      lastModified: new Date(intelligenceTest.publishedAt),
+      changeFrequency: "monthly",
+      priority: 0.8,
     },
     ...perfectlyTimedPhotoLocales.map(locale => ({
       url: absoluteUrl(getPerfectlyTimedPhotosPath(locale)),
