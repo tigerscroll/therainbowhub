@@ -25,16 +25,24 @@ export function trackPageView(payload: TrackingPayload = {}) {
   window.gtag?.("config", "G-44LV753KWN", payload);
 }
 
-export function trackInterstitialQuizStart() {
+function trackMetaQuizStart(trigger: string) {
   if (typeof window === "undefined") return;
   if (typeof window.fbq !== "function") {
-    console.warn("[QuizStart] Interstitial viewable; Meta Pixel unavailable.");
+    console.warn(`[QuizStart] ${trigger}; Meta Pixel unavailable.`);
     return;
   }
   try {
     window.fbq("trackCustom", "QuizStart");
-    console.log("[QuizStart] Interstitial viewable; Meta event queued.");
+    console.log(`[QuizStart] ${trigger}; Meta event queued.`);
   } catch {
-    console.warn("[QuizStart] Interstitial viewable; Meta event could not be queued.");
+    console.warn(`[QuizStart] ${trigger}; Meta event could not be queued.`);
   }
+}
+
+export function trackInterstitialQuizStart() {
+  trackMetaQuizStart("Interstitial viewable");
+}
+
+export function trackRewardedQuizStart() {
+  trackMetaQuizStart("Rewarded ad started");
 }

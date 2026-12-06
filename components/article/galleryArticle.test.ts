@@ -246,14 +246,14 @@ for (const [locale, popupTitle, cta, continueLabel] of [
   assert.notEqual(localized.gallery.introduction[0], english.gallery.introduction[0]);
 });
 
-test("nurse uses one originally worded paragraph and the matching local image on each of 70 slides", () => {
+test("nurse preserves one originally worded paragraph and matching local image for each section", () => {
   const gallery = JSON.parse(fs.readFileSync("data/galleries/hospice-nurses.json", "utf8"));
   assert.equal(gallery.slug, "nurse");
   assert.equal(gallery.landing.title, "10+ Things That Hospice Nurses Notice When Someone Is Near the End");
-  assert.equal(gallery.gallery.flow, "slides");
-  assert.equal(gallery.gallery.nextLabel, "Next Slide");
+  assert.equal(gallery.gallery.flow, "rewarded-article");
+  assert.equal(gallery.landing.cta, "Read More");
   assert.equal(gallery.landing.presentation, undefined);
-  assert.equal(gallery.landing.adNote, "");
+  assert.match(gallery.landing.adNote, /one short ad/i);
   assert.equal(gallery.items.length, 70);
   assert.equal(new Set(gallery.items.map(item => item.id)).size, 70);
   assert.equal(new Set(gallery.items.map(item => item.paragraphs[0])).size, 70);
@@ -271,14 +271,18 @@ test("nurse uses one originally worded paragraph and the matching local image on
   assert.ok(gallery.gallery.sources.links.some(link => link.url.startsWith("https://www.nhs.uk/")));
 });
 
-test("simple slide galleries bypass the rewarded gate and mark Next as an interstitial opportunity", () => {
+test("nurse renders the entire article on one page and offers one rewarded Read More", () => {
   const template = fs.readFileSync("components/GalleryTemplate.tsx", "utf8");
-  const slides = fs.readFileSync("components/gallery/SlideGallery.tsx", "utf8");
-  assert.match(template, /flow === "slides"\) return \([\s\S]*?<SlideGallery/);
-  assert.doesNotMatch(slides, /useRewarded|runGate|location\.reload/);
-  assert.match(slides, /mountQuizInterstitial\(siteConfig\.displayAdUnitPath/);
-  assert.match(slides, /data-google-interstitial=\{atEnd \? "false" : "true"\}/);
-  assert.match(slides, /addEventListener\("popstate"/);
+  const article = fs.readFileSync("components/gallery/RewardedGalleryArticle.tsx", "utf8");
+  const optIn = fs.readFileSync("components/gallery/RewardedArticleContinue.tsx", "utf8");
+  assert.match(template, /if \(rewardedArticle\) return \([\s\S]*?<RewardedGalleryArticle/);
+  assert.match(template, /isAccessibleForFree: false[\s\S]*cssSelector:/);
+  assert.doesNotMatch(article, /use client|useState|hidden|inert/);
+  assert.match(article, /<RewardedArticleContinue[\s\S]*rest\.map/);
+  assert.match(optIn, /useRewardedGate\(\{ attempts: 1, requireClose: true, onAdStarted: trackRewardedQuizStart \}\)/);
+  assert.match(optIn, /hidden=\{!completed\}/);
+  assert.match(optIn, /data-google-interstitial="false"/);
+  assert.doesNotMatch(optIn, /mountQuizInterstitial|pushState|location\.reload/);
 });
 
 test("gallery uses rewarded article gates and keeps interstitials out of article flow", () => {

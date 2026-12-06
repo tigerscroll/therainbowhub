@@ -7,6 +7,8 @@ export type RewardedResult = "granted" | "closed" | "unavailable";
 
 type ActiveRequest = {
   beforeVisible?: () => Promise<void>;
+  onAdStarted?: () => void;
+  requireClose: boolean;
   cleanup?: () => void;
   displayed: boolean;
   granted: boolean;
@@ -72,9 +74,10 @@ function installListeners() {
       } catch { finish("unavailable"); return; }
       request.displayed = true;
       trackRewardedAdStarted();
+      try { request.onAdStarted?.(); } catch { /* Tracking must not interrupt the reward. */ }
       if (activeRequest?.id !== request.id) return;
       request.timer = window.setTimeout(() => {
-        if (activeRequest?.id === request.id) finish(activeRequest.granted ? "granted" : "unavailable");
+        if (activeRequest?.id === request.id) finish(activeRequest.granted && !request.requireClose ? "granted" : "unavailable");
       }, request.visibleTimeoutMs);
     };
     if (request.beforeVisible) {
@@ -107,6 +110,8 @@ function requestOnce(
   visibleTimeoutMs: number,
   signal?: AbortSignal,
   beforeVisible?: () => Promise<void>,
+  onAdStarted?: () => void,
+  requireClose = false,
 ) {
   if (signal?.aborted) return Promise.resolve<RewardedResult>("closed");
   if (activeRequest) return Promise.resolve<RewardedResult>("unavailable");
@@ -120,6 +125,8 @@ function requestOnce(
     window.googletag = window.googletag ?? { cmd: [] };
     activeRequest = {
       beforeVisible,
+      onAdStarted,
+      requireClose,
       cleanup: () => {
         signal?.removeEventListener("abort", onAbort);
         cancelInitialRequest?.();
@@ -184,6 +191,8 @@ export async function requestRewardedAd({
   adUnitPath,
   attempts,
   onAttempt,
+  onAdStarted,
+  requireClose = false,
   signal,
   retryOnClose = true,
   timeoutMs = 4000,
@@ -193,6 +202,8 @@ export async function requestRewardedAd({
   adUnitPath: string;
   attempts: number;
   onAttempt?: (attempt: number, maximum: number) => void;
+  onAdStarted?: () => void;
+  requireClose?: boolean;
   retryOnClose?: boolean;
   signal?: AbortSignal;
   timeoutMs?: number;
@@ -212,6 +223,8 @@ export async function requestRewardedAd({
       visibleTimeoutMs,
       signal,
       beforeVisible,
+      onAdStarted,
+      requireClose,
     );
     if (signal?.aborted) return "closed";
     if (result === "granted") return result;

@@ -95,7 +95,7 @@ export type GalleryManifest = {
     completeTitle: string;
     continueLabel?: string;
     finishLabel: string;
-    flow?: "article" | "gallery" | "slides";
+    flow?: "article" | "gallery" | "rewarded-article";
     introduction: string[];
     nextLabel: string;
     restartLabel: string;
@@ -151,7 +151,7 @@ function isGalleryManifest(value: unknown): value is GalleryManifest {
         && /^https:\/\//.test(link.url))
     ))
     && (manifest.gallery.continueLabel === undefined || typeof manifest.gallery.continueLabel === "string")
-    && (manifest.gallery.flow === undefined || manifest.gallery.flow === "article" || manifest.gallery.flow === "gallery" || manifest.gallery.flow === "slides")
+    && (manifest.gallery.flow === undefined || manifest.gallery.flow === "article" || manifest.gallery.flow === "gallery" || manifest.gallery.flow === "rewarded-article")
     && Array.isArray(manifest.gallery.introduction)
     && manifest.gallery.introduction.every(item => typeof item === "string")
     && Array.isArray(manifest.items)
@@ -168,7 +168,7 @@ function isGalleryManifest(value: unknown): value is GalleryManifest {
       && Array.isArray(item.paragraphs)
       && item.paragraphs.length > 0
       && item.paragraphs.every(paragraph => typeof paragraph === "string")
-      && (manifest.gallery!.flow !== "slides" || (
+      && (manifest.gallery!.flow !== "rewarded-article" || (
         item.paragraphs.length === 1 && item.image?.src.startsWith("/images/") === true
         && Number.isInteger(item.image.width) && Number(item.image.width) > 0
         && Number.isInteger(item.image.height) && Number(item.image.height) > 0

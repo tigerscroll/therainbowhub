@@ -9,6 +9,8 @@ import { siteConfig } from "@/lib/siteConfig";
 type RewardedGateOptions = {
   attempts: number;
   preload?: boolean;
+  onAdStarted?: () => void;
+  requireClose?: boolean;
 };
 
 type RunGateOptions = {
@@ -37,7 +39,7 @@ function scrollExperienceToTop(behavior: ScrollBehavior) {
   window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior }));
 }
 
-export function useRewardedGate({ attempts, preload = false }: RewardedGateOptions) {
+export function useRewardedGate({ attempts, preload = false, onAdStarted, requireClose = false }: RewardedGateOptions) {
   const [busy, setBusy] = useState(false);
   const active = useRef(false);
   const controller = useRef<AbortController | null>(null);
@@ -72,6 +74,8 @@ export function useRewardedGate({ attempts, preload = false }: RewardedGateOptio
       outcome: requestRewardedAd({
         adUnitPath: siteConfig.rewardedAdUnitPath,
         attempts: 1,
+        onAdStarted,
+        requireClose,
         signal: requestController.signal,
         retryOnClose: false,
         beforeVisible: async () => waitUntil(await consent, requestController.signal),
@@ -83,7 +87,7 @@ export function useRewardedGate({ attempts, preload = false }: RewardedGateOptio
       requestController.abort();
       if (prepared.current === cached) prepared.current = null;
     };
-  }, [preload]);
+  }, [preload, onAdStarted, requireClose]);
 
   const runGate = useCallback(async (
     onComplete: () => void,
@@ -105,6 +109,8 @@ export function useRewardedGate({ attempts, preload = false }: RewardedGateOptio
       if (!cached || outcome === "unavailable") outcome = await requestRewardedAd({
         adUnitPath: siteConfig.rewardedAdUnitPath,
         attempts,
+        onAdStarted,
+        requireClose,
         retryOnClose,
         signal: requestController.signal,
         beforeVisible: minimumVisibleDelayMs > 0 ? () => waitUntil(visibleAt, requestController.signal) : undefined,
@@ -137,7 +143,7 @@ export function useRewardedGate({ attempts, preload = false }: RewardedGateOptio
       active.current = false;
       setBusy(false);
     }
-  }, [attempts]);
+  }, [attempts, onAdStarted, requireClose]);
 
   return { busy, cancelGate, runGate };
 }

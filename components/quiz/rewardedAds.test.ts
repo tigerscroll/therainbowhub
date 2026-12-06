@@ -240,4 +240,14 @@ test("rewarded ads send one Google conversion per successful display without cha
   assert.equal(logs.length, 10, "missing or throwing tags do not log success");
   assert.equal(warnings.length, 2, "missing and throwing tags are logged without breaking reward delivery");
   assert.deepEqual(metaEvents, [], "rewarded ads do not emit the interstitial QuizStart event");
+
+  outcomes.push("granted-without-close");
+  assert.equal(await requestRewardedAd({
+    adUnitPath: "/test", attempts: 1, visibleTimeoutMs: 10, requireClose: true,
+  }), "unavailable", "a strict gate must not unlock if GPT never reports closure");
+
+  outcomes.push("granted");
+  assert.equal(await requestRewardedAd({
+    adUnitPath: "/test", attempts: 1, visibleTimeoutMs: 100, requireClose: true,
+  }), "granted", "a strict gate unlocks after a grant and closure");
 });
