@@ -115,18 +115,24 @@ async function run(width, result) {
     assert.equal(await dialog.getByRole("button").count(), 1, "there is no dismiss button");
     assert.equal(await dialog.getByRole("heading").innerText(), gallery.landing.rewardedPopup.title);
     const description = dialog.getByText(gallery.landing.rewardedPopup.intro, { exact: true });
+    assert.ok(await dialog.getByRole("heading").evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 30));
+    const descriptionStyle = await description.evaluate(el => {
+      const style = getComputedStyle(el);
+      return { color: style.color, size: parseFloat(style.fontSize), weight: style.fontWeight };
+    });
+    assert.equal(descriptionStyle.color, "rgb(52, 54, 61)");
+    assert.equal(descriptionStyle.weight, "500");
+    const minimumDescriptionSize = width <= 390 ? 17 : 20;
+    assert.ok(descriptionStyle.size >= minimumDescriptionSize, "popup description uses a larger readable size");
     const popupSpacing = await description.evaluate(el =>
       el.getBoundingClientRect().top - el.previousElementSibling.getBoundingClientRect().bottom);
     assert.equal(popupSpacing, 16);
-    if (gallery.landing.rewardedPopup.singleLineDescription) {
-      assert(await description.evaluate(el => {
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        const lines = range.getClientRects();
-        const popup = el.parentElement.getBoundingClientRect();
-        return lines.length === 1 && lines[0].left > popup.left && lines[0].right < popup.right;
-      }), "description fits on one line inside the popup");
-    }
+    assert(await description.evaluate(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const popup = el.parentElement.getBoundingClientRect();
+      return [...range.getClientRects()].every(line => line.left >= popup.left + 16 && line.right <= popup.right - 16);
+    }), "description wraps without crowding the sides of the popup");
     assert.equal(await button.locator("svg").getAttribute("stroke-width"), "3");
     assert.ok(await button.evaluate(el => {
       const label = el.firstElementChild.getBoundingClientRect();

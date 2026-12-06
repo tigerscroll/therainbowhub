@@ -72,7 +72,6 @@ export type RewardedArticlePopup = {
   intro: string;
   cta: string;
   adNote: string;
-  singleLineDescription?: boolean;
 };
 
 export type GalleryManifest = {
@@ -133,7 +132,6 @@ function isGalleryManifest(value: unknown): value is GalleryManifest {
     && (manifest.landing.popupTitle === undefined || (typeof manifest.landing.popupTitle === "string" && manifest.landing.popupTitle.trim().length > 0))
     && (manifest.landing.rewardedPopup === undefined || (manifest.gallery?.flow === "rewarded-article"
       && manifest.landing.rewardedPopup !== null
-      && (manifest.landing.rewardedPopup.singleLineDescription === undefined || typeof manifest.landing.rewardedPopup.singleLineDescription === "boolean")
       && ["title", "intro", "cta", "adNote"].every(key => {
         const text = manifest.landing!.rewardedPopup![key as keyof RewardedArticlePopup];
         return typeof text === "string" && text.trim().length > 0;

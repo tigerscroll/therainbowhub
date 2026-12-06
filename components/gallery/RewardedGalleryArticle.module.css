@@ -87,29 +87,24 @@
 .popup h2 {
   max-width: 24ch;
   margin: 0 auto;
-  font-size: clamp(1.625rem, 5.4vw, 2.125rem);
+  font-size: clamp(1.875rem, 6.4vw, 2.5rem);
   font-weight: 800;
-  letter-spacing: -.025em;
-  line-height: 1.12;
+  letter-spacing: -.018em;
+  line-height: 1.15;
   text-wrap: balance;
 }
 
 .popup p {
-  max-width: 35ch;
+  max-width: 36ch;
   margin: 0 auto;
-  color: #4b4d54;
-  font-size: clamp(.95rem, 3vw, 1.1rem);
-  line-height: 1.42;
+  color: #34363d;
+  font-size: clamp(1.0625rem, 3.5vw, 1.25rem);
+  font-weight: 500;
+  line-height: 1.45;
   text-wrap: balance;
 }
-.popup[data-single-line-description] { container-type: inline-size; }
-.popup[data-single-line-description] > p:not([role="status"]) {
-  max-width: none;
-  font-size: min(1.1rem, 4.25cqi);
-  white-space: nowrap;
-}
 .popupActionLabel { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
-.popup p[role="status"] { color: #8b2334; font-size: .875rem; }
+.popup p[role="status"] { color: #8b2334; font-size: .9375rem; }
 
 .popupNote {
   margin: 0;
@@ -117,7 +112,7 @@
   border-radius: 6px;
   background: rgb(255 255 255 / 58%);
   color: #242827;
-  font-size: .8125rem;
+  font-size: .875rem;
   line-height: 1.4;
   text-align: center;
 }

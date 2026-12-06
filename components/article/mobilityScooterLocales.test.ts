@@ -17,7 +17,6 @@ test("English mobilityscooter uses the one-reward article and covers all four ma
     intro: "Learn how to apply for a free mobility scooter.",
     cta: "Start Now",
     adNote: "Short ad first, then start.",
-    singleLineDescription: true,
   });
   assert.match(english.items[0].paragraphs[0], /There’s no single free scooter scheme/);
   assert.equal(english.gallery.sources.visible, true);
