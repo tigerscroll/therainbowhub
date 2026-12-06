@@ -4,10 +4,10 @@ import { chromium } from "playwright-core";
 
 const base = new URL(process.env.NURSE_TEST_URL ?? "http://localhost:3198");
 const slug = process.env.REWARDED_ARTICLE_TEST_SLUG ?? "nurse";
-assert(["nurse", "mobilityscooter", "dentalimplants", "hearingaids"].includes(slug));
+assert(["nurse", "mobilityscooter", "dentalimplants", "hearingaids", "photo"].includes(slug));
 const gallery = JSON.parse(fs.readFileSync(`data/galleries/${slug === "nurse" ? "hospice-nurses" : slug}.json`, "utf8"));
 const path = "/" + slug;
-const needsUtm = ["hearingaids", "dentalimplants", "mobilityscooter"].includes(slug);
+const needsUtm = ["hearingaids", "dentalimplants", "mobilityscooter", "photo"].includes(slug);
 const sectionCount = gallery.items.length;
 const sourceCount = gallery.gallery.sources?.visible ? gallery.gallery.sources.links.length : 0;
 const browser = await chromium.launch({
