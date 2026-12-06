@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 import { useRewardedGate } from "@/components/experience/useRewardedGate";
 import type { RewardedArticlePopup } from "@/lib/galleries";
 import { hasNursePopup } from "@/lib/nursePopup";
@@ -18,7 +18,6 @@ export function RewardedArticleContinue({ articleId, children, image, loadingLab
   const [completed, setCompleted] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const [popupMode, setPopupMode] = useState<boolean | null>(null);
-  const articleRef = useRef<HTMLDivElement>(null);
   const { busy, runGate } = useRewardedGate({ attempts: 1, requireClose: true, onAdStarted: trackRewardedQuizStart });
   const popupActive = popupMode === true && !completed;
   const popupTitleId = `${articleId}-popup-title`;
@@ -29,13 +28,14 @@ export function RewardedArticleContinue({ articleId, children, image, loadingLab
     setPopupMode(Boolean(popup) && hasNursePopup(window.location.search));
   }, [popup]);
 
+  useLayoutEffect(() => {
+    if (completed) window.scrollTo({ top: 0, behavior: "instant" });
+  }, [completed]);
+
   function continueReading() {
     if (busy || !popupActive) return;
     setUnavailable(false);
-    void runGate(() => {
-      setCompleted(true);
-      window.requestAnimationFrame(() => articleRef.current?.scrollIntoView({ behavior: "instant" }));
-    }, {
+    void runGate(() => setCompleted(true), {
       retryOnClose: false,
       scrollAfter: false,
       onUnavailable: () => setUnavailable(true),
@@ -76,7 +76,7 @@ export function RewardedArticleContinue({ articleId, children, image, loadingLab
           <p className={styles.popupNote} id={popupNoteId}>{popup.adNote}</p>
         </div>
       )}
-      <div className={styles.body} id={articleId} ref={articleRef} inert={popupActive} data-gallery-body>
+      <div className={styles.body} id={articleId} inert={popupActive} data-gallery-body>
         {children}
       </div>
     </article>

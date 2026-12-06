@@ -203,13 +203,14 @@ async function run(width, result) {
       }
       await page.evaluate(() => window.nurseClose());
       if (result === "completed") {
-        await body.waitFor();
+        await dialog.waitFor({ state: "detached" });
         assert.equal(await body.getAttribute("inert"), null);
-        assert.equal(await dialog.count(), 0, "earned reward removes the popup");
-        await page.waitForFunction(() => {
-          const content = document.querySelector("[data-gallery-body]");
-          return scrollY > 0 && Math.abs(content.getBoundingClientRect().top - parseFloat(getComputedStyle(content).scrollMarginTop)) < 2;
-        });
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        assert.equal(await page.evaluate(() => scrollY), 0, "unlock leaves the page at the top, even with a deep link");
+        assert.ok(await hero.getByRole("heading", {level: 1}).evaluate(el => {
+          const bounds = el.getBoundingClientRect();
+          return bounds.top >= 0 && bounds.bottom <= innerHeight;
+        }), "the article title remains in view after unlocking");
         assert.notEqual(await overflow(), "hidden");
         assert.equal(await page.locator(".site-footer").isVisible(), true);
         const initialScroll = await page.evaluate(() => scrollY);
@@ -238,7 +239,7 @@ async function run(width, result) {
 }
 
 try {
-  for (const [width, result] of [[390, "direct"], [390, "completed"], [390, "dismissed"], [1280, "no-fill"], [320, "blocked"]]) await run(width, result);
+  for (const [width, result] of [[390, "direct"], [390, "completed"], [1280, "completed"], [390, "dismissed"], [1280, "no-fill"], [320, "blocked"]]) await run(width, result);
 
   const firstPaint = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await firstPaint.route("**/*", route => {
