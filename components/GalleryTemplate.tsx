@@ -1,5 +1,5 @@
 import { GalleryExperience } from "@/components/gallery/GalleryExperience";
-import { REWARDED_ARTICLE_BODY_CLASS, RewardedGalleryArticle } from "@/components/gallery/RewardedGalleryArticle";
+import { RewardedGalleryArticle } from "@/components/gallery/RewardedGalleryArticle";
 import { ExperienceThemeBoundary } from "@/components/experience/ExperienceThemeBoundary";
 import type { GalleryManifest } from "@/lib/galleries";
 import { galleryArticleTheme } from "@/lib/galleries";
@@ -21,11 +21,7 @@ export function GalleryTemplate({ gallery }: { gallery: GalleryManifest }) {
     inLanguage: localeLanguageTag(gallery.locale),
     datePublished: gallery.publishedAt,
     url: absoluteUrl(path),
-    ...(rewardedArticle ? {
-      ...(gallery.items[0].image ? { image: absoluteUrl(gallery.items[0].image.src) } : {}),
-      isAccessibleForFree: false,
-      hasPart: { "@type": "WebPageElement", isAccessibleForFree: false, cssSelector: `.${REWARDED_ARTICLE_BODY_CLASS}` },
-    } : {}),
+    ...(rewardedArticle && gallery.items[0].image ? { image: absoluteUrl(gallery.items[0].image.src) } : {}),
     publisher: {
       "@type": "Organization",
       name: siteConfig.name,

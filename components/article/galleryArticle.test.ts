@@ -251,9 +251,9 @@ test("nurse preserves one originally worded paragraph and matching local image f
   assert.equal(gallery.slug, "nurse");
   assert.equal(gallery.landing.title, "10+ Things That Hospice Nurses Notice When Someone Is Near the End");
   assert.equal(gallery.gallery.flow, "rewarded-article");
-  assert.equal(gallery.landing.cta, "See Signs");
+  assert.equal(gallery.landing.cta, "");
   assert.equal(gallery.landing.presentation, undefined);
-  assert.match(gallery.landing.adNote, /one short ad/i);
+  assert.match(gallery.landing.rewardedPopup.adNote, /short ad/i);
   assert.equal(gallery.items.length, 70);
   assert.equal(new Set(gallery.items.map(item => item.id)).size, 70);
   assert.equal(new Set(gallery.items.map(item => item.paragraphs[0])).size, 70);
@@ -271,16 +271,17 @@ test("nurse preserves one originally worded paragraph and matching local image f
   assert.ok(gallery.gallery.sources.links.some(link => link.url.startsWith("https://www.nhs.uk/")));
 });
 
-test("nurse renders the entire article on one page and offers one rewarded CTA", () => {
+test("nurse renders the entire article on one page with a rewarded CTA only in its campaign popup", () => {
   const template = fs.readFileSync("components/GalleryTemplate.tsx", "utf8");
   const article = fs.readFileSync("components/gallery/RewardedGalleryArticle.tsx", "utf8");
   const optIn = fs.readFileSync("components/gallery/RewardedArticleContinue.tsx", "utf8");
   assert.match(template, /if \(rewardedArticle\) return \([\s\S]*?<RewardedGalleryArticle/);
-  assert.match(template, /isAccessibleForFree: false[\s\S]*cssSelector:/);
+  assert.doesNotMatch(template, /isAccessibleForFree: false/);
   assert.doesNotMatch(article, /use client|useState|hidden|inert/);
   assert.match(article, /<RewardedArticleContinue[\s\S]*rest\.map/);
   assert.match(optIn, /useRewardedGate\(\{ attempts: 1, requireClose: true, onAdStarted: trackRewardedQuizStart \}\)/);
-  assert.match(optIn, /inert=\{!completed\} data-article-locked=\{!completed/);
+  assert.match(optIn, /inert=\{popupActive\} data-gallery-body/);
+  assert.equal(optIn.match(/<button\b/g)?.length, 1);
   assert.match(optIn, /data-google-interstitial="false"/);
   assert.doesNotMatch(optIn, /mountQuizInterstitial|pushState|location\.reload/);
 });

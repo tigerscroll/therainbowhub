@@ -7,14 +7,10 @@ import { hasNursePopup } from "@/lib/nursePopup";
 import { trackRewardedQuizStart } from "@/lib/tracking";
 import styles from "./RewardedGalleryArticle.module.css";
 
-export function RewardedArticleContinue({ articleClassName, articleId, adNote, adNoteId, children, image, label, loadingLabel, popup, title }: {
-  articleClassName: string;
+export function RewardedArticleContinue({ articleId, children, image, loadingLabel, popup, title }: {
   articleId: string;
-  adNote: string;
-  adNoteId: string;
   children: ReactNode;
   image: ReactNode;
-  label: string;
   loadingLabel: string;
   popup?: RewardedArticlePopup;
   title: string;
@@ -27,24 +23,18 @@ export function RewardedArticleContinue({ articleClassName, articleId, adNote, a
   const popupActive = popupMode === true && !completed;
   const popupTitleId = `${articleId}-popup-title`;
   const popupIntroId = `${articleId}-popup-intro`;
-  const popupNoteId = `${adNoteId}-popup`;
+  const popupNoteId = `${articleId}-popup-note`;
 
   useLayoutEffect(() => {
     setPopupMode(Boolean(popup) && hasNursePopup(window.location.search));
   }, [popup]);
 
-  const readArticle = () => articleRef.current?.scrollIntoView({ behavior: "instant" });
-
   function continueReading() {
-    if (busy) return;
-    if (completed) {
-      readArticle();
-      return;
-    }
+    if (busy || !popupActive) return;
     setUnavailable(false);
     void runGate(() => {
       setCompleted(true);
-      window.requestAnimationFrame(readArticle);
+      window.requestAnimationFrame(() => articleRef.current?.scrollIntoView({ behavior: "instant" }));
     }, {
       retryOnClose: false,
       scrollAfter: false,
@@ -53,24 +43,10 @@ export function RewardedArticleContinue({ articleClassName, articleId, adNote, a
   }
 
   return (
-    <article className={styles.gallery} data-rewarded-gallery data-landing-locked={!completed || undefined} data-popup-resolved={popupMode !== null || undefined} data-popup-active={popupActive || undefined}>
+    <article className={styles.gallery} data-rewarded-gallery data-popup-resolved={popupMode !== null || undefined} data-popup-active={popupActive || undefined}>
       <header className={styles.hero} data-gallery-hero inert={popupActive}>
         <h1 className={styles.title}>{title}</h1>
-        <div className={styles.heroPhoto}>
-          {image}
-          <div className={styles.gate} hidden={popupActive} data-reward-complete={completed || undefined}>
-            <button aria-describedby={completed ? undefined : adNoteId} className={styles.continue} data-google-interstitial="false" disabled={busy} onClick={continueReading} type="button">
-              {busy ? loadingLabel : label}
-              {!busy && (
-                <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M12 5v14m-7-7 7 7 7-7" />
-                </svg>
-              )}
-            </button>
-            {unavailable && <span className={styles.status} role="status">No ad is available right now. Please try again.</span>}
-          </div>
-        </div>
-        <p className={styles.adNote} hidden={popupActive} id={adNoteId}>{adNote}</p>
+        {image}
       </header>
       {popup && popupMode !== false && !completed && (
         <div
@@ -100,7 +76,7 @@ export function RewardedArticleContinue({ articleClassName, articleId, adNote, a
           <p className={styles.popupNote} id={popupNoteId}>{popup.adNote}</p>
         </div>
       )}
-      <div className={`${styles.body} ${articleClassName}`} id={articleId} ref={articleRef} inert={!completed} data-article-locked={!completed || undefined} data-gallery-body>
+      <div className={styles.body} id={articleId} ref={articleRef} inert={popupActive} data-gallery-body>
         {children}
       </div>
     </article>

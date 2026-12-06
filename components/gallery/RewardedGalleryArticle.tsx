@@ -2,18 +2,12 @@ import type { GalleryManifest } from "@/lib/galleries";
 import { RewardedArticleContinue } from "./RewardedArticleContinue";
 import styles from "./RewardedGalleryArticle.module.css";
 
-export const REWARDED_ARTICLE_BODY_CLASS = "rewarded-article-body";
-
 export function RewardedGalleryArticle({ gallery, loadingLabel }: { gallery: GalleryManifest; loadingLabel: string }) {
   const [intro, ...rest] = gallery.items;
 
   return (
     <RewardedArticleContinue
-      articleClassName={REWARDED_ARTICLE_BODY_CLASS}
       articleId={`${gallery.slug}-article`}
-      adNote={gallery.landing.adNote}
-      adNoteId={`${gallery.slug}-ad-note`}
-      label={gallery.landing.cta}
       loadingLabel={loadingLabel}
       popup={gallery.landing.rewardedPopup}
       title={gallery.landing.title}
