@@ -15,6 +15,7 @@ export function RewardedGalleryArticle({ gallery, loadingLabel }: { gallery: Gal
       adNoteId={`${gallery.slug}-ad-note`}
       label={gallery.landing.cta}
       loadingLabel={loadingLabel}
+      popup={gallery.landing.rewardedPopup}
       title={gallery.landing.title}
       image={intro.image && (
         <img

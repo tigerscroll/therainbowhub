@@ -66,6 +66,13 @@ export type GalleryItem = {
   paragraphs: string[];
 };
 
+export type RewardedArticlePopup = {
+  title: string;
+  intro: string;
+  cta: string;
+  adNote: string;
+};
+
 export type GalleryManifest = {
   version: 1;
   slug: string;
@@ -83,6 +90,7 @@ export type GalleryManifest = {
     eyebrow: string;
     intro: string;
     popupTitle?: string;
+    rewardedPopup?: RewardedArticlePopup;
     followUpQuestions?: ArticlePopupQuestions;
     presentation?: "overlay" | "page";
     title: string;
@@ -120,6 +128,12 @@ function isGalleryManifest(value: unknown): value is GalleryManifest {
     && typeof manifest.landing?.title === "string"
     && typeof manifest.landing.intro === "string"
     && (manifest.landing.popupTitle === undefined || (typeof manifest.landing.popupTitle === "string" && manifest.landing.popupTitle.trim().length > 0))
+    && (manifest.landing.rewardedPopup === undefined || (manifest.gallery?.flow === "rewarded-article"
+      && manifest.landing.rewardedPopup !== null
+      && ["title", "intro", "cta", "adNote"].every(key => {
+        const text = manifest.landing!.rewardedPopup![key as keyof RewardedArticlePopup];
+        return typeof text === "string" && text.trim().length > 0;
+      })))
     && (manifest.landing.followUpQuestions === undefined || (manifest.landing.presentation === "overlay"
       && manifest.gallery?.flow === "article" && isArticlePopupQuestions(manifest.landing.followUpQuestions)))
     && typeof manifest.landing.cta === "string"

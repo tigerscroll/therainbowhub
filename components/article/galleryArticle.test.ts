@@ -280,7 +280,7 @@ test("nurse renders the entire article on one page and offers one rewarded CTA",
   assert.doesNotMatch(article, /use client|useState|hidden|inert/);
   assert.match(article, /<RewardedArticleContinue[\s\S]*rest\.map/);
   assert.match(optIn, /useRewardedGate\(\{ attempts: 1, requireClose: true, onAdStarted: trackRewardedQuizStart \}\)/);
-  assert.match(optIn, /hidden=\{!completed\}/);
+  assert.match(optIn, /inert=\{!completed\} data-article-locked=\{!completed/);
   assert.match(optIn, /data-google-interstitial="false"/);
   assert.doesNotMatch(optIn, /mountQuizInterstitial|pushState|location\.reload/);
 });
