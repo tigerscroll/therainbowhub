@@ -3,7 +3,8 @@ import fs from 'node:fs';
 import {chromium} from 'playwright-core';
 
 const base = process.env.ARTICLE_TEST_URL ?? 'http://localhost:3198';
-const locale = process.env.ARTICLE_LOCALE ?? 'en';
+const locale = process.env.ARTICLE_LOCALE ?? 'fr';
+assert(['de', 'fr'].includes(locale), 'The legacy question flow is only active in German and French.');
 const gallery = JSON.parse(fs.readFileSync(`data/galleries/mobilityscooter${locale === 'en' ? '' : `.${locale}`}.json`, 'utf8'));
 const config = gallery.landing.followUpQuestions;
 const slug = gallery.slug;

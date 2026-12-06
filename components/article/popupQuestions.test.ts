@@ -8,7 +8,7 @@ import { getArticlePopupBootstrapScript } from "../gallery/galleryPopup.ts";
 const gallery = JSON.parse(fs.readFileSync("data/galleries/memory-test.json", "utf8"));
 const config = gallery.landing.followUpQuestions;
 
-test("memory-test keeps five personal questions; mobilityscooter adds its own content-question flow", () => {
+test("memory-test keeps five personal questions and only supported galleries have follow-up flows", () => {
   assert(isArticlePopupQuestions(config));
   assert.equal(config.questionCount, 5);
   assert.equal(config.questions.length, 10);
@@ -30,24 +30,19 @@ test("memory-test keeps five personal questions; mobilityscooter adds its own co
   assert.doesNotMatch(JSON.stringify(config), /correctAnswer|score|email|diagnos/i);
 });
 
-const mobility = JSON.parse(fs.readFileSync("data/galleries/mobilityscooter.json", "utf8"));
+const mobility = JSON.parse(fs.readFileSync("data/galleries/mobilityscooter.fr.json", "utf8"));
 const mobilityQuestions = mobility.landing.followUpQuestions;
 
-test("mobility popup asks only age, gender and Fun/Cheeky/Serious content preference", () => {
+test("the French mobility popup asks only age, gender and content preference", () => {
   assert(isArticlePopupQuestions(mobilityQuestions));
   assert.equal(mobilityQuestions.questionCount, 3);
   assert.deepEqual(createPopupQuestionProgress(mobilityQuestions).questionIds, ["age-range", "gender", "content-interest"]);
-  assert.deepEqual(mobilityQuestions.questions[2].choices.map((choice: any) => choice.label), ["Fun", "Cheeky", "Serious"]);
+  assert.deepEqual(mobilityQuestions.questions[2].choices.map((choice: any) => choice.id), ["fun", "cheeky", "serious"]);
   assert(mobilityQuestions.questions.find((q: any) => q.id === "gender").choices.some((c: any) => c.id === "skip"));
-  assert.doesNotMatch(JSON.stringify(mobilityQuestions), /guide|funding|application|eligibility|No further questions or ads/i);
-  assert.equal(mobilityQuestions.questions.find((q: any) => q.id === "content-interest").prompt, "What type of content are you interested in?");
-  assert.equal(mobilityQuestions.readyTitle, "Your Content Is Ready");
-  assert.equal(mobilityQuestions.cta, "View Content");
+  assert.equal(mobilityQuestions.readyTitle, "Votre contenu est prêt");
+  assert.equal(mobilityQuestions.cta, "Voir le contenu");
   assert.equal(Object.hasOwn(mobilityQuestions, "adultOnly"), false, "answers never select a different flow");
-  assert.match(mobilityQuestions.adNote, /Watch one short ad/);
-  assert.equal(mobility.landing.adNote, "One short ad, then continue.");
   assert.equal(mobilityQuestions.requireReward, true);
-  assert.match(mobilityQuestions.unavailableCopy, /try again/);
 });
 
 test("all 27 answer combinations follow the same three questions and rewarded View Content step", () => {
@@ -62,7 +57,7 @@ test("all 27 answer combinations follow the same three questions and rewarded Vi
     }
     assert.equal(getCurrentPopupQuestion(mobilityQuestions, progress), undefined);
     assert.equal(Object.keys(progress.answers).length, 3);
-    assert.equal(mobilityQuestions.cta, "View Content");
+    assert.equal(mobilityQuestions.cta, "Voir le contenu");
     assert.equal(mobilityQuestions.requireReward, true);
   }
 });

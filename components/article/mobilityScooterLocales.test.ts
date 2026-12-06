@@ -4,6 +4,35 @@ import test from "node:test";
 import { answerPopupQuestion, createPopupQuestionProgress, getCurrentPopupQuestion, isArticlePopupQuestions } from "../gallery/popupQuestions.ts";
 
 const english = JSON.parse(fs.readFileSync("data/galleries/mobilityscooter.json", "utf8"));
+const [german, french] = ["de", "fr"].map(locale => JSON.parse(fs.readFileSync(`data/galleries/mobilityscooter.${locale}.json`, "utf8")));
+
+test("English mobilityscooter uses the one-reward article and covers all four markets", () => {
+  assert.equal(english.gallery.flow, "rewarded-article");
+  assert.equal(english.landing.followUpQuestions, undefined);
+  assert.equal(english.landing.cta, "");
+  assert.equal(english.landing.title, "Your Guide To A Free Mobility Scooter");
+  assert.equal(english.metadata.title, english.landing.title);
+  assert.deepEqual(english.landing.rewardedPopup, {
+    title: "Free Mobility Scooter",
+    intro: "Learn how to apply for a free mobility scooter.",
+    cta: "Start Now",
+    adNote: "Short ad first, then start.",
+    singleLineDescription: true,
+  });
+  assert.match(english.items[0].paragraphs[0], /There’s no single free scooter scheme/);
+  assert.equal(english.gallery.sources.visible, true);
+  for (const market of ["United Kingdom", "Australia", "Canada", "United States"]) {
+    const country = english.items.find((item: {title: string}) => item.title.startsWith(market + ":"));
+    assert(country?.steps.length >= 5, market + " has its own step-by-step walkthrough");
+    assert(english.gallery.sources.links.some((link: {title: string}) => link.title.startsWith(market + ":")));
+  }
+  assert(english.items.slice(1).every((item: {steps: {title: string; text: string}[]}) =>
+    item.steps.every(step => step.title.trim() && step.text.trim())));
+});
+
+test("German and French mobilityscooter editions retain matching content structure and funding figures", () => {
+  compare(german, french);
+});
 
 function compare(source: unknown, translated: unknown, path = ""): void {
   assert.equal(typeof translated, typeof source, path);
@@ -32,10 +61,8 @@ function compare(source: unknown, translated: unknown, path = ""): void {
   }
 }
 
-for (const locale of ["de", "fr"]) {
-  const translated = JSON.parse(fs.readFileSync(`data/galleries/mobilityscooter.${locale}.json`, "utf8"));
-  test(`mobilityscooter ${locale}: every visible field is translated without changing structure or funding figures`, () => {
-    compare(english, translated);
+for (const [locale, translated] of [["de", german], ["fr", french]]) {
+  test(`mobilityscooter ${locale}: localized legacy route remains registered`, () => {
     assert.equal(translated.locale, locale);
     assert.equal(translated.items.length, 16);
     assert.equal(translated.metadata.title, translated.landing.title);
@@ -53,8 +80,10 @@ for (const locale of ["de", "fr"]) {
       let progress = createPopupQuestionProgress(config);
       for (let index = 0; index < 3; index++) {
         const question = getCurrentPopupQuestion(config, progress)!;
-        assert.equal(question.id, english.landing.followUpQuestions.requiredQuestionIds[index]);
-        assert.deepEqual(question.choices.map(choice => choice.id), english.landing.followUpQuestions.questions[index].choices.map((choice: {id: string}) => choice.id));
+        assert.equal(question.id, ["age-range", "gender", "content-interest"][index]);
+        assert.deepEqual(question.choices.map(choice => choice.id), [
+          ["under-18", "18-64", "65-plus"], ["woman", "man", "skip"], ["fun", "cheeky", "serious"],
+        ][index]);
         progress = answerPopupQuestion(config, progress, question.id, question.choices[Math.floor(combination / 3 ** index) % 3].id);
       }
       assert.equal(getCurrentPopupQuestion(config, progress), undefined);

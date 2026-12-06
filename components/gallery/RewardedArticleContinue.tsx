@@ -58,7 +58,7 @@ export function RewardedArticleContinue({ articleId, children, image, loadingLab
           aria-labelledby={popupTitleId}
           aria-describedby={`${popupIntroId} ${popupNoteId}`}
         >
-          <div className={styles.popup}>
+          <div className={styles.popup} data-single-line-description={popup.singleLineDescription || undefined}>
             <h2 id={popupTitleId}>{popup.title}</h2>
             <p id={popupIntroId}>{popup.intro}</p>
             <button aria-describedby={popupNoteId} className={styles.continue} data-google-interstitial="false" disabled={busy} onClick={continueReading} type="button">

@@ -64,6 +64,7 @@ export type GalleryItem = {
   number: number;
   title: string;
   paragraphs: string[];
+  steps?: { title: string; text: string }[];
 };
 
 export type RewardedArticlePopup = {
@@ -71,6 +72,7 @@ export type RewardedArticlePopup = {
   intro: string;
   cta: string;
   adNote: string;
+  singleLineDescription?: boolean;
 };
 
 export type GalleryManifest = {
@@ -109,6 +111,7 @@ export type GalleryManifest = {
     restartLabel: string;
     sources?: {
       title: string;
+      visible?: boolean;
       links: { title: string; url: string }[];
     };
   };
@@ -130,6 +133,7 @@ function isGalleryManifest(value: unknown): value is GalleryManifest {
     && (manifest.landing.popupTitle === undefined || (typeof manifest.landing.popupTitle === "string" && manifest.landing.popupTitle.trim().length > 0))
     && (manifest.landing.rewardedPopup === undefined || (manifest.gallery?.flow === "rewarded-article"
       && manifest.landing.rewardedPopup !== null
+      && (manifest.landing.rewardedPopup.singleLineDescription === undefined || typeof manifest.landing.rewardedPopup.singleLineDescription === "boolean")
       && ["title", "intro", "cta", "adNote"].every(key => {
         const text = manifest.landing!.rewardedPopup![key as keyof RewardedArticlePopup];
         return typeof text === "string" && text.trim().length > 0;
@@ -156,6 +160,7 @@ function isGalleryManifest(value: unknown): value is GalleryManifest {
     && (manifest.gallery.sources === undefined || (
       typeof manifest.gallery.sources.title === "string"
       && manifest.gallery.sources.title.length > 0
+      && (manifest.gallery.sources.visible === undefined || typeof manifest.gallery.sources.visible === "boolean")
       && Array.isArray(manifest.gallery.sources.links)
       && manifest.gallery.sources.links.length > 0
       && manifest.gallery.sources.links.every(link => link
@@ -182,10 +187,18 @@ function isGalleryManifest(value: unknown): value is GalleryManifest {
       && Array.isArray(item.paragraphs)
       && item.paragraphs.length > 0
       && item.paragraphs.every(paragraph => typeof paragraph === "string")
+      && (item.steps === undefined || (manifest.gallery!.flow === "rewarded-article"
+        && Array.isArray(item.steps)
+        && item.steps.length > 0
+        && item.steps.every(step => step
+          && typeof step.title === "string" && step.title.trim().length > 0
+          && typeof step.text === "string" && step.text.trim().length > 0)))
       && (manifest.gallery!.flow !== "rewarded-article" || (
-        item.paragraphs.length === 1 && item.image?.src.startsWith("/images/") === true
-        && Number.isInteger(item.image.width) && Number(item.image.width) > 0
-        && Number.isInteger(item.image.height) && Number(item.image.height) > 0
+        item.paragraphs.length === 1 && (item.image === undefined || (
+          item.image.src.startsWith("/images/")
+          && Number.isInteger(item.image.width) && Number(item.image.width) > 0
+          && Number.isInteger(item.image.height) && Number(item.image.height) > 0
+        ))
       )));
 }
 
