@@ -106,11 +106,17 @@ async function run(width, result, popup = false) {
       const style = getComputedStyle(el);
       return {
         color: style.backgroundColor,
+        minHeight: style.minHeight,
+        weight: style.fontWeight,
         animation: style.animationName,
         scales: el.getAnimations().flatMap(animation => animation.effect?.getKeyframes().map(frame => frame.transform) ?? []),
       };
     });
     assert.equal(buttonStyle.color, popup ? "rgb(205, 23, 52)" : "rgb(200, 32, 44)");
+    if (popup) {
+      assert.equal(buttonStyle.minHeight, "76px");
+      assert.equal(buttonStyle.weight, "900");
+    }
     if (reducedMotion) assert.equal(buttonStyle.animation, "none");
     else if (popup) {
       assert.match(buttonStyle.animation, /popupActionPulse/);
@@ -131,7 +137,14 @@ async function run(width, result, popup = false) {
     await page.waitForFunction(() => window.nurseAds.slots.length === 1);
     assert.deepEqual(await page.evaluate(() => window.nurseAds.slots.map(({ path, format }) => [path, format])), [["/22677279144/rewarded", "REWARDED"]]);
     assert.deepEqual(await quizStarts(), [], "clicking or requesting does not count");
-    if (result !== "no-fill") await page.evaluate(() => window.nurseReady());
+    if (result !== "no-fill") {
+      const loading = (popup ? dialog : hero).getByRole("button", { name: /^loading/i });
+      await loading.waitFor();
+      assert.equal(await loading.isDisabled(), true);
+      assert.equal(await loading.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(98, 106, 115)", "the loading CTA is grey");
+      assert.equal(await loading.evaluate(el => getComputedStyle(el).animationName), "none");
+      await page.evaluate(() => window.nurseReady());
+    }
     if (result === "blocked" || result === "no-fill") {
       await page.getByRole("status").getByText("No ad is available right now. Please try again.").waitFor();
       assert.deepEqual(await quizStarts(), []);
