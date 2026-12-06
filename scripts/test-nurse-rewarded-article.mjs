@@ -173,15 +173,20 @@ async function run(width, result) {
       assert.match(buttonStyle.animation, /popupActionPulse/);
       assert.ok(buttonStyle.scales.includes("scale(1.025)"), "the popup button pulses gently as a whole");
     }
-    assert.ok(noteBox.y >= cardBox.y && noteBox.y + noteBox.height < cardBox.y + cardBox.height, "disclosure is visible inside the tappable card");
+    assert.ok(noteBox.y >= cardBox.y + cardBox.height && noteBox.y + noteBox.height >= 825 && noteBox.y + noteBox.height <= 845, "disclosure is visible at the bottom of the screen, outside the tappable card");
     assert.equal(await button.getAttribute("aria-describedby"), await note.getAttribute("id"));
     if (width < 700 && gallery.items[0].image) assert.equal((await image.boundingBox()).width, width);
     assert.equal(await page.locator(".site-footer").isVisible(), false, "the footer cannot receive focus off-screen while locked");
     await assertScrollLocked();
-    if (width <= 390) await page.touchscreen.tap(2, 2);
-    else await page.mouse.click(2, 2);
-    assert.deepEqual(await page.evaluate(() => window.nurseAds.slots), [], "tapping the backdrop cannot request an ad");
     assert.deepEqual(await page.evaluate(() => window.nurseAds.slots), [], "no preload");
+    if (width <= 390) {
+      await page.touchscreen.tap(2, 2);
+      await note.tap();
+    } else {
+      await page.mouse.click(2, 2);
+      await note.click();
+    }
+    assert.deepEqual(await page.evaluate(() => window.nurseAds.slots), [], "tapping outside the card cannot request an ad");
     assert.deepEqual(await quizStarts(), []);
     if (result === "completed" && width <= 390) await card.tap({position: {x: 20, y: 20}});
     else if (result === "completed") await card.click({position: {x: 20, y: 20}});

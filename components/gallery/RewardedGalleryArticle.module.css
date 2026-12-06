@@ -46,7 +46,7 @@
   z-index: 900;
   inset: 0;
   display: none;
-  grid-template-rows: minmax(min-content, 1fr);
+  grid-template-rows: minmax(min-content, 1fr) auto;
   align-items: center;
   justify-items: center;
   overflow: auto;
@@ -74,6 +74,7 @@
   width: min(100%, 620px);
   align-content: center;
   gap: 16px;
+  margin-block-start: clamp(0px, 4svh, 36px);
   padding: clamp(32px, 6vw, 44px) clamp(18px, 4vw, 28px);
   border: 1px solid #e1e2e4;
   border-radius: 20px;
@@ -106,9 +107,15 @@
 .popupActionLabel { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
 .popup p[role="status"] { color: #8b2334; font-size: .9375rem; }
 
-.popup .popupNote {
-  font-size: .9375rem;
+.popupNote {
+  margin: 0;
+  padding: 5px 9px;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 58%);
+  color: #242827;
+  font-size: .875rem;
   line-height: 1.4;
+  text-align: center;
 }
 
 .continue {

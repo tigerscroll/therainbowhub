@@ -78,9 +78,9 @@ export function RewardedArticleContinue({ articleId, children, image, loadingLab
                 </span>
               )}
             </button>
-            <p className={styles.popupNote} id={popupNoteId}>{popup.adNote}</p>
             {unavailable && <p role="status">No ad is available right now. Please try again.</p>}
           </div>
+          <p className={styles.popupNote} id={popupNoteId}>{popup.adNote}</p>
         </div>
       )}
       <div className={styles.body} id={articleId} inert={popupActive} data-gallery-body>

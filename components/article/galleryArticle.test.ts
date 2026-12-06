@@ -253,7 +253,7 @@ test("nurse preserves one originally worded paragraph and matching local image f
   assert.equal(gallery.gallery.flow, "rewarded-article");
   assert.equal(gallery.landing.cta, "");
   assert.equal(gallery.landing.presentation, undefined);
-  assert.match(gallery.landing.rewardedPopup.adNote, /short ad/i);
+  assert.equal(gallery.landing.rewardedPopup.adNote, "Short ad first, then start.");
   assert.equal(gallery.items.length, 70);
   assert.equal(new Set(gallery.items.map(item => item.id)).size, 70);
   assert.equal(new Set(gallery.items.map(item => item.paragraphs[0])).size, 70);
