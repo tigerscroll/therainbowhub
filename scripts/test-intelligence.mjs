@@ -17,7 +17,7 @@ try {
     page.on("console", msg => { if (msg.text().startsWith("[QuizStart]")) starts.push(msg.text()); });
     page.on("pageerror", error => errors.push(error.message));
     await page.route("**/*", route => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort());
-    const campaignUrl = new URL(quest + "?fbclid=demo", base);
+    const campaignUrl = new URL(quest + "?fbclid=demo&utm_source=demo", base);
     await page.goto(campaignUrl.href);
     const dialog = page.getByRole("dialog", {name: intelligenceTest.title});
     await dialog.waitFor();
@@ -51,7 +51,7 @@ try {
     await quiz.getByText("Question 1 of 8").waitFor();
     assert.equal(starts.length, 1, "answering, results and retry never request another ad");
     assert.equal(page.url(), campaignUrl.href, "the whole test runs on one page");
-    await page.goto(new URL(quest, base).href);
+    await page.goto(new URL(quest + "?fbclid=demo", base).href);
     await page.locator("[data-rewarded-gallery][data-popup-resolved]").waitFor();
     assert.equal(await dialog.count(), 0);
     await quiz.getByRole("heading", {name: reasoningQuestions[0].prompt}).waitFor();
@@ -66,9 +66,11 @@ try {
     const url = new URL(route.request().url());
     return url.origin !== base.origin || route.request().resourceType() === "script" ? route.abort() : route.continue();
   });
-  await firstPaint.goto(new URL(quest + "?fbclid", base).href);
+  await firstPaint.goto(new URL(quest + "?fbclid&utm", base).href);
   assert.ok(await firstPaint.getByRole("dialog", {name: intelligenceTest.title}).isVisible());
   assert.equal(await firstPaint.locator("[data-rewarded-gallery]").getAttribute("data-popup-resolved"), null);
+  await firstPaint.goto(new URL(quest + "?fbclid", base).href);
+  assert.equal(await firstPaint.getByRole("dialog").count(), 0, "fbclid alone does not open the popup on first paint");
   await firstPaint.close();
   console.log(quest + ": popup appears before hydration.");
 } finally {

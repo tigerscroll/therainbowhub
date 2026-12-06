@@ -29,14 +29,15 @@ test("dental implants is a single English guide with four country walkthroughs a
   }
 });
 
-test("dental implants first-paint popup uses only the canonical route and fbclid key", () => {
+test("dental implants first-paint popup requires the canonical route plus fbclid and utm", () => {
   for (const [pathname, search, showPopup] of [
-    ["/dentalimplants", "?fbclid", true],
-    ["/dentalimplants/", "?fbclid=test", true],
+    ["/dentalimplants", "?fbclid&utm", true],
+    ["/dentalimplants/", "?fbclid=test&utm_source=facebook", true],
+    ["/dentalimplants", "?fbclid", false],
     ["/dentalimplants", "?utm_source=google", false],
     ["/dentalimplants", "?source=fbclid", false],
-    ["/dentalimplents", "?fbclid=test", false],
-    ["/dental", "?fbclid=test", false],
+    ["/dentalimplents", "?fbclid=test&utm", false],
+    ["/dental", "?fbclid=test&utm", false],
   ] as const) {
     let active = false;
     runInNewContext(nursePopupBootstrapScript, {

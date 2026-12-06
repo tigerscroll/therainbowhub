@@ -7,6 +7,7 @@ const slug = process.env.REWARDED_ARTICLE_TEST_SLUG ?? "nurse";
 assert(["nurse", "mobilityscooter", "dentalimplants", "hearingaids"].includes(slug));
 const gallery = JSON.parse(fs.readFileSync(`data/galleries/${slug === "nurse" ? "hospice-nurses" : slug}.json`, "utf8"));
 const path = "/" + slug;
+const needsUtm = ["hearingaids", "dentalimplants", "mobilityscooter"].includes(slug);
 const sectionCount = gallery.items.length;
 const sourceCount = gallery.gallery.sources?.visible ? gallery.gallery.sources.links.length : 0;
 const browser = await chromium.launch({
@@ -14,7 +15,7 @@ const browser = await chromium.launch({
   headless: true,
 });
 
-async function run(width, result) {
+async function run(width, result, directQuery = "?utm_source=google") {
   const reducedMotion = result === "blocked";
   const context = await browser.newContext({ viewport: { width, height: 844 }, hasTouch: width <= 390, reducedMotion: reducedMotion ? "reduce" : "no-preference" });
   try {
@@ -61,7 +62,7 @@ async function run(width, result) {
     }, result);
 
     const url = new URL(result === "direct"
-      ? path + "?utm_source=google"
+      ? path + directQuery
       : path + "?utm_source=test&story=12&unlocked=true&fbclid=example#" + gallery.items.at(-1).id, base).toString();
     await page.goto(url);
     const hero = page.locator("[data-gallery-hero]");
@@ -263,6 +264,7 @@ async function run(width, result) {
 
 try {
   for (const [width, result] of [[390, "direct"], [390, "completed"], [1280, "completed"], [390, "dismissed"], [1280, "no-fill"], [320, "blocked"]]) await run(width, result);
+  if (needsUtm) await run(390, "direct", "?fbclid=example");
 
   const firstPaint = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await firstPaint.route("**/*", route => {
@@ -270,12 +272,17 @@ try {
     return url.origin !== base.origin || route.request().resourceType() === "script" ? route.abort() : route.continue();
   });
   const prerendered = await firstPaint.newPage();
-  await prerendered.goto(new URL(path + "?fbclid", base).toString());
+  await prerendered.goto(new URL(path + (needsUtm ? "?fbclid&utm" : "?fbclid"), base).toString());
   await prerendered.getByRole("dialog", { name: gallery.landing.rewardedPopup.title }).waitFor();
   assert.equal(await prerendered.locator("html").getAttribute("data-nurse-popup"), "");
   assert.equal(await prerendered.locator("[data-rewarded-gallery]").getAttribute("data-popup-resolved"), null, "the dialog appears before React runs");
   assert.equal(await prerendered.locator("[data-gallery-body]").evaluate(el => getComputedStyle(el).display), "block", "the first paint includes the article behind the blur");
   assert.equal(await prerendered.locator("[data-gallery-hero] button").count(), 0, "there is no alternate CTA to flash");
+  if (needsUtm) {
+    await prerendered.goto(new URL(path + "?fbclid", base).toString());
+    assert.equal(await prerendered.getByRole("dialog").count(), 0, "fbclid alone does not open the popup on first paint");
+    assert.equal(await prerendered.locator("html").getAttribute("data-nurse-popup"), null);
+  }
   await prerendered.goto(new URL(path + "?utm_source=google&source=%3Ffbclid%3Dexample", base).toString());
   assert.equal(await prerendered.getByRole("dialog").count(), 0, "only an actual fbclid key opens the popup");
   assert.equal(await prerendered.locator("[data-gallery-body]").isVisible(), true);

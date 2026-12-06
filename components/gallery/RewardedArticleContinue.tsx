@@ -25,7 +25,7 @@ export function RewardedArticleContinue({ articleId, children, image, loadingLab
   const popupNoteId = `${articleId}-popup-note`;
 
   useLayoutEffect(() => {
-    setPopupMode(Boolean(popup) && hasNursePopup(window.location.search));
+    setPopupMode(Boolean(popup) && hasNursePopup(window.location.search, window.location.pathname));
   }, [popup]);
 
   useLayoutEffect(() => {

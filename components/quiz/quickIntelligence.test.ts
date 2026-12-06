@@ -22,7 +22,7 @@ test("scoring counts only the correct answer IDs and ignores unknown data", () =
   assert.equal(scoreReasoningAnswers({ unknown: "correct", [correct[0][0]]: "not-a-choice" }), 0);
 });
 
-test("only fbclid campaign visits see the exact intelligence popup on first paint", () => {
+test("only visits with fbclid and utm see the exact intelligence popup on first paint", () => {
   assert.deepEqual(intelligenceTest.popup, {
     title: "Quick Intelligence Test",
     intro: "Most adults cannot correctly pass this.",
@@ -30,11 +30,12 @@ test("only fbclid campaign visits see the exact intelligence popup on first pain
     adNote: "Short ad first, then start.",
   });
   for (const [pathname, search, expected] of [
-    ["/intelligence", "?fbclid", true],
-    ["/intelligence/", "?fbclid=example", true],
+    ["/intelligence", "?fbclid&utm", true],
+    ["/intelligence/", "?fbclid=example&utm_medium=social", true],
+    ["/intelligence", "?fbclid", false],
     ["/intelligence", "?utm_source=google", false],
     ["/intelligence", "?other=fbclid", false],
-    ["/en/intelligence", "?fbclid=example", false],
+    ["/en/intelligence", "?fbclid=example&utm", false],
   ] as const) {
     let active = false;
     runInNewContext(nursePopupBootstrapScript, {
