@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useState, type ReactNode } from "react";
+import { useLayoutEffect, useState, type MouseEvent, type ReactNode } from "react";
 import { useRewardedGate } from "@/components/experience/useRewardedGate";
 import type { RewardedArticlePopup } from "@/lib/galleries";
 import { hasNursePopup } from "@/lib/nursePopup";
@@ -42,6 +42,13 @@ export function RewardedArticleContinue({ articleId, children, image, loadingLab
     });
   }
 
+  function handlePopupCardClick(event: MouseEvent<HTMLDivElement>) {
+    // The button already handles its own click (including keyboard activation).
+    if (event.target instanceof Element && event.target.closest("button")) return;
+    if (window.getSelection()?.isCollapsed === false) return;
+    continueReading();
+  }
+
   return (
     <article className={styles.gallery} data-rewarded-gallery data-popup-resolved={popupMode !== null || undefined} data-popup-active={popupActive || undefined}>
       <header className={styles.hero} data-gallery-hero inert={popupActive}>
@@ -58,7 +65,7 @@ export function RewardedArticleContinue({ articleId, children, image, loadingLab
           aria-labelledby={popupTitleId}
           aria-describedby={`${popupIntroId} ${popupNoteId}`}
         >
-          <div className={styles.popup}>
+          <div aria-busy={busy} className={styles.popup} data-article-popup-card data-google-interstitial="false" onClick={handlePopupCardClick}>
             <h2 id={popupTitleId}>{popup.title}</h2>
             <p id={popupIntroId}>{popup.intro}</p>
             <button aria-describedby={popupNoteId} className={styles.continue} data-google-interstitial="false" disabled={busy} onClick={continueReading} type="button">
@@ -71,9 +78,9 @@ export function RewardedArticleContinue({ articleId, children, image, loadingLab
                 </span>
               )}
             </button>
+            <p className={styles.popupNote} id={popupNoteId}>{popup.adNote}</p>
             {unavailable && <p role="status">No ad is available right now. Please try again.</p>}
           </div>
-          <p className={styles.popupNote} id={popupNoteId}>{popup.adNote}</p>
         </div>
       )}
       <div className={styles.body} id={articleId} inert={popupActive} data-gallery-body>

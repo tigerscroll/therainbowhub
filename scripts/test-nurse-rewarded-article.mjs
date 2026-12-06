@@ -16,7 +16,7 @@ const browser = await chromium.launch({
 
 async function run(width, result) {
   const reducedMotion = result === "blocked";
-  const context = await browser.newContext({ viewport: { width, height: 844 }, reducedMotion: reducedMotion ? "reduce" : "no-preference" });
+  const context = await browser.newContext({ viewport: { width, height: 844 }, hasTouch: width <= 390, reducedMotion: reducedMotion ? "reduce" : "no-preference" });
   try {
     const page = await context.newPage();
     const errors = [];
@@ -95,6 +95,7 @@ async function run(width, result) {
     }
     const image = hero.locator("img");
     const dialog = page.getByRole("dialog");
+    const card = dialog.locator("[data-article-popup-card]");
     const button = dialog.getByRole("button", { name: gallery.landing.rewardedPopup.cta, exact: true });
     const note = dialog.getByText(gallery.landing.rewardedPopup.adNote, { exact: true });
     const quizStarts = () => page.evaluate(() => window.metaEvents.filter(([, name]) => name === "QuizStart"));
@@ -116,12 +117,14 @@ async function run(width, result) {
     assert.equal(await dialog.getByRole("heading").innerText(), gallery.landing.rewardedPopup.title);
     const description = dialog.getByText(gallery.landing.rewardedPopup.intro, { exact: true });
     assert.ok(await dialog.getByRole("heading").evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 30));
+    assert.equal(await dialog.getByRole("heading").evaluate(el => getComputedStyle(el).textWrapStyle), "auto");
     const descriptionStyle = await description.evaluate(el => {
       const style = getComputedStyle(el);
-      return { color: style.color, size: parseFloat(style.fontSize), weight: style.fontWeight };
+      return { color: style.color, size: parseFloat(style.fontSize), weight: style.fontWeight, wrap: style.textWrapStyle };
     });
     assert.equal(descriptionStyle.color, "rgb(52, 54, 61)");
     assert.equal(descriptionStyle.weight, "500");
+    assert.equal(descriptionStyle.wrap, "auto");
     const minimumDescriptionSize = width <= 390 ? 17 : 20;
     assert.ok(descriptionStyle.size >= minimumDescriptionSize, "popup description uses a larger readable size");
     const popupSpacing = await description.evaluate(el =>
@@ -151,7 +154,7 @@ async function run(width, result) {
     assert.equal(await body.locator("section > h2").nth(sectionCount - 1).textContent(), gallery.items.at(-1).title);
     assert.equal(await body.locator("section > p").first().textContent(), gallery.items[0].paragraphs[0]);
     await assertArticleLocked();
-    const noteBox = await note.boundingBox();
+    const [noteBox, cardBox] = await Promise.all([note.boundingBox(), card.boundingBox()]);
     const buttonStyle = await button.evaluate(el => {
       const style = getComputedStyle(el);
       return {
@@ -170,14 +173,20 @@ async function run(width, result) {
       assert.match(buttonStyle.animation, /popupActionPulse/);
       assert.ok(buttonStyle.scales.includes("scale(1.025)"), "the popup button pulses gently as a whole");
     }
-    assert.ok(noteBox.y + noteBox.height >= 825 && noteBox.y + noteBox.height <= 845, "disclosure sits at the bottom of the first screen");
+    assert.ok(noteBox.y >= cardBox.y && noteBox.y + noteBox.height < cardBox.y + cardBox.height, "disclosure is visible inside the tappable card");
     assert.equal(await button.getAttribute("aria-describedby"), await note.getAttribute("id"));
     if (width < 700 && gallery.items[0].image) assert.equal((await image.boundingBox()).width, width);
     assert.equal(await page.locator(".site-footer").isVisible(), false, "the footer cannot receive focus off-screen while locked");
     await assertScrollLocked();
+    if (width <= 390) await page.touchscreen.tap(2, 2);
+    else await page.mouse.click(2, 2);
+    assert.deepEqual(await page.evaluate(() => window.nurseAds.slots), [], "tapping the backdrop cannot request an ad");
     assert.deepEqual(await page.evaluate(() => window.nurseAds.slots), [], "no preload");
     assert.deepEqual(await quizStarts(), []);
-    await button.click();
+    if (result === "completed" && width <= 390) await card.tap({position: {x: 20, y: 20}});
+    else if (result === "completed") await card.click({position: {x: 20, y: 20}});
+    else if (result === "dismissed") await button.press("Enter");
+    else await button.click();
     await page.waitForFunction(() => window.nurseAds.slots.length === 1);
     assert.deepEqual(await page.evaluate(() => window.nurseAds.slots.map(({ path, format }) => [path, format])), [["/22677279144/rewarded", "REWARDED"]]);
     assert.deepEqual(await quizStarts(), [], "clicking or requesting does not count");
@@ -187,6 +196,9 @@ async function run(width, result) {
       assert.equal(await loading.isDisabled(), true);
       assert.equal(await loading.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(98, 106, 115)", "the loading CTA is grey");
       assert.equal(await loading.evaluate(el => getComputedStyle(el).animationName), "none");
+      if (width <= 390) await card.tap({position: {x: 20, y: 20}});
+      else await card.click({position: {x: 20, y: 20}});
+      assert.equal(await page.evaluate(() => window.nurseAds.slots.length), 1, "tapping the card while loading cannot request another ad");
       await page.evaluate(() => window.nurseReady());
     }
     if (result === "blocked" || result === "no-fill") {
