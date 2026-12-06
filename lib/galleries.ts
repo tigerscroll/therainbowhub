@@ -21,6 +21,7 @@ import adultOnlyParadiseIt from "@/data/galleries/adults-only-paradise.it.json";
 import adultOnlyParadiseNl from "@/data/galleries/adults-only-paradise.nl.json";
 import adultOnlyParadisePt from "@/data/galleries/adults-only-paradise.pt.json";
 import hospiceNurses from "@/data/galleries/hospice-nurses.json";
+import dentalImplants from "@/data/galleries/dentalimplants.json";
 import catAffection from "@/data/galleries/cat.json";
 import memoryTest from "@/data/galleries/memory-test.json";
 import mobilityScooter from "@/data/galleries/mobilityscooter.json";
@@ -224,6 +225,7 @@ const galleryManifests = [
   adultOnlyParadiseNl,
   adultOnlyParadisePt,
   hospiceNurses,
+  dentalImplants,
   catAffection,
   memoryTest,
   mobilityScooter,
