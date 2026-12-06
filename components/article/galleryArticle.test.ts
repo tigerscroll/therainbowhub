@@ -251,7 +251,7 @@ test("nurse preserves one originally worded paragraph and matching local image f
   assert.equal(gallery.slug, "nurse");
   assert.equal(gallery.landing.title, "10+ Things That Hospice Nurses Notice When Someone Is Near the End");
   assert.equal(gallery.gallery.flow, "rewarded-article");
-  assert.equal(gallery.landing.cta, "Read More");
+  assert.equal(gallery.landing.cta, "See Signs");
   assert.equal(gallery.landing.presentation, undefined);
   assert.match(gallery.landing.adNote, /one short ad/i);
   assert.equal(gallery.items.length, 70);
@@ -271,7 +271,7 @@ test("nurse preserves one originally worded paragraph and matching local image f
   assert.ok(gallery.gallery.sources.links.some(link => link.url.startsWith("https://www.nhs.uk/")));
 });
 
-test("nurse renders the entire article on one page and offers one rewarded Read More", () => {
+test("nurse renders the entire article on one page and offers one rewarded CTA", () => {
   const template = fs.readFileSync("components/GalleryTemplate.tsx", "utf8");
   const article = fs.readFileSync("components/gallery/RewardedGalleryArticle.tsx", "utf8");
   const optIn = fs.readFileSync("components/gallery/RewardedArticleContinue.tsx", "utf8");

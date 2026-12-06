@@ -60,7 +60,7 @@ async function run(width, result) {
     const hero = page.locator("[data-gallery-hero]");
     const body = page.locator("[data-gallery-body]");
     const image = hero.locator("img");
-    const button = hero.getByRole("button", { name: "Read More", exact: true });
+    const button = hero.getByRole("button", { name: gallery.landing.cta, exact: true });
     const note = hero.getByText(gallery.landing.adNote, { exact: true });
     const quizStarts = () => page.evaluate(() => window.metaEvents.filter(([, name]) => name === "QuizStart"));
     const overflow = () => page.locator("html").evaluate(el => getComputedStyle(el).overflowY);
@@ -82,7 +82,7 @@ async function run(width, result) {
     assert.equal(await body.locator("section > p").first().textContent(), gallery.items[0].paragraphs[0]);
     assert.equal(await body.isVisible(), false, "old slide URLs, query strings, fragments and scrolling cannot bypass the gate");
     const [buttonBox, imageBox, noteBox] = await Promise.all([button.boundingBox(), image.boundingBox(), note.boundingBox()]);
-    assert.ok(buttonBox.y >= imageBox.y && buttonBox.y + buttonBox.height <= imageBox.y + imageBox.height, "Read More overlays the photo");
+    assert.ok(buttonBox.y >= imageBox.y && buttonBox.y + buttonBox.height <= imageBox.y + imageBox.height, "the CTA overlays the photo");
     const buttonStyle = await button.evaluate(el => {
       const style = getComputedStyle(el);
       return {
