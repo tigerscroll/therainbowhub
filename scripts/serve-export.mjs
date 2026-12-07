@@ -86,15 +86,15 @@ const demoScript = `<script>
     window.googletag ??= {
       cmd: { push: callback => callback() },
       pubads: () => service,
-      enums: { OutOfPageFormat: { REWARDED: "rewarded" } },
+      enums: { OutOfPageFormat: { REWARDED: "rewarded", INTERSTITIAL: "interstitial" } },
       defineSlot(_path, sizes, id) {
         const slot = { id, size: sizes[0], addService() {}, setConfig() {} };
         slots.set(id, slot);
         return slot;
       },
-      defineOutOfPageSlot: () => ({ addService() {} }),
+      defineOutOfPageSlot: (_path, format) => ({ format, addService() {} }),
       destroySlots: removed => removed.forEach(slot => slots.delete(slot.id)),
-      display: slot => queueMicrotask(() => typeof slot === "string" ? renderDisplay(slot) : emit("rewardedSlotReady", slot, {
+      display: slot => queueMicrotask(() => typeof slot === "string" ? renderDisplay(slot) : slot.format === "rewarded" && emit("rewardedSlotReady", slot, {
         makeRewardedVisible() {
           setTimeout(() => {
             emit("rewardedSlotGranted", slot);
@@ -163,7 +163,7 @@ const server = http.createServer((request, response) => {
   const isQuizPayload = file.startsWith(path.join(root, "quiz-data") + path.sep);
   const mockAds = status === 200 && (
     photoDemoPaths?.has(pathname.replace(/\/$/, "")) ||
-    nurseDemo && /^\/nurse\/?$/.test(pathname) ||
+    nurseDemo && /^\/nurse(?:\/slide\/\d+)?\/?$/.test(pathname) ||
     mobilityScooterDemo && /^\/mobilityscooter\/?$/.test(pathname) ||
     dentalImplantsDemo && /^\/dentalimplants\/?$/.test(pathname) ||
     hearingAidsDemo && /^\/hearingaids\/?$/.test(pathname) ||

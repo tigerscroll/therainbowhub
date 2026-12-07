@@ -37,7 +37,7 @@ function hasVisibleOverlay() {
  * a viewed slot only when real input reaches a quiz link again. An impression
  * or an overlay selector on its own is never evidence that an ad has closed.
  */
-type InterstitialOptions = { rearm?: "quiz-input" | "legacy"; onViewable?: () => void };
+type InterstitialOptions = { rearm?: "quiz-input" | "legacy" | "none"; onViewable?: () => void };
 
 export function mountQuizInterstitial(adUnitPath: string, { rearm = "legacy", onViewable }: InterstitialOptions = {}) {
   const usesLegacyRearm = rearm === "legacy";
@@ -168,7 +168,7 @@ export function mountQuizInterstitial(adUnitPath: string, { rearm = "legacy", on
     window.addEventListener("popstate", recheck);
     window.addEventListener("hashchange", recheck);
     document.addEventListener("visibilitychange", recheck);
-  } else {
+  } else if (rearm === "quiz-input") {
     for (const event of QUIZ_INPUT_EVENTS) window.addEventListener(event, onQuizInput, true);
   }
 
@@ -192,7 +192,7 @@ export function mountQuizInterstitial(adUnitPath: string, { rearm = "legacy", on
       window.removeEventListener("popstate", recheck);
       window.removeEventListener("hashchange", recheck);
       document.removeEventListener("visibilitychange", recheck);
-    } else {
+    } else if (rearm === "quiz-input") {
       for (const event of QUIZ_INPUT_EVENTS) window.removeEventListener(event, onQuizInput, true);
     }
     destroyCurrentSlot();

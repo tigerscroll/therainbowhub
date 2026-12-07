@@ -254,8 +254,9 @@ test("nurse preserves one originally worded paragraph and matching local image f
   assert.equal(gallery.landing.cta, "");
   assert.equal(gallery.landing.presentation, undefined);
   assert.equal(gallery.landing.rewardedPopup, undefined);
-  assert.equal(gallery.landing.adNote, "Short ad first, then continue");
+  assert.equal(gallery.landing.adNote, "");
   assert.equal(gallery.gallery.nextLabel, "Next Slide");
+  assert.equal(gallery.items[0].title, gallery.metadata.title, "the gallery opens with the article title");
   assert.equal(gallery.items.length, 70);
   assert.equal(new Set(gallery.items.map(item => item.id)).size, 70);
   assert.equal(new Set(gallery.items.map(item => item.paragraphs[0])).size, 70);
@@ -269,21 +270,21 @@ test("nurse preserves one originally worded paragraph and matching local image f
     assert.ok(item.image.height > 300);
     assert.equal(fs.readFileSync(`public${item.image.src}`).subarray(8, 12).toString(), "WEBP");
   }
-  assert.match(gallery.items[0].paragraphs[0], /No single sign/);
+  assert.match(gallery.items[0].paragraphs[0], /how loved ones can offer comfort\.$/);
   assert.ok(gallery.gallery.sources.links.some(link => link.url.startsWith("https://www.nhs.uk/")));
 });
 
-test("nurse allows pausing the first-slide and five-slide rewarded opportunities", () => {
+test("nurse uses native links and one interstitial slot per unfinished slide", () => {
   const template = fs.readFileSync("components/GalleryTemplate.tsx", "utf8");
   const slides = fs.readFileSync("components/gallery/SlideGallery.tsx", "utf8");
+  const navigation = fs.readFileSync("components/gallery/SlideNavigation.tsx", "utf8");
   assert.match(template, /if \(slides\) return \([\s\S]*?<SlideGallery/);
   assert.doesNotMatch(template, /isAccessibleForFree: false/);
-  assert.match(slides, /const rewardedSlideInterval = 5/);
-  assert.match(slides, /const adDue = gallery\.gallery\.rewardedSlides === true && !atEnd && \(slide === 1 \|\| slide % rewardedSlideInterval === 0\) && !passedAdSlides.current.has\(slide\)/);
-  assert.match(slides, /useRewardedGate\(\{ attempts: 3, requireClose: true, onAdStarted: trackRewardedQuizStart \}\)/);
-  assert.match(slides, /onClick=\{watchAd\}/);
-  assert.doesNotMatch(slides, /Continue without an ad/);
-  assert.doesNotMatch(slides, /mountQuizInterstitial|location\.reload|data-google-interstitial="true"/);
+  assert.match(slides, /eligible=\{!atEnd\}/);
+  assert.match(navigation, /mountQuizInterstitial\(siteConfig\.displayAdUnitPath/);
+  assert.match(navigation, /rearm: "none"/);
+  assert.match(navigation, /<a[^>]+href=\{destination \+ campaignQuery\}/);
+  assert.doesNotMatch(slides + navigation, /useRewardedGate|onClick=|pushState|preventDefault/);
 });
 
 test("rewarded articles retain their single-page campaign popup", () => {
