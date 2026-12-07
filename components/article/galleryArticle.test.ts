@@ -295,7 +295,8 @@ test("rewarded articles retain their single-page campaign popup", () => {
   assert.doesNotMatch(template, /isAccessibleForFree: false/);
   assert.doesNotMatch(article, /use client|useState|hidden|inert/);
   assert.match(article, /<RewardedArticleContinue[\s\S]*rest\.map/);
-  assert.match(optIn, /useRewardedGate\(\{ attempts: 1, requireClose: true, onAdStarted: inFollowUp \? undefined : trackRewardedQuizStart \}\)/);
+  assert.match(optIn, /useRewardedGate\(\{ attempts: 1, requireClose: true, onAdStarted: inFollowUp \? undefined : trackLandingAd \}\)/);
+  assert.match(optIn, /runGate\(\(\) => \{\s+if \(Challenge\) setChallengeStarted\(true\)/);
   assert.match(optIn, /inert=\{popupActive\} data-gallery-body/);
   assert.match(article, /followUp=\{gallery\.slug === "photo" \? "photo" : undefined\}/);
   assert.equal(optIn.match(/runGate\(\(/g)?.length, 1);

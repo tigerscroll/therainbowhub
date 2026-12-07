@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { intelligenceTest, reasoningQuestions } from "../lib/intelligenceTest.ts";
+import { intelligenceRounds } from "../lib/intelligenceRounds.ts";
 
 // Use the local preview with --intelligence-demo. No live ad traffic.
 const base = new URL(process.env.INTELLIGENCE_TEST_URL ?? "http://127.0.0.1:3207");
@@ -17,6 +18,26 @@ try {
     page.on("console", msg => { if (msg.text().startsWith("[QuizStart]")) starts.push(msg.text()); });
     page.on("pageerror", error => errors.push(error.message));
     await page.route("**/*", route => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort());
+    await page.addInitScript(() => {
+      const listeners = new Map();
+      const service = { addEventListener: (name, fn) => listeners.set(name, fn) };
+      let slot;
+      const emit = (name, detail) => listeners.get(name)?.({slot, ...detail});
+      window.intelligenceAdTest = { requests: 0, shows: 0, noFill: false, emit };
+      window.googletag = {
+        cmd: { push: fn => fn() },
+        enums: { OutOfPageFormat: { REWARDED: "rewarded" } },
+        pubads: () => service,
+        defineOutOfPageSlot: () => ({ addService() {} }),
+        destroySlots: () => true,
+        display: requested => {
+          slot = requested;
+          window.intelligenceAdTest.requests++;
+          if (window.intelligenceAdTest.noFill) emit("slotRenderEnded", {isEmpty: true});
+          else emit("rewardedSlotReady", {makeRewardedVisible() { window.intelligenceAdTest.shows++; return true; }});
+        },
+      };
+    });
     const campaignUrl = new URL(quest + "?fbclid=demo&utm_source=demo", base);
     await page.goto(campaignUrl.href);
     const dialog = page.getByRole("dialog");
@@ -24,26 +45,98 @@ try {
     assert.equal(await dialog.getByRole("heading").innerText(), intelligenceTest.title);
     await page.locator("[data-rewarded-gallery][data-popup-resolved]").waitFor();
     assert.equal(await page.locator("[data-gallery-body]").getAttribute("inert"), "");
+    assert.equal(await page.locator("[data-gallery-body]").isVisible(), false);
+    assert.deepEqual(await dialog.evaluate(node => {
+      const css = getComputedStyle(node);
+      return [css.backgroundColor, css.backdropFilter];
+    }), ["rgb(255, 250, 249)", "none"]);
     assert.equal(await dialog.getByText(intelligenceTest.popup.intro, { exact: true }).count(), 1);
     const note = await dialog.getByText(intelligenceTest.popup.adNote, { exact: true }).boundingBox();
     assert.ok(note.y + note.height <= height && note.y + note.height >= height - 20);
     await page.mouse.click(2, 2);
-    assert.equal(starts.length, 0);
+    const mockRequests = () => page.evaluate(() => window.intelligenceAdTest.requests);
+    const signal = name => page.evaluate(event => window.intelligenceAdTest.emit(event), name);
+    const landingHeading = dialog.getByRole("heading", {name: intelligenceTest.title, exact: true});
     const start = dialog.getByRole("button", {name: intelligenceTest.popup.cta});
+    const loading = dialog.getByRole("button", {name: /^loading/i});
+    await landingHeading.click();
+    assert.equal(await mockRequests(), 0, "only the Start Test button opts into the landing ad");
+    assert.equal(starts.length, 0);
+
+    await page.evaluate(() => { window.intelligenceAdTest.noFill = true; });
+    await start.click();
+    await dialog.getByRole("status").filter({hasText: "No ad is available"}).waitFor();
+    assert.ok(await landingHeading.isVisible());
+    await page.evaluate(() => { window.intelligenceAdTest.noFill = false; });
+    await start.click();
+    await loading.waitFor();
+    await signal("rewardedSlotClosed");
+    await start.waitFor();
+    assert.ok(await landingHeading.isVisible(), "closing early does not start the test");
+
     if (width < 400) await start.tap();
     else await start.press("Enter");
-    await dialog.getByRole("heading", { name: "Gender", exact: true }).waitFor();
-    await dialog.getByRole("button", { name: width < 400 ? "Woman" : "Prefer not to say", exact: true }).click();
-    await dialog.getByRole("heading", { name: "Age Range", exact: true }).waitFor();
-    await dialog.getByRole("button", { name: width < 400 ? "18–34" : "Prefer not to say", exact: true }).click();
-    await dialog.getByRole("heading", { name: "Your Test Is Ready", exact: true }).waitFor();
-    assert.equal(await page.locator("[data-gallery-body]").getAttribute("inert"), "");
-    await dialog.getByText("One short ad left to start the quiz.", { exact: true }).waitFor();
-    await dialog.getByRole("button", { name: "Begin", exact: true }).click();
-    await dialog.getByRole("button", { name: /^loading/i }).waitFor();
-    assert.equal(await page.locator("[data-gallery-body]").getAttribute("inert"), "");
-    await dialog.waitFor({ state: "detached" });
+    await loading.waitFor();
+    await signal("rewardedSlotGranted");
+    assert.ok(await landingHeading.isVisible(), "grant alone does not start the test before close");
+    await signal("rewardedSlotClosed");
+    let requests = 3;
+    assert.equal(await mockRequests(), requests);
+    for (const [roundIndex, round] of intelligenceRounds.entries()) {
+      await dialog.getByText(`Round ${roundIndex + 1} of 10 · ${round.category}`, {exact: true}).waitFor();
+      for (const [questionIndex, [prompt, correct, distractor]] of round.questions.entries()) {
+        await dialog.getByRole("heading", {name: prompt, exact: true}).waitFor();
+        assert.equal(await dialog.locator("progress").getAttribute("value"), String(questionIndex));
+        const options = dialog.getByRole("button");
+        assert.equal(await options.count(), 2);
+        if (questionIndex === 0) {
+          for (const option of await options.all()) assert.ok((await option.boundingBox()).height >= 58);
+        }
+        assert.equal(await dialog.getByText(intelligenceTest.popup.adNote, {exact: true}).count(), 0);
+        await dialog.getByRole("button", {name: questionIndex === roundIndex ? distractor : correct, exact: true}).click();
+      }
+      const score = dialog.getByRole("heading", {name: "You scored 9 out of 10", exact: true});
+      await score.waitFor();
+      if (roundIndex < 9) assert.ok(await dialog.getByText(`Up next: ${intelligenceRounds[roundIndex + 1].category}.`, {exact: true}).isVisible());
+      assert.equal(await mockRequests(), requests, "the ad is not requested until the player chooses it");
+      const watch = dialog.getByRole("button", {name: roundIndex < 9 ? "Next Round" : "Final Results", exact: true});
+      assert.equal(await dialog.getByRole("button").count(), 1, "there is no shortcut around the checkpoint");
+      const checkpointNote = dialog.getByText(intelligenceTest.popup.adNote, {exact: true});
+      assert.equal(await checkpointNote.getAttribute("id"), await watch.getAttribute("aria-describedby"));
+      const footer = await checkpointNote.boundingBox();
+      assert.ok(footer.y + footer.height <= height && footer.y + footer.height >= height - 20, "the notice sits at the bottom of the screen");
+      if (roundIndex === 0) {
+        await page.evaluate(() => { window.intelligenceAdTest.noFill = true; });
+        await watch.click();
+        requests++;
+        await dialog.getByRole("status").filter({hasText: "No ad is available"}).waitFor();
+        assert.ok(await score.isVisible());
+        await page.evaluate(() => { window.intelligenceAdTest.noFill = false; });
+        await watch.click();
+        requests++;
+        await dialog.getByRole("button", {name: /^loading/i}).waitFor();
+        await signal("rewardedSlotClosed");
+        await dialog.getByRole("status").filter({hasText: "No reward was earned"}).waitFor();
+        assert.ok(await score.isVisible(), "closing early leaves the earned round score visible");
+      }
+      await watch.click();
+      requests++;
+      await dialog.getByRole("button", {name: /^loading/i}).waitFor();
+      await signal("rewardedSlotGranted");
+      assert.ok(await score.isVisible(), "grant alone must not advance before close");
+      await signal("rewardedSlotClosed");
+      await score.waitFor({state: "detached"});
+    }
+    await dialog.getByRole("heading", {name: "You scored 90 out of 100", exact: true}).waitFor();
+    assert.equal(await dialog.getByRole("list", {name: "Scores by category"}).getByRole("listitem").count(), 10);
+    assert.equal(await mockRequests(), 15, "eleven rewards plus the intentional no-fill and early-close attempts");
+    assert.equal(await dialog.getByRole("button").count(), 0);
+    assert.equal(await dialog.getByText(intelligenceTest.popup.adNote, {exact: true}).count(), 0);
     assert.equal(starts.length, 1, "only the first ad records QuizStart");
+    assert.equal(page.url(), campaignUrl.href, "the whole test runs on one page");
+    await page.goto(new URL(quest + "?fbclid=demo", base).href);
+    await page.locator("[data-rewarded-gallery][data-popup-resolved]").waitFor();
+    assert.equal(await dialog.count(), 0);
     assert.equal(await page.evaluate(() => scrollY), 0);
     const quiz = page.locator("[data-quick-intelligence]");
     for (const [index, item] of reasoningQuestions.entries()) {
@@ -61,15 +154,10 @@ try {
     await quiz.getByRole("button", {name: "Try Again"}).click();
     await quiz.getByText("Question 1 of 8").waitFor();
     assert.equal(starts.length, 1, "answering, results and retry never request another ad");
-    assert.equal(page.url(), campaignUrl.href, "the whole test runs on one page");
-    await page.goto(new URL(quest + "?fbclid=demo", base).href);
-    await page.locator("[data-rewarded-gallery][data-popup-resolved]").waitFor();
-    assert.equal(await dialog.count(), 0);
-    await quiz.getByRole("heading", {name: reasoningQuestions[0].prompt}).waitFor();
-    assert.equal(starts.length, 1);
+    assert.equal(await mockRequests(), 0);
     assert.deepEqual(errors, []);
     await page.close();
-    console.log(quest + " " + width + "px: two rewards, eight questions, scoring, explanations and ad-free retry passed.");
+    console.log(quest + " " + width + "px: landing reward, 100 questions, ten checkpoints, no-fill/early close, final score and quick test passed.");
   }
 
   const firstPaint = await browser.newPage({ viewport: {width: 390, height: 800} });
@@ -80,6 +168,7 @@ try {
   await firstPaint.goto(new URL(quest + "?fbclid&utm", base).href);
   assert.ok(await firstPaint.getByRole("dialog", {name: intelligenceTest.title}).isVisible());
   assert.equal(await firstPaint.locator("[data-rewarded-gallery]").getAttribute("data-popup-resolved"), null);
+  assert.equal(await firstPaint.locator("[data-gallery-body]").isVisible(), false);
   await firstPaint.goto(new URL(quest + "?fbclid", base).href);
   assert.equal(await firstPaint.getByRole("dialog").count(), 0, "fbclid alone does not open the popup on first paint");
   await firstPaint.close();

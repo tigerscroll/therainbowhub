@@ -1,5 +1,4 @@
-import { RewardedArticleContinue } from "@/components/gallery/RewardedArticleContinue";
-import { QuickIntelligenceQuiz } from "@/components/quiz/QuickIntelligenceQuiz";
+import { IntelligenceExperience } from "@/components/quiz/IntelligenceExperience";
 import { SiteShell } from "@/components/SiteShell";
 import { getDefaultLocale, getTranslations } from "@/lib/i18n";
 import { intelligenceTest } from "@/lib/intelligenceTest";
@@ -18,16 +17,7 @@ export default function IntelligenceTestPage() {
 
   return (
     <SiteShell availableLocales={[locale]} currentPath={intelligenceTest.path} locale={locale} translations={translations}>
-      <RewardedArticleContinue
-        articleId="intelligence-test"
-        followUp="intelligence"
-        image={null}
-        loadingLabel={translations.ad.loading}
-        popup={intelligenceTest.popup}
-        title={intelligenceTest.title}
-      >
-        <QuickIntelligenceQuiz />
-      </RewardedArticleContinue>
+      <IntelligenceExperience loadingLabel={translations.ad.loading} />
     </SiteShell>
   );
 }

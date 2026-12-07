@@ -1,23 +1,13 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type ComponentType, type MouseEvent, type ReactNode } from "react";
 import { useRewardedGate } from "@/components/experience/useRewardedGate";
 import type { RewardedArticlePopup } from "@/lib/galleries";
 import { hasNursePopup } from "@/lib/nursePopup";
 import { trackRewardedQuizStart } from "@/lib/tracking";
 import styles from "./RewardedGalleryArticle.module.css";
 
-const ageChoices = ["Under 18", "18–34", "35–54", "55–64", "65+", "Prefer not to say"] as const;
-const genderChoices = ["Woman", "Man", "Non-binary", "Prefer not to say"] as const;
 const followUpFlows = {
-  intelligence: {
-    questions: [
-      { title: "Gender", choices: genderChoices },
-      { title: "Age Range", choices: ageChoices },
-    ],
-    readyTitle: "Your Test Is Ready",
-    cta: "Begin",
-  },
   photo: {
     questions: [
       { title: "What Photos Do You Want To See?", choices: ["Deleted Photos", "Old Photos"] },
@@ -29,9 +19,10 @@ const followUpFlows = {
 } as const;
 type FollowUpStep = 0 | 1 | "ready";
 
-export function RewardedArticleContinue({ articleId, children, followUp, image, loadingLabel, popup, title }: {
+export function RewardedArticleContinue({ articleId, children, challenge: Challenge, followUp, image, loadingLabel, popup, title }: {
   articleId: string;
   children: ReactNode;
+  challenge?: ComponentType<{ headingId: string; loadingLabel: string }>;
   followUp?: keyof typeof followUpFlows;
   image: ReactNode;
   loadingLabel: string;
@@ -41,18 +32,24 @@ export function RewardedArticleContinue({ articleId, children, followUp, image, 
   const [completed, setCompleted] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const [popupMode, setPopupMode] = useState<boolean | null>(null);
+  const [challengeStarted, setChallengeStarted] = useState(false);
   const [followUpStep, setFollowUpStep] = useState<FollowUpStep | null>(null);
   const followUpHeading = useRef<HTMLHeadingElement>(null);
+  const challengeStartTracked = useRef(false);
+  const trackLandingAd = useCallback(() => {
+    if (Challenge && challengeStartTracked.current) return;
+    challengeStartTracked.current = true;
+    trackRewardedQuizStart();
+  }, [Challenge]);
   const flow = followUp ? followUpFlows[followUp] : undefined;
   const inFollowUp = followUpStep !== null;
   const question = followUpStep === 0 || followUpStep === 1 ? flow?.questions[followUpStep] : undefined;
-  const { busy, runGate } = useRewardedGate({ attempts: 1, requireClose: true, onAdStarted: inFollowUp ? undefined : trackRewardedQuizStart });
+  const { busy, runGate } = useRewardedGate({ attempts: 1, requireClose: true, onAdStarted: inFollowUp ? undefined : trackLandingAd });
   const popupActive = popupMode === true && !completed;
   const popupTitleId = `${articleId}-popup-title`;
   const popupIntroId = `${articleId}-popup-intro`;
   const popupNoteId = `${articleId}-popup-note`;
-  const finalAdNote = followUp === "intelligence" ? "One short ad left to start the quiz." : "One short ad left to open the guide.";
-  const adNote = followUpStep === "ready" ? finalAdNote : !inFollowUp ? popup?.adNote : undefined;
+  const adNote = challengeStarted ? undefined : followUpStep === "ready" ? "One short ad left to open the guide." : !inFollowUp ? popup?.adNote : undefined;
 
   useLayoutEffect(() => {
     setPopupMode(Boolean(popup) && hasNursePopup(window.location.search, window.location.pathname));
@@ -70,7 +67,8 @@ export function RewardedArticleContinue({ articleId, children, followUp, image, 
     if (busy || !popupActive || question) return;
     setUnavailable(false);
     void runGate(() => {
-      if (flow && !inFollowUp) setFollowUpStep(0);
+      if (Challenge) setChallengeStarted(true);
+      else if (flow && !inFollowUp) setFollowUpStep(0);
       else setCompleted(true);
     }, {
       retryOnClose: false,
@@ -87,7 +85,7 @@ export function RewardedArticleContinue({ articleId, children, followUp, image, 
   }
 
   return (
-    <article className={styles.gallery} data-rewarded-gallery data-popup-resolved={popupMode !== null || undefined} data-popup-active={popupActive || undefined}>
+    <article className={styles.gallery} data-rewarded-gallery data-opaque-popup={Boolean(Challenge) || undefined} data-popup-resolved={popupMode !== null || undefined} data-popup-active={popupActive || undefined}>
       <header className={styles.hero} data-gallery-hero inert={popupActive}>
         <h1 className={styles.title}>{title}</h1>
         {image}
@@ -102,8 +100,10 @@ export function RewardedArticleContinue({ articleId, children, followUp, image, 
           aria-labelledby={popupTitleId}
           aria-describedby={adNote ? (inFollowUp ? popupNoteId : `${popupIntroId} ${popupNoteId}`) : undefined}
         >
-          <div aria-busy={busy} className={styles.popup} data-article-popup-card data-article-follow-up={followUpStep ?? undefined}
-            data-google-interstitial="false" onClick={inFollowUp ? undefined : handlePopupCardClick}>
+          {challengeStarted && Challenge ? (
+            <Challenge headingId={popupTitleId} loadingLabel={loadingLabel} />
+          ) : <div aria-busy={busy} className={styles.popup} data-article-popup-card data-article-follow-up={followUpStep ?? undefined}
+            data-google-interstitial="false" onClick={inFollowUp || Challenge ? undefined : handlePopupCardClick}>
             {inFollowUp ? (
               <h2 id={popupTitleId} ref={followUpHeading} tabIndex={-1}>{question?.title ?? flow?.readyTitle}</h2>
             ) : (
@@ -132,7 +132,7 @@ export function RewardedArticleContinue({ articleId, children, followUp, image, 
               </button>
             )}
             {unavailable && <p role="status">No ad is available right now. Please try again.</p>}
-          </div>
+          </div>}
           {adNote && <p className={styles.popupNote} id={popupNoteId}>{adNote}</p>}
         </div>
       )}

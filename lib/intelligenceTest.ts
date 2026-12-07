@@ -8,7 +8,7 @@ export const intelligenceTest = {
     title: "Quick Intelligence Test",
     intro: "Most adults cannot correctly pass this.",
     cta: "Start Test",
-    adNote: "Two short ads to start the quiz.",
+    adNote: "Short ad first, then continue.",
   },
 } as const;
 

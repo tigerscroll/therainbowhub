@@ -60,6 +60,15 @@
 :global(html[data-nurse-popup]) .gallery:not([data-popup-resolved]) .overlay,
 .overlay[data-popup-ready] { display: grid; }
 
+.gallery[data-opaque-popup] .overlay {
+  background: #fffaf9;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:global(html[data-nurse-popup]) .gallery[data-opaque-popup]:not([data-popup-resolved]) > :is(.hero, .body),
+.gallery[data-opaque-popup][data-popup-active] > :is(.hero, .body) { visibility: hidden; }
+
 /* Keep the article in the blurred backdrop without making the locked page
    scrollable or letting a fragment link jump into the article. */
 :global(html[data-nurse-popup]) .gallery:not([data-popup-resolved]),
@@ -87,6 +96,7 @@
 
 .popup[aria-busy="true"] { cursor: wait; }
 .popup[data-article-follow-up] { cursor: default; }
+.gallery[data-opaque-popup] .popup:not([aria-busy="true"]) { cursor: default; }
 
 .followUpChoices { display: grid; gap: 8px; }
 
