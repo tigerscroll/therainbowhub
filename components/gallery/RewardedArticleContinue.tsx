@@ -10,14 +10,6 @@ import styles from "./RewardedGalleryArticle.module.css";
 const ageChoices = ["Under 18", "18–34", "35–54", "55–64", "65+", "Prefer not to say"] as const;
 const genderChoices = ["Woman", "Man", "Non-binary", "Prefer not to say"] as const;
 const followUpFlows = {
-  mobilityscooter: {
-    questions: [
-      { title: "When do you want it?", choices: ["Now", "Later"] },
-      { title: "Age Range", choices: ageChoices },
-    ],
-    readyTitle: "Your Options Are Ready",
-    cta: "See Options",
-  },
   intelligence: {
     questions: [
       { title: "Gender", choices: genderChoices },

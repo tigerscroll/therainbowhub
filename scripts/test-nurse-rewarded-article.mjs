@@ -7,8 +7,7 @@ const slug = process.env.REWARDED_ARTICLE_TEST_SLUG ?? "photo";
 assert(["mobilityscooter", "dentalimplants", "hearingaids", "photo"].includes(slug));
 const gallery = JSON.parse(fs.readFileSync(`data/galleries/${slug}.json`, "utf8"));
 const path = "/" + slug;
-const followUp = slug === "mobilityscooter" ? { first: "When do you want it?", next: "Age Range", readyTitle: "Your Options Are Ready", cta: "See Options", mobile: ["Now", "65+"], desktop: ["Later", "Prefer not to say"] }
-  : slug === "photo" ? { first: "What Photos Do You Want To See?", next: "How Long Back?", readyTitle: "Your Content Is Ready", cta: "See Options", mobile: ["Deleted Photos", "Recent"], desktop: ["Old Photos", "Years Ago"] }
+const followUp = slug === "photo" ? { first: "What Photos Do You Want To See?", next: "How Long Back?", readyTitle: "Your Content Is Ready", cta: "See Options", mobile: ["Deleted Photos", "Recent"], desktop: ["Old Photos", "Years Ago"] }
   : undefined;
 const needsUtm = ["hearingaids", "dentalimplants", "mobilityscooter", "photo"].includes(slug);
 const sectionCount = gallery.items.length;

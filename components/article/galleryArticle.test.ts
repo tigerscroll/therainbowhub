@@ -296,7 +296,7 @@ test("rewarded articles retain their single-page campaign popup", () => {
   assert.match(article, /<RewardedArticleContinue[\s\S]*rest\.map/);
   assert.match(optIn, /useRewardedGate\(\{ attempts: 1, requireClose: true, onAdStarted: inFollowUp \? undefined : trackRewardedQuizStart \}\)/);
   assert.match(optIn, /inert=\{popupActive\} data-gallery-body/);
-  assert.match(article, /followUp=\{gallery\.slug === "mobilityscooter" \|\| gallery\.slug === "photo" \? gallery\.slug : undefined\}/);
+  assert.match(article, /followUp=\{gallery\.slug === "photo" \? "photo" : undefined\}/);
   assert.equal(optIn.match(/runGate\(\(/g)?.length, 1);
   assert.match(optIn, /data-google-interstitial="false"/);
   assert.doesNotMatch(optIn, /mountQuizInterstitial|pushState|location\.reload/);
