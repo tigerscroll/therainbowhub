@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
-const answerDelayMs = 1000;
+const ANSWER_DELAY_MS = 1000;
 
 export function useDelayedAnswer() {
   const [selected, setSelected] = useState<string | null>(null);
@@ -19,7 +19,7 @@ export function useDelayedAnswer() {
       timer.current = null;
       setSelected(null);
       advance();
-    }, answerDelayMs);
+    }, ANSWER_DELAY_MS);
   }
 
   return { selected, select };

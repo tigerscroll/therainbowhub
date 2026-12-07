@@ -89,7 +89,7 @@ try {
       await dialog.getByText(`Round ${roundIndex + 1} of 10 · ${round.category}`, {exact: true}).waitFor();
       for (const [questionIndex, [prompt, correct, distractor]] of round.questions.entries()) {
         await dialog.getByRole("heading", {name: prompt, exact: true}).waitFor();
-        assert.equal(await dialog.locator("progress").getAttribute("value"), String(questionIndex));
+        assert.equal(await dialog.locator("progress").getAttribute("value"), String(questionIndex + 1));
         const options = dialog.getByRole("button");
         assert.equal(await options.count(), 2);
         if (questionIndex === 0) {
@@ -115,7 +115,13 @@ try {
         else await choice.click();
         assert.equal(await choice.getAttribute("data-answer-selected"), "true");
         assert.equal(await dialog.getByRole("button", {disabled: true}).count(), 2, "both answers are locked during the delay");
+        assert.equal(await dialog.locator("progress").getAttribute("value"), String(questionIndex + 1), "progress waits until the question number changes");
+        assert.equal(await dialog.locator("[data-progress-fill]").evaluate(fill => fill.style.inlineSize), `${(questionIndex + 1) * 10}%`);
         if (roundIndex === 0 && questionIndex === 0) {
+          const feedback = await choice.evaluate(button => {
+            return { background: getComputedStyle(button).backgroundColor, line: getComputedStyle(button, "::after").content };
+          });
+          assert.deepEqual(feedback, { background: "rgb(222, 243, 229)", line: "none" }, "selection is green with no countdown line");
           await page.clock.runFor(500);
           assert.ok(await dialog.getByRole("heading", {name: prompt, exact: true}).isVisible(), "the question must not advance immediately");
         }
@@ -179,7 +185,7 @@ try {
     const quiz = page.locator("[data-quick-intelligence]");
     for (const [index, item] of reasoningQuestions.entries()) {
       await quiz.getByRole("heading", {name: item.prompt}).waitFor();
-      assert.equal(await quiz.locator("progress").getAttribute("value"), String(index));
+      assert.equal(await quiz.locator("progress").getAttribute("value"), String(index + 1));
       assert.equal(await quiz.getByRole("button").count(), 4);
       const answer = index < 6 ? item.correctId : item.choices.find(choice => choice.id !== item.correctId).id;
       const choice = quiz.locator('[data-quick-answer="' + answer + '"]');

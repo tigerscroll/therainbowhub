@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { intelligenceTest, reasoningQuestions, scoreReasoningAnswers } from "@/lib/intelligenceTest";
+import { IntelligenceProgress } from "./IntelligenceProgress";
 import { PressFeedbackButton } from "./PressFeedbackButton";
 import { useDelayedAnswer } from "./useDelayedAnswer";
 import styles from "./QuickIntelligenceQuiz.module.css";
@@ -30,10 +31,7 @@ export function QuickIntelligenceQuiz() {
 
   if (question) return (
     <section className={styles.panel} aria-label="Reasoning challenge" data-quick-intelligence>
-      <div className={styles.progress}>
-        <span>Question {questionIndex + 1} of {questionCount}</span>
-        <progress aria-label="Questions answered" max={questionCount} value={questionIndex} />
-      </div>
+      <IntelligenceProgress className={styles.progress} label="Question progress" question={questionIndex + 1} total={questionCount} />
       <h2 className={styles.question} key={question.id} ref={headingRef} tabIndex={-1}>{question.prompt}</h2>
       <div className={styles.choices} aria-busy={selected !== null}>
         {question.choices.map(choice => (

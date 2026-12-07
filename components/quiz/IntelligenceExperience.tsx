@@ -5,6 +5,7 @@ import { useRewardedGate } from "@/components/experience/useRewardedGate";
 import { RewardedArticleContinue } from "@/components/gallery/RewardedArticleContinue";
 import { intelligenceRounds, puzzleChoices } from "@/lib/intelligenceRounds";
 import { intelligenceTest } from "@/lib/intelligenceTest";
+import { IntelligenceProgress } from "./IntelligenceProgress";
 import { PressFeedbackButton } from "./PressFeedbackButton";
 import { QuickIntelligenceQuiz } from "./QuickIntelligenceQuiz";
 import { useDelayedAnswer } from "./useDelayedAnswer";
@@ -78,10 +79,7 @@ function IntelligenceChallenge({ headingId, loadingLabel }: { headingId: string;
           <p className={styles.eyebrow}>Round {round + 1} of {intelligenceRounds.length} · {category}</p>
           {step === "question" ? (
             <>
-              <div className={styles.progress}>
-                <span>Question {question + 1} of {questions.length}</span>
-                <progress aria-label={`${category} progress`} max={questions.length} value={question} />
-              </div>
+              <IntelligenceProgress label={`${category} progress`} question={question + 1} total={questions.length} />
               <h2 id={headingId} ref={heading} tabIndex={-1}>{current[0]}</h2>
               <div className={`${popup.followUpChoices} ${styles.answers}`} key={`${round}:${question}`} aria-busy={selected !== null}>
                 {puzzleChoices(current, round, question).map(choice => (

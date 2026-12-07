@@ -113,7 +113,7 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .followUpChoices button:hover { background: #fbeef0; }
+  .followUpChoices button:not(:disabled):hover { background: #fbeef0; }
 }
 
 .followUpChoices button:focus-visible { outline: 3px solid #a9102a; outline-offset: 2px; }

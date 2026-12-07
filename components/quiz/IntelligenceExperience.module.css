@@ -15,27 +15,13 @@
   color: #8b2334;
 }
 
-.progress {
-  display: grid;
-  gap: 5px;
-  color: #53555b;
-  font-size: .8125rem;
-  font-weight: 650;
-}
-
-.progress progress {
-  width: 100%;
-  height: 6px;
-  accent-color: #cd1734;
-}
-
 .challenge .answers button {
   min-height: 58px;
   padding: 10px 14px;
   -webkit-tap-highlight-color: transparent;
 }
 
-.challenge .answers button:is([data-answer-pressed], [data-answer-selected]) { background: #fbeef0; }
+.challenge .answers button[data-answer-pressed]:not([data-answer-selected]) { background: #fbeef0; }
 
 .challenge .next { font-size: 1rem; }
 .challenge .reward { min-height: 56px; font-size: 1.0625rem; }
