@@ -1,18 +1,20 @@
 import assert from "node:assert/strict";
-import { chromium } from "playwright-core";
+import { chromium, devices, webkit } from "playwright-core";
 import { intelligenceTest, reasoningQuestions } from "../lib/intelligenceTest.ts";
 import { intelligenceRounds } from "../lib/intelligenceRounds.ts";
 
 // Use the local preview with --intelligence-demo. No live ad traffic.
 const base = new URL(process.env.INTELLIGENCE_TEST_URL ?? "http://127.0.0.1:3207");
-const browser = await chromium.launch({
+const iphone = process.argv.includes("--iphone");
+const browser = iphone ? await webkit.launch() : await chromium.launch({
   executablePath: process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
 });
 const quest = intelligenceTest.path;
 
 try {
-  for (const [width, height] of [[320, 568], [1280, 800]]) {
-    const page = await browser.newPage({ viewport: { width, height }, hasTouch: width < 400 });
+  for (const [width, height] of iphone ? [[390, 664]] : [[320, 568], [1280, 800]]) {
+    const touch = width < 400;
+    const page = await browser.newPage({ ...(iphone ? devices["iPhone 13"] : {}), viewport: { width, height }, hasTouch: touch, isMobile: touch });
     const starts = [];
     const errors = [];
     page.on("console", msg => { if (msg.text().startsWith("[QuizStart]")) starts.push(msg.text()); });
@@ -74,7 +76,7 @@ try {
     await start.waitFor();
     assert.ok(await landingHeading.isVisible(), "closing early does not start the test");
 
-    if (width < 400) await start.tap();
+    if (touch) await start.tap();
     else await start.press("Enter");
     await loading.waitFor();
     await signal("rewardedSlotGranted");
@@ -93,7 +95,26 @@ try {
           for (const option of await options.all()) assert.ok((await option.boundingBox()).height >= 58);
         }
         assert.equal(await dialog.getByText(intelligenceTest.popup.adNote, {exact: true}).count(), 0);
-        await dialog.getByRole("button", {name: questionIndex === roundIndex ? distractor : correct, exact: true}).click();
+        const choice = dialog.getByRole("button", {name: questionIndex === roundIndex ? distractor : correct, exact: true});
+        const nextQuestion = round.questions[questionIndex + 1];
+        const reusedLabel = nextQuestion?.slice(1).find(label => label === correct || label === distractor);
+        const oldButton = reusedLabel ? await dialog.getByRole("button", {name: reusedLabel, exact: true}).elementHandle() : null;
+        if (!touch && questionIndex === 0) {
+          await choice.hover();
+          assert.equal(await choice.evaluate(button => getComputedStyle(button).backgroundColor), "rgb(251, 238, 240)");
+        }
+        if (touch) await choice.tap();
+        else await choice.click();
+        if (oldButton) {
+          await dialog.getByRole("heading", {name: nextQuestion[0], exact: true}).waitFor();
+          assert.equal(await oldButton.evaluate(button => button.isConnected), false, "a repeated answer label must get a fresh button");
+          if (touch) {
+            for (const button of await dialog.getByRole("button").all()) {
+              assert.equal(await button.evaluate(node => getComputedStyle(node).backgroundColor), "rgb(255, 255, 255)", "the next question must not inherit tap highlighting");
+            }
+          }
+          await oldButton.dispose();
+        }
       }
       const score = dialog.getByRole("heading", {name: "You scored 9 out of 10", exact: true});
       await score.waitFor();

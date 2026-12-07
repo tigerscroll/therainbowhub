@@ -39,7 +39,12 @@
   cursor: pointer;
 }
 
-.choice:hover { border-color: #6b2454; background: #f5ebf3; }
+.choice { -webkit-tap-highlight-color: transparent; }
+
+@media (hover: hover) and (pointer: fine) {
+  .choice:hover { border-color: #6b2454; background: #f5ebf3; }
+}
+
 .choice:focus-visible, .retry:focus-visible, .review summary:focus-visible { outline: 3px solid #6b2454; outline-offset: 3px; }
 .note { margin: 18px 0 0; color: #45434e; font-size: .94rem; line-height: 1.45; }
 .result { margin: 0 0 16px; line-height: 1.45; }

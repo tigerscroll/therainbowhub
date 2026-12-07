@@ -80,7 +80,7 @@ function IntelligenceChallenge({ headingId, loadingLabel }: { headingId: string;
                 <progress aria-label={`${category} progress`} max={questions.length} value={question} />
               </div>
               <h2 id={headingId} ref={heading} tabIndex={-1}>{current[0]}</h2>
-              <div className={`${popup.followUpChoices} ${styles.answers}`}>
+              <div className={`${popup.followUpChoices} ${styles.answers}`} key={`${round}:${question}`}>
                 {puzzleChoices(current, round, question).map(choice => (
                   <button type="button" key={choice} onClick={() => answer(choice)}>{choice}</button>
                 ))}
