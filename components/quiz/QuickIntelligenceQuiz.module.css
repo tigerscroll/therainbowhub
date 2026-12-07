@@ -40,6 +40,7 @@
 }
 
 .choice { -webkit-tap-highlight-color: transparent; }
+.choice:is([data-answer-pressed], [data-answer-selected]) { border-color: #6b2454; background: #f5ebf3; }
 
 @media (hover: hover) and (pointer: fine) {
   .choice:hover { border-color: #6b2454; background: #f5ebf3; }

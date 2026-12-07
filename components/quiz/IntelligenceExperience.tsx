@@ -5,7 +5,9 @@ import { useRewardedGate } from "@/components/experience/useRewardedGate";
 import { RewardedArticleContinue } from "@/components/gallery/RewardedArticleContinue";
 import { intelligenceRounds, puzzleChoices } from "@/lib/intelligenceRounds";
 import { intelligenceTest } from "@/lib/intelligenceTest";
+import { PressFeedbackButton } from "./PressFeedbackButton";
 import { QuickIntelligenceQuiz } from "./QuickIntelligenceQuiz";
+import { useDelayedAnswer } from "./useDelayedAnswer";
 import popup from "../gallery/RewardedGalleryArticle.module.css";
 import styles from "./IntelligenceExperience.module.css";
 
@@ -15,6 +17,7 @@ function IntelligenceChallenge({ headingId, loadingLabel }: { headingId: string;
   const [progress, setProgress] = useState<Progress>({ step: "question", round: 0, question: 0, scores: [0] });
   const [notice, setNotice] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
+  const { selected, select } = useDelayedAnswer();
   const { busy, runGate } = useRewardedGate({ attempts: 1, requireClose: true });
   const { step, round, question, scores } = progress;
   const { category, questions } = intelligenceRounds[round];
@@ -80,9 +83,10 @@ function IntelligenceChallenge({ headingId, loadingLabel }: { headingId: string;
                 <progress aria-label={`${category} progress`} max={questions.length} value={question} />
               </div>
               <h2 id={headingId} ref={heading} tabIndex={-1}>{current[0]}</h2>
-              <div className={`${popup.followUpChoices} ${styles.answers}`} key={`${round}:${question}`}>
+              <div className={`${popup.followUpChoices} ${styles.answers}`} key={`${round}:${question}`} aria-busy={selected !== null}>
                 {puzzleChoices(current, round, question).map(choice => (
-                  <button type="button" key={choice} onClick={() => answer(choice)}>{choice}</button>
+                  <PressFeedbackButton type="button" key={choice} selected={selected === choice} disabled={selected !== null}
+                    onClick={() => select(choice, () => answer(choice))}>{choice}</PressFeedbackButton>
                 ))}
               </div>
             </>

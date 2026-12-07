@@ -2,10 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { intelligenceTest, reasoningQuestions, scoreReasoningAnswers } from "@/lib/intelligenceTest";
+import { PressFeedbackButton } from "./PressFeedbackButton";
+import { useDelayedAnswer } from "./useDelayedAnswer";
 import styles from "./QuickIntelligenceQuiz.module.css";
 
 export function QuickIntelligenceQuiz() {
   const [answers, setAnswers] = useState<Readonly<Record<string, string>>>({});
+  const { selected, select } = useDelayedAnswer();
   const questionIndex = Object.keys(answers).length;
   const questionCount = reasoningQuestions.length;
   const question = reasoningQuestions[questionIndex];
@@ -32,10 +35,11 @@ export function QuickIntelligenceQuiz() {
         <progress aria-label="Questions answered" max={questionCount} value={questionIndex} />
       </div>
       <h2 className={styles.question} key={question.id} ref={headingRef} tabIndex={-1}>{question.prompt}</h2>
-      <div className={styles.choices}>
+      <div className={styles.choices} aria-busy={selected !== null}>
         {question.choices.map(choice => (
-          <button className={styles.choice} data-quick-answer={choice.id} data-google-interstitial="false" key={question.id + ":" + choice.id}
-            onClick={() => answer(question.id, choice.id)} type="button">{choice.label}</button>
+          <PressFeedbackButton className={styles.choice} data-quick-answer={choice.id} data-google-interstitial="false" key={question.id + ":" + choice.id}
+            selected={selected === choice.id} disabled={selected !== null}
+            onClick={() => select(choice.id, () => answer(question.id, choice.id))} type="button">{choice.label}</PressFeedbackButton>
         ))}
       </div>
       <p className={styles.note}>Untimed. {intelligenceTest.passScore} correct answers to pass the challenge. Not an IQ assessment.</p>

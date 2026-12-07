@@ -15,6 +15,7 @@ try {
   for (const [width, height] of iphone ? [[390, 664]] : [[320, 568], [1280, 800]]) {
     const touch = width < 400;
     const page = await browser.newPage({ ...(iphone ? devices["iPhone 13"] : {}), viewport: { width, height }, hasTouch: touch, isMobile: touch });
+    await page.clock.install();
     const starts = [];
     const errors = [];
     page.on("console", msg => { if (msg.text().startsWith("[QuizStart]")) starts.push(msg.text()); });
@@ -103,14 +104,30 @@ try {
           await choice.hover();
           assert.equal(await choice.evaluate(button => getComputedStyle(button).backgroundColor), "rgb(251, 238, 240)");
         }
+        if (touch && (questionIndex === 0 || reusedLabel)) {
+          const pointer = { pointerId: 1, pointerType: "touch", button: 0, isPrimary: true };
+          await choice.dispatchEvent("pointerdown", pointer);
+          assert.equal(await choice.evaluate(button => getComputedStyle(button).backgroundColor), "rgb(251, 238, 240)");
+          await choice.dispatchEvent(questionIndex === 0 ? "pointerup" : "pointercancel", pointer);
+          assert.equal(await choice.evaluate(button => getComputedStyle(button).backgroundColor), "rgb(255, 255, 255)");
+        }
         if (touch) await choice.tap();
         else await choice.click();
+        assert.equal(await choice.getAttribute("data-answer-selected"), "true");
+        assert.equal(await dialog.getByRole("button", {disabled: true}).count(), 2, "both answers are locked during the delay");
+        if (roundIndex === 0 && questionIndex === 0) {
+          await page.clock.runFor(500);
+          assert.ok(await dialog.getByRole("heading", {name: prompt, exact: true}).isVisible(), "the question must not advance immediately");
+        }
+        await page.clock.fastForward(1000);
         if (oldButton) {
           await dialog.getByRole("heading", {name: nextQuestion[0], exact: true}).waitFor();
           assert.equal(await oldButton.evaluate(button => button.isConnected), false, "a repeated answer label must get a fresh button");
           if (touch) {
             for (const button of await dialog.getByRole("button").all()) {
               assert.equal(await button.evaluate(node => getComputedStyle(node).backgroundColor), "rgb(255, 255, 255)", "the next question must not inherit tap highlighting");
+              assert.equal(await button.getAttribute("data-answer-pressed"), null);
+              assert.equal(await button.getAttribute("data-answer-selected"), null);
             }
           }
           await oldButton.dispose();
@@ -165,7 +182,10 @@ try {
       assert.equal(await quiz.locator("progress").getAttribute("value"), String(index));
       assert.equal(await quiz.getByRole("button").count(), 4);
       const answer = index < 6 ? item.correctId : item.choices.find(choice => choice.id !== item.correctId).id;
-      await quiz.locator('[data-quick-answer="' + answer + '"]').click();
+      const choice = quiz.locator('[data-quick-answer="' + answer + '"]');
+      await choice.click();
+      assert.equal(await choice.getAttribute("data-answer-selected"), "true");
+      await page.clock.fastForward(1000);
     }
     await quiz.getByRole("heading", {name: "You scored 6 out of 8"}).waitFor();
     assert.ok(await quiz.getByText("You passed the challenge!").isVisible());
