@@ -69,6 +69,15 @@ async function run(width, outcome) {
       seeSigns.boundingBox(), article.locator("img").boundingBox(), article.locator("h1").boundingBox(),
     ]);
     assert.equal(buttonBox.height, 88);
+    const seeSignsArrow = seeSigns.locator("svg");
+    const labelGroup = seeSigns.locator(":scope > span");
+    const [arrowBox, groupBox, textBox] = await Promise.all([
+      seeSignsArrow.boundingBox(), labelGroup.boundingBox(), labelGroup.locator("span").boundingBox(),
+    ]);
+    assert.equal(arrowBox.width, 26);
+    assert.equal(await seeSignsArrow.getAttribute("stroke-width"), "2.75");
+    assert.ok(Math.abs(arrowBox.y + arrowBox.height / 2 - textBox.y - textBox.height / 2) < 1, "the arrow and text are vertically aligned");
+    assert.ok(Math.abs(groupBox.x + groupBox.width / 2 - buttonBox.x - buttonBox.width / 2) < 1, "the text and arrow are centered together");
     assert.equal(buttonBox.width, Math.min(width - (width <= 360 ? 42 : 50), 504));
     assert.match(await seeSigns.evaluate(el => getComputedStyle(el).backgroundImage), /rgb\(201, 42, 57\)/);
     assert.ok(Math.abs(buttonBox.x + buttonBox.width / 2 - imageBox.x - imageBox.width / 2) < 1);
@@ -89,6 +98,7 @@ async function run(width, outcome) {
     let starts = 0;
     for (let index = 1; index < limit; index++) {
       if (index === 2 && width < 700) {
+        assert.equal((await nextLink.locator("svg").boundingBox()).width, 21);
         const box = await article.locator("img").boundingBox();
         assert.equal(box.x, 0);
         assert.equal(box.width, width, "later images still fill the phone viewport");

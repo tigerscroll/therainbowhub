@@ -117,6 +117,8 @@
   font-size: clamp(21px, 2.5vw, 24px);
   font-weight: 900;
 }
+.landingLabel { display: inline-flex; align-items: center; justify-content: center; gap: 12px; line-height: 1.2; }
+.landingLabel svg { display: block; width: 26px; height: 26px; }
 .landingAction:not(:disabled):hover { background: linear-gradient(#d43342, #a31728); }
 .landingAction:focus-visible { outline-color: #8f1221; }
 .landingAction:disabled { border-color: #525860; background: #626a73; box-shadow: 0 6px 0 #464c54; }

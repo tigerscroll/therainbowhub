@@ -79,19 +79,22 @@ export function SlideGallery({ gallery, loadingLabel, path }: { gallery: Gallery
   }
 
   const arrow = (
-    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M5 12h14m-7-7 7 7-7 7" />
+    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={firstSlide ? 2.75 : 2} strokeLinecap="round" strokeLinejoin="round">
+      <path d={firstSlide ? "M3.75 12h16.5m-6.75-6.75L20.25 12l-6.75 6.75" : "M5 12h14m-7-7 7 7-7 7"} />
     </svg>
   );
   const actionLabel = atEnd ? gallery.gallery.restartLabel : firstSlide ? "See Signs" : gallery.gallery.nextLabel;
+  const actionContent = firstSlide && !atEnd ? (
+    <span className={styles.landingLabel}><span>{actionLabel}</span>{arrow}</span>
+  ) : <>{actionLabel}{!atEnd && arrow}</>;
   const actionClass = firstSlide ? `${styles.next} ${styles.landingAction}` : styles.next;
   const action = adDue ? (
     <button aria-describedby={adNoteId} className={actionClass} data-google-interstitial="false" disabled={busy} onClick={watchAd} type="button">
-      {busy ? loadingLabel : <>{actionLabel}{arrow}</>}
+      {busy ? loadingLabel : actionContent}
     </button>
   ) : (
     <a className={actionClass} data-google-interstitial="false" href={href} onClick={navigate}>
-      {actionLabel}{!atEnd && arrow}
+      {actionContent}
     </a>
   );
   const image = item.image && (
