@@ -103,7 +103,7 @@ export function RewardedArticleContinue({ articleId, children, challenge: Challe
           {challengeStarted && Challenge ? (
             <Challenge headingId={popupTitleId} loadingLabel={loadingLabel} />
           ) : <div aria-busy={busy} className={styles.popup} data-article-popup-card data-article-follow-up={followUpStep ?? undefined}
-            data-google-interstitial="false" onClick={inFollowUp || Challenge ? undefined : handlePopupCardClick}>
+            data-google-interstitial="false" onClick={inFollowUp ? undefined : handlePopupCardClick}>
             {inFollowUp ? (
               <h2 id={popupTitleId} ref={followUpHeading} tabIndex={-1}>{question?.title ?? flow?.readyTitle}</h2>
             ) : (

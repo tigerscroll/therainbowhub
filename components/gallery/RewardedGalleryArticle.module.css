@@ -64,6 +64,12 @@
   background: #fffaf9;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.gallery[data-opaque-popup] .popup[data-article-popup-card] {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 :global(html[data-nurse-popup]) .gallery[data-opaque-popup]:not([data-popup-resolved]) > :is(.hero, .body),
@@ -96,7 +102,6 @@
 
 .popup[aria-busy="true"] { cursor: wait; }
 .popup[data-article-follow-up] { cursor: default; }
-.gallery[data-opaque-popup] .popup:not([aria-busy="true"]) { cursor: default; }
 
 .followUpChoices { display: grid; gap: 8px; }
 

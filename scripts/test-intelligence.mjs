@@ -57,23 +57,33 @@ try {
     assert.equal(await dialog.getByText(intelligenceTest.popup.intro, { exact: true }).count(), 1);
     const note = await dialog.getByText(intelligenceTest.popup.adNote, { exact: true }).boundingBox();
     assert.ok(note.y + note.height <= height && note.y + note.height >= height - 20);
-    await page.mouse.click(2, 2);
+    if (touch) await page.touchscreen.tap(2, 2);
+    else await page.mouse.click(2, 2);
     const mockRequests = () => page.evaluate(() => window.intelligenceAdTest.requests);
     const signal = name => page.evaluate(event => window.intelligenceAdTest.emit(event), name);
     const landingHeading = dialog.getByRole("heading", {name: intelligenceTest.title, exact: true});
     const start = dialog.getByRole("button", {name: intelligenceTest.popup.cta});
     const loading = dialog.getByRole("button", {name: /^loading/i});
-    await landingHeading.click();
-    assert.equal(await mockRequests(), 0, "only the Start Test button opts into the landing ad");
+    assert.equal(await mockRequests(), 0, "taps outside the landing card do not request an ad");
     assert.equal(starts.length, 0);
 
     await page.evaluate(() => { window.intelligenceAdTest.noFill = true; });
-    await start.click();
+    if (touch) await landingHeading.tap();
+    else await landingHeading.click();
     await dialog.getByRole("status").filter({hasText: "No ad is available"}).waitFor();
+    assert.equal(await mockRequests(), 1, "the title inside the landing card requests one ad");
     assert.ok(await landingHeading.isVisible());
     await page.evaluate(() => { window.intelligenceAdTest.noFill = false; });
-    await start.click();
+    const card = dialog.locator("[data-article-popup-card]");
+    assert.deepEqual(await card.evaluate(node => {
+      const css = getComputedStyle(node);
+      return [css.getPropertyValue("user-select") || css.getPropertyValue("-webkit-user-select"), css.getPropertyValue("-webkit-tap-highlight-color")];
+    }), ["none", "rgba(0, 0, 0, 0)"]);
+    const position = { x: 24, y: 18 };
+    if (touch) await card.tap({position});
+    else await card.click({position});
     await loading.waitFor();
+    assert.equal(await mockRequests(), 2, "blank space inside the landing card requests one ad");
     await signal("rewardedSlotClosed");
     await start.waitFor();
     assert.ok(await landingHeading.isVisible(), "closing early does not start the test");
@@ -89,7 +99,15 @@ try {
     for (const [roundIndex, round] of intelligenceRounds.entries()) {
       await dialog.getByText(`Round ${roundIndex + 1} of 10 · ${round.category}`, {exact: true}).waitFor();
       for (const [questionIndex, [prompt, correct, distractor]] of round.questions.entries()) {
-        await dialog.getByRole("heading", {name: prompt, exact: true}).waitFor();
+        const questionHeading = dialog.getByRole("heading", {name: prompt, exact: true});
+        await questionHeading.waitFor();
+        if (roundIndex === 0 && questionIndex === 0) {
+          assert.deepEqual(await questionHeading.evaluate(node => [node === document.activeElement, getComputedStyle(node).outlineStyle]), [true, "none"]);
+          if (!touch) {
+            await page.keyboard.press("Tab");
+            assert.equal(await dialog.getByRole("button").first().evaluate(node => node === document.activeElement && getComputedStyle(node).outlineStyle), "solid");
+          }
+        }
         assert.equal(await dialog.locator("progress").getAttribute("value"), String(questionIndex + 1));
         assert.equal(await dialog.locator("[data-progress-fill]").evaluate(fill => fill.style.inlineSize), `${(questionIndex + 1) * 10}%`);
         const options = dialog.getByRole("button");
@@ -107,7 +125,15 @@ try {
           const pointer = { pointerId: 1, pointerType: "touch", button: 0, isPrimary: true };
           await choice.dispatchEvent("pointerdown", pointer);
           assert.equal(await pressedColor(), "rgb(222, 243, 229)");
-          await choice.dispatchEvent(questionIndex === 0 ? "pointerup" : "pointercancel", pointer);
+          if (questionIndex === 0) {
+            await choice.dispatchEvent("pointerup", pointer);
+            await choice.dispatchEvent("lostpointercapture", pointer);
+            await choice.dispatchEvent("pointerleave", pointer);
+            assert.equal(await pressedColor(), "rgb(222, 243, 229)", "touch release cannot flash white before selection");
+            await page.clock.fastForward(150);
+          } else {
+            await choice.dispatchEvent("pointercancel", pointer);
+          }
           assert.equal(await pressedColor(), "rgb(255, 255, 255)");
         }
         if (touch) await choice.tap();
