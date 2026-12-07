@@ -280,9 +280,9 @@ test("nurse renders the entire article on one page with a rewarded CTA only in i
   assert.doesNotMatch(template, /isAccessibleForFree: false/);
   assert.doesNotMatch(article, /use client|useState|hidden|inert/);
   assert.match(article, /<RewardedArticleContinue[\s\S]*rest\.map/);
-  assert.match(optIn, /useRewardedGate\(\{ attempts: 1, requireClose: true, onAdStarted: followUpStep \? undefined : trackRewardedQuizStart \}\)/);
+  assert.match(optIn, /useRewardedGate\(\{ attempts: 1, requireClose: true, onAdStarted: inFollowUp \? undefined : trackRewardedQuizStart \}\)/);
   assert.match(optIn, /inert=\{popupActive\} data-gallery-body/);
-  assert.match(article, /showFollowUp=\{gallery\.slug === "nurse"\}/);
+  assert.match(article, /followUp=\{gallery\.slug === "nurse" \|\| gallery\.slug === "mobilityscooter" \? gallery\.slug : undefined\}/);
   assert.equal(optIn.match(/runGate\(\(/g)?.length, 1);
   assert.match(optIn, /data-google-interstitial="false"/);
   assert.doesNotMatch(optIn, /mountQuizInterstitial|pushState|location\.reload/);

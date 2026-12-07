@@ -7,6 +7,9 @@ const slug = process.env.REWARDED_ARTICLE_TEST_SLUG ?? "nurse";
 assert(["nurse", "mobilityscooter", "dentalimplants", "hearingaids", "photo"].includes(slug));
 const gallery = JSON.parse(fs.readFileSync(`data/galleries/${slug === "nurse" ? "hospice-nurses" : slug}.json`, "utf8"));
 const path = "/" + slug;
+const followUp = slug === "nurse" ? { first: "Age Group", next: "Gender", readyTitle: "Your Guide Is Ready", cta: "See Signs", mobile: ["18–34", "Man"], desktop: ["Prefer not to say", "Prefer not to say"] }
+  : slug === "mobilityscooter" ? { first: "When do you want it?", next: "Age Range", readyTitle: "Your Options Are Ready", cta: "See Options", mobile: ["Now", "65+"], desktop: ["Later", "Prefer not to say"] }
+  : undefined;
 const needsUtm = ["hearingaids", "dentalimplants", "mobilityscooter", "photo"].includes(slug);
 const sectionCount = gallery.items.length;
 const sourceCount = gallery.gallery.sources?.visible ? gallery.gallery.sources.links.length : 0;
@@ -225,22 +228,23 @@ async function run(width, result, directQuery = "?utm_source=google") {
         await page.evaluate(() => window.nurseGrant());
         await assertArticleLocked();
         assert.equal(await overflow(), "hidden", "a grant alone does not release the lock while the ad is open");
-        if (slug === "nurse") assert.equal(await dialog.getByRole("heading", { name: "Age Group" }).count(), 0);
+        if (followUp) assert.equal(await dialog.getByRole("heading", { name: followUp.first }).count(), 0);
       }
       await page.evaluate(() => window.nurseClose());
       if (completeFirstAd) {
-        if (slug === "nurse") {
-          await dialog.getByRole("heading", { name: "Age Group" }).waitFor();
-          await dialog.getByRole("button", { name: width <= 390 ? "18–34" : "Prefer not to say", exact: true }).click();
-          await dialog.getByRole("heading", { name: "Gender" }).waitFor();
-          await dialog.getByRole("button", { name: width <= 390 ? "Man" : "Prefer not to say", exact: true }).click();
-          await dialog.getByRole("heading", { name: "Your Guide Is Ready" }).waitFor();
+        if (followUp) {
+          const choices = width <= 390 ? followUp.mobile : followUp.desktop;
+          await dialog.getByRole("heading", { name: followUp.first }).waitFor();
+          await dialog.getByRole("button", { name: choices[0], exact: true }).click();
+          await dialog.getByRole("heading", { name: followUp.next }).waitFor();
+          await dialog.getByRole("button", { name: choices[1], exact: true }).click();
+          await dialog.getByRole("heading", { name: followUp.readyTitle, exact: true }).waitFor();
           await assertArticleLocked();
           assert.equal(await note.count(), 0, "the initial ad disclosure has been replaced");
           await dialog.getByText("One short ad left to open the guide.", { exact: true }).waitFor();
           assert.equal(await page.evaluate(() => window.nurseAds.slots.length), 1, "the second ad is not preloaded");
-          const seeSigns = dialog.getByRole("button", { name: "See Signs", exact: true });
-          await seeSigns.click();
+          const reveal = dialog.getByRole("button", { name: followUp.cta, exact: true });
+          await reveal.click();
           await page.waitForFunction(() => window.nurseAds.slots.length === 2);
           await page.evaluate(() => window.nurseReady());
           await page.waitForFunction(() => window.nurseAds.shown === 2);
@@ -248,7 +252,7 @@ async function run(width, result, directQuery = "?utm_source=google") {
           await assertArticleLocked();
           await page.evaluate(() => window.nurseClose());
           if (result === "second-dismissed") {
-            await seeSigns.waitFor();
+            await reveal.waitFor();
             await assertArticleLocked();
             assert.equal(await page.evaluate(() => window.nurseAds.slots.length), 2, "dismissing the second ad does not automatically retry");
             assert.deepEqual(await quizStarts(), event);
@@ -259,7 +263,7 @@ async function run(width, result, directQuery = "?utm_source=google") {
         }
         await dialog.waitFor({ state: "detached" });
         assert.equal(await body.getAttribute("inert"), null);
-        if (slug === "nurse") {
+        if (followUp) {
           assert.deepEqual(await body.locator("section > p").allTextContents(), gallery.items.map(item => item.paragraphs[0]), "different choices show the same complete article in the same order");
         }
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
@@ -285,7 +289,7 @@ async function run(width, result, directQuery = "?utm_source=google") {
       }
       assert.deepEqual(await quizStarts(), event, "only the first ad records QuizStart");
     }
-    assert.equal(await page.evaluate(() => window.nurseAds.slots.length), slug === "nurse" && result === "completed" ? 2 : 1, "only explicit ad actions request a slot");
+    assert.equal(await page.evaluate(() => window.nurseAds.slots.length), followUp && result === "completed" ? 2 : 1, "only explicit ad actions request a slot");
     assert.equal(documents, 1);
     assert.equal(page.url(), url, "continued reading does not add pagination or change the URL");
     assert.deepEqual(errors, []);
@@ -297,7 +301,7 @@ async function run(width, result, directQuery = "?utm_source=google") {
 
 try {
   for (const [width, result] of [[390, "direct"], [390, "completed"], [1280, "completed"], [390, "dismissed"], [1280, "no-fill"], [320, "blocked"]]) await run(width, result);
-  if (slug === "nurse") await run(390, "second-dismissed");
+  if (followUp) await run(390, "second-dismissed");
   if (needsUtm) await run(390, "direct", "?fbclid=example");
 
   const firstPaint = await browser.newContext({ viewport: { width: 390, height: 844 } });
