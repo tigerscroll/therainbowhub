@@ -249,7 +249,7 @@ for (const [locale, popupTitle, cta, continueLabel] of [
 test("nurse preserves one originally worded paragraph and matching local image for each section", () => {
   const gallery = JSON.parse(fs.readFileSync("data/galleries/hospice-nurses.json", "utf8"));
   assert.equal(gallery.slug, "nurse");
-  assert.equal(gallery.landing.title, "10+ Things That Hospice Nurses Notice When Someone Is Near the End");
+  assert.equal(gallery.landing.title, "What Nurses See Just Before Death");
   assert.equal(gallery.gallery.flow, "slides");
   assert.equal(gallery.landing.cta, "");
   assert.equal(gallery.landing.presentation, undefined);

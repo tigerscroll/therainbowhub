@@ -20,6 +20,7 @@ export function SlideGallery({ gallery, loadingLabel, path }: { gallery: Gallery
   const parsed = /^\d+$/.test(requested) ? Number(requested) : 1;
   const slide = parsed >= 1 && parsed <= lastSlide ? parsed : 1;
   const item = gallery.items[slide - 1];
+  const firstSlide = slide === 1;
   const atEnd = slide === lastSlide;
   const adDue = gallery.gallery.rewardedSlides === true && !atEnd && (slide === 1 || slide % rewardedSlideInterval === 0) && !passedAdSlides.current.has(slide);
   const nextImageSrc = gallery.items[slide]?.image?.src;
@@ -82,36 +83,34 @@ export function SlideGallery({ gallery, loadingLabel, path }: { gallery: Gallery
       <path d="M5 12h14m-7-7 7 7-7 7" />
     </svg>
   );
+  const actionLabel = atEnd ? gallery.gallery.restartLabel : firstSlide ? "See Signs" : gallery.gallery.nextLabel;
+  const actionClass = firstSlide ? `${styles.next} ${styles.landingAction}` : styles.next;
+  const action = adDue ? (
+    <button aria-describedby={adNoteId} className={actionClass} data-google-interstitial="false" disabled={busy} onClick={watchAd} type="button">
+      {busy ? loadingLabel : <>{actionLabel}{arrow}</>}
+    </button>
+  ) : (
+    <a className={actionClass} data-google-interstitial="false" href={href} onClick={navigate}>
+      {actionLabel}{!atEnd && arrow}
+    </a>
+  );
+  const image = item.image && (
+    <img alt={item.image.alt} className={styles.image} decoding="sync" fetchPriority="high"
+      height={item.image.height} src={item.image.src} width={item.image.width} />
+  );
 
   return (
-    <article aria-label={`Slide ${slide} of ${lastSlide}`} className={styles.gallery} data-slide-gallery={slide}>
-      <h1 className={styles.title}>{slide === 1 ? gallery.landing.title : item.title}</h1>
-      {item.image && (
-        <img
-          alt={item.image.alt}
-          className={styles.image}
-          decoding="sync"
-          fetchPriority="high"
-          height={item.image.height}
-          src={item.image.src}
-          width={item.image.width}
-        />
-      )}
-      <p className={styles.copy}>{item.paragraphs[0]}</p>
+    <article aria-label={`Slide ${slide} of ${lastSlide}`} className={firstSlide ? `${styles.gallery} ${styles.landing}` : styles.gallery} data-slide-gallery={slide}>
+      {!firstSlide && <h1 className={styles.title}>{item.title}</h1>}
+      {image}
+      {firstSlide ? <h1 className={styles.title}>{gallery.landing.title}</h1> : <p className={styles.copy}>{item.paragraphs[0]}</p>}
       {adDue ? (
         <div className={styles.gate}>
-          <button aria-describedby={adNoteId} className={styles.next} data-google-interstitial="false" disabled={busy} onClick={watchAd} type="button">
-            {busy ? loadingLabel : <>{gallery.gallery.nextLabel}{arrow}</>}
-          </button>
+          {action}
           <p className={styles.adNote} id={adNoteId}>{gallery.landing.adNote}</p>
           {unavailable && <p className={styles.adStatus} role="status">No ad is available right now. Please try again.</p>}
         </div>
-      ) : (
-        <a className={styles.next} data-google-interstitial="false" href={href} onClick={navigate}>
-          {atEnd ? gallery.gallery.restartLabel : gallery.gallery.nextLabel}
-          {!atEnd && arrow}
-        </a>
-      )}
+      ) : action}
     </article>
   );
 }

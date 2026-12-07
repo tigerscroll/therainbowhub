@@ -9,7 +9,7 @@ const adsEnabled = gallery.gallery.rewardedSlides === true;
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" });
 
 async function run(width, outcome) {
-  const page = await browser.newPage({ viewport: { width, height: 844 } });
+  const page = await browser.newPage({ viewport: { width, height: 844 }, reducedMotion: "reduce" });
   const errors = [];
   let documents = 0;
   try {
@@ -45,6 +45,8 @@ async function run(width, outcome) {
     await page.goto(target.href);
     await preloadedImage;
     const article = page.locator("[data-slide-gallery]");
+    const seeSigns = article.getByRole(adsEnabled ? "button" : "link", { name: "See Signs", exact: true });
+    const seeSignsLink = article.getByRole("link", { name: "See Signs", exact: true });
     const adButton = article.getByRole("button", { name: "Next Slide", exact: true });
     const nextLink = article.getByRole("link", { name: "Next Slide", exact: true });
     const adNote = article.getByText(gallery.landing.adNote, { exact: true });
@@ -54,8 +56,8 @@ async function run(width, outcome) {
       const item = gallery.items[index - 1];
       assert.equal(await article.locator("h1").innerText(), index === 1 ? gallery.landing.title : item.title);
       assert.equal(await article.locator("img").getAttribute("src"), item.image.src);
-      assert.equal(await article.locator(":scope > p").count(), 1);
-      assert.equal(await article.locator(":scope > p").innerText(), item.paragraphs[0]);
+      assert.equal(await article.locator(":scope > p").count(), index === 1 ? 0 : 1);
+      if (index !== 1) assert.equal(await article.locator(":scope > p").innerText(), item.paragraphs[0]);
     }
 
     await assertSlide(1);
@@ -63,27 +65,44 @@ async function run(width, outcome) {
     assert.equal(await page.locator("html").getAttribute("data-nurse-popup"), null);
     assert.equal(await page.evaluate(() => window.nurseAds.slots.length), 0, "no ad before clicking");
     assert.equal(await adNote.isVisible(), adsEnabled);
-    assert.ok((await (adsEnabled ? adButton : nextLink).boundingBox()).height >= 60);
+    const [buttonBox, imageBox, titleBox] = await Promise.all([
+      seeSigns.boundingBox(), article.locator("img").boundingBox(), article.locator("h1").boundingBox(),
+    ]);
+    assert.equal(buttonBox.height, 88);
+    assert.equal(buttonBox.width, Math.min(width - (width <= 360 ? 42 : 50), 504));
+    assert.match(await seeSigns.evaluate(el => getComputedStyle(el).backgroundImage), /rgb\(201, 42, 57\)/);
+    assert.ok(Math.abs(buttonBox.x + buttonBox.width / 2 - imageBox.x - imageBox.width / 2) < 1);
+    assert.ok(Math.abs(titleBox.x + titleBox.width / 2 - imageBox.x - imageBox.width / 2) < 1);
+    assert.ok(imageBox.y + imageBox.height < titleBox.y && titleBox.y + titleBox.height < buttonBox.y, "the image, heading, and CTA are in that order");
+    assert.ok(Math.abs(imageBox.y - (await article.boundingBox()).y) <= 2, "the image starts at the top of the lander");
+    assert.equal(await article.locator("img").evaluate(el => getComputedStyle(el).borderRadius), width <= 700 ? "0px" : "0px 0px 10px 10px");
     if (width < 700) {
-      const box = await article.locator("img").boundingBox();
-      assert.equal(box.x, 0);
-      assert.equal(box.width, width);
-      assert.ok(await page.locator(".site-footer").evaluate(el => el.getBoundingClientRect().top + scrollY >= innerHeight));
+      assert.equal(imageBox.x, 0);
+      assert.equal(imageBox.width, width);
+      assert.equal(await article.evaluate(el => getComputedStyle(el).borderTopWidth), "0px");
     }
+    await article.locator("img").click({ position: { x: 12, y: 12 } });
+    assert.equal(await page.evaluate(() => window.nurseAds.slots.length), 0, "only the CTA can start a rewarded ad");
 
     const limit = outcome === "complete" ? gallery.items.length : 6;
     let requests = 0;
     let starts = 0;
     for (let index = 1; index < limit; index++) {
+      if (index === 2 && width < 700) {
+        const box = await article.locator("img").boundingBox();
+        assert.equal(box.x, 0);
+        assert.equal(box.width, width, "later images still fill the phone viewport");
+      }
       if (adsEnabled && (index === 1 || index % 5 === 0)) {
+        const rewardAction = index === 1 ? seeSigns : adButton;
         assert.ok(await adNote.isVisible());
-        assert.equal(await adButton.getAttribute("aria-describedby"), await adNote.getAttribute("id"));
+        assert.equal(await rewardAction.getAttribute("aria-describedby"), await adNote.getAttribute("id"));
         assert.equal(await article.getByRole("button").count(), 1, "no separate ad bypass button");
         assert.ok(await adNote.evaluate(el => {
           const style = getComputedStyle(el);
           return style.position === "fixed" && Math.abs(el.getBoundingClientRect().bottom - innerHeight) < 1;
         }), "the note stays at the bottom of the screen");
-        await adButton.click();
+        await rewardAction.click();
         await page.waitForFunction(count => window.nurseAds.slots.length === count, ++requests);
         if (outcome === "no-fill") {
           await article.getByRole("status").getByText("No ad is available right now. Please try again.").waitFor();
@@ -99,15 +118,16 @@ async function run(width, outcome) {
         await assertSlide(index);
         await page.evaluate(() => window.nurseAdEvent("rewardedSlotClosed"));
         if (outcome === "dismiss") {
-          await adButton.waitFor();
+          await rewardAction.waitFor();
           await assertSlide(index);
           break;
         }
       } else {
+        const link = index === 1 ? seeSignsLink : nextLink;
         assert.equal(await adNote.count(), 0);
-        assert.equal(await nextLink.getAttribute("data-google-interstitial"), "false");
+        assert.equal(await link.getAttribute("data-google-interstitial"), "false");
         assert.equal(await page.evaluate(() => window.nurseAds.slots.length), requests);
-        await nextLink.click();
+        await link.click();
       }
       await assertSlide(index + 1);
     }
@@ -125,7 +145,7 @@ async function run(width, outcome) {
       await article.getByRole("link", { name: "Back to First Slide", exact: true }).click();
       await assertSlide(1);
       for (let index = 2; index <= 6; index++) {
-        await nextLink.click();
+        await (index === 2 ? seeSignsLink : nextLink).click();
         await assertSlide(index);
       }
       assert.equal(await page.evaluate(() => window.nurseAds.slots.length), requests, "completed checkpoints do not repeat on restart");

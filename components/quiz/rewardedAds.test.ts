@@ -18,10 +18,20 @@ test("rewarded ads send one Google conversion per successful display without cha
   let requests = 0;
   let deferredShows = 0;
   let lastSlot: object;
+  let registeredSlot: object;
+  let manualInitialLoad: boolean | undefined;
+  let legacyManualInitialLoad = false;
+  const refreshedSlots: object[][] = [];
 
   const pubads = {
     addEventListener(name: string, listener: Listener) {
       listeners.set(name, listener);
+    },
+    isInitialLoadDisabled() { return legacyManualInitialLoad; },
+    refresh(slots: object[]) {
+      assert.deepEqual(slots, [registeredSlot], "only the registered rewarded slot gets its first fetch");
+      refreshedSlots.push(slots);
+      deliver(slots[0]);
     },
     updateCorrelator() {},
   };
@@ -38,6 +48,16 @@ test("rewarded ads send one Google conversion per successful display without cha
     },
     destroySlots() {},
     display(slot: object) {
+      registeredSlot = slot;
+      if (!(manualInitialLoad ?? legacyManualInitialLoad)) deliver(slot);
+    },
+    enableServices() {},
+    enums: { OutOfPageFormat: { REWARDED: "rewarded" } },
+    getConfig() { return {disableInitialLoad: manualInitialLoad}; },
+    pubads() { return pubads; },
+  };
+
+  function deliver(slot: object) {
       const outcome = outcomes.shift();
       queueMicrotask(() => {
         if (outcome === "pending") return;
@@ -75,11 +95,7 @@ test("rewarded ads send one Google conversion per successful display without cha
         if (outcome === "granted-without-close") return;
         listeners.get("rewardedSlotClosed")?.({ slot });
       });
-    },
-    enableServices() {},
-    enums: { OutOfPageFormat: { REWARDED: "rewarded" } },
-    pubads() { return pubads; },
-  };
+  }
 
   Object.defineProperty(globalThis, "window", {
     configurable: true,
@@ -250,4 +266,23 @@ test("rewarded ads send one Google conversion per successful display without cha
   assert.equal(await requestRewardedAd({
     adUnitPath: "/test", attempts: 1, visibleTimeoutMs: 100, requireClose: true,
   }), "granted", "a strict gate unlocks after a grant and closure");
+
+  assert.equal(refreshedSlots.length, 0, "automatic initial load does not get an extra request");
+  manualInitialLoad = true;
+  outcomes.push("granted-without-close");
+  let manualSettled = false;
+  const manual = requestRewardedAd({
+    adUnitPath: "/test", attempts: 1, timeoutMs: 100, requireClose: true,
+  }).then(result => { manualSettled = true; return result; });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(refreshedSlots, [[lastSlot!]]);
+  assert.equal(manualSettled, false, "manual initial load still requires the ad to close");
+  listeners.get("rewardedSlotClosed")?.({slot: lastSlot!});
+  assert.equal(await manual, "granted");
+
+  manualInitialLoad = undefined;
+  legacyManualInitialLoad = true;
+  outcomes.push("unavailable");
+  assert.equal(await requestRewardedAd({adUnitPath: "/test", attempts: 1, timeoutMs: 100}), "unavailable");
+  assert.equal(refreshedSlots.length, 2, "the legacy setting also makes exactly one request for the slot");
 });

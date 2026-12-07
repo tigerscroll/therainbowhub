@@ -157,15 +157,23 @@ function requestOnce(
           finish("unavailable");
           return;
         }
-        try { googletag.pubads().updateCorrelator?.(); } catch { /* Optional GPT refresh hint. */ }
+        const pubads = googletag.pubads();
+        const manualInitialLoad = googletag.getConfig?.("disableInitialLoad")?.disableInitialLoad ?? pubads.isInitialLoadDisabled?.();
+        try { pubads.updateCorrelator?.(); } catch { /* Optional GPT refresh hint. */ }
         const slot = googletag.defineOutOfPageSlot(adUnitPath, rewardedFormat);
         if (!slot) {
           finish("unavailable");
           return;
         }
         activeRequest.slot = slot;
-        slot.addService(googletag.pubads());
+        slot.addService(pubads);
         googletag.display(slot);
+        // In manual-load mode, display only registers the slot. Fetch this new
+        // slot once without touching other slots or changing the page config.
+        if (manualInitialLoad && activeRequest?.id === id && !activeRequest.displayed) {
+          if (!pubads.refresh) return finish("unavailable");
+          pubads.refresh([slot]);
+        }
       } catch {
         finish("unavailable");
       }

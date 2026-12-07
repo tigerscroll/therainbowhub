@@ -15,6 +15,7 @@ export type GptEvent = {
 
 export type PubAds = {
   addEventListener(name: string, listener: (event: GptEvent) => void): void;
+  isInitialLoadDisabled?: () => boolean;
   removeEventListener?: (name: string, listener: (event: GptEvent) => void) => void;
   refresh?: (slots: GptSlot[], options?: { changeCorrelator: boolean }) => void;
   updateCorrelator?: () => void;
@@ -29,6 +30,7 @@ export type GoogleTag = {
   display?: (slotOrElementId: GptSlot | string) => void;
   enableServices?: () => void;
   enums?: { OutOfPageFormat?: { REWARDED?: unknown; INTERSTITIAL?: unknown } };
+  getConfig?: (key: "disableInitialLoad") => { disableInitialLoad?: boolean | null };
   pubads?: () => PubAds;
   pubadsReady?: boolean;
 };
