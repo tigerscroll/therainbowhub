@@ -253,7 +253,8 @@ test("nurse preserves one originally worded paragraph and matching local image f
   assert.equal(gallery.gallery.flow, "rewarded-article");
   assert.equal(gallery.landing.cta, "");
   assert.equal(gallery.landing.presentation, undefined);
-  assert.equal(gallery.landing.rewardedPopup.adNote, "Short ad first, then start.");
+  assert.equal(gallery.landing.rewardedPopup.cta, "Start");
+  assert.equal(gallery.landing.rewardedPopup.adNote, "Two short ads to open the guide.");
   assert.equal(gallery.items.length, 70);
   assert.equal(new Set(gallery.items.map(item => item.id)).size, 70);
   assert.equal(new Set(gallery.items.map(item => item.paragraphs[0])).size, 70);
@@ -279,9 +280,10 @@ test("nurse renders the entire article on one page with a rewarded CTA only in i
   assert.doesNotMatch(template, /isAccessibleForFree: false/);
   assert.doesNotMatch(article, /use client|useState|hidden|inert/);
   assert.match(article, /<RewardedArticleContinue[\s\S]*rest\.map/);
-  assert.match(optIn, /useRewardedGate\(\{ attempts: 1, requireClose: true, onAdStarted: trackRewardedQuizStart \}\)/);
+  assert.match(optIn, /useRewardedGate\(\{ attempts: 1, requireClose: true, onAdStarted: followUpStep \? undefined : trackRewardedQuizStart \}\)/);
   assert.match(optIn, /inert=\{popupActive\} data-gallery-body/);
-  assert.equal(optIn.match(/<button\b/g)?.length, 1);
+  assert.match(article, /showFollowUp=\{gallery\.slug === "nurse"\}/);
+  assert.equal(optIn.match(/runGate\(\(/g)?.length, 1);
   assert.match(optIn, /data-google-interstitial="false"/);
   assert.doesNotMatch(optIn, /mountQuizInterstitial|pushState|location\.reload/);
 });

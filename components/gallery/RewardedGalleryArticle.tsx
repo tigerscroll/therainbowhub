@@ -12,6 +12,7 @@ export function RewardedGalleryArticle({ gallery, loadingLabel }: { gallery: Gal
       articleId={`${gallery.slug}-article`}
       loadingLabel={loadingLabel}
       popup={gallery.landing.rewardedPopup}
+      showFollowUp={gallery.slug === "nurse"}
       title={gallery.landing.title}
       image={intro.image && (
         <img
