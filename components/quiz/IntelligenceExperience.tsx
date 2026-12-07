@@ -12,15 +12,16 @@ import { useDelayedAnswer } from "./useDelayedAnswer";
 import popup from "../gallery/RewardedGalleryArticle.module.css";
 import styles from "./IntelligenceExperience.module.css";
 
-type Progress = { step: "question" | "checkpoint" | "result"; round: number; question: number; scores: number[] };
+type Mistake = { round: number; question: number; picked: string };
+type Progress = { step: "question" | "checkpoint" | "result"; round: number; question: number; scores: number[]; mistakes: Mistake[] };
 
 function IntelligenceChallenge({ headingId, loadingLabel }: { headingId: string; loadingLabel: string }) {
-  const [progress, setProgress] = useState<Progress>({ step: "question", round: 0, question: 0, scores: [0] });
+  const [progress, setProgress] = useState<Progress>({ step: "question", round: 0, question: 0, scores: [0], mistakes: [] });
   const [notice, setNotice] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   const { selected, select } = useDelayedAnswer();
   const { busy, runGate } = useRewardedGate({ attempts: 1, requireClose: true });
-  const { step, round, question, scores } = progress;
+  const { step, round, question, scores, mistakes } = progress;
   const { category, questions } = intelligenceRounds[round];
   const next = intelligenceRounds[round + 1];
   const current = questions[question];
@@ -34,10 +35,12 @@ function IntelligenceChallenge({ headingId, loadingLabel }: { headingId: string;
     setProgress(previous => {
       if (previous !== progress || step !== "question") return previous;
       const scores = [...previous.scores];
-      if (choice === current[1]) scores[round] += 1;
+      const correct = choice === current[1];
+      if (correct) scores[round] += 1;
+      const mistakes = correct ? previous.mistakes : [...previous.mistakes, { round, question, picked: choice }];
       return question === questions.length - 1
-        ? { ...previous, scores, step: "checkpoint" }
-        : { ...previous, scores, question: question + 1 };
+        ? { ...previous, scores, mistakes, step: "checkpoint" }
+        : { ...previous, scores, mistakes, question: question + 1 };
     });
   }
 
@@ -51,7 +54,7 @@ function IntelligenceChallenge({ headingId, loadingLabel }: { headingId: string;
       setProgress(previous => {
         if (previous !== progress) return previous;
         return next
-          ? { step: "question", round: round + 1, question: 0, scores: [...scores, 0] }
+          ? { ...previous, step: "question", round: round + 1, question: 0, scores: [...scores, 0] }
           : { ...previous, step: "result" };
       });
     }, {
@@ -73,6 +76,30 @@ function IntelligenceChallenge({ headingId, loadingLabel }: { headingId: string;
               <li key={item.category}><span>{item.category}</span><strong>{scores[index]}/{item.questions.length}</strong></li>
             ))}
           </ul>
+          <div className={styles.review}>
+            <h3>Incorrect answers ({mistakes.length})</h3>
+            {mistakes.length === 0 ? <p>You got every question right.</p> : intelligenceRounds.map((item, index) => {
+              const missed = mistakes.filter(mistake => mistake.round === index);
+              if (!missed.length) return null;
+              return (
+                <section key={item.category} aria-label={`${item.category} missed answers`}>
+                  <h4>{item.category}</h4>
+                  <ol>
+                    {missed.map(({ question, picked }) => {
+                      const [prompt, correct] = item.questions[question];
+                      return (
+                        <li key={question} value={question + 1}>
+                          <strong>{prompt}</strong>
+                          <p>Your answer: {picked}</p>
+                          <p><strong>Correct answer:</strong> {correct}</p>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                </section>
+              );
+            })}
+          </div>
         </>
       ) : (
         <>

@@ -1,7 +1,7 @@
 import { useState, type ComponentPropsWithoutRef } from "react";
 import styles from "./PressFeedbackButton.module.css";
 
-export function PressFeedbackButton({ selected = false, className, ...props }: ComponentPropsWithoutRef<"button"> & { selected?: boolean }) {
+export function PressFeedbackButton({ children, className, selected = false, ...props }: ComponentPropsWithoutRef<"button"> & { selected?: boolean }) {
   const [pressed, setPressed] = useState(false);
   const clearPress = () => setPressed(false);
 
@@ -18,7 +18,15 @@ export function PressFeedbackButton({ selected = false, className, ...props }: C
       onPointerCancel={clearPress}
       onPointerLeave={clearPress}
       onLostPointerCapture={clearPress}
+      onKeyDown={event => {
+        if (event.key === " " || event.key === "Enter") setPressed(true);
+      }}
+      onKeyUp={event => {
+        if (event.key === " " || event.key === "Enter") clearPress();
+      }}
       onBlur={clearPress}
-    />
+    >
+      <span className={styles.label}>{children}</span>
+    </button>
   );
 }

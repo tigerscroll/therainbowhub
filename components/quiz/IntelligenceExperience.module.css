@@ -21,8 +21,6 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-.challenge .answers button[data-answer-pressed]:not([data-answer-selected]) { background: #fbeef0; }
-
 .challenge .next { font-size: 1rem; }
 .challenge .reward { min-height: 56px; font-size: 1.0625rem; }
 
@@ -43,4 +41,33 @@
   padding: 7px 0;
   border-block-end: 1px solid #e2c7cc;
   font-size: .9375rem;
+}
+
+.review {
+  display: grid;
+  gap: 14px;
+  margin-block-start: 10px;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.review h3, .review h4 { margin: 0; }
+.review h3 { font-size: 1.125rem; }
+.review h4 { font-size: 1rem; color: #8b2334; }
+
+.review ol {
+  margin: 0;
+  padding-inline-start: 1.5em;
+}
+
+.review li {
+  padding: 10px 0;
+  border-block-end: 1px solid #e2c7cc;
+  font-size: .9375rem;
+}
+
+.challenge .review p {
+  margin: 4px 0 0;
+  max-width: none;
+  font-size: .875rem;
 }

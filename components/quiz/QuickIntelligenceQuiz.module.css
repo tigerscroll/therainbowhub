@@ -36,10 +36,9 @@
 }
 
 .choice { -webkit-tap-highlight-color: transparent; }
-.choice[data-answer-pressed]:not([data-answer-selected]) { border-color: #6b2454; background: #f5ebf3; }
 
 @media (hover: hover) and (pointer: fine) {
-  .choice:not(:disabled):hover { border-color: #6b2454; background: #f5ebf3; }
+  .choice:enabled:not([data-answer-pressed]):hover { border-color: #6b2454; background: #f5ebf3; }
 }
 
 .choice:focus-visible, .retry:focus-visible, .review summary:focus-visible { outline: 3px solid #6b2454; outline-offset: 3px; }

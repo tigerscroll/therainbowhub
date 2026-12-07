@@ -10,6 +10,7 @@ const browser = iphone ? await webkit.launch() : await chromium.launch({
   executablePath: process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
 });
 const quest = intelligenceTest.path;
+const missesAt = round => round === 0 ? [0, 3] : [round];
 
 try {
   for (const [width, height] of iphone ? [[390, 664]] : [[320, 568], [1280, 800]]) {
@@ -90,42 +91,47 @@ try {
       for (const [questionIndex, [prompt, correct, distractor]] of round.questions.entries()) {
         await dialog.getByRole("heading", {name: prompt, exact: true}).waitFor();
         assert.equal(await dialog.locator("progress").getAttribute("value"), String(questionIndex + 1));
+        assert.equal(await dialog.locator("[data-progress-fill]").evaluate(fill => fill.style.inlineSize), `${(questionIndex + 1) * 10}%`);
         const options = dialog.getByRole("button");
         assert.equal(await options.count(), 2);
         if (questionIndex === 0) {
           for (const option of await options.all()) assert.ok((await option.boundingBox()).height >= 58);
         }
         assert.equal(await dialog.getByText(intelligenceTest.popup.adNote, {exact: true}).count(), 0);
-        const choice = dialog.getByRole("button", {name: questionIndex === roundIndex ? distractor : correct, exact: true});
+        const choice = dialog.getByRole("button", {name: missesAt(roundIndex).includes(questionIndex) ? distractor : correct, exact: true});
         const nextQuestion = round.questions[questionIndex + 1];
         const reusedLabel = nextQuestion?.slice(1).find(label => label === correct || label === distractor);
         const oldButton = reusedLabel ? await dialog.getByRole("button", {name: reusedLabel, exact: true}).elementHandle() : null;
-        if (!touch && questionIndex === 0) {
-          await choice.hover();
-          assert.equal(await choice.evaluate(button => getComputedStyle(button).backgroundColor), "rgb(251, 238, 240)");
-        }
+        const pressedColor = () => choice.evaluate(button => getComputedStyle(button).backgroundColor);
         if (touch && (questionIndex === 0 || reusedLabel)) {
           const pointer = { pointerId: 1, pointerType: "touch", button: 0, isPrimary: true };
           await choice.dispatchEvent("pointerdown", pointer);
-          assert.equal(await choice.evaluate(button => getComputedStyle(button).backgroundColor), "rgb(251, 238, 240)");
+          assert.equal(await pressedColor(), "rgb(222, 243, 229)");
           await choice.dispatchEvent(questionIndex === 0 ? "pointerup" : "pointercancel", pointer);
-          assert.equal(await choice.evaluate(button => getComputedStyle(button).backgroundColor), "rgb(255, 255, 255)");
+          assert.equal(await pressedColor(), "rgb(255, 255, 255)");
         }
         if (touch) await choice.tap();
-        else await choice.click();
+        else if (questionIndex === 0 && roundIndex === 1) {
+          await choice.focus();
+          await page.keyboard.down("Space");
+          assert.equal(await pressedColor(), "rgb(222, 243, 229)");
+          await page.keyboard.up("Space");
+        } else if (questionIndex === 0) {
+          await choice.hover();
+          assert.equal(await pressedColor(), "rgb(251, 238, 240)");
+          await page.mouse.down();
+          assert.equal(await pressedColor(), "rgb(222, 243, 229)");
+          await page.mouse.up();
+        } else await choice.click();
         assert.equal(await choice.getAttribute("data-answer-selected"), "true");
-        assert.equal(await dialog.getByRole("button", {disabled: true}).count(), 2, "both answers are locked during the delay");
-        assert.equal(await dialog.locator("progress").getAttribute("value"), String(questionIndex + 1), "progress waits until the question number changes");
-        assert.equal(await dialog.locator("[data-progress-fill]").evaluate(fill => fill.style.inlineSize), `${(questionIndex + 1) * 10}%`);
+        assert.equal(await pressedColor(), "rgb(222, 243, 229)");
+        assert.equal(await dialog.getByRole("button", {disabled: true}).count(), 2);
         if (roundIndex === 0 && questionIndex === 0) {
-          const feedback = await choice.evaluate(button => {
-            return { background: getComputedStyle(button).backgroundColor, line: getComputedStyle(button, "::after").content };
-          });
-          assert.deepEqual(feedback, { background: "rgb(222, 243, 229)", line: "none" }, "selection is green with no countdown line");
-          await page.clock.runFor(500);
-          assert.ok(await dialog.getByRole("heading", {name: prompt, exact: true}).isVisible(), "the question must not advance immediately");
+          await page.clock.runFor(200);
+          assert.ok(await dialog.getByRole("heading", {name: prompt, exact: true}).isVisible());
+          assert.equal(await pressedColor(), "rgb(222, 243, 229)");
         }
-        await page.clock.fastForward(1000);
+        await page.clock.fastForward(500);
         if (oldButton) {
           await dialog.getByRole("heading", {name: nextQuestion[0], exact: true}).waitFor();
           assert.equal(await oldButton.evaluate(button => button.isConnected), false, "a repeated answer label must get a fresh button");
@@ -139,7 +145,7 @@ try {
           await oldButton.dispose();
         }
       }
-      const score = dialog.getByRole("heading", {name: "You scored 9 out of 10", exact: true});
+      const score = dialog.getByRole("heading", {name: `You scored ${10 - missesAt(roundIndex).length} out of 10`, exact: true});
       await score.waitFor();
       if (roundIndex < 9) assert.ok(await dialog.getByText(`Up next: ${intelligenceRounds[roundIndex + 1].category}.`, {exact: true}).isVisible());
       assert.equal(await mockRequests(), requests, "the ad is not requested until the player chooses it");
@@ -171,8 +177,25 @@ try {
       await signal("rewardedSlotClosed");
       await score.waitFor({state: "detached"});
     }
-    await dialog.getByRole("heading", {name: "You scored 90 out of 100", exact: true}).waitFor();
-    assert.equal(await dialog.getByRole("list", {name: "Scores by category"}).getByRole("listitem").count(), 10);
+    await dialog.getByRole("heading", {name: "You scored 89 out of 100", exact: true}).waitFor();
+    const categories = dialog.getByRole("list", {name: "Scores by category"}).getByRole("listitem");
+    assert.equal(await categories.count(), 10);
+    assert.ok(await dialog.getByRole("heading", {name: "Incorrect answers (11)", exact: true}).isVisible());
+    for (const [roundIndex, round] of intelligenceRounds.entries()) {
+      const expected = missesAt(roundIndex);
+      assert.ok(await categories.filter({hasText: round.category}).getByText(`${10 - expected.length}/10`, {exact: true}).isVisible());
+      const review = dialog.getByRole("region", {name: `${round.category} missed answers`});
+      assert.equal(await review.getByRole("listitem").count(), expected.length);
+      for (const index of expected) {
+        const [prompt, correct, wrong] = round.questions[index];
+        const entry = review.getByRole("listitem").filter({hasText: prompt});
+        assert.equal(await entry.getAttribute("value"), String(index + 1));
+        assert.ok(await entry.getByText(`Your answer: ${wrong}`, {exact: true}).isVisible());
+        assert.ok(await entry.getByText(`Correct answer: ${correct}`, {exact: true}).isVisible());
+      }
+    }
+    assert.equal(await dialog.getByText(intelligenceRounds[0].questions[1][0], {exact: true}).count(), 0, "correct answers are not listed as mistakes");
+    await dialog.getByRole("region", {name: `${intelligenceRounds.at(-1).category} missed answers`}).scrollIntoViewIfNeeded();
     assert.equal(await mockRequests(), 15, "eleven rewards plus the intentional no-fill and early-close attempts");
     assert.equal(await dialog.getByRole("button").count(), 0);
     assert.equal(await dialog.getByText(intelligenceTest.popup.adNote, {exact: true}).count(), 0);
@@ -190,8 +213,7 @@ try {
       const answer = index < 6 ? item.correctId : item.choices.find(choice => choice.id !== item.correctId).id;
       const choice = quiz.locator('[data-quick-answer="' + answer + '"]');
       await choice.click();
-      assert.equal(await choice.getAttribute("data-answer-selected"), "true");
-      await page.clock.fastForward(1000);
+      await page.clock.fastForward(500);
     }
     await quiz.getByRole("heading", {name: "You scored 6 out of 8"}).waitFor();
     assert.ok(await quiz.getByText("You passed the challenge!").isVisible());

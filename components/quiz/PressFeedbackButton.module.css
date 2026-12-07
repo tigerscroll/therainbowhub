@@ -1,30 +1,27 @@
 .button {
-  position: relative;
   box-shadow: 0 3px 0 var(--answer-ledge, #eed8dd);
-  transition: transform 120ms ease-out, box-shadow 120ms ease-out;
+  transition: box-shadow 120ms ease-out;
 }
 
-.button[data-answer-pressed] {
-  transform: translateY(2px) scale(.985);
-  box-shadow: 0 1px 0 var(--answer-ledge, #eed8dd);
+.label {
+  display: block;
+  transition: transform 120ms ease-out;
+}
+
+.button:is([data-answer-pressed], [data-answer-selected]) {
+  border-color: #31865a;
+  background: #def3e5;
+  box-shadow: 0 1px 0 #b8dec7, inset 0 0 0 1px #31865a;
   transition-duration: 70ms;
 }
 
-.button[data-answer-selected] {
-  border-color: #31865a;
-  background: #def3e5;
-  box-shadow: 0 2px 0 #b8dec7, inset 0 0 0 1px #31865a;
-  animation: settle 210ms ease-out both;
-}
-
-@keyframes settle {
-  0% { transform: translateY(2px) scale(.985); }
-  58% { transform: translateY(-1px) scale(1.01); }
-  100% { transform: none; }
+.button[data-answer-pressed] .label {
+  transform: translateY(1px) scale(.985);
+  transition-duration: 70ms;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .button,
-  .button[data-answer-pressed] { transform: none; transition: none; }
-  .button[data-answer-selected] { animation: none; }
+  .label,
+  .button[data-answer-pressed] .label { transform: none; transition: none; }
 }
