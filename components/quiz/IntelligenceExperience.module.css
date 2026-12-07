@@ -5,7 +5,8 @@
   --red: #d9002e;
   --deep: #a80024;
   --pad: clamp(1.125rem, 5vw, 2rem);
-  min-block-size: calc(100svh - var(--site-header-height, 0px));
+  /* Keep the footer below the fold even if the browser nudges the scroll position on Start. */
+  min-block-size: calc(100dvh - var(--site-header-height, 0px) + .5rem);
   display: grid;
   grid-template-rows: minmax(min-content, 1fr) auto;
   align-items: center;
@@ -19,18 +20,11 @@
 
 .frame[data-campaign],
 :global(html[data-nurse-popup]) .frame:not([data-popup-resolved]) {
-  position: fixed;
-  z-index: 900;
-  inset: 0;
-  overflow: auto;
-  overscroll-behavior: contain;
+  --site-header-height: 0px;
 }
 
-:global(html):has(.frame[data-campaign]),
-:global(html[data-nurse-popup]):has(.frame:not([data-popup-resolved])) { overflow: hidden; }
-
-:global(.site-shell):has(.frame[data-campaign]) > :is(:global(.hub-header), :global(.site-footer)),
-:global(html[data-nurse-popup]) :global(.site-shell):has(.frame:not([data-popup-resolved])) > :is(:global(.hub-header), :global(.site-footer)) {
+:global(.site-shell):has(.frame[data-campaign]) > :global(.hub-header),
+:global(html[data-nurse-popup]) :global(.site-shell):has(.frame:not([data-popup-resolved])) > :global(.hub-header) {
   display: none;
 }
 
@@ -112,8 +106,8 @@
   24% { transform: scale(1.025); }
 }
 
+.quiz, .checkpoint { align-self: start; }
 .quiz { padding-block: clamp(.45rem, 2.8svh, 1.8rem); }
-.frame .topic { margin-block-end: .7rem; color: var(--muted); font-size: .875rem; font-weight: 650; }
 
 .stem {
   min-block-size: clamp(7.75rem, 22svh, 13.5rem);

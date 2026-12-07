@@ -46,7 +46,6 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
   const [record, setRecord] = useState<{score: number; improved: boolean} | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const startButton = useRef<HTMLButtonElement>(null);
-  const frame = useRef<HTMLElement>(null);
   const trackedStart = useRef(false);
   const pendingReward = useRef(false);
   const onAdStarted = useCallback(() => {
@@ -83,8 +82,8 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
   }, [step, round, question, isStudy]);
 
   useLayoutEffect(() => {
-    if (campaign) frame.current?.scrollTo(0, 0);
-  }, [campaign, step, round]);
+    if (step !== "landing") window.scrollTo({top: 0, behavior: "instant"});
+  }, [step, round]);
 
   useEffect(() => {
     if (step !== "result") return;
@@ -162,7 +161,10 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
     setRecord(null);
     setNotice("");
     trackedStart.current = false;
-    window.requestAnimationFrame(() => startButton.current?.focus({preventScroll: true}));
+    window.requestAnimationFrame(() => {
+      window.scrollTo({top: 0, behavior: "instant"});
+      startButton.current?.focus({preventScroll: true});
+    });
   }
 
   const roundScore = scores[round];
@@ -173,9 +175,8 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
     : total >= totalQuestions * .65 ? ["🎯", ui.rhythm] : ["🙌", ui.finished];
 
   return (
-    <section ref={frame} className={styles.frame} data-intelligence-experience
+    <section className={styles.frame} data-intelligence-experience
       data-campaign={campaign || undefined} data-popup-resolved={campaign !== null || undefined}
-      role={campaign ? "dialog" : undefined} aria-modal={campaign || undefined}
       aria-labelledby={headingId} data-google-interstitial="false"
       onKeyDown={event => {
         if (step !== "question" || isStudy || selected !== null || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -209,7 +210,6 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
         </div>
       ) : step === "question" ? (
         <div className={styles.quiz} data-intelligence-question>
-          <p className={styles.topic}>{roundLabel}</p>
           <IntelligenceProgress label={intelligenceText(copy.categoryProgress, {category})}
             question={question + 1} total={questions.length}
             text={intelligenceText(copy.question, {number: question + 1, total: questions.length})} />
