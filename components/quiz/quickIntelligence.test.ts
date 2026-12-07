@@ -2,8 +2,13 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
 import { intelligenceTest, reasoningQuestions, scoreReasoningAnswers } from "../../lib/intelligenceTest.ts";
-import { intelligenceRounds, puzzleChoices } from "../../lib/intelligenceRounds.ts";
+import { englishIntelligenceCopy } from "../../lib/intelligenceCopy.ts";
+import { intelligenceEditions } from "../../lib/intelligenceLocales/index.ts";
+import { intelligenceGameCopy, intelligenceQuestionPresentation } from "../../lib/intelligenceGameCopy.ts";
+import { getIntelligencePath, localizedIntelligenceLocales } from "../../lib/intelligenceRoutes.ts";
+import { CORRECT_PUZZLE_CHOICE_ID, intelligenceRounds, puzzleChoiceLabel, puzzleChoices } from "../../lib/intelligenceRounds.ts";
 import { nursePopupBootstrapScript } from "../../lib/nursePopup.ts";
+import { intelligenceThirdChoices } from "../../lib/intelligenceThirdChoices.ts";
 
 test("the short reasoning quiz has eight distinct questions with one scoreable answer and an explanation each", () => {
   assert.equal(reasoningQuestions.length, 8);
@@ -26,7 +31,7 @@ test("scoring counts only the correct answer IDs and ignores unknown data", () =
 test("only visits with fbclid and utm see the exact intelligence popup on first paint", () => {
   assert.deepEqual(intelligenceTest.popup, {
     title: "Quick Intelligence Test",
-    intro: "Most adults cannot correctly pass this.",
+    intro: "Can you make it through all 10 rounds?",
     cta: "Start Test",
     adNote: "Short ad first, then continue.",
   });
@@ -37,6 +42,11 @@ test("only visits with fbclid and utm see the exact intelligence popup on first 
     ["/intelligence", "?utm_source=google", false],
     ["/intelligence", "?other=fbclid", false],
     ["/en/intelligence", "?fbclid=example&utm", false],
+    ["/fr/intelligence", "?fbclid=example&utm_source=meta", true],
+    ["/de/intelligence/", "?fbclid&utm", true],
+    ["/es/intelligence", "?fbclid", false],
+    ["/es/intelligence", "?fbclid&utm_medium=social", true],
+    ["/it/intelligence", "?fbclid&utm", false],
   ] as const) {
     let active = false;
     runInNewContext(nursePopupBootstrapScript, {
@@ -48,24 +58,100 @@ test("only visits with fbclid and utm see the exact intelligence popup on first 
   }
 });
 
-test("the extended test has 100 unique two-choice questions with balanced answer positions", () => {
+test("the extended test has 100 unique three-choice questions with balanced answer positions", () => {
   assert.equal(intelligenceRounds.length, 10);
   assert.equal(new Set(intelligenceRounds.map(round => round.category)).size, 10);
   const prompts = new Set<string>();
   for (const [roundIndex, round] of intelligenceRounds.entries()) {
     assert.equal(round.questions.length, 10);
-    let correctFirst = 0;
+    const correctPositions = [0, 0, 0];
+    assert.equal(intelligenceThirdChoices.en[roundIndex].length, 10);
     for (const [questionIndex, puzzle] of round.questions.entries()) {
       const [prompt, correct, distractor] = puzzle;
       assert.ok(prompt.trim() && correct.trim() && distractor.trim());
       assert.notEqual(correct, distractor);
       prompts.add(prompt);
-      const choices = puzzleChoices(puzzle, roundIndex, questionIndex);
-      assert.equal(choices.length, 2);
-      assert.deepEqual(new Set(choices), new Set([correct, distractor]));
-      correctFirst += Number(choices[0] === correct);
+      const third = intelligenceThirdChoices.en[roundIndex][questionIndex];
+      const choices = puzzleChoices(puzzle, roundIndex, questionIndex, third);
+      assert.equal(new Set(choices.map(choice => choice.label)).size, 3);
+      assert.deepEqual(new Set(choices.map(choice => choice.label)), new Set([correct, distractor, third]));
+      assert.deepEqual(new Set(choices.map(choice => choice.id)), new Set(["a1", "a2", "a3"]));
+      assert.equal(puzzleChoiceLabel(puzzle, CORRECT_PUZZLE_CHOICE_ID, third), correct);
+      assert.equal(puzzleChoiceLabel(puzzle, "a3", third), third);
+      assert.deepEqual(puzzleChoices(["Localized prompt", "Localized correct", "Localized distractor"], roundIndex, questionIndex, "Localized third").map(choice => choice.id),
+        choices.map(choice => choice.id));
+      correctPositions[choices.findIndex(choice => choice.id === CORRECT_PUZZLE_CHOICE_ID)]++;
     }
-    assert.equal(correctFirst, 5);
+    assert.deepEqual(correctPositions.sort(), [3, 3, 4]);
   }
   assert.equal(prompts.size, 100);
 });
+
+test("the worldwide question bank has no alphabet puzzles, real currency or local calendar trivia", () => {
+  assert.equal(intelligenceRounds[1].category, "Symbol Logic");
+  for (const { questions } of intelligenceRounds) {
+    for (const puzzle of questions) {
+      assert.doesNotMatch(puzzle.join(" "), /[£$€¥]|\b(?:alphabet\w*|letters?|anagrams?|palindromes?|torch\w*|dollars?|pounds?|euros?|June|July)\b/i);
+    }
+  }
+});
+
+test("number sequences have a separate display and memory sequences are hidden after study", () => {
+  assert.deepEqual(intelligenceQuestionPresentation(intelligenceRounds[0].questions[0][0], 0), {
+    question: "Keep adding consecutive odd numbers", display: "2, 5, 10, 17, …",
+  });
+  assert.deepEqual(intelligenceQuestionPresentation(intelligenceRounds[9].questions[0][0], 9), {
+    question: "Move the last digit to the front. What do you get?", study: "4–7–2–9",
+  });
+});
+
+const digits = (value: string) => value.match(/\d/g)?.join("") ?? "";
+const placeholders = (value: string) => (value.match(/\{\w+\}/g) ?? []).sort();
+
+for (const locale of localizedIntelligenceLocales) {
+  test(`${locale}: all 100 localized questions preserve scoring, number sequences and UI placeholders`, () => {
+    const edition = intelligenceEditions[locale];
+    assert.equal(getIntelligencePath(locale), `/${locale}/intelligence`);
+    assert.equal(edition.rounds.length, intelligenceRounds.length);
+    assert.equal(new Set(edition.rounds.map(round => round.category)).size, 10);
+    assert.equal(new Set(edition.rounds.flatMap(round => round.questions.map(([prompt]) => prompt))).size, 100);
+    for (const [index, round] of edition.rounds.entries()) {
+      const source = intelligenceRounds[index];
+      assert.ok(round.category.trim());
+      assert.equal(round.questions.length, source.questions.length);
+      assert.equal(intelligenceThirdChoices[locale][index].length, source.questions.length);
+      for (const [questionIndex, puzzle] of round.questions.entries()) {
+        assert.equal(puzzle.length, 3);
+        assert.ok(puzzle.every(value => typeof value === "string" && value.trim()));
+        assert.notEqual(puzzle[0], source.questions[questionIndex][0]);
+        assert.notEqual(puzzle[1], puzzle[2]);
+        // Comparing ordered digits also allows localized decimal separators and time spacing.
+        assert.deepEqual(puzzle.slice(1).map(digits), source.questions[questionIndex].slice(1).map(digits), `${round.category} Q${questionIndex + 1}`);
+        const third = intelligenceThirdChoices[locale][index][questionIndex];
+        const sourceThird = intelligenceThirdChoices.en[index][questionIndex];
+        assert.ok(third.trim());
+        assert.equal(digits(third), digits(sourceThird));
+        const translatedChoices = puzzleChoices(puzzle, index, questionIndex, third);
+        assert.equal(new Set(translatedChoices.map(choice => choice.label)).size, 3);
+        assert.deepEqual(translatedChoices.map(choice => choice.id),
+          puzzleChoices(source.questions[questionIndex], index, questionIndex, sourceThird).map(choice => choice.id));
+      }
+    }
+    const keys = Object.keys(englishIntelligenceCopy) as (keyof typeof englishIntelligenceCopy)[];
+    assert.deepEqual(Object.keys(edition.copy).sort(), [...keys].sort());
+    for (const key of keys) {
+      assert.ok(edition.copy[key].trim());
+      assert.deepEqual(placeholders(edition.copy[key]), placeholders(englishIntelligenceCopy[key]), key);
+    }
+    for (const key of Object.keys(intelligenceGameCopy.en) as (keyof typeof intelligenceGameCopy.en)[]) {
+      assert.ok(intelligenceGameCopy[locale][key].trim());
+      assert.deepEqual(placeholders(intelligenceGameCopy[locale][key]), placeholders(intelligenceGameCopy.en[key]), key);
+    }
+    assert.equal(edition.quick?.length, reasoningQuestions.length);
+    for (const [prompt, choices, explanation] of edition.quick ?? []) {
+      assert.ok(prompt.trim() && explanation.trim());
+      assert.ok(choices.every(choice => choice.trim()));
+      assert.equal(new Set(choices).size, 4);
+    }
+  });
+}

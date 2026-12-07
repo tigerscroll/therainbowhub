@@ -1,14 +1,16 @@
 import { IntelligenceExperience } from "@/components/quiz/IntelligenceExperience";
 import { SiteShell } from "@/components/SiteShell";
 import { getDefaultLocale, getTranslations } from "@/lib/i18n";
+import { englishIntelligenceEdition } from "@/lib/intelligenceCopy";
+import { intelligenceLocalePaths, intelligenceLocales } from "@/lib/intelligenceRoutes";
 import { intelligenceTest } from "@/lib/intelligenceTest";
-import { absoluteUrl, buildMetadata } from "@/lib/seo";
+import { buildMetadata, intelligenceAlternates } from "@/lib/seo";
 
 export const metadata = buildMetadata({
   title: intelligenceTest.title,
   description: intelligenceTest.description,
   path: intelligenceTest.path,
-  alternates: { canonical: absoluteUrl(intelligenceTest.path) },
+  alternates: intelligenceAlternates("en"),
 });
 
 export default function IntelligenceTestPage() {
@@ -16,8 +18,8 @@ export default function IntelligenceTestPage() {
   const translations = getTranslations(locale);
 
   return (
-    <SiteShell availableLocales={[locale]} currentPath={intelligenceTest.path} locale={locale} translations={translations}>
-      <IntelligenceExperience loadingLabel={translations.ad.loading} />
+    <SiteShell availableLocales={[...intelligenceLocales]} localePaths={intelligenceLocalePaths} currentPath={intelligenceTest.path} locale={locale} translations={translations}>
+      <IntelligenceExperience edition={englishIntelligenceEdition} loadingLabel={translations.ad.loading} locale="en" />
     </SiteShell>
   );
 }

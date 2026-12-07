@@ -1,19 +1,19 @@
 export const intelligenceTest = {
   path: "/intelligence",
   title: "Quick Intelligence Test",
-  description: "Try eight quick questions on patterns, logic and mental maths. See your score and review the answers at the end.",
+  description: "Take ten rounds of patterns, logic and mental maths. See your score and review your answers at the end.",
   publishedAt: "2026-12-06",
   passScore: 6,
   popup: {
     title: "Quick Intelligence Test",
-    intro: "Most adults cannot correctly pass this.",
+    intro: "Can you make it through all 10 rounds?",
     cta: "Start Test",
     adNote: "Short ad first, then continue.",
   },
 } as const;
 
 type Choice = { id: string; label: string };
-type ReasoningQuestion = {
+export type ReasoningQuestion = {
   id: string;
   prompt: string;
   choices: readonly [Choice, Choice, Choice, Choice];
@@ -85,6 +85,6 @@ export const reasoningQuestions: readonly ReasoningQuestion[] = [
   },
 ];
 
-export function scoreReasoningAnswers(answers: Readonly<Record<string, string>>) {
-  return reasoningQuestions.reduce((score, question) => score + Number(answers[question.id] === question.correctId), 0);
+export function scoreReasoningAnswers(answers: Readonly<Record<string, string>>, questions = reasoningQuestions) {
+  return questions.reduce((score, question) => score + Number(answers[question.id] === question.correctId), 0);
 }

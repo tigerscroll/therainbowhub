@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useLayoutEffect, useRef, useState, type ComponentType, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useRewardedGate } from "@/components/experience/useRewardedGate";
 import type { RewardedArticlePopup } from "@/lib/galleries";
 import { hasNursePopup } from "@/lib/nursePopup";
@@ -19,15 +19,16 @@ const followUpFlows = {
 } as const;
 type FollowUpStep = 0 | 1 | "ready";
 
-export function RewardedArticleContinue({ articleId, children, challenge: Challenge, followUp, image, loadingLabel, popup, title }: {
+export function RewardedArticleContinue({ articleId, children, challenge: Challenge, followUp, image, loadingLabel, popup, title, unavailableLabel = "No ad is available right now. Please try again." }: {
   articleId: string;
   children: ReactNode;
-  challenge?: ComponentType<{ headingId: string; loadingLabel: string }>;
+  challenge?: (props: { headingId: string; loadingLabel: string }) => ReactNode;
   followUp?: keyof typeof followUpFlows;
   image: ReactNode;
   loadingLabel: string;
   popup?: RewardedArticlePopup;
   title: string;
+  unavailableLabel?: string;
 }) {
   const [completed, setCompleted] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
@@ -101,7 +102,7 @@ export function RewardedArticleContinue({ articleId, children, challenge: Challe
           aria-describedby={adNote ? (inFollowUp ? popupNoteId : `${popupIntroId} ${popupNoteId}`) : undefined}
         >
           {challengeStarted && Challenge ? (
-            <Challenge headingId={popupTitleId} loadingLabel={loadingLabel} />
+            Challenge({ headingId: popupTitleId, loadingLabel })
           ) : <div aria-busy={busy} className={styles.popup} data-article-popup-card data-article-follow-up={followUpStep ?? undefined}
             data-google-interstitial="false" onClick={inFollowUp ? undefined : handlePopupCardClick}>
             {inFollowUp ? (
@@ -131,7 +132,7 @@ export function RewardedArticleContinue({ articleId, children, challenge: Challe
                 )}
               </button>
             )}
-            {unavailable && <p role="status">No ad is available right now. Please try again.</p>}
+            {unavailable && <p role="status">{unavailableLabel}</p>}
           </div>}
           {adNote && <p className={styles.popupNote} id={popupNoteId}>{adNote}</p>}
         </div>

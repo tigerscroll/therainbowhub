@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
+import { getIntelligencePath, intelligenceLocales } from "../lib/intelligenceRoutes.ts";
 
 const root = path.resolve(process.cwd(), "out");
 const port = Number.parseInt(process.argv[2] ?? "3010", 10);
@@ -11,6 +12,7 @@ const dentalImplantsDemo = process.argv.includes("--dentalimplants-demo");
 const hearingAidsDemo = process.argv.includes("--hearingaids-demo");
 const lostPhotoDemo = process.argv.includes("--lost-photo-demo");
 const intelligenceDemo = process.argv.includes("--intelligence-demo");
+const intelligenceDemoPaths = new Set(intelligenceLocales.map(getIntelligencePath));
 const photoDemoPaths = photoDemo ? new Set([
   "/perfectly-timed-photos",
   ...Object.keys(JSON.parse(fs.readFileSync(new URL("../data/media/perfectly-timed-photos-ui.json", import.meta.url), "utf8")))
@@ -168,7 +170,7 @@ const server = http.createServer((request, response) => {
     dentalImplantsDemo && /^\/dentalimplants\/?$/.test(pathname) ||
     hearingAidsDemo && /^\/hearingaids\/?$/.test(pathname) ||
     lostPhotoDemo && /^\/photo\/?$/.test(pathname) ||
-    intelligenceDemo && /^\/intelligence\/?$/.test(pathname) ||
+    intelligenceDemo && intelligenceDemoPaths.has(pathname.replace(/\/$/, "")) ||
     mockQuizPaths.has(pathname.replace(/\/$/, "")) ||
     dentalDemo && /^\/dental\/?$/.test(pathname) ||
     mobilityDemo && /^(?:\/[a-z]{2,3})?\/mobility\/?$/.test(pathname) ||

@@ -1,0 +1,53 @@
+import type { IntelligenceLocale } from "./intelligenceRoutes.ts";
+
+// Third choices follow the same round and question order as the worldwide bank.
+export const intelligenceThirdChoices = {
+  en: [
+    ["25", "34", "19", "216", "3", "24", "120", "27", "16", "21"],
+    ["Circle", "11", "It depends on how it started", "Circle and circle", "Second and third", "Diamond, star, circle", "6", "One step behind where it started", "It blinks", "Star, triangle, circle"],
+    ["16", "90", "13", "40", "67", "18", "40", "200", "21", "27"],
+    ["It must be round.", "They both took it.", "The alarm is broken.", "No, Jules must leave.", "Yes, all the pears must be sour.", "Card 2", "The lock must open.", "It is flashing.", "Water", "It has to be a circle."],
+    ["Down", "East", "Bottom left", "Northeast", "4", "2 right and 1 up", "9", "180°", "6", "2"],
+    ["75942", "3", "6958 and 6598", "4068", "Star, star, star, circle", "5", "5812", "3", "82489", "Coin"],
+    ["15:35", "600 g", "5 items for 4 credits", "4", "9:53", "15", "6", "195 cm", "12", "4"],
+    ["Kim", "Bag", "Third and fifth", "Stop 8", "0.19", "Orange", "Third", "1", "Vic", "One half"],
+    ["1 in 2", "3 in 4", "3 in 4", "11", "3 in 4", "1 in 8", "3 in 5", "3 in 4", "4", "1 in 2"],
+    ["4–7–9–2", "Moon, star, sun", "20", "Star, circle, diamond", "5–2–8–1", "6–1–4", "16", "Blue, green", "9", "8–5–6–3"],
+  ],
+  fr: [
+    ["25", "34", "19", "216", "3", "24", "120", "27", "16", "21"],
+    ["Un cercle", "11", "Cela dépend de son état au départ", "Cercle et cercle", "Le deuxième et le troisième", "Losange, étoile, cercle", "6", "Un pas avant son point de départ", "Elle clignote", "Étoile, triangle, cercle"],
+    ["16", "90", "13", "40", "67", "18", "40", "200", "21", "27"],
+    ["Il est forcément rond.", "Ils l’ont pris tous les deux.", "L’alarme est en panne.", "Non, Jules doit partir.", "Oui, toutes les poires sont forcément acides.", "Carte 2", "Le verrou doit s’ouvrir.", "Elle clignote.", "De l’eau", "C’est forcément un cercle."],
+    ["Vers le bas", "Est", "En bas à gauche", "Au nord-est", "4", "2 cases à droite et 1 vers le haut", "9", "180°", "6", "2"],
+    ["75942", "3", "6958 et 6598", "4068", "Étoile, étoile, étoile, cercle", "5", "5812", "3", "82489", "La pièce"],
+    ["15 h 35", "600 g", "5 articles pour 4 crédits", "4", "9 h 53", "15", "6", "195 cm", "12", "4"],
+    ["Kim", "Le sac", "Le troisième et le cinquième", "L’arrêt 8", "0,19", "L’orange", "La troisième", "1", "Vic", "Un demi"],
+    ["1 sur 2", "3 sur 4", "3 sur 4", "11", "3 sur 4", "1 sur 8", "3 sur 5", "3 sur 4", "4", "1 sur 2"],
+    ["4–7–9–2", "Lune, étoile, soleil", "20", "Étoile, cercle, losange", "5–2–8–1", "6–1–4", "16", "Bleu, vert", "9", "8–5–6–3"],
+  ],
+  de: [
+    ["25", "34", "19", "216", "3", "24", "120", "27", "16", "21"],
+    ["Ein Kreis", "11", "Das hängt davon ab, wie sie am Anfang stand", "Kreis und Kreis", "Den zweiten und den dritten", "Raute, Stern, Kreis", "6", "Einen Schritt hinter dem Ausgangspunkt", "Sie blinkt.", "Stern, Dreieck, Kreis"],
+    ["16", "90", "13", "40", "67", "18", "40", "200", "21", "27"],
+    ["Er muss rund sein.", "Beide haben es genommen.", "Die Alarmanlage ist kaputt.", "Nein, Jules muss gehen.", "Ja, alle Birnen müssen sauer sein.", "Karte 2", "Das Schloss muss sich öffnen.", "Sie blinkt.", "Wasser", "Es muss ein Kreis sein."],
+    ["Nach unten", "Nach Osten", "Links unten", "Im Nordosten", "4", "2 Felder rechts und 1 Feld oberhalb", "9", "180°", "6", "2"],
+    ["75942", "3", "6958 und 6598", "4068", "Stern, Stern, Stern, Kreis", "5", "5812", "3", "82489", "Münze"],
+    ["15:35 Uhr", "600 g", "5 Stück für 4 Punkte", "4", "9:53 Uhr", "15", "6", "195 cm", "12", "4"],
+    ["Kim", "Die Tasche", "Das dritte und das fünfte", "Haltestelle 8", "0,19", "Orange", "Auf dem dritten", "1", "Vic", "Ein Halb"],
+    ["1 von 2", "3 von 4", "3 von 4", "11", "3 von 4", "1 von 8", "3 von 5", "3 von 4", "4", "1 von 2"],
+    ["4–7–9–2", "Mond, Stern, Sonne", "20", "Stern, Kreis, Raute", "5–2–8–1", "6–1–4", "16", "Blau, Grün", "9", "8–5–6–3"],
+  ],
+  es: [
+    ["25", "34", "19", "216", "3", "24", "120", "27", "16", "21"],
+    ["En un círculo", "11", "Depende de cómo estaba al principio", "Círculo y círculo", "El segundo y el tercero", "Rombo, estrella, círculo", "6", "Un paso por detrás del punto de partida", "Parpadea", "Estrella, triángulo, círculo"],
+    ["16", "90", "13", "40", "67", "18", "40", "200", "21", "27"],
+    ["Tiene que ser redonda.", "Lo tomaron los dos.", "La alarma está averiada.", "No, Jules tiene que irse.", "Sí, todas las peras tienen que ser ácidas.", "Tarjeta 2", "La cerradura tiene que abrirse.", "Está parpadeando.", "Agua", "Tiene que ser un círculo."],
+    ["Hacia abajo", "Hacia el este", "Abajo a la izquierda", "En el noreste", "4", "2 a la derecha y 1 arriba", "9", "180°", "6", "2"],
+    ["75942", "3", "6958 y 6598", "4068", "Estrella, estrella, estrella, círculo", "5", "5812", "3", "82489", "La moneda"],
+    ["15:35", "600 g", "5 artículos por 4 créditos", "4", "9:53", "15", "6", "195 cm", "12", "4"],
+    ["Kim", "La bolsa", "El tercero y el quinto", "La parada 8", "0,19", "Naranja", "Tercero", "1", "Vic", "Un medio"],
+    ["1 de cada 2", "3 de cada 4", "3 de cada 4", "11", "3 de cada 4", "1 de cada 8", "3 de cada 5", "3 de cada 4", "4", "1 de cada 2"],
+    ["4–7–9–2", "Luna, estrella, sol", "20", "Estrella, círculo, rombo", "5–2–8–1", "6–1–4", "16", "Azul, verde", "9", "8–5–6–3"],
+  ],
+} as const satisfies Record<IntelligenceLocale, readonly (readonly string[])[]>;
