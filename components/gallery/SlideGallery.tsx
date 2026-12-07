@@ -13,7 +13,7 @@ export function SlideGallery({ gallery, loadingLabel, path }: { gallery: Gallery
   const [unavailable, setUnavailable] = useState(false);
   const passedAdSlides = useRef(new Set<number>());
   const preloadedImage = useRef<HTMLImageElement | null>(null);
-  const { busy, cancelGate, runGate } = useRewardedGate({ attempts: 1, requireClose: true, onAdStarted: trackRewardedQuizStart });
+  const { busy, cancelGate, runGate } = useRewardedGate({ attempts: 3, requireClose: true, onAdStarted: trackRewardedQuizStart });
   const lastSlide = gallery.items.length;
   const params = new URLSearchParams(search);
   const requested = params.get("story") ?? "";

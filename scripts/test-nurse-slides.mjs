@@ -18,7 +18,7 @@ async function run(width, outcome) {
       if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents++;
     });
     await page.route("**/*", route => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort());
-    await page.addInitScript(noFill => {
+    await page.addInitScript(failFirst => {
       const listeners = new Map();
       const service = {
         addEventListener(name, callback) { listeners.set(name, callback); },
@@ -35,10 +35,10 @@ async function run(width, outcome) {
         defineOutOfPageSlot(path, format) {
           const slot = { path, format, addService() { return this; } };
           window.nurseAds.slots.push(slot);
-          return noFill ? null : slot;
+          return window.nurseAds.slots.length <= failFirst ? null : slot;
         },
       };
-    }, outcome === "no-fill");
+    }, outcome === "no-fill" ? 3 : outcome === "retry" ? 2 : 0);
 
     const nextImage = gallery.items[1].image.src;
     const preloadedImage = page.waitForEvent("requestfinished", { predicate: request => new URL(request.url()).pathname === nextImage });
@@ -93,7 +93,7 @@ async function run(width, outcome) {
     await article.locator("img").click({ position: { x: 12, y: 12 } });
     assert.equal(await page.evaluate(() => window.nurseAds.slots.length), 0, "only the CTA can start a rewarded ad");
 
-    const limit = outcome === "complete" ? gallery.items.length : 6;
+    const limit = outcome === "complete" ? gallery.items.length : 2;
     let requests = 0;
     let starts = 0;
     for (let index = 1; index < limit; index++) {
@@ -113,18 +113,41 @@ async function run(width, outcome) {
           return style.position === "fixed" && Math.abs(el.getBoundingClientRect().bottom - innerHeight) < 1;
         }), "the note stays at the bottom of the screen");
         await rewardAction.click();
-        await page.waitForFunction(count => window.nurseAds.slots.length === count, ++requests);
+        requests += outcome === "no-fill" || outcome === "retry" ? 3 : 1;
+        await page.waitForFunction(count => window.nurseAds.slots.length === count, requests);
         if (outcome === "no-fill") {
           await article.getByRole("status").getByText("No ad is available right now. Please try again.").waitFor();
           await assertSlide(index);
           break;
         }
+        if (outcome === "overlay") {
+          await page.evaluate(() => {
+            const overlay = document.createElement("div");
+            overlay.id = "google_ads_iframe_test__container__";
+            overlay.style.cssText = "position:fixed;inset:0;z-index:99999";
+            document.body.append(overlay);
+          });
+        }
         await page.evaluate(() => window.nurseAdEvent("rewardedSlotReady", {
           makeRewardedVisible() { window.nurseAds.shown++; return true; },
         }));
+        if (outcome === "overlay") {
+          await rewardAction.waitFor();
+          await assertSlide(index);
+          assert.equal(await page.evaluate(() => window.nurseAds.shown), 0, "no show call while a fullscreen GPT ad is visible");
+          assert.ok(await page.locator("#google_ads_iframe_test__container__").isVisible(), "the existing ad is not closed");
+          await rewardAction.evaluate(el => el.click());
+          assert.equal(await page.evaluate(() => window.nurseAds.slots.length), requests, "a second click cannot request another slot while the ad stays open");
+          await page.locator("#google_ads_iframe_test__container__").evaluate(el => el.remove());
+          await rewardAction.click();
+          await page.waitForFunction(count => window.nurseAds.slots.length === count, ++requests);
+          await page.evaluate(() => window.nurseAdEvent("rewardedSlotReady", {
+            makeRewardedVisible() { window.nurseAds.shown++; return true; },
+          }));
+        }
         await page.waitForFunction(count => window.nurseAds.shown === count, ++starts);
         assert.equal(await page.evaluate(() => window.nurseAds.starts), starts);
-        if (outcome === "complete") await page.evaluate(() => window.nurseAdEvent("rewardedSlotGranted"));
+        if (outcome !== "dismiss") await page.evaluate(() => window.nurseAdEvent("rewardedSlotGranted"));
         await assertSlide(index);
         await page.evaluate(() => window.nurseAdEvent("rewardedSlotClosed"));
         if (outcome === "dismiss") {
@@ -141,7 +164,7 @@ async function run(width, outcome) {
       }
       await assertSlide(index + 1);
     }
-    assert.equal(requests, !adsEnabled ? 0 : outcome === "complete" ? 14 : 1);
+    assert.equal(requests, !adsEnabled ? 0 : outcome === "complete" ? 14 : outcome === "dismiss" ? 1 : outcome === "overlay" ? 2 : 3);
     assert.deepEqual(await page.evaluate(() => window.nurseAds.slots.map(({ path, format }) => [path, format])),
       Array.from({ length: requests }, () => ["/22677279144/rewarded", "REWARDED"]));
     assert.equal(documents, 1, "no document reloads when turning slides");
@@ -171,6 +194,6 @@ async function run(width, outcome) {
 }
 
 try {
-  const cases = adsEnabled ? [[390, "complete"], [1280, "dismiss"], [320, "no-fill"]] : [[390, "complete"]];
+  const cases = adsEnabled ? [[390, "complete"], [1280, "dismiss"], [320, "no-fill"], [390, "retry"], [390, "overlay"]] : [[390, "complete"]];
   for (const [width, outcome] of cases) await run(width, outcome);
 } finally { await browser.close(); }

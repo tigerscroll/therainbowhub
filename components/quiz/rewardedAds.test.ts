@@ -213,6 +213,10 @@ test("rewarded ads send one Google conversion per successful display without cha
     assert.equal(conversions.length, 9, "failed display never counts");
     assert.equal(metaEvents.length, 0, "no Meta events on display, grant, close, retry or cancellation");
   }
+  const beforeRefusal = requests;
+  outcomes.push("failed-show");
+  assert.equal(await requestRewardedAd({adUnitPath: "/test", attempts: 3, timeoutMs: 10}), "unavailable");
+  assert.equal(requests - beforeRefusal, 1, "GPT refusing to show a prepared ad does not start another attempt");
   outcomes.push("grant-only");
   assert.equal(await requestRewardedAd({adUnitPath: "/test", attempts: 1}), "granted");
   assert.equal(conversions.length, 9, "a grant without confirmed display never counts as a start");
@@ -222,12 +226,20 @@ test("rewarded ads send one Google conversion per successful display without cha
   const duplicated = requestRewardedAd({adUnitPath: "/test", attempts: 1});
   let shows = 0;
   const slot = lastSlot!;
-  const ready = {slot, makeRewardedVisible() {shows++; return true;}};
+  const ready = {slot, makeRewardedVisible() {
+    shows++;
+    if (shows === 1) listeners.get("rewardedSlotReady")?.(ready);
+    return true;
+  }};
+  const beforeConcurrent = requests;
+  assert.equal(await requestRewardedAd({adUnitPath: "/test", attempts: 3}), "closed");
+  assert.equal(requests, beforeConcurrent, "another gate cannot compete with an active request");
   listeners.get("rewardedSlotReady")?.({...ready, slot: {}});
   assert.equal(shows, 0, "unrelated slots are ignored");
   assert.equal(conversions.length, 9, "unrelated slots never count");
   listeners.get("rewardedSlotReady")?.(ready);
   assert.equal(conversions.length, 10, "conversion is sent immediately on successful display, before reward or close");
+  listeners.get("slotRenderEnded")?.({slot, isEmpty: true});
   listeners.get("rewardedSlotReady")?.(ready);
   assert.equal(shows, 1, "duplicate ready events do not show the same ad twice");
   assert.equal(conversions.length, 10, "duplicate ready events never count again");

@@ -280,7 +280,7 @@ test("nurse allows pausing the first-slide and five-slide rewarded opportunities
   assert.doesNotMatch(template, /isAccessibleForFree: false/);
   assert.match(slides, /const rewardedSlideInterval = 5/);
   assert.match(slides, /const adDue = gallery\.gallery\.rewardedSlides === true && !atEnd && \(slide === 1 \|\| slide % rewardedSlideInterval === 0\) && !passedAdSlides.current.has\(slide\)/);
-  assert.match(slides, /useRewardedGate\(\{ attempts: 1, requireClose: true, onAdStarted: trackRewardedQuizStart \}\)/);
+  assert.match(slides, /useRewardedGate\(\{ attempts: 3, requireClose: true, onAdStarted: trackRewardedQuizStart \}\)/);
   assert.match(slides, /onClick=\{watchAd\}/);
   assert.doesNotMatch(slides, /Continue without an ad/);
   assert.doesNotMatch(slides, /mountQuizInterstitial|location\.reload|data-google-interstitial="true"/);

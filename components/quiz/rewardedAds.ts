@@ -4,16 +4,17 @@ import type { GptSlot } from "./gpt";
 import { queueGptAd } from "./gptStartup.mjs";
 
 export type RewardedResult = "granted" | "closed" | "unavailable";
+type RequestResult = RewardedResult | "occupied" | "display-refused";
 
 type ActiveRequest = {
   beforeVisible?: () => Promise<void>;
   onAdStarted?: () => void;
   requireClose: boolean;
   cleanup?: () => void;
-  displayed: boolean;
+  ready: boolean;
   granted: boolean;
   id: number;
-  resolve: (result: RewardedResult) => void;
+  resolve: (result: RequestResult) => void;
   slot: GptSlot | null;
   timer: number;
   visibleTimeoutMs: number;
@@ -22,6 +23,22 @@ type ActiveRequest = {
 let activeRequest: ActiveRequest | null = null;
 let listenersInstalled = false;
 let requestId = 0;
+
+function hasVisibleGoogleFullPageAd() {
+  if (typeof document === "undefined") return false;
+  const selector = 'iframe[id^="google_ads_iframe_"], iframe[name^="google_ads_iframe_"], [id^="google_ads_iframe_"][id$="__container__"]';
+  return Array.from(document.querySelectorAll(selector)).some(element => {
+    const box = element.getBoundingClientRect();
+    const width = Math.min(box.right, window.innerWidth) - Math.max(box.left, 0);
+    const height = Math.min(box.bottom, window.innerHeight) - Math.max(box.top, 0);
+    if (width < window.innerWidth * .75 || height < window.innerHeight * .75) return false;
+    for (let node: Element | null = element; node; node = node.parentElement) {
+      const style = window.getComputedStyle(node);
+      if (style.display === "none" || style.visibility !== "visible" || Number(style.opacity) === 0) return false;
+    }
+    return true;
+  });
+}
 
 function trackRewardedAdStarted() {
   const sendTo = "AW-18146485081/0p8ACLL9tv4cENnG9cxD";
@@ -37,7 +54,7 @@ function trackRewardedAdStarted() {
   }
 }
 
-function finish(result: RewardedResult) {
+function finish(result: RequestResult) {
   const request = activeRequest;
   if (!request) return;
   activeRequest = null;
@@ -55,24 +72,29 @@ function installListeners() {
   if (!pubads) return;
 
   pubads.addEventListener("rewardedSlotReady", (event) => {
-    if (!activeRequest || event.slot !== activeRequest.slot || activeRequest.displayed) return;
+    if (!activeRequest || event.slot !== activeRequest.slot || activeRequest.ready) return;
     const request = activeRequest;
+    // Lock the ready event before invoking GPT, which can call listeners synchronously.
+    request.ready = true;
     window.clearTimeout(request.timer);
     if (!event.makeRewardedVisible) {
       finish("unavailable");
       return;
     }
     const show = () => {
-      if (activeRequest?.id !== request.id || request.displayed) return;
+      if (activeRequest?.id !== request.id) return;
+      if (hasVisibleGoogleFullPageAd()) return finish("occupied");
       window.clearTimeout(request.timer);
       try {
         // GPT returns true only when it successfully displays the rewarded ad.
         if (event.makeRewardedVisible!() !== true) {
-          if (activeRequest?.id === request.id) finish("unavailable");
+          if (activeRequest?.id === request.id) finish("display-refused");
           return;
         }
-      } catch { finish("unavailable"); return; }
-      request.displayed = true;
+      } catch {
+        if (activeRequest?.id === request.id) finish("display-refused");
+        return;
+      }
       trackRewardedAdStarted();
       try { request.onAdStarted?.(); } catch { /* Tracking must not interrupt the reward. */ }
       if (activeRequest?.id !== request.id) return;
@@ -99,7 +121,7 @@ function installListeners() {
     finish(activeRequest.granted ? "granted" : "closed");
   });
   pubads.addEventListener("slotRenderEnded", (event) => {
-    if (activeRequest && event.slot === activeRequest.slot && event.isEmpty) finish("unavailable");
+    if (activeRequest && !activeRequest.ready && event.slot === activeRequest.slot && event.isEmpty) finish("unavailable");
   });
   listenersInstalled = true;
 }
@@ -113,10 +135,10 @@ function requestOnce(
   onAdStarted?: () => void,
   requireClose = false,
 ) {
-  if (signal?.aborted) return Promise.resolve<RewardedResult>("closed");
-  if (activeRequest) return Promise.resolve<RewardedResult>("unavailable");
+  if (signal?.aborted) return Promise.resolve<RequestResult>("closed");
+  if (activeRequest || hasVisibleGoogleFullPageAd()) return Promise.resolve<RequestResult>("occupied");
 
-  return new Promise<RewardedResult>((resolve) => {
+  return new Promise<RequestResult>((resolve) => {
     const id = ++requestId;
     const onAbort = () => {
       if (activeRequest?.id === id) finish("closed");
@@ -131,7 +153,7 @@ function requestOnce(
         signal?.removeEventListener("abort", onAbort);
         cancelInitialRequest?.();
       },
-      displayed: false,
+      ready: false,
       granted: false,
       id,
       resolve,
@@ -149,6 +171,7 @@ function requestOnce(
 
     cancelInitialRequest = queueGptAd(window.googletag, () => {
       if (!activeRequest || activeRequest.id !== id) return;
+      if (hasVisibleGoogleFullPageAd()) return finish("occupied");
       try {
         installListeners();
         const googletag = window.googletag;
@@ -170,7 +193,7 @@ function requestOnce(
         googletag.display(slot);
         // In manual-load mode, display only registers the slot. Fetch this new
         // slot once without touching other slots or changing the page config.
-        if (manualInitialLoad && activeRequest?.id === id && !activeRequest.displayed) {
+        if (manualInitialLoad && activeRequest?.id === id && !activeRequest.ready) {
           if (!pubads.refresh) return finish("unavailable");
           pubads.refresh([slot]);
         }
@@ -236,6 +259,10 @@ export async function requestRewardedAd({
     );
     if (signal?.aborted) return "closed";
     if (result === "granted") return result;
+    if (result === "occupied") return "closed";
+    // A display refusal can mean another full-page format owns the screen.
+    // Retrying without a new click would keep competing with that same ad.
+    if (result === "display-refused") return "unavailable";
     if (result === "closed") {
       if (!retryOnClose) return "closed";
       await waitBeforeRetry(signal);
