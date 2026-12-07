@@ -1,5 +1,6 @@
 "use client";
 
+import Script from "next/script";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRewardedGate } from "@/components/experience/useRewardedGate";
 import { intelligenceText, type IntelligenceEdition } from "@/lib/intelligenceCopy";
@@ -73,6 +74,7 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
   const showsAdNote = campaign !== false && (step === "landing" || step === "checkpoint");
   const headingId = "intelligence-heading";
   const noteId = "intelligence-reward-note";
+  const adNote = showsAdNote ? <p className={styles.adNote} id={noteId} data-ad-disclosure>{copy.adNote}</p> : null;
 
   useLayoutEffect(() => setCampaign(hasNursePopup(window.location.search, window.location.pathname)), []);
 
@@ -184,18 +186,26 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
           answer(choice.id);
         }
       }}>
+      <Script
+        id="intelligence-presage"
+        type="text/javascript"
+        data-ccid="CC-EF4723FCDA85"
+        src="https://mwtw.presage.io/v1/tag.js"
+        strategy="afterInteractive"
+      />
       {step === "landing" ? (
         <div className={styles.landing} data-intelligence-landing onClick={event => {
-          if (!(event.target instanceof Element) || event.target.closest("button")) return;
+          if (!(event.target instanceof Element) || event.target.closest("button, [data-ad-disclosure]")) return;
           if (window.getSelection()?.isCollapsed !== false) start();
         }}>
           <span className={styles.brain} aria-hidden="true">🧠</span>
           <h1 id={headingId}>{copy.title}</h1>
-          <p>{copy.intro}</p>
+          <p className={styles.intro}>{copy.intro}</p>
           <button ref={startButton} type="button" className={styles.primary} disabled={busy}
             aria-describedby={showsAdNote ? noteId : undefined} onClick={start}>
             {busy ? loadingLabel : copy.start}{!busy && <span aria-hidden="true" className={styles.arrow}>→</span>}
           </button>
+          {adNote}
         </div>
       ) : step === "question" ? (
         <div className={styles.quiz} data-intelligence-question>
@@ -239,6 +249,7 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
             aria-describedby={showsAdNote ? noteId : undefined} onClick={nextRound}>
             {busy ? loadingLabel : next ? copy.nextRound : copy.finalResults}
           </button>
+          {adNote}
         </div>
       ) : (
         <div className={styles.results} data-intelligence-results>
@@ -289,7 +300,6 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
         </div>
       )}
       {notice && <p className={styles.notice} role="status">{notice}</p>}
-      {showsAdNote && <p className={styles.adNote} id={noteId}>{copy.adNote}</p>}
     </section>
   );
 }

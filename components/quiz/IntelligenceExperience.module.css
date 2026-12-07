@@ -7,7 +7,7 @@
   --pad: clamp(1.125rem, 5vw, 2rem);
   min-block-size: calc(100svh - var(--site-header-height, 0px));
   display: grid;
-  grid-template-rows: minmax(min-content, 1fr) auto auto;
+  grid-template-rows: minmax(min-content, 1fr) auto;
   align-items: center;
   justify-items: center;
   padding: max(var(--pad), env(safe-area-inset-top)) var(--pad) max(1.25rem, env(safe-area-inset-bottom));
@@ -75,7 +75,7 @@
   white-space: nowrap;
 }
 
-.frame .landing p { margin-block: 1rem 1.5rem; color: var(--muted); line-height: 1.5; }
+.frame .intro { margin-block: 1rem 1.5rem; color: var(--muted); line-height: 1.5; }
 
 .frame button { font-family: inherit; touch-action: manipulation; cursor: pointer; }
 .frame button:focus-visible, .breakdown summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
@@ -257,8 +257,8 @@
 .review li { padding: .65rem 0; border-block-end: 1px solid var(--line); font-size: .94rem; }
 .frame .review p { margin-block-start: .25rem; color: var(--muted); font-size: .875rem; }
 
-.frame .adNote, .frame .notice, .frame .disclaimer { color: var(--muted); text-align: center; font-size: .875rem; line-height: 1.45; }
-.frame .adNote { padding-block-start: .85rem; }
+.frame .notice, .frame .disclaimer { color: var(--muted); text-align: center; font-size: .875rem; line-height: 1.45; }
+.frame .adNote { margin-block-start: 1.125rem; color: #767676; font-size: .75rem; line-height: 1.45; text-align: center; cursor: default; }
 .frame .notice { color: #8a1932; padding-block-start: .9rem; }
 .frame .disclaimer { margin-block-start: 1rem; }
 .frame:not([data-campaign]) .adNote { display: none; }

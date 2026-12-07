@@ -15,6 +15,16 @@ const quest = intelligenceTest.path;
 const missesAt = round => round === 0 ? [0, 3] : [round];
 const wrongPick = (round, index, wrong) => (round + index) % 2 === 0 ? intelligenceThirdChoices.en[round][index] : wrong;
 
+async function assertAdNoteUnderButton(button, notice) {
+  assert.equal(await button.getAttribute("aria-describedby"), await notice.getAttribute("id"));
+  const gap = await notice.evaluate(node => {
+    const previous = node.previousElementSibling;
+    return node.getBoundingClientRect().top - previous.getBoundingClientRect().bottom;
+  });
+  assert.ok(gap >= 16 && gap <= 20, "the ad notice stays just below the button throughout the pulse");
+  assert.equal(await notice.evaluate(node => getComputedStyle(node).fontSize), "12px");
+}
+
 try {
   for (const [width, height] of iphone ? [[390, 664]] : [[320, 568], [1280, 800]]) {
     const touch = width < 400;
@@ -59,8 +69,6 @@ try {
       return [css.backgroundColor, css.backdropFilter];
     }), ["rgb(255, 255, 255)", "none"]);
     assert.equal(await dialog.getByText(intelligenceTest.popup.intro, { exact: true }).count(), 1);
-    const note = await dialog.getByText(intelligenceTest.popup.adNote, { exact: true }).boundingBox();
-    assert.ok(note.y + note.height <= height && note.y + note.height >= height - 20);
     if (touch) await page.touchscreen.tap(2, 2);
     else await page.mouse.click(2, 2);
     const mockRequests = () => page.evaluate(() => window.intelligenceAdTest.requests);
@@ -74,6 +82,7 @@ try {
     assert.ok(titleFits, "the English title fits on one line without overflowing");
     const start = dialog.getByRole("button", {name: intelligenceTest.popup.cta});
     const loading = dialog.getByRole("button", {name: /^loading/i});
+    await assertAdNoteUnderButton(start, dialog.getByText(intelligenceTest.popup.adNote, {exact: true}));
     assert.equal(await mockRequests(), 0, "taps outside the landing card do not request an ad");
     assert.equal(starts.length, 0);
 
@@ -198,9 +207,7 @@ try {
       const watch = dialog.getByRole("button", {name: roundIndex < 9 ? "Next Round" : "Final Results", exact: true});
       assert.equal(await dialog.getByRole("button").count(), 1, "there is no shortcut around the checkpoint");
       const checkpointNote = dialog.getByText(intelligenceTest.popup.adNote, {exact: true});
-      assert.equal(await checkpointNote.getAttribute("id"), await watch.getAttribute("aria-describedby"));
-      const footer = await checkpointNote.boundingBox();
-      assert.ok(footer.y + footer.height <= height && footer.y + footer.height >= height - 20, "the notice sits at the bottom of the screen");
+      await assertAdNoteUnderButton(watch, checkpointNote);
       if (roundIndex === 0) {
         await page.evaluate(() => { window.intelligenceAdTest.noFill = true; });
         await watch.click();
