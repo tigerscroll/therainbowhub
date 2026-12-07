@@ -273,13 +273,13 @@ test("nurse preserves one originally worded paragraph and matching local image f
   assert.ok(gallery.gallery.sources.links.some(link => link.url.startsWith("https://www.nhs.uk/")));
 });
 
-test("nurse renders a rewarded opportunity on slide one and every five slides except the final slide", () => {
+test("nurse allows pausing the first-slide and five-slide rewarded opportunities", () => {
   const template = fs.readFileSync("components/GalleryTemplate.tsx", "utf8");
   const slides = fs.readFileSync("components/gallery/SlideGallery.tsx", "utf8");
   assert.match(template, /if \(slides\) return \([\s\S]*?<SlideGallery/);
   assert.doesNotMatch(template, /isAccessibleForFree: false/);
   assert.match(slides, /const rewardedSlideInterval = 5/);
-  assert.match(slides, /const adDue = !atEnd && \(slide === 1 \|\| slide % rewardedSlideInterval === 0\) && !passedAdSlides.current.has\(slide\)/);
+  assert.match(slides, /const adDue = gallery\.gallery\.rewardedSlides === true && !atEnd && \(slide === 1 \|\| slide % rewardedSlideInterval === 0\) && !passedAdSlides.current.has\(slide\)/);
   assert.match(slides, /useRewardedGate\(\{ attempts: 1, requireClose: true, onAdStarted: trackRewardedQuizStart \}\)/);
   assert.match(slides, /onClick=\{watchAd\}/);
   assert.doesNotMatch(slides, /Continue without an ad/);

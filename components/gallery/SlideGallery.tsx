@@ -21,7 +21,7 @@ export function SlideGallery({ gallery, loadingLabel, path }: { gallery: Gallery
   const slide = parsed >= 1 && parsed <= lastSlide ? parsed : 1;
   const item = gallery.items[slide - 1];
   const atEnd = slide === lastSlide;
-  const adDue = !atEnd && (slide === 1 || slide % rewardedSlideInterval === 0) && !passedAdSlides.current.has(slide);
+  const adDue = gallery.gallery.rewardedSlides === true && !atEnd && (slide === 1 || slide % rewardedSlideInterval === 0) && !passedAdSlides.current.has(slide);
   const nextImageSrc = gallery.items[slide]?.image?.src;
   const adNoteId = `${gallery.slug}-slide-ad-note`;
   params.set("story", String(atEnd ? 1 : slide + 1));

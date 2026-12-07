@@ -5,6 +5,7 @@ import { chromium } from "playwright-core";
 const base = new URL(process.env.NURSE_TEST_URL ?? "http://localhost:3198");
 const target = new URL("/nurse?fbclid=example&utm_source=test", base);
 const gallery = JSON.parse(readFileSync("data/galleries/hospice-nurses.json", "utf8"));
+const adsEnabled = gallery.gallery.rewardedSlides === true;
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" });
 
 async function run(width, outcome) {
@@ -61,8 +62,8 @@ async function run(width, outcome) {
     assert.equal(await page.getByRole("dialog").count(), 0);
     assert.equal(await page.locator("html").getAttribute("data-nurse-popup"), null);
     assert.equal(await page.evaluate(() => window.nurseAds.slots.length), 0, "no ad before clicking");
-    assert.ok(await adNote.isVisible());
-    assert.ok((await adButton.boundingBox()).height >= 60);
+    assert.equal(await adNote.isVisible(), adsEnabled);
+    assert.ok((await (adsEnabled ? adButton : nextLink).boundingBox()).height >= 60);
     if (width < 700) {
       const box = await article.locator("img").boundingBox();
       assert.equal(box.x, 0);
@@ -74,7 +75,7 @@ async function run(width, outcome) {
     let requests = 0;
     let starts = 0;
     for (let index = 1; index < limit; index++) {
-      if (index === 1 || index % 5 === 0) {
+      if (adsEnabled && (index === 1 || index % 5 === 0)) {
         assert.ok(await adNote.isVisible());
         assert.equal(await adButton.getAttribute("aria-describedby"), await adNote.getAttribute("id"));
         assert.equal(await article.getByRole("button").count(), 1, "no separate ad bypass button");
@@ -110,7 +111,7 @@ async function run(width, outcome) {
       }
       await assertSlide(index + 1);
     }
-    assert.equal(requests, outcome === "complete" ? 14 : 1);
+    assert.equal(requests, !adsEnabled ? 0 : outcome === "complete" ? 14 : 1);
     assert.deepEqual(await page.evaluate(() => window.nurseAds.slots.map(({ path, format }) => [path, format])),
       Array.from({ length: requests }, () => ["/22677279144/rewarded", "REWARDED"]));
     assert.equal(documents, 1, "no document reloads when turning slides");
@@ -140,5 +141,6 @@ async function run(width, outcome) {
 }
 
 try {
-  for (const [width, outcome] of [[390, "complete"], [1280, "dismiss"], [320, "no-fill"]]) await run(width, outcome);
+  const cases = adsEnabled ? [[390, "complete"], [1280, "dismiss"], [320, "no-fill"]] : [[390, "complete"]];
+  for (const [width, outcome] of cases) await run(width, outcome);
 } finally { await browser.close(); }

@@ -111,6 +111,7 @@ export type GalleryManifest = {
     introduction: string[];
     nextLabel: string;
     restartLabel: string;
+    rewardedSlides?: boolean;
     sources?: {
       title: string;
       visible?: boolean;
@@ -174,6 +175,7 @@ function isGalleryManifest(value: unknown): value is GalleryManifest {
     && (manifest.gallery.flow === undefined || manifest.gallery.flow === "article" || manifest.gallery.flow === "gallery" || manifest.gallery.flow === "rewarded-article" || manifest.gallery.flow === "slides")
     && (manifest.gallery.flow !== "slides" || (
       manifest.gallery.nextLabel.trim().length > 0 && manifest.gallery.restartLabel.trim().length > 0 && manifest.landing.adNote.trim().length > 0))
+    && (manifest.gallery.rewardedSlides === undefined || (manifest.gallery.flow === "slides" && typeof manifest.gallery.rewardedSlides === "boolean"))
     && Array.isArray(manifest.gallery.introduction)
     && manifest.gallery.introduction.every(item => typeof item === "string")
     && Array.isArray(manifest.items)
