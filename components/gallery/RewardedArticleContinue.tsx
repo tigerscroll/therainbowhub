@@ -8,11 +8,12 @@ import { trackRewardedQuizStart } from "@/lib/tracking";
 import styles from "./RewardedGalleryArticle.module.css";
 
 const ageChoices = ["Under 18", "18–34", "35–54", "55–64", "65+", "Prefer not to say"] as const;
+const genderChoices = ["Woman", "Man", "Non-binary", "Prefer not to say"] as const;
 const followUpFlows = {
   nurse: {
     questions: [
       { title: "Age Group", choices: ageChoices },
-      { title: "Gender", choices: ["Woman", "Man", "Non-binary", "Prefer not to say"] },
+      { title: "Gender", choices: genderChoices },
     ],
     readyTitle: "Your Guide Is Ready",
     cta: "See Signs",
@@ -24,6 +25,14 @@ const followUpFlows = {
     ],
     readyTitle: "Your Options Are Ready",
     cta: "See Options",
+  },
+  intelligence: {
+    questions: [
+      { title: "Gender", choices: genderChoices },
+      { title: "Age Range", choices: ageChoices },
+    ],
+    readyTitle: "Your Test Is Ready",
+    cta: "Begin",
   },
 } as const;
 type FollowUpStep = 0 | 1 | "ready";
@@ -50,7 +59,8 @@ export function RewardedArticleContinue({ articleId, children, followUp, image, 
   const popupTitleId = `${articleId}-popup-title`;
   const popupIntroId = `${articleId}-popup-intro`;
   const popupNoteId = `${articleId}-popup-note`;
-  const adNote = followUpStep === "ready" ? "One short ad left to open the guide." : !inFollowUp ? popup?.adNote : undefined;
+  const finalAdNote = followUp === "intelligence" ? "One short ad left to start the quiz." : "One short ad left to open the guide.";
+  const adNote = followUpStep === "ready" ? finalAdNote : !inFollowUp ? popup?.adNote : undefined;
 
   useLayoutEffect(() => {
     setPopupMode(Boolean(popup) && hasNursePopup(window.location.search, window.location.pathname));

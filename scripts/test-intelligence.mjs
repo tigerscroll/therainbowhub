@@ -19,8 +19,9 @@ try {
     await page.route("**/*", route => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort());
     const campaignUrl = new URL(quest + "?fbclid=demo&utm_source=demo", base);
     await page.goto(campaignUrl.href);
-    const dialog = page.getByRole("dialog", {name: intelligenceTest.title});
+    const dialog = page.getByRole("dialog");
     await dialog.waitFor();
+    assert.equal(await dialog.getByRole("heading").innerText(), intelligenceTest.title);
     await page.locator("[data-rewarded-gallery][data-popup-resolved]").waitFor();
     assert.equal(await page.locator("[data-gallery-body]").getAttribute("inert"), "");
     assert.equal(await dialog.getByText(intelligenceTest.popup.intro, { exact: true }).count(), 1);
@@ -31,8 +32,18 @@ try {
     const start = dialog.getByRole("button", {name: intelligenceTest.popup.cta});
     if (width < 400) await start.tap();
     else await start.press("Enter");
+    await dialog.getByRole("heading", { name: "Gender", exact: true }).waitFor();
+    await dialog.getByRole("button", { name: width < 400 ? "Woman" : "Prefer not to say", exact: true }).click();
+    await dialog.getByRole("heading", { name: "Age Range", exact: true }).waitFor();
+    await dialog.getByRole("button", { name: width < 400 ? "18–34" : "Prefer not to say", exact: true }).click();
+    await dialog.getByRole("heading", { name: "Your Test Is Ready", exact: true }).waitFor();
+    assert.equal(await page.locator("[data-gallery-body]").getAttribute("inert"), "");
+    await dialog.getByText("One short ad left to start the quiz.", { exact: true }).waitFor();
+    await dialog.getByRole("button", { name: "Begin", exact: true }).click();
+    await dialog.getByRole("button", { name: /^loading/i }).waitFor();
+    assert.equal(await page.locator("[data-gallery-body]").getAttribute("inert"), "");
     await dialog.waitFor({ state: "detached" });
-    assert.equal(starts.length, 1, "a single mock reward starts on opt-in");
+    assert.equal(starts.length, 1, "only the first ad records QuizStart");
     assert.equal(await page.evaluate(() => scrollY), 0);
     const quiz = page.locator("[data-quick-intelligence]");
     for (const [index, item] of reasoningQuestions.entries()) {
@@ -58,7 +69,7 @@ try {
     assert.equal(starts.length, 1);
     assert.deepEqual(errors, []);
     await page.close();
-    console.log(quest + " " + width + "px: one reward, eight questions, scoring, explanations and ad-free retry passed.");
+    console.log(quest + " " + width + "px: two rewards, eight questions, scoring, explanations and ad-free retry passed.");
   }
 
   const firstPaint = await browser.newPage({ viewport: {width: 390, height: 800} });

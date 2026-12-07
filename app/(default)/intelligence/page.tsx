@@ -20,6 +20,7 @@ export default function IntelligenceTestPage() {
     <SiteShell availableLocales={[locale]} currentPath={intelligenceTest.path} locale={locale} translations={translations}>
       <RewardedArticleContinue
         articleId="intelligence-test"
+        followUp="intelligence"
         image={null}
         loadingLabel={translations.ad.loading}
         popup={intelligenceTest.popup}

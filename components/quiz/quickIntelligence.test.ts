@@ -27,7 +27,7 @@ test("only visits with fbclid and utm see the exact intelligence popup on first 
     title: "Quick Intelligence Test",
     intro: "Most adults cannot correctly pass this.",
     cta: "Start Test",
-    adNote: "Short ad first, then start.",
+    adNote: "Two short ads to start the quiz.",
   });
   for (const [pathname, search, expected] of [
     ["/intelligence", "?fbclid&utm", true],
