@@ -4,7 +4,7 @@ export const deIntelligence = {
   copy: {
     title: "Schneller Intelligenztest",
     description: "Teste dein logisches Denken mit Zahlenfolgen, Kopfrechnen und Rätseln. Am Ende siehst du dein Ergebnis und die richtigen Antworten.",
-    intro: "Schaffst du alle 10 Runden?",
+    intro: "Die meisten Erwachsenen bestehen diesen Test nicht.",
     start: "Test starten",
     adNote: "Erst ein kurzer Werbespot, dann geht’s weiter.",
     adUnavailable: "Gerade ist kein Werbespot verfügbar. Versuch es noch einmal.",

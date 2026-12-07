@@ -4,7 +4,7 @@ export const frIntelligence = {
   copy: {
     title: "Test d’intelligence rapide",
     description: "Testez votre raisonnement avec des suites, du calcul mental et des énigmes. Découvrez votre score et les bonnes réponses.",
-    intro: "Irez-vous au bout des 10 manches ?",
+    intro: "La plupart des adultes ne réussissent pas ce test.",
     start: "Commencer le test",
     adNote: "Une courte publicité, puis vous pourrez continuer.",
     adUnavailable: "Aucune publicité n’est disponible pour le moment. Réessayez.",

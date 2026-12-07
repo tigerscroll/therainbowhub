@@ -6,7 +6,7 @@ export const intelligenceTest = {
   passScore: 6,
   popup: {
     title: "Quick Intelligence Test",
-    intro: "Can you make it through all 10 rounds?",
+    intro: "Most adults cannot pass this.",
     cta: "Start Test",
     adNote: "Short ad first, then continue.",
   },

@@ -4,7 +4,7 @@ export const esIntelligence = {
   copy: {
     title: "Prueba rápida de inteligencia",
     description: "Pon a prueba tu razonamiento con series, cálculo mental y acertijos. Al final verás tu puntuación y las respuestas correctas.",
-    intro: "¿Puedes completar las 10 rondas?",
+    intro: "La mayoría de los adultos no supera esta prueba.",
     start: "Empezar la prueba",
     adNote: "Primero un anuncio breve y luego podrás continuar.",
     adUnavailable: "Ahora mismo no hay anuncios disponibles. Inténtalo de nuevo.",

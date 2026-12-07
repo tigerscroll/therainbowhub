@@ -31,7 +31,7 @@ test("scoring counts only the correct answer IDs and ignores unknown data", () =
 test("only visits with fbclid and utm see the exact intelligence popup on first paint", () => {
   assert.deepEqual(intelligenceTest.popup, {
     title: "Quick Intelligence Test",
-    intro: "Can you make it through all 10 rounds?",
+    intro: "Most adults cannot pass this.",
     cta: "Start Test",
     adNote: "Short ad first, then continue.",
   });
