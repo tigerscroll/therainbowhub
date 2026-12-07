@@ -34,6 +34,14 @@ const followUpFlows = {
     readyTitle: "Your Test Is Ready",
     cta: "Begin",
   },
+  photo: {
+    questions: [
+      { title: "What Photos Do You Want To See?", choices: ["Deleted Photos", "Old Photos"] },
+      { title: "How Long Back?", choices: ["Recent", "Years Ago"] },
+    ],
+    readyTitle: "Your Content Is Ready",
+    cta: "See Options",
+  },
 } as const;
 type FollowUpStep = 0 | 1 | "ready";
 

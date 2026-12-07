@@ -9,6 +9,7 @@ const gallery = JSON.parse(fs.readFileSync(`data/galleries/${slug === "nurse" ? 
 const path = "/" + slug;
 const followUp = slug === "nurse" ? { first: "Age Group", next: "Gender", readyTitle: "Your Guide Is Ready", cta: "See Signs", mobile: ["18–34", "Man"], desktop: ["Prefer not to say", "Prefer not to say"] }
   : slug === "mobilityscooter" ? { first: "When do you want it?", next: "Age Range", readyTitle: "Your Options Are Ready", cta: "See Options", mobile: ["Now", "65+"], desktop: ["Later", "Prefer not to say"] }
+  : slug === "photo" ? { first: "What Photos Do You Want To See?", next: "How Long Back?", readyTitle: "Your Content Is Ready", cta: "See Options", mobile: ["Deleted Photos", "Recent"], desktop: ["Old Photos", "Years Ago"] }
   : undefined;
 const needsUtm = ["hearingaids", "dentalimplants", "mobilityscooter", "photo"].includes(slug);
 const sectionCount = gallery.items.length;

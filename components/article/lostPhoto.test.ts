@@ -7,7 +7,7 @@ import { hasNursePopup, nursePopupBootstrapScript } from "../../lib/nursePopup.t
 const gallery = JSON.parse(readFileSync("data/galleries/photo.json", "utf8"));
 const title = "Bring Back Your Old Memories In One Click";
 
-test("photo uses the single-reward guide with eight walkthroughs and official support links", () => {
+test("photo uses a rewarded guide with eight walkthroughs and official support links", () => {
   assert.equal(gallery.slug, "photo");
   assert.equal(gallery.locale, "en");
   assert.equal(gallery.metadata.title, title);
@@ -15,10 +15,10 @@ test("photo uses the single-reward guide with eight walkthroughs and official su
   assert.equal(gallery.landing.cta, "");
   assert.equal(gallery.landing.followUpQuestions, undefined);
   assert.deepEqual(gallery.landing.rewardedPopup, {
-    title,
+    title: "Bring Back Old Photos In One Click",
     intro: "Get ready to see what you looked like.",
-    cta: "Start Now",
-    adNote: "Short ad first, then start.",
+    cta: "See Now",
+    adNote: "Two short ads to open the photo recovery guide.",
   });
   assert.equal(gallery.gallery.flow, "rewarded-article");
   assert.equal(gallery.items.filter((item: {steps?: unknown[]}) => item.steps?.length).length, 8);

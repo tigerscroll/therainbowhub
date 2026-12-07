@@ -12,7 +12,7 @@ export function RewardedGalleryArticle({ gallery, loadingLabel }: { gallery: Gal
       articleId={`${gallery.slug}-article`}
       loadingLabel={loadingLabel}
       popup={gallery.landing.rewardedPopup}
-      followUp={gallery.slug === "nurse" || gallery.slug === "mobilityscooter" ? gallery.slug : undefined}
+      followUp={gallery.slug === "nurse" || gallery.slug === "mobilityscooter" || gallery.slug === "photo" ? gallery.slug : undefined}
       title={gallery.landing.title}
       image={intro.image && (
         <img
