@@ -250,11 +250,12 @@ test("nurse preserves one originally worded paragraph and matching local image f
   const gallery = JSON.parse(fs.readFileSync("data/galleries/hospice-nurses.json", "utf8"));
   assert.equal(gallery.slug, "nurse");
   assert.equal(gallery.landing.title, "10+ Things That Hospice Nurses Notice When Someone Is Near the End");
-  assert.equal(gallery.gallery.flow, "rewarded-article");
+  assert.equal(gallery.gallery.flow, "slides");
   assert.equal(gallery.landing.cta, "");
   assert.equal(gallery.landing.presentation, undefined);
-  assert.equal(gallery.landing.rewardedPopup.cta, "Start");
-  assert.equal(gallery.landing.rewardedPopup.adNote, "Two short ads to open the guide.");
+  assert.equal(gallery.landing.rewardedPopup, undefined);
+  assert.equal(gallery.landing.adNote, "Short ad first, then continue");
+  assert.equal(gallery.gallery.nextLabel, "Next Slide");
   assert.equal(gallery.items.length, 70);
   assert.equal(new Set(gallery.items.map(item => item.id)).size, 70);
   assert.equal(new Set(gallery.items.map(item => item.paragraphs[0])).size, 70);
@@ -272,7 +273,20 @@ test("nurse preserves one originally worded paragraph and matching local image f
   assert.ok(gallery.gallery.sources.links.some(link => link.url.startsWith("https://www.nhs.uk/")));
 });
 
-test("nurse renders the entire article on one page with a rewarded CTA only in its campaign popup", () => {
+test("nurse renders a rewarded opportunity on slide one and every five slides except the final slide", () => {
+  const template = fs.readFileSync("components/GalleryTemplate.tsx", "utf8");
+  const slides = fs.readFileSync("components/gallery/SlideGallery.tsx", "utf8");
+  assert.match(template, /if \(slides\) return \([\s\S]*?<SlideGallery/);
+  assert.doesNotMatch(template, /isAccessibleForFree: false/);
+  assert.match(slides, /const rewardedSlideInterval = 5/);
+  assert.match(slides, /const adDue = !atEnd && \(slide === 1 \|\| slide % rewardedSlideInterval === 0\) && !passedAdSlides.current.has\(slide\)/);
+  assert.match(slides, /useRewardedGate\(\{ attempts: 1, requireClose: true, onAdStarted: trackRewardedQuizStart \}\)/);
+  assert.match(slides, /onClick=\{watchAd\}/);
+  assert.doesNotMatch(slides, /Continue without an ad/);
+  assert.doesNotMatch(slides, /mountQuizInterstitial|location\.reload|data-google-interstitial="true"/);
+});
+
+test("rewarded articles retain their single-page campaign popup", () => {
   const template = fs.readFileSync("components/GalleryTemplate.tsx", "utf8");
   const article = fs.readFileSync("components/gallery/RewardedGalleryArticle.tsx", "utf8");
   const optIn = fs.readFileSync("components/gallery/RewardedArticleContinue.tsx", "utf8");
@@ -282,7 +296,7 @@ test("nurse renders the entire article on one page with a rewarded CTA only in i
   assert.match(article, /<RewardedArticleContinue[\s\S]*rest\.map/);
   assert.match(optIn, /useRewardedGate\(\{ attempts: 1, requireClose: true, onAdStarted: inFollowUp \? undefined : trackRewardedQuizStart \}\)/);
   assert.match(optIn, /inert=\{popupActive\} data-gallery-body/);
-  assert.match(article, /followUp=\{gallery\.slug === "nurse" \|\| gallery\.slug === "mobilityscooter" \|\| gallery\.slug === "photo" \? gallery\.slug : undefined\}/);
+  assert.match(article, /followUp=\{gallery\.slug === "mobilityscooter" \|\| gallery\.slug === "photo" \? gallery\.slug : undefined\}/);
   assert.equal(optIn.match(/runGate\(\(/g)?.length, 1);
   assert.match(optIn, /data-google-interstitial="false"/);
   assert.doesNotMatch(optIn, /mountQuizInterstitial|pushState|location\.reload/);

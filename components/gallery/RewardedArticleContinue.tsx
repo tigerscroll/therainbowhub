@@ -10,14 +10,6 @@ import styles from "./RewardedGalleryArticle.module.css";
 const ageChoices = ["Under 18", "18–34", "35–54", "55–64", "65+", "Prefer not to say"] as const;
 const genderChoices = ["Woman", "Man", "Non-binary", "Prefer not to say"] as const;
 const followUpFlows = {
-  nurse: {
-    questions: [
-      { title: "Age Group", choices: ageChoices },
-      { title: "Gender", choices: genderChoices },
-    ],
-    readyTitle: "Your Guide Is Ready",
-    cta: "See Signs",
-  },
   mobilityscooter: {
     questions: [
       { title: "When do you want it?", choices: ["Now", "Later"] },

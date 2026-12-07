@@ -1,5 +1,6 @@
 import { GalleryExperience } from "@/components/gallery/GalleryExperience";
 import { RewardedGalleryArticle } from "@/components/gallery/RewardedGalleryArticle";
+import { SlideGallery } from "@/components/gallery/SlideGallery";
 import { ExperienceThemeBoundary } from "@/components/experience/ExperienceThemeBoundary";
 import type { GalleryManifest } from "@/lib/galleries";
 import { galleryArticleTheme } from "@/lib/galleries";
@@ -13,6 +14,7 @@ export function GalleryTemplate({ gallery }: { gallery: GalleryManifest }) {
   const path = getGalleryPath(gallery.slug, gallery.locale);
   const translations = getTranslations(gallery.locale);
   const rewardedArticle = gallery.gallery.flow === "rewarded-article";
+  const slides = gallery.gallery.flow === "slides";
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -21,7 +23,7 @@ export function GalleryTemplate({ gallery }: { gallery: GalleryManifest }) {
     inLanguage: localeLanguageTag(gallery.locale),
     datePublished: gallery.publishedAt,
     url: absoluteUrl(path),
-    ...(rewardedArticle && gallery.items[0].image ? { image: absoluteUrl(gallery.items[0].image.src) } : {}),
+    ...((rewardedArticle || slides) && gallery.items[0].image ? { image: absoluteUrl(gallery.items[0].image.src) } : {}),
     publisher: {
       "@type": "Organization",
       name: siteConfig.name,
@@ -29,6 +31,13 @@ export function GalleryTemplate({ gallery }: { gallery: GalleryManifest }) {
     },
   };
   const articleSchema = JSON.stringify(structuredData).replace(/</g, "\\u003c");
+
+  if (slides) return (
+    <>
+      <script dangerouslySetInnerHTML={{ __html: articleSchema }} type="application/ld+json" />
+      <SlideGallery gallery={gallery} loadingLabel={translations.ad.loading} path={path} />
+    </>
+  );
 
   if (rewardedArticle) return (
     <>

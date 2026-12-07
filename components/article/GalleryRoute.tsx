@@ -12,6 +12,7 @@ export function GalleryRoute({ gallery }: { gallery: GalleryManifest }) {
   const availableLocales = getGalleryLocales(slug);
   const campaign = campaignGalleryEntries.find(entry => entry.path === path);
   const localePaths = Object.fromEntries(availableLocales.map(item => [item, getGalleryPath(slug, item)]));
+  const usesDefaultTheme = campaign || gallery.gallery.flow === "rewarded-article" || gallery.gallery.flow === "slides";
 
   return (
     <SiteShell
@@ -19,7 +20,7 @@ export function GalleryRoute({ gallery }: { gallery: GalleryManifest }) {
       currentPath={path}
       locale={locale}
       localePaths={localePaths}
-      quizTheme={campaign || gallery.gallery.flow === "rewarded-article" ? undefined : galleryArticleTheme}
+      quizTheme={usesDefaultTheme ? undefined : galleryArticleTheme}
       translations={getTranslations(locale)}
     >
       {campaign ? (
