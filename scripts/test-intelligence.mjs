@@ -147,6 +147,7 @@ try {
       return url.href;
     };
     const questionScreen = experience.locator("[data-intelligence-question]");
+    const requestsBeforeQuestions = await mockRequests();
     const pickedLabels = [];
     for (const [questionIndex, item] of questions.entries()) {
       const {presentation} = item;
@@ -155,7 +156,8 @@ try {
       await questionHeading.waitFor();
       if (questionIndex === 0) {
         await assertPageScrollUnlocked(experience);
-        await assertTopAligned(questionScreen, "questions remain top-aligned after a document load");
+        await assertTopAligned(questionScreen, "questions remain top-aligned after Start");
+        await page.waitForFunction(() => window.scrollY === 0);
         await assertFooterBelowFold(page);
         assert.deepEqual(await questionHeading.evaluate(node => [node === document.activeElement, getComputedStyle(node).outlineStyle]), [true, "none"]);
         if (!touch) {
@@ -171,18 +173,7 @@ try {
       pickedLabels.push(picked.label);
       const choose = questionScreen.getByRole("button", {name: picked.label, exact: true});
       const after = questionIndex === questions.length - 1 ? "prepare" : String(questionIndex + 2);
-      // Chromium's Playwright driver may wait for the held navigation before reading the document.
-      const holdForSelection = questionIndex === 0 && iphone;
-      const release = Promise.withResolvers();
-      const requested = Promise.withResolvers();
-      if (holdForSelection) {
-        await page.route(routeAt(after), async route => {
-          requested.resolve();
-          await release.promise;
-          await route.continue();
-        }, {times: 1});
-      }
-      const loaded = page.waitForURL(routeAt(after), {waitUntil: "domcontentloaded"});
+      const advanced = page.waitForURL(routeAt(after));
       if (questionIndex === 0 && touch) {
         const pointer = {pointerId: 1, pointerType: "touch", button: 0, isPrimary: true};
         await choose.dispatchEvent("pointerdown", pointer);
@@ -201,22 +192,10 @@ try {
         assert.equal(await questionScreen.locator("[data-result], [data-hot], [role=status]").count(), 0, "no outcome is exposed during the quiz");
       }
       await page.clock.fastForward(520);
-      if (holdForSelection) {
-        try {
-          await requested.promise;
-          const selection = await page.evaluate(() => {
-            const button = document.querySelector("[data-intelligence-question] button[data-answer-selected]");
-            return [button?.textContent, button?.getAttribute("aria-pressed")];
-          });
-          assert.deepEqual(selection, [picked.label, "true"], "the choice remains selected while the next document loads");
-        } finally {
-          release.resolve();
-        }
-      }
-      await loaded;
+      await advanced;
     }
-    assert.equal(documentRequests, 12, "landing, Start, and every answer load separate documents");
-    assert.equal(await mockRequests(), 0, "no ads are requested in the question or calculation documents");
+    assert.equal(documentRequests, 1, "Start and every answer keep the original document");
+    assert.equal(await mockRequests(), requestsBeforeQuestions, "no ads are requested during questions or calculation");
     const calculating = experience.getByRole("heading", {name: intelligenceGameCopy.en.calculating, exact: true});
     await calculating.waitFor();
     assert.equal(await experience.getByRole("button", {name: enCopy.finalResults, exact: true}).count(), 0);
@@ -247,7 +226,7 @@ try {
     assert.equal(await experience.locator("[data-intelligence-results]").count(), 0, "results stay hidden until the reward closes");
     await Promise.all([page.waitForURL(routeAt("results")), signal("rewardedSlotClosed")]);
     await experience.getByRole("heading", {name: "You scored 8 out of 10", exact: true}).waitFor();
-    assert.equal(documentRequests, 13, "the final result loads a fresh document");
+    assert.equal(documentRequests, 1, "the final result keeps the original document");
     const categories = experience.getByRole("list", {name: "Scores by category"}).getByRole("listitem");
     assert.equal(await categories.count(), 10);
     assert.ok(await experience.getByRole("heading", {name: "Incorrect answers (2)", exact: true}).isVisible());
@@ -259,9 +238,10 @@ try {
       assert.ok(await review.getByText(`Your answer: ${pickedLabels[index]}`, {exact: true}).isVisible());
       assert.ok(await review.getByText(`Correct answer: ${item.choices.find(choice => choice.id === "a1").label}`, {exact: true}).isVisible());
     }
-    assert.equal(starts.length, 1, "only the Start ad records QuizStart, even across full page loads");
+    assert.equal(starts.length, 1, "only the Start ad records QuizStart");
     await Promise.all([page.waitForURL(routeAt(null)), experience.getByRole("button", {name: intelligenceGameCopy.en.replay, exact: true}).click()]);
     await start.waitFor();
+    assert.equal(documentRequests, 1, "replay keeps the original document");
     await page.goto(new URL(quest + "?fbclid=demo", base).href);
     const quiz = page.locator("[data-intelligence-experience][data-popup-resolved]");
     await quiz.waitFor();
@@ -271,9 +251,13 @@ try {
     await quiz.getByText("Question 1 of 10", {exact: true}).waitFor();
     assert.equal(await quiz.getByRole("button").count(), 3);
     assert.equal(await mockRequests(), 0);
+    assert.equal(documentRequests, 2, "organic Start also keeps the original document");
+    await page.reload();
+    await quiz.getByText("Question 1 of 10", {exact: true}).waitFor();
+    assert.equal(documentRequests, 3, "a manual reload restores the saved step");
     assert.deepEqual(errors, []);
     await page.close();
-    console.log(quest + " " + width + "px: ten questions, full-page loads, neutral answers, calculation screen, ad gates and review passed.");
+    console.log(quest + " " + width + "px: ten questions, no-refresh navigation, session recovery, neutral answers, ad gates and review passed.");
   }
 
   const firstPaint = await browser.newPage({ viewport: {width: 390, height: 200} });

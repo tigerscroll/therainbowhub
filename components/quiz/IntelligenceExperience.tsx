@@ -31,16 +31,13 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
   const [campaign, setCampaign] = useState<boolean | null>(null);
   const [progress, setProgress] = useState<IntelligenceProgressState>(initialProgress);
   const { step, answers } = progress;
-  const [navigating, setNavigating] = useState(false);
   const [notice, setNotice] = useState("");
-  const [leavingAnswer, setLeavingAnswer] = useState<PuzzleChoiceId | null>(null);
   const [calculationStage, setCalculationStage] = useState(0);
   const [sparks, setSparks] = useState(0);
   const [record, setRecord] = useState<{score: number; improved: boolean} | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const startButton = useRef<HTMLButtonElement>(null);
   const trackedStart = useRef(false);
-  const pendingNavigation = useRef(false);
   const onAdStarted = useCallback(() => {
     if (step !== "landing" || trackedStart.current) return;
     trackedStart.current = true;
@@ -50,8 +47,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
     onAdStarted,
     onIncomplete: result => setNotice(result === "unavailable" ? copy.adUnavailable : copy.adClosed),
   });
-  const { selected, select } = useDelayedAnswer();
-  const selectedAnswer = selected ?? leavingAnswer;
+  const { selected: selectedAnswer, select } = useDelayedAnswer();
   const totalQuestions = questions.length;
   const question = Math.min(answers.length, totalQuestions - 1);
   const { category, choices: choiceOptions, presentation } = questions[question];
@@ -82,12 +78,14 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
   }, [locale, totalQuestions]);
 
   useLayoutEffect(() => {
-    if (step !== "landing") heading.current?.focus({preventScroll: true});
+    if (step === "landing") return;
+    heading.current?.focus({preventScroll: true});
+    const scrollToTop = () => window.scrollTo({top: 0, behavior: "instant"});
+    scrollToTop();
+    // The browser can restore the old scroll position after a same-document transition.
+    const frame = window.requestAnimationFrame(scrollToTop);
+    return () => window.cancelAnimationFrame(frame);
   }, [step, question]);
-
-  useLayoutEffect(() => {
-    if (step !== "landing") window.scrollTo({top: 0, behavior: "instant"});
-  }, [step]);
 
   useEffect(() => {
     if (step !== "calculating") return;
@@ -114,8 +112,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
     }
   }, [locale, step, total, totalQuestions]);
 
-  function openPage(next: IntelligenceProgressState, departingAnswer?: PuzzleChoiceId) {
-    if (pendingNavigation.current) return;
+  function showStep(next: IntelligenceProgressState) {
     try {
       const destination = new URL(window.location.href);
       const marker = intelligencePageMarker(next);
@@ -126,48 +123,40 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
         window.sessionStorage.setItem(intelligenceSessionKey(locale), JSON.stringify(next));
         destination.searchParams.set(intelligenceStepParam, marker);
       }
-      if (destination.href === window.location.href) {
-        setProgress(next);
-        return;
+      if (destination.href !== window.location.href) {
+        window.history.replaceState(null, "", destination.href);
       }
-      pendingNavigation.current = true;
-      // Keep the committed choice visible while the next document is loading.
-      if (departingAnswer) setLeavingAnswer(departingAnswer);
-      setNavigating(true);
-      window.location.replace(destination.href);
     } catch {
-      pendingNavigation.current = false;
-      setLeavingAnswer(null);
-      setNavigating(false);
-      setProgress(next);
+      // Keep advancing in memory if session storage or history is unavailable.
     }
+    setProgress(next);
   }
 
   function answer(choice: PuzzleChoiceId) {
-    if (step !== "question" || pendingNavigation.current) return;
+    if (step !== "question") return;
     select(choice, () => {
       const nextAnswers = [...answers, choice];
-      openPage({answers: nextAnswers, step: nextAnswers.length === totalQuestions ? "calculating" : "question"}, choice);
+      showStep({answers: nextAnswers, step: nextAnswers.length === totalQuestions ? "calculating" : "question"});
     });
   }
 
   function continueCampaign(complete: () => void) {
-    if (busy || pendingNavigation.current || campaign === null) return;
+    if (busy || campaign === null) return;
     setNotice("");
     if (!campaign) return complete();
     void passRewardGate(complete);
   }
 
   function start() {
-    if (step === "landing") continueCampaign(() => openPage({answers: [], step: "question"}));
+    if (step === "landing") continueCampaign(() => showStep({answers: [], step: "question"}));
   }
 
   function seeResults() {
-    if (step === "ready") continueCampaign(() => openPage({answers, step: "result"}));
+    if (step === "ready") continueCampaign(() => showStep({answers, step: "result"}));
   }
 
   function replay() {
-    openPage(initialProgress());
+    showStep(initialProgress());
     setCalculationStage(0);
     setSparks(0);
     setRecord(null);
@@ -187,7 +176,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
       data-campaign={campaign || undefined} data-popup-resolved={campaign !== null || undefined}
       aria-labelledby={headingId} data-google-interstitial="false"
       onKeyDown={event => {
-        if (step !== "question" || selectedAnswer !== null || navigating || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (step !== "question" || selectedAnswer !== null || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
         if (!/^[123]$/.test(event.key)) return;
         const choice = choiceOptions[Number(event.key) - 1];
         if (choice) {
@@ -203,7 +192,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
           <span className={styles.brain} aria-hidden="true">🧠</span>
           <h1 id={headingId}>{copy.title}</h1>
           <p className={styles.intro}>{copy.intro}</p>
-          <button ref={startButton} type="button" className={styles.primary} disabled={busy || navigating}
+          <button ref={startButton} type="button" className={styles.primary} disabled={busy}
             aria-describedby={showsAdNote ? noteId : undefined} onClick={start}>
             {busy ? loadingLabel : copy.start}{!busy && <span aria-hidden="true" className={styles.arrow}>→</span>}
           </button>
@@ -218,11 +207,11 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
             <h2 id={headingId} ref={heading} tabIndex={-1}>{presentation.question}</h2>
             {presentation.display && <p className={styles.stimulus} dir="ltr">{presentation.display}</p>}
           </div>
-          <div className={`${styles.answers} ${styles.neutralAnswers}`} key={question} aria-busy={selectedAnswer !== null || navigating}>
+          <div className={`${styles.answers} ${styles.neutralAnswers}`} key={question} aria-busy={selectedAnswer !== null}>
             {choiceOptions.map(choice => (
               <PressFeedbackButton className={styles.answer} type="button" key={choice.id}
                 selected={selectedAnswer === choice.id} aria-pressed={selectedAnswer === choice.id}
-                disabled={selectedAnswer !== null || navigating} onClick={() => answer(choice.id)}>{choice.label}</PressFeedbackButton>
+                disabled={selectedAnswer !== null} onClick={() => answer(choice.id)}>{choice.label}</PressFeedbackButton>
             ))}
           </div>
         </div>
@@ -248,7 +237,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
           </div>
           {step === "ready" && <>
             <p className={styles.resultNote}>{copy.resultsReady}</p>
-            <button type="button" className={styles.primary} disabled={busy || navigating}
+            <button type="button" className={styles.primary} disabled={busy}
               aria-describedby={showsAdNote ? noteId : undefined} onClick={seeResults}>
               {busy ? loadingLabel : copy.finalResults}
             </button>

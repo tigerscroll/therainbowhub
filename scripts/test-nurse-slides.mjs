@@ -169,8 +169,14 @@ async function run(width, noFill) {
       const item = gallery.items[index - 1];
       assert.equal(await article.locator("h1").innerText(), item.title);
       assert.equal(await article.locator("img").getAttribute("src"), item.image.src);
-      assert.equal(await article.locator(":scope > p").count(), 1);
-      assert.equal(await article.locator(":scope > p").innerText(), item.paragraphs[0]);
+      const copy = article.locator(":scope > p");
+      assert.equal(await copy.count(), 1);
+      if (index === 1) {
+        assert.ok(await copy.isHidden(), "the landing displays no subtitle");
+        assert.equal(await copy.textContent(), "");
+      } else {
+        assert.equal(await copy.innerText(), item.paragraphs[0]);
+      }
       assert.deepEqual(requests, [], "neither vendor is contacted on slides without a CMP decision");
     }
 
@@ -195,7 +201,8 @@ async function run(width, noFill) {
       const {slotsBefore, visibleBefore} = await page.evaluate(() => ({
         slotsBefore: window.nurseAds.slots.length, visibleBefore: window.nurseAds.visible,
       }));
-      await offer.click();
+      if (slide === 1) await article.locator("[data-nurse-media] img").click({position:{x:12,y:12}});
+      else await offer.click();
       await page.waitForFunction(n => window.nurseAds.slots.length === n, slotsBefore + 1);
       assert.deepEqual(await page.evaluate(() => {
         const {path, format} = window.nurseAds.slots.at(-1);
@@ -203,6 +210,9 @@ async function run(width, noFill) {
       }), ["/22677279144/rewarded", "REWARDED"]);
       await page.waitForFunction(n => window.nurseAds.visible === n, visibleBefore + 1);
       if (slide === 1) {
+        const loading = article.getByRole("button", {name:"Loading…", exact:true});
+        assert.ok(await loading.isDisabled());
+        assert.equal(await loading.evaluate(node => getComputedStyle(node).backgroundColor), "rgb(99, 103, 113)");
         await page.evaluate(() => window.closeNurseAd(false));
         await offer.waitFor();
         assert.equal(await article.getAttribute("data-slide-gallery"), "1");
@@ -218,27 +228,26 @@ async function run(width, noFill) {
       const primary = checkpoint ? article.getByRole("button", {name:index === 1 ? "See The Signs" : "Next Page", exact:true}) : next;
       assert.equal(await primary.getAttribute("data-google-interstitial"), "false");
       const buttonBox = await primary.boundingBox();
-      assert.ok(buttonBox.height >= (index === 1 ? 64 : 76));
+      assert.ok(buttonBox.height >= (index === 1 ? 72 : 76));
       if (index === 1) {
-        const introBox = await article.locator(":scope > p").boundingBox();
+        const titleBox = await article.locator("h1").boundingBox();
         const media = article.locator("[data-nurse-media]");
         const imageBox = await media.locator("img").boundingBox();
         const articleBox = await article.boundingBox();
         const noteBox = await article.locator("#nurse-ad-note").boundingBox();
-        assert.ok(introBox.y + introBox.height <= imageBox.y, "the subtitle is above the image");
-        assert.ok(Math.abs(imageBox.x - articleBox.x) <= 1 && Math.abs(imageBox.width - articleBox.width) <= 1,
-          "the image reaches both article edges");
+        assert.ok(imageBox.y + imageBox.height <= titleBox.y, "the photo is the landing header");
+        assert.ok(titleBox.y + titleBox.height <= buttonBox.y, "the button is below the title");
         assert.equal(await media.evaluate(node => getComputedStyle(node).borderRadius), "0px");
         assert.equal(await media.locator("img").evaluate(node => getComputedStyle(node).borderRadius), "0px");
-        assert.ok(Math.abs(buttonBox.x - introBox.x) <= 1 && Math.abs(buttonBox.width - introBox.width) <= 1,
-          "the button keeps the same inset as the text");
-        assert.ok(buttonBox.y > imageBox.y + imageBox.height, "the button is below the image");
+        assert.ok(Math.abs((buttonBox.x + buttonBox.width / 2) - (imageBox.x + imageBox.width / 2)) <= 1,
+          "the button and photo share a centre line");
         assert.ok(noteBox.y >= buttonBox.y + buttonBox.height, "the ad note stays below the button");
         assert.ok(Math.abs(page.viewportSize().height - (noteBox.y + noteBox.height)) <= 15,
           "the ad note is at the bottom of the first viewport");
         if (width === 390) {
+          assert.ok(Math.abs(imageBox.x - articleBox.x) <= 1 && Math.abs(imageBox.width - articleBox.width) <= 1,
+            "the image reaches both article edges on mobile");
           assert.equal(await article.locator("h1").evaluate(node => getComputedStyle(node).fontSize), "26px");
-          assert.equal(await article.locator(":scope > p").evaluate(node => getComputedStyle(node).fontSize), "16px");
           assert.equal(await primary.evaluate(node => getComputedStyle(node).fontSize), "22px");
           assert.equal(await article.locator("#nurse-ad-note").evaluate(node => getComputedStyle(node).fontSize), "12px");
         }
@@ -282,7 +291,7 @@ async function assertNurseDemo(demoBase) {
   try {
     await page.goto(new URL("/nurse", demoBase).href);
     const hero = page.getByRole("button", {name:"See The Signs", exact:true});
-    await page.waitForFunction(() => document.querySelector('[data-slide-gallery="1"] > button')?.getAnimations().length > 0);
+    await page.waitForFunction(() => document.querySelector('[data-slide-gallery="1"] [data-nurse-cta]')?.getAnimations().length > 0);
     assert.equal(await hero.evaluate(node => getComputedStyle(node).animationIterationCount), "2");
     await page.emulateMedia({reducedMotion:"reduce"});
     assert.equal(await hero.evaluate(node => getComputedStyle(node).animationName), "none");

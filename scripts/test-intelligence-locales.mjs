@@ -20,7 +20,11 @@ try {
     const width = locale === "it" || locale === "nl" ? 320 : 390;
     const page = await browser.newPage({viewport: {width, height: 660}, isMobile: true, hasTouch: true});
     const errors = [];
+    let documentRequests = 0;
     page.on("pageerror", error => errors.push(error.message));
+    page.on("request", request => {
+      if (request.isNavigationRequest() && request.resourceType() === "document") documentRequests++;
+    });
     await page.clock.install();
     await page.route("**/*", route => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort());
     const path = getIntelligencePath(locale);
@@ -79,6 +83,7 @@ try {
     for (const line of [first.prompt, `${copy.yourAnswer} ${wrong}`, `${copy.correctAnswer} ${correct}`]) {
       assert.ok(await review.getByText(line, {exact: true}).isVisible());
     }
+    assert.equal(documentRequests, 1, "the campaign quiz stays in the original document");
 
     await page.goto(new URL(path, base).href);
     await page.locator("[data-popup-resolved]").waitFor();
@@ -89,7 +94,7 @@ try {
     assert.equal(await page.locator("[data-intelligence-question] button").count(), 3);
     assert.deepEqual(errors, []);
     await page.close();
-    console.log(`${locale}: 10 questions, document navigation, results reveal, reward gates and locale metadata passed`);
+    console.log(`${locale}: 10 questions, no-refresh navigation, results reveal, reward gates and locale metadata passed`);
   }));
 } finally {
   await browser.close();
