@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useRewardedGate } from "@/components/experience/useRewardedGate";
+import { useStrictRewardedCheckpoint } from "@/components/experience/useStrictRewardedCheckpoint";
 import { intelligenceText, type IntelligenceCopy } from "@/lib/intelligenceCopy";
 import { intelligenceGameCopy } from "@/lib/intelligenceGameCopy";
 import { CORRECT_PUZZLE_CHOICE_ID, type PuzzleChoiceId } from "@/lib/intelligenceRounds";
@@ -40,14 +40,16 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
   const heading = useRef<HTMLHeadingElement>(null);
   const startButton = useRef<HTMLButtonElement>(null);
   const trackedStart = useRef(false);
-  const pendingReward = useRef(false);
   const pendingNavigation = useRef(false);
   const onAdStarted = useCallback(() => {
     if (step !== "landing" || trackedStart.current) return;
     trackedStart.current = true;
     trackRewardedQuizStart();
   }, [step]);
-  const { busy, runGate } = useRewardedGate({ attempts: 1, requireClose: true, onAdStarted });
+  const { busy, passRewardGate } = useStrictRewardedCheckpoint({
+    onAdStarted,
+    onIncomplete: result => setNotice(result === "unavailable" ? copy.adUnavailable : copy.adClosed),
+  });
   const { selected, select } = useDelayedAnswer();
   const selectedAnswer = selected ?? leavingAnswer;
   const totalQuestions = questions.length;
@@ -149,34 +151,19 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
     });
   }
 
-  async function passRewardGate(complete: () => void) {
-    if (busy || pendingReward.current || pendingNavigation.current || campaign === null) return;
+  function continueCampaign(complete: () => void) {
+    if (busy || pendingNavigation.current || campaign === null) return;
     setNotice("");
     if (!campaign) return complete();
-    pendingReward.current = true;
-    let earned = false;
-    let unavailable = false;
-    try {
-      await runGate(() => {
-        earned = true;
-        complete();
-      }, {
-        retryOnClose: false,
-        scrollAfter: false,
-        onUnavailable: () => { unavailable = true; },
-      });
-    } finally {
-      pendingReward.current = false;
-    }
-    if (!earned) setNotice(unavailable ? copy.adUnavailable : copy.adClosed);
+    void passRewardGate(complete);
   }
 
   function start() {
-    if (step === "landing") void passRewardGate(() => openPage({answers: [], step: "question"}));
+    if (step === "landing") continueCampaign(() => openPage({answers: [], step: "question"}));
   }
 
   function seeResults() {
-    if (step === "ready") void passRewardGate(() => openPage({answers, step: "result"}));
+    if (step === "ready") continueCampaign(() => openPage({answers, step: "result"}));
   }
 
   function replay() {

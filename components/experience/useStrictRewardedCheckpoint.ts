@@ -1,0 +1,45 @@
+"use client";
+
+import { useCallback, useRef } from "react";
+import { useRewardedGate } from "./useRewardedGate";
+
+export function useStrictRewardedCheckpoint({
+  onAdStarted,
+  onIncomplete,
+}: {
+  onAdStarted?: () => void;
+  onIncomplete: (result: "closed" | "unavailable") => void;
+}) {
+  const { busy, cancelGate: cancel, runGate } = useRewardedGate({ attempts: 1, requireClose: true, onAdStarted });
+  const pendingReward = useRef<symbol | null>(null);
+
+  const cancelGate = useCallback(() => {
+    pendingReward.current = null;
+    cancel();
+  }, [cancel]);
+
+  async function passRewardGate(complete: () => void) {
+    if (busy || pendingReward.current !== null) return;
+    const request = Symbol();
+    pendingReward.current = request;
+    let earned = false;
+    let unavailable = false;
+    let current = false;
+    try {
+      await runGate(() => {
+        earned = true;
+        complete();
+      }, {
+        retryOnClose: false,
+        scrollAfter: false,
+        onUnavailable: () => { unavailable = true; },
+      });
+    } finally {
+      current = pendingReward.current === request;
+      if (current) pendingReward.current = null;
+    }
+    if (current && !earned) onIncomplete(unavailable ? "unavailable" : "closed");
+  }
+
+  return { busy, cancelGate, passRewardGate };
+}

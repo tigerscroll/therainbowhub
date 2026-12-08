@@ -2,7 +2,7 @@
 
 import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { NurseSlidePresage } from "@/components/ConsentGatedAdTags";
-import { useRewardedGate } from "@/components/experience/useRewardedGate";
+import { useStrictRewardedCheckpoint } from "@/components/experience/useStrictRewardedCheckpoint";
 import type { GalleryManifest } from "@/lib/galleries";
 import { getNurseSlideHref, isNurseRewardCheckpoint, readNurseSlide } from "@/lib/nurseSlides";
 import { trackRewardedQuizStart } from "@/lib/tracking";
@@ -12,14 +12,15 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
   const [slide, setSlide] = useState(initialSlide);
   const [query, setQuery] = useState("");
   const [interactive, setInteractive] = useState(false);
-  const [unavailable, setUnavailable] = useState(false);
+  const [adNotice, setAdNotice] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);
   const focusOnChange = useRef(false);
   const slideCount = gallery.items.length;
-  const { busy, cancelGate, runGate } = useRewardedGate({
-    attempts: 1,
-    requireClose: true,
+  const { busy, cancelGate, passRewardGate } = useStrictRewardedCheckpoint({
     onAdStarted: trackRewardedQuizStart,
+    onIncomplete: result => setAdNotice(result === "unavailable"
+      ? "No ad available right now. Please try again."
+      : "The ad wasn’t completed. Tap Next Page to try again."),
   });
 
   useLayoutEffect(() => {
@@ -28,7 +29,7 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
       const current = readNurseSlide(url, path, slideCount);
       if (current === null) return;
       cancelGate();
-      setUnavailable(false);
+      setAdNotice("");
       setQuery(url.search);
       setSlide(current);
       if (url.searchParams.has("story")) {
@@ -59,7 +60,7 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
     const target = getNurseSlideHref(path, nextSlide, search);
     window.history.pushState(null, "", target);
     setQuery(search);
-    setUnavailable(false);
+    setAdNotice("");
     focusOnChange.current = true;
     setSlide(nextSlide);
   }
@@ -73,12 +74,8 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
 
   function watchAndContinue() {
     if (!interactive || !isCheckpoint || busy) return;
-    setUnavailable(false);
-    void runGate(advance, {
-      retryOnClose: false,
-      scrollAfter: false,
-      onUnavailable: () => setUnavailable(true),
-    });
+    setAdNotice("");
+    void passRewardGate(advance);
   }
 
   const arrow = (
@@ -109,7 +106,7 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
             {actionLabel}{!atEnd && arrow}
           </button>
           <p id="nurse-ad-note" className={styles.adNote}>Short ad first, then continue.</p>
-          {unavailable && <p className={styles.adNote} role="status">No ad available right now. Please try again.</p>}
+          {adNotice && <p className={styles.adNote} role="status">{adNotice}</p>}
         </div>
       ) : (
         <a className={styles.next} data-google-interstitial="false" href={nextHref} onClick={navigate}>

@@ -280,12 +280,17 @@ test("nurse preserves one originally worded paragraph and matching local image f
 test("nurse uses a disclosed rewarded Next action on the first and every fifth slide", () => {
   const template = fs.readFileSync("components/GalleryTemplate.tsx", "utf8");
   const slides = fs.readFileSync("components/gallery/SlideGallery.tsx", "utf8");
+  const intelligence = fs.readFileSync("components/quiz/IntelligenceExperience.tsx", "utf8");
+  const rewardedCheckpoint = fs.readFileSync("components/experience/useStrictRewardedCheckpoint.ts", "utf8");
   assert.match(template, /if \(slides\) return \([\s\S]*?<SlideGallery/);
   assert.doesNotMatch(template, /isAccessibleForFree: false/);
-  assert.match(slides, /useRewardedGate/);
+  assert.match(slides, /useStrictRewardedCheckpoint/);
+  assert.match(intelligence, /useStrictRewardedCheckpoint/);
   assert.match(slides, /onClick=\{watchAndContinue\}/);
   assert.match(slides, /Short ad first, then continue\./);
-  assert.match(slides, /onUnavailable: \(\) => setUnavailable\(true\)/);
+  assert.match(rewardedCheckpoint, /useRewardedGate\(\{ attempts: 1, requireClose: true, onAdStarted \}\)/);
+  assert.match(rewardedCheckpoint, /retryOnClose: false/);
+  assert.match(rewardedCheckpoint, /onUnavailable: \(\) => \{ unavailable = true; \}/);
   assert.doesNotMatch(slides, /Continue without ad|Restart without ad/);
   assert.match(slides, /window\.history\.pushState/);
   assert.doesNotMatch(slides, /mountQuizInterstitial|location\.reload/);

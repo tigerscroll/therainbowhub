@@ -62,7 +62,7 @@ const explicitRedirects = new Map(fs.readFileSync("public/_redirects", "utf8").s
   .map(line => line.trim().split(/\s+/))
   .filter(([from, to, status]) => from?.startsWith("/") && to?.startsWith("/") && !from.includes(":") && !from.includes("*") && status === "301")
   .map(([from, to]) => [from, to]));
-const demoScript = `<script>
+const demoScript = (showNurseRewardPreview) => `<script>
   (() => {
     const listeners = new Map();
     const service = {
@@ -71,6 +71,38 @@ const demoScript = `<script>
     };
     const emit = (name, slot, args) => listeners.get(name)?.({slot, ...args});
     const slots = new Map();
+    const rewardPreviews = new Map();
+    function showRewardPreview(slot) {
+      const dialog = document.createElement("dialog");
+      dialog.setAttribute("aria-label", "Rewarded ad preview");
+      dialog.style.cssText = "width:min(90%,24rem);border:1px solid #b5c3be;border-radius:12px;padding:22px;background:#fff;color:#172923;box-shadow:0 0 0 100vmax #0007";
+      const title = document.createElement("strong");
+      title.textContent = "Rewarded ad preview";
+      const note = document.createElement("p");
+      note.textContent = "This is a simulated ad. No live ad was requested.";
+      const finish = (granted) => {
+        if (granted) emit("rewardedSlotGranted", slot);
+        emit("rewardedSlotClosed", slot);
+      };
+      const close = document.createElement("button");
+      close.type = "button";
+      close.textContent = "Close early";
+      close.addEventListener("click", () => finish(false));
+      const complete = document.createElement("button");
+      complete.type = "button";
+      complete.textContent = "Complete demo ad";
+      complete.style.marginInlineStart = "8px";
+      complete.addEventListener("click", () => finish(true));
+      dialog.addEventListener("cancel", event => {
+        event.preventDefault();
+        finish(false);
+      });
+      dialog.append(title, note, close, complete);
+      document.body.append(dialog);
+      rewardPreviews.set(slot, dialog);
+      dialog.showModal();
+      return true;
+    }
     const renderDisplay = id => {
       const node = document.getElementById(id);
       const slot = slots.get(id);
@@ -96,9 +128,14 @@ const demoScript = `<script>
         return slot;
       },
       defineOutOfPageSlot: (_path, format) => ({ format, addService() {} }),
-      destroySlots: removed => removed.forEach(slot => slots.delete(slot.id)),
+      destroySlots: removed => removed.forEach(slot => {
+        slots.delete(slot.id);
+        rewardPreviews.get(slot)?.remove();
+        rewardPreviews.delete(slot);
+      }),
       display: slot => queueMicrotask(() => typeof slot === "string" ? renderDisplay(slot) : slot.format === "rewarded" && emit("rewardedSlotReady", slot, {
         makeRewardedVisible() {
+          if (${showNurseRewardPreview}) return showRewardPreview(slot);
           setTimeout(() => {
             emit("rewardedSlotGranted", slot);
             emit("rewardedSlotClosed", slot);
@@ -164,9 +201,10 @@ const server = http.createServer((request, response) => {
 
   const status = resolveRequest(pathname) ? 200 : 404;
   const isQuizPayload = file.startsWith(path.join(root, "quiz-data") + path.sep);
+  const mockNurseAds = nurseDemo && /^\/nurse(?:\/slide\/\d+)?\/?$/.test(pathname);
   const mockAds = status === 200 && (
     photoDemoPaths?.has(pathname.replace(/\/$/, "")) ||
-    nurseDemo && /^\/nurse(?:\/slide\/\d+)?\/?$/.test(pathname) ||
+    mockNurseAds ||
     mobilityScooterDemo && /^\/mobilityscooter\/?$/.test(pathname) ||
     dentalImplantsDemo && /^\/dentalimplants\/?$/.test(pathname) ||
     hearingAidsDemo && /^\/hearingaids\/?$/.test(pathname) ||
@@ -207,7 +245,7 @@ const server = http.createServer((request, response) => {
     return;
   }
 
-  if (mockAds) response.end(fs.readFileSync(file, "utf8").replace("<head>", `<head>${demoScript}`));
+  if (mockAds) response.end(fs.readFileSync(file, "utf8").replace("<head>", `<head>${demoScript(mockNurseAds)}`));
   else fs.createReadStream(file).pipe(response);
 });
 

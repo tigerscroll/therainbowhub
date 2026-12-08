@@ -250,10 +250,40 @@ async function run(width, noFill) {
   } finally { await page.close(); }
 }
 
+async function assertNurseDemo(demoBase) {
+  const page = await browser.newPage({ viewport: {width:390,height:844} });
+  try {
+    const first = new URL("/nurse/slide/50?utm_source=demo", demoBase);
+    const next = new URL("/nurse/slide/51?utm_source=demo", demoBase);
+    let documents = 0;
+    page.on("request", request => {
+      if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents++;
+    });
+    await page.goto(first.href);
+    const button = page.getByRole("button", { name: "Next Page", exact: true });
+    const mock = page.getByRole("dialog", { name: "Rewarded ad preview" });
+    assert.equal(await mock.count(), 0);
+    await button.click();
+    await mock.waitFor();
+    assert.equal(page.url(), first.href);
+    await mock.getByRole("button", {name:"Close early"}).click();
+    await page.getByRole("status").getByText("The ad wasn’t completed.", {exact:false}).waitFor();
+    assert.equal(page.url(), first.href);
+    await button.click();
+    await mock.waitFor();
+    await Promise.all([page.waitForURL(next.href), mock.getByRole("button", {name:"Complete demo ad"}).click()]);
+    await page.locator('[data-slide-gallery="51"]').waitFor();
+    assert.equal(await mock.count(), 0);
+    assert.equal(documents, 1);
+    console.log("/nurse demo: visible ad, early close, reward, and no-refresh progression passed");
+  } finally { await page.close(); }
+}
+
 try {
   await assertConsentGate();
   await run(390, false);
   await run(1280, true);
+  if (process.env.NURSE_TEST_DEMO_URL) await assertNurseDemo(process.env.NURSE_TEST_DEMO_URL);
   const page = await browser.newPage({ javaScriptEnabled: false });
   await mockExternalScripts(page);
   await page.goto(new URL("/nurse", base).href);
