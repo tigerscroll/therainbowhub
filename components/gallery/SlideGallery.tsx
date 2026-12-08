@@ -1,7 +1,6 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
-import { NurseSlidePresage } from "@/components/ConsentGatedAdTags";
 import { useStrictRewardedCheckpoint } from "@/components/experience/useStrictRewardedCheckpoint";
 import intelligenceStyles from "@/components/quiz/IntelligenceExperience.module.css";
 import type { GalleryManifest } from "@/lib/galleries";
@@ -120,11 +119,7 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
             height={item.image.height} src={item.image.src} width={item.image.width} />
         </div>
       )}
-      {item.image && gallery.slug === "nurse"
-        ? <NurseSlidePresage className={isFirstImage ? styles.entryAdAnchor : styles.copy}>
-            {isFirstImage ? null : item.paragraphs[0]}
-          </NurseSlidePresage>
-        : <p className={styles.copy}>{item.paragraphs[0]}</p>}
+      {!isFirstImage && <p className={styles.copy}>{item.paragraphs[0]}</p>}
       {isFirstImage && title}
       {isFirstImage && rewardedButton}
       {isCheckpoint ? (

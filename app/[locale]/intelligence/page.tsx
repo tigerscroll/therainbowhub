@@ -1,10 +1,10 @@
 import { notFound } from "next/navigation";
 import { SiteShell } from "@/components/SiteShell";
 import { IntelligenceExperience } from "@/components/quiz/IntelligenceExperience";
+import { IntelligenceGuide } from "@/components/quiz/IntelligenceGuide";
 import { getTranslations } from "@/lib/i18n";
 import { intelligenceEditions } from "@/lib/intelligenceLocales";
 import { getIntelligencePath, intelligenceLocalePaths, intelligenceLocales, isLocalizedIntelligenceLocale, localizedIntelligenceLocales } from "@/lib/intelligenceRoutes";
-import { getIntelligenceQuestions } from "@/lib/intelligenceShortQuiz";
 import { buildMetadata, intelligenceAlternates } from "@/lib/seo";
 
 type PageProps = { params: Promise<{ locale: string }> };
@@ -29,7 +29,8 @@ export default async function LocalizedIntelligencePage({ params }: PageProps) {
   const edition = intelligenceEditions[locale];
   return (
     <SiteShell availableLocales={[...intelligenceLocales]} localePaths={intelligenceLocalePaths} currentPath={getIntelligencePath(locale)} locale={locale} translations={translations}>
-      <IntelligenceExperience copy={edition.copy} questions={getIntelligenceQuestions(edition, locale)} loadingLabel={translations.ad.loading} locale={locale} />
+      <IntelligenceExperience edition={edition} loadingLabel={translations.ad.loading} locale={locale} />
+      <IntelligenceGuide locale={locale} />
     </SiteShell>
   );
 }

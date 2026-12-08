@@ -7,8 +7,6 @@ const gallery = JSON.parse(readFileSync("data/galleries/hospice-nurses.json", "u
 const target = new URL("/nurse?fbclid=example&utm_source=test", base);
 const presageUrl = "https://mwtw.presage.io/v1/tag.js";
 const gumgumUrl = "https://js.gumgum.com/services.js";
-const siteCcid = "CC-EF4723FCDA85";
-const slideCcid = "CC-4B6E5459AF96";
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" });
 
 function assertNoVendorTags(html, path) {
@@ -29,90 +27,52 @@ for (const item of gallery.items) {
   assertNoVendorTags(html, path);
   assert.equal(html.includes(`data-nurse-reward="${item.number}"`), item.number === 1 || item.number % 5 === 0);
   const article = html.match(/<article\b[^>]*data-slide-gallery="\d+"[^>]*>(.*?)<\/article>/s)?.[1] ?? "";
-  assert.match(article, /<div\b[^>]*data-nurse-media[^>]*>\s*<img\b[^>]*>[\s\S]*?<\/div>\s*<p\b/);
+  assert.match(article, item.number === 1
+    ? /<div\b[^>]*data-nurse-media[^>]*>\s*<img\b[^>]*><\/div>\s*<h1\b/
+    : /<div\b[^>]*data-nurse-media[^>]*>\s*<img\b[^>]*><\/div>\s*<p\b/);
 }
 
 for (const path of ["index.html", "intelligence.html", "fr/intelligence.html", "fr.html", "404.html"]) {
   assertNoVendorTags(readFileSync(`out/${path}`, "utf8"), path);
 }
 
-async function mockExternalScripts(page) {
+async function blockExternalScripts(page) {
   const requests = [];
   await page.route("**/*", route => {
-    const url = route.request().url();
-    if (url === presageUrl || url === gumgumUrl) {
-      requests.push(url);
-      return route.fulfill({
-        contentType: "application/javascript",
-        body: url === presageUrl ? "(window.presageRuns ??= []).push(document.currentScript.dataset.ccid);"
-          : "(window.gumgumRuns ??= []).push(window.ggv2id);",
-      });
-    }
-    return new URL(url).origin === base.origin ? route.continue() : route.abort();
+    const url = new URL(route.request().url());
+    if (/(?:^|\.)(?:presage\.io|ogury\.com|gumgum\.com)$/.test(url.hostname)) requests.push(url.href);
+    return url.origin === base.origin ? route.continue() : route.abort();
   });
   return requests;
 }
 
-async function assertConsentGate() {
+async function assertVendorTagsRemoved() {
   const page = await browser.newPage();
   try {
-    const requests = await mockExternalScripts(page);
+    const requests = await blockExternalScripts(page);
     await page.addInitScript(() => {
-      let notify;
-      window.__tcfapi = (command, version, listener) => {
-        if (command === "addEventListener" && version === 2) notify = listener;
+      window.googlefc = { callbackQueue: [] };
+      const data = {
+        listenerId: 1, cmpStatus: "loaded", eventStatus: "tcloaded", gdprApplies: true, tcString: "test-only",
+        purpose: {consents: {1: true, 2: true, 3: true, 4: true, 7: true, 9: true, 10: true}},
+        vendor: {consents: {31: true, 61: true}},
       };
-      window.publishTcData = data => {
-        window.googlefc.callbackQueue.splice(0).forEach(entry => entry.CONSENT_DATA_READY?.());
-        if (!notify) throw Error("No TCF listener registered");
-        notify(data, true);
+      window.__tcfapi = (command, version, listener) => {
+        if (command === "addEventListener" && version === 2) listener(data, true);
       };
     });
-    const ready = () => page.waitForFunction(() => window.googlefc?.callbackQueue?.length > 0);
-    await page.goto(new URL("/nurse/slide/1", base).href);
-    await ready();
-    assert.deepEqual(requests, [], "no vendor requests before a consent decision");
-
-    const data = {
-      listenerId: 1, cmpStatus: "loaded", eventStatus: "useractioncomplete", gdprApplies: true, tcString: "test-only",
-      purpose: {consents: Object.fromEntries([1, 2, 3, 4, 7, 9, 10].map(purpose => [purpose, true]))},
-      vendor: {consents: {31: true, 61: true}},
-    };
-    const publish = payload => page.evaluate(value => window.publishTcData(value), payload);
-    await publish({...data, eventStatus: "cmpuishown"});
-    await publish({...data, gdprApplies: false});
-    await publish({...data, vendor: {consents: {}}});
-    assert.deepEqual(requests, [], "banner, out-of-scope, and rejected events do not authorize vendors");
-
-    const gumgumOnly = {...data, vendor: {consents: {61: true}}};
-    await publish(gumgumOnly);
-    await page.waitForFunction(() => window.gumgumRuns?.length === 1);
-    assert.deepEqual(requests, [gumgumUrl]);
-    assert.deepEqual(await page.evaluate(() => window.gumgumRuns), ["r17tdxya"]);
-
-    await publish(data);
-    await page.waitForFunction(() => window.presageRuns?.length === 2);
-    const article = page.locator("[data-slide-gallery]");
-    assert.equal(await article.locator(`:scope > [data-nurse-media] + script[data-ccid="${slideCcid}"] + p`).count(), 1);
-    assert.deepEqual(await page.evaluate(() => [...window.presageRuns].sort()), [slideCcid, siteCcid]);
-    await publish(data);
-    assert.equal(await page.locator(`script[src="${presageUrl}"]`).count(), 2, "repeated consent events do not reinsert Presage");
-    assert.equal(await page.locator(`script[src="${gumgumUrl}"]`).count(), 1, "repeated consent events do not reinsert GumGum");
-
-    const reload = page.waitForNavigation();
-    await publish(gumgumOnly);
-    await reload;
-    await ready();
-    await publish({...gumgumOnly, eventStatus: "tcloaded"});
-    await page.waitForFunction(() => window.gumgumRuns?.length === 1);
-    assert.equal(await page.locator(`script[src="${presageUrl}"]`).count(), 0, "revoked Ogury stays off after reload");
-
-    await page.goto(new URL("/fr/intelligence", base).href);
-    await ready();
-    await publish({...data, eventStatus: "tcloaded"});
-    await page.waitForFunction(() => window.presageRuns?.length === 1 && window.gumgumRuns?.length === 1);
-    assert.deepEqual(await page.evaluate(() => window.presageRuns), [siteCcid]);
-    console.log("Consent gate: pending, denied, per-vendor grants, slide placement, saved consent and revocation passed");
+    for (const [path, ready] of [
+      ["/nurse/slide/1", "button[data-nurse-cta]:enabled"],
+      ["/fr/intelligence", "[data-intelligence-experience][data-popup-resolved]"],
+    ]) {
+      await page.goto(new URL(path, base).href);
+      await page.locator(ready).waitFor();
+      await page.evaluate(() => window.googlefc.callbackQueue.splice(0).forEach(entry => entry.CONSENT_DATA_READY?.()));
+      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+      assert.deepEqual(requests, [], `${path} makes no vendor requests even after consent`);
+      assert.equal(await page.locator('script[src*="presage.io"], script[src*="ogury.com"], script[src*="gumgum.com"]').count(), 0);
+    }
+    console.log("GumGum and Ogury are absent from the site and Nurse slide, even after mock consent.");
   } finally { await page.close(); }
 }
 
@@ -125,7 +85,7 @@ async function run(width, noFill) {
     page.on("request", request => {
       if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents++;
     });
-    const requests = await mockExternalScripts(page);
+    const requests = await blockExternalScripts(page);
     await page.addInitScript(noFill => {
       const listeners = new Map();
       const service = {
@@ -170,11 +130,10 @@ async function run(width, noFill) {
       assert.equal(await article.locator("h1").innerText(), item.title);
       assert.equal(await article.locator("img").getAttribute("src"), item.image.src);
       const copy = article.locator(":scope > p");
-      assert.equal(await copy.count(), 1);
       if (index === 1) {
-        assert.ok(await copy.isHidden(), "the landing displays no subtitle");
-        assert.equal(await copy.textContent(), "");
+        assert.equal(await copy.count(), 0, "the landing displays no subtitle");
       } else {
+        assert.equal(await copy.count(), 1);
         assert.equal(await copy.innerText(), item.paragraphs[0]);
       }
       assert.deepEqual(requests, [], "neither vendor is contacted on slides without a CMP decision");
@@ -322,12 +281,12 @@ async function assertNurseDemo(demoBase) {
 }
 
 try {
-  await assertConsentGate();
+  await assertVendorTagsRemoved();
   await run(390, false);
   await run(1280, true);
   if (process.env.NURSE_TEST_DEMO_URL) await assertNurseDemo(process.env.NURSE_TEST_DEMO_URL);
   const page = await browser.newPage({ javaScriptEnabled: false });
-  await mockExternalScripts(page);
+  await blockExternalScripts(page);
   await page.goto(new URL("/nurse", base).href);
   assert.ok(await page.locator('[data-slide-gallery="1"]').isVisible());
   assert.ok(await page.getByRole("button", {name:"See The Signs", exact:true}).isDisabled());

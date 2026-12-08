@@ -1,7 +1,6 @@
 import Script from "next/script";
 import { Suspense } from "react";
 
-import { ConsentGatedAdTags } from "@/components/ConsentGatedAdTags";
 import { FbclidHeaderVisibility } from "@/components/FbclidHeaderVisibility";
 import { campaignGuideBootScript, campaignGuideBootStyle } from "@/lib/campaignGuides";
 import type { SupportedLocale } from "@/lib/i18n";
@@ -88,7 +87,7 @@ export function RootDocument({ children, direction, head, locale }: RootDocument
             width="1"
           />
         </noscript>
-        <ConsentGatedAdTags>{children}</ConsentGatedAdTags>
+        {children}
       </body>
     </html>
   );
