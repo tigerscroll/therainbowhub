@@ -265,6 +265,34 @@
 .frame:not([data-campaign]) .adNote { display: none; }
 :global(html[data-nurse-popup]) .frame:not([data-popup-resolved]) .adNote { display: block; }
 
+.frame[data-theme="death-clock"] {
+  --ink: #faf5f5;
+  --muted: #cbc0c5;
+  --line: #51404a;
+  --deep: #741729;
+  background: #181419;
+  color-scheme: dark;
+}
+
+.frame[data-theme="death-clock"] .primary:enabled { background: linear-gradient(#bc344c, #a3243c); }
+.frame[data-theme="death-clock"] .primary:enabled:hover { background: linear-gradient(#c33c54, #ae2b43); }
+.frame[data-theme="death-clock"] .answer { background: #2b232b; --answer-ledge: #100e12; }
+.frame[data-theme="death-clock"] .answer:enabled:hover { background: #372b35; }
+.frame[data-theme="death-clock"] .answer[data-answer-pressed],
+.frame[data-theme="death-clock"] .answer[data-answer-selected] {
+  background: #54303e;
+  border-color: #df899e;
+  box-shadow: 0 1px 0 #25131a, inset 0 0 0 1px #df899e;
+}
+
+.frame[data-theme="death-clock"] .scoreHero { border-color: var(--line); background: linear-gradient(150deg, #382631, #251d25 78%); }
+.frame[data-theme="death-clock"] .nextTopic { background: #30252f; }
+.frame[data-theme="death-clock"] .adNote { color: #b7a8b0; }
+.frame[data-theme="death-clock"] .notice { color: #ffc0cf; }
+.frame .clockSoFar { margin-block-start: .8rem; color: var(--muted); font-size: .875rem; line-height: 1.45; }
+.scoreHero .clockHeading { font-size: clamp(1.75rem, 7vw, 2.45rem); text-wrap: balance; }
+.clockReplay { margin-block-start: 1.2rem; }
+
 @media (prefers-reduced-motion: reduce) {
   .primary { transition: none; }
   .primary:not(:disabled):active { transform: none; }

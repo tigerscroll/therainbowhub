@@ -2,7 +2,7 @@ import { localizedIntelligenceLocales } from "./intelligenceRoutes.ts";
 
 export const NURSE_POPUP_BOOT_ATTRIBUTE = "data-nurse-popup";
 
-const popupPath = new RegExp(`^/(?:hearingaids|dentalimplants|mobilityscooter|intelligence|photo|(?:${localizedIntelligenceLocales.join("|")})/intelligence)/?$`);
+const popupPath = new RegExp(`^/(?:hearingaids|dentalimplants|mobilityscooter|intelligence|years|photo|(?:${localizedIntelligenceLocales.join("|")})/intelligence)/?$`);
 const utmKey = /^utm(?:_.+)?$/;
 
 export function hasNursePopup(search: string, pathname: string): boolean {

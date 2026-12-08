@@ -12,6 +12,7 @@ const dentalImplantsDemo = process.argv.includes("--dentalimplants-demo");
 const hearingAidsDemo = process.argv.includes("--hearingaids-demo");
 const lostPhotoDemo = process.argv.includes("--lost-photo-demo");
 const intelligenceDemo = process.argv.includes("--intelligence-demo");
+const deathClockDemo = process.argv.includes("--years-demo");
 const intelligenceDemoPaths = new Set(intelligenceLocales.map(getIntelligencePath));
 const photoDemoPaths = photoDemo ? new Set([
   "/perfectly-timed-photos",
@@ -171,6 +172,7 @@ const server = http.createServer((request, response) => {
     hearingAidsDemo && /^\/hearingaids\/?$/.test(pathname) ||
     lostPhotoDemo && /^\/photo\/?$/.test(pathname) ||
     intelligenceDemo && intelligenceDemoPaths.has(pathname.replace(/\/$/, "")) ||
+    deathClockDemo && /^\/years\/?$/.test(pathname) ||
     mockQuizPaths.has(pathname.replace(/\/$/, "")) ||
     dentalDemo && /^\/dental\/?$/.test(pathname) ||
     mobilityDemo && /^(?:\/[a-z]{2,3})?\/mobility\/?$/.test(pathname) ||
@@ -209,7 +211,7 @@ const server = http.createServer((request, response) => {
   else fs.createReadStream(file).pipe(response);
 });
 
-const defaultHost = nurseDemo || mobilityScooterDemo || dentalImplantsDemo || hearingAidsDemo || lostPhotoDemo || intelligenceDemo || photoDemo || mockQuizPaths.size || dentalDemo || mobilityDemo || retiredDemo || retreatsDemo || beachesDemo || resortsDemo || jobsDemo || paradiseDemo || makeMoneyDemo || governmentHelpDemo || fullyFundedDemo || eventsDemo || prostateDemo || tvDemo || datingDemo || escapesDemo || cruisesDemo || safariDemo || streamingDemo ? "127.0.0.1" : "0.0.0.0";
+const defaultHost = nurseDemo || mobilityScooterDemo || dentalImplantsDemo || hearingAidsDemo || lostPhotoDemo || intelligenceDemo || deathClockDemo || photoDemo || mockQuizPaths.size || dentalDemo || mobilityDemo || retiredDemo || retreatsDemo || beachesDemo || resortsDemo || jobsDemo || paradiseDemo || makeMoneyDemo || governmentHelpDemo || fullyFundedDemo || eventsDemo || prostateDemo || tvDemo || datingDemo || escapesDemo || cruisesDemo || safariDemo || streamingDemo ? "127.0.0.1" : "0.0.0.0";
 const host = process.argv.find(arg => arg.startsWith("--host="))?.slice("--host=".length) || defaultHost;
 server.listen(port, host, () => {
   console.log(`Static export ready at http://${host}:${port}`);

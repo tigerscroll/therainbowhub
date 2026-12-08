@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self'; base-uri 'none'; connect-src 'none'">
+<title>Ogury-only banner preview</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #f3f6f8; color: #162233; font: 16px/1.5 system-ui, sans-serif; }
+  main { margin: 32px auto; width: min(100%, 640px); padding: 24px 10px 16px; border-radius: 18px; background: #fff; text-align: center; }
+  h1 { margin: 8px 0 4px; font-size: clamp(25px, 6vw, 34px); letter-spacing: -.04em; }
+  p { margin: 0 0 14px; color: #465668; }
+  .badge { display: inline-block; background: #eaf1fb; color: #224c80; border-radius: 100px; padding: 3px 12px; font-size: 13px; font-weight: 700; }
+  .controls { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 20px 0 16px; }
+  button { padding: 9px 12px; border: 1px solid #d5dee8; border-radius: 8px; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+  button[aria-pressed="true"] { background: #18304f; border-color: #18304f; color: #fff; }
+  #ogury-example { width: min(300px, 100%); margin: 0 auto; }
+  #ogury-example iframe { display: block; width: 300px; height: 250px; border: 0; border-radius: 8px; }
+  #status { margin: 12px 0 0; font-size: 14px; }
+</style>
+<main>
+  <span class="badge">Local simulation · no live requests</span>
+  <h1>Ogury-only banner</h1>
+  <p>One 300 × 250 slot. No AdX fallback.</p>
+  <div class="controls" aria-label="Preview states">
+    <button type="button" data-mode="bid" aria-pressed="true">Bid accepted</button>
+    <button type="button" data-mode="empty" aria-pressed="false">No bid</button>
+    <button type="button" data-mode="denied" aria-pressed="false">Consent denied</button>
+  </div>
+  <div id="ogury-example"></div>
+  <p id="status" role="status"></p>
+</main>
+<script src="./ogury-only.js"></script>
+<script>
+  const slot = document.getElementById("ogury-example");
+  const status = document.getElementById("status");
+  window.googlefc = { callbackQueue: { push: entry => entry.CONSENT_DATA_READY() } };
+
+  function show(mode) {
+    slot.replaceChildren();
+    delete slot.dataset.oguryMounted;
+    document.querySelectorAll("[data-mode]").forEach(button => button.setAttribute("aria-pressed", button.dataset.mode === mode));
+    if (slot.clientWidth < 300 && mode !== "denied") {
+      status.textContent = "The placement is too narrow for a 300 × 250 banner.";
+      return;
+    }
+    status.textContent = mode === "denied" ? "Consent denied. No auction was requested." : "Running the mock auction…";
+    window.__tcfapi = (_, __, callback) => callback({
+      gdprApplies: true, cmpStatus: "loaded", eventStatus: "tcloaded", tcString: "mock-consent",
+      vendor: { consents: {31: mode !== "denied"} },
+      purpose: { consents: {1: true, 2: true, 3: true, 4: true, 7: true, 9: true, 10: true} },
+    }, true);
+    window.pbjsOguryOnly = {
+      que: { push: run => run() },
+      setConfig() {},
+      async requestBids({ adUnits }) {
+        if (mode === "empty") status.textContent = "Ogury did not bid. The slot stays empty.";
+        return { bids: mode === "empty" ? {} : { [adUnits[0].code]: { bids: [{
+          adId: "mock-banner", bidderCode: "ogury", mediaType: "banner", width: 300, height: 250, cpm: 1,
+        }] } }, timedOut: false };
+      },
+      renderBid() {
+        const frame = document.createElement("iframe");
+        frame.title = "Simulated 300 by 250 banner";
+        frame.setAttribute("sandbox", "");
+        frame.srcdoc = `<body style="margin:0;display:grid;place-items:center;height:100vh;background:#173856;color:white;font:16px system-ui;text-align:center"><section><p style="font-size:13px;color:#b9d3ee">MOCK AD CREATIVE</p><strong style="font-size:27px">300 × 250</strong><p>Ogury standard banner</p></section>`;
+        slot.replaceChildren(frame);
+        status.textContent = "Mock Ogury bid rendered. No Google ad request.";
+      },
+    };
+    window.mountOguryPrebid({ slotId: slot.id, assetKey: "mock-asset", adUnitId: "mock-placement" });
+  }
+  document.querySelectorAll("[data-mode]").forEach(button => button.addEventListener("click", () => show(button.dataset.mode)));
+  show("bid");
+</script>
+</html>
