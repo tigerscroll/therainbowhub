@@ -15,7 +15,8 @@ try {
   await Promise.all(localizedIntelligenceLocales.map(async locale => {
     const { copy, rounds } = intelligenceEditions[locale];
     const ui = intelligenceGameCopy[locale];
-    const page = await browser.newPage({viewport: {width: 390, height: 660}, isMobile: true, hasTouch: true});
+    const width = locale === "it" || locale === "nl" ? 320 : 390;
+    const page = await browser.newPage({viewport: {width, height: 660}, isMobile: true, hasTouch: true});
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.clock.install();
@@ -27,6 +28,7 @@ try {
     assert.equal(await page.locator("html").getAttribute("lang"), locale);
     assert.ok(await experience.getByText(copy.intro, {exact: true}).isVisible());
     assert.ok(await experience.getByText(copy.adNote, {exact: true}).isVisible());
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${locale}: landing fits the viewport`);
     assert.ok((await page.title()).includes(copy.title));
     assert.equal(await page.locator('link[rel="canonical"]').evaluate(node => new URL(node.href).pathname), path);
     for (const other of ["en", ...localizedIntelligenceLocales]) {
@@ -53,6 +55,7 @@ try {
           assert.equal(await experience.getByText(promptLayout.study, {exact: true}).count(), 0);
         }
         await experience.getByRole("heading", {name: promptLayout.question, exact: true}).waitFor();
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${locale}: round ${roundIndex + 1}, question ${index + 1} fits the viewport`);
         const third = intelligenceThirdChoices[locale][roundIndex][index];
         assert.deepEqual((await experience.getByRole("button").allTextContents()).sort(), [correct, wrong, third].sort());
         const answer = index === roundIndex ? third : correct;

@@ -1,7 +1,6 @@
-export const intelligenceLocales = ["en", "fr", "de", "es"] as const;
+export const localizedIntelligenceLocales = ["fr", "de", "es", "nl", "it"] as const;
+export const intelligenceLocales = ["en", ...localizedIntelligenceLocales] as const;
 export type IntelligenceLocale = (typeof intelligenceLocales)[number];
-
-export const localizedIntelligenceLocales = ["fr", "de", "es"] as const satisfies readonly IntelligenceLocale[];
 
 export function isLocalizedIntelligenceLocale(locale: string): locale is (typeof localizedIntelligenceLocales)[number] {
   return localizedIntelligenceLocales.some(item => item === locale);

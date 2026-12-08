@@ -46,7 +46,11 @@ test("only visits with fbclid and utm see the exact intelligence popup on first 
     ["/de/intelligence/", "?fbclid&utm", true],
     ["/es/intelligence", "?fbclid", false],
     ["/es/intelligence", "?fbclid&utm_medium=social", true],
-    ["/it/intelligence", "?fbclid&utm", false],
+    ["/it/intelligence", "?fbclid&utm", true],
+    ["/nl/intelligence", "?fbclid=example&utm_source=meta", true],
+    ["/nl/intelligence", "?utm_source=meta", false],
+    ["/pt/intelligence", "?fbclid&utm", false],
+    ["/ar/intelligence", "?fbclid&utm", false],
   ] as const) {
     let active = false;
     runInNewContext(nursePopupBootstrapScript, {
@@ -127,6 +131,11 @@ for (const locale of localizedIntelligenceLocales) {
         assert.notEqual(puzzle[1], puzzle[2]);
         // Comparing ordered digits also allows localized decimal separators and time spacing.
         assert.deepEqual(puzzle.slice(1).map(digits), source.questions[questionIndex].slice(1).map(digits), `${round.category} Q${questionIndex + 1}`);
+        const localLayout = intelligenceQuestionPresentation(puzzle[0], index);
+        const sourceLayout = intelligenceQuestionPresentation(source.questions[questionIndex][0], index);
+        assert.equal(localLayout.study, sourceLayout.study, `${round.category} Q${questionIndex + 1}: same memory cue`);
+        assert.equal(localLayout.display && digits(localLayout.display), sourceLayout.display && digits(sourceLayout.display),
+          `${round.category} Q${questionIndex + 1}: same number sequence`);
         const third = intelligenceThirdChoices[locale][index][questionIndex];
         const sourceThird = intelligenceThirdChoices.en[index][questionIndex];
         assert.ok(third.trim());
