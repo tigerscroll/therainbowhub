@@ -29,7 +29,7 @@ for (const item of gallery.items) {
   assertNoVendorTags(html, path);
   assert.equal(html.includes(`data-nurse-reward="${item.number}"`), item.number === 1 || item.number % 5 === 0);
   const article = html.match(/<article\b[^>]*data-slide-gallery="\d+"[^>]*>(.*?)<\/article>/s)?.[1] ?? "";
-  assert.match(article, /<img\b[^>]*>\s*<p\b/);
+  assert.match(article, /<div\b[^>]*data-nurse-media[^>]*>\s*<img\b[^>]*>[\s\S]*?<\/div>\s*<p\b/);
 }
 
 for (const path of ["index.html", "intelligence.html", "fr/intelligence.html", "fr.html", "404.html"]) {
@@ -93,7 +93,7 @@ async function assertConsentGate() {
     await publish(data);
     await page.waitForFunction(() => window.presageRuns?.length === 2);
     const article = page.locator("[data-slide-gallery]");
-    assert.equal(await article.locator(`:scope > img + script[data-ccid="${slideCcid}"] + p`).count(), 1);
+    assert.equal(await article.locator(`:scope > [data-nurse-media] + script[data-ccid="${slideCcid}"] + p`).count(), 1);
     assert.deepEqual(await page.evaluate(() => [...window.presageRuns].sort()), [slideCcid, siteCcid]);
     await publish(data);
     assert.equal(await page.locator(`script[src="${presageUrl}"]`).count(), 2, "repeated consent events do not reinsert Presage");
@@ -174,7 +174,7 @@ async function run(width, noFill) {
       assert.deepEqual(requests, [], "neither vendor is contacted on slides without a CMP decision");
     }
 
-    async function advance(slide, href, label = "Next Page") {
+    async function advance(slide, href, label = slide === 1 ? "See The Signs" : "Next Page") {
       const offer = article.getByRole("button", {name: label, exact: true});
       if (slide !== 1 && slide % 5 !== 0) {
         assert.equal(await offer.count(), 0);
@@ -215,9 +215,36 @@ async function run(width, noFill) {
     for (let index = 1; index <= 5; index++) {
       await assertSlide(index);
       const checkpoint = index === 1 || index % 5 === 0;
-      const primary = checkpoint ? article.getByRole("button", {name:"Next Page", exact:true}) : next;
+      const primary = checkpoint ? article.getByRole("button", {name:index === 1 ? "See The Signs" : "Next Page", exact:true}) : next;
       assert.equal(await primary.getAttribute("data-google-interstitial"), "false");
-      assert.ok((await primary.boundingBox()).height >= 76);
+      const buttonBox = await primary.boundingBox();
+      assert.ok(buttonBox.height >= (index === 1 ? 64 : 76));
+      if (index === 1) {
+        const introBox = await article.locator(":scope > p").boundingBox();
+        const media = article.locator("[data-nurse-media]");
+        const imageBox = await media.locator("img").boundingBox();
+        const articleBox = await article.boundingBox();
+        const noteBox = await article.locator("#nurse-ad-note").boundingBox();
+        assert.ok(introBox.y + introBox.height <= imageBox.y, "the subtitle is above the image");
+        assert.ok(Math.abs(imageBox.x - articleBox.x) <= 1 && Math.abs(imageBox.width - articleBox.width) <= 1,
+          "the image reaches both article edges");
+        assert.equal(await media.evaluate(node => getComputedStyle(node).borderRadius), "0px");
+        assert.equal(await media.locator("img").evaluate(node => getComputedStyle(node).borderRadius), "0px");
+        assert.ok(Math.abs(buttonBox.x - introBox.x) <= 1 && Math.abs(buttonBox.width - introBox.width) <= 1,
+          "the button keeps the same inset as the text");
+        assert.ok(buttonBox.y > imageBox.y + imageBox.height, "the button is below the image");
+        assert.ok(noteBox.y >= buttonBox.y + buttonBox.height, "the ad note stays below the button");
+        assert.ok(Math.abs(page.viewportSize().height - (noteBox.y + noteBox.height)) <= 15,
+          "the ad note is at the bottom of the first viewport");
+        if (width === 390) {
+          assert.equal(await article.locator("h1").evaluate(node => getComputedStyle(node).fontSize), "26px");
+          assert.equal(await article.locator(":scope > p").evaluate(node => getComputedStyle(node).fontSize), "16px");
+          assert.equal(await primary.evaluate(node => getComputedStyle(node).fontSize), "22px");
+          assert.equal(await article.locator("#nurse-ad-note").evaluate(node => getComputedStyle(node).fontSize), "12px");
+        }
+        assert.equal(await primary.evaluate(node => getComputedStyle(node).animationName), "none", "reduced motion disables the pulse");
+        assert.equal(await article.locator("button").count(), 1);
+      }
       const href = new URL(`/nurse/slide/${index + 1}?fbclid=example&utm_source=test`, base);
       if (!checkpoint) assert.equal(new URL(await primary.getAttribute("href"), base).href, href.href);
       await advance(index, href.href);
@@ -253,6 +280,12 @@ async function run(width, noFill) {
 async function assertNurseDemo(demoBase) {
   const page = await browser.newPage({ viewport: {width:390,height:844} });
   try {
+    await page.goto(new URL("/nurse", demoBase).href);
+    const hero = page.getByRole("button", {name:"See The Signs", exact:true});
+    await page.waitForFunction(() => document.querySelector('[data-slide-gallery="1"] > button')?.getAnimations().length > 0);
+    assert.equal(await hero.evaluate(node => getComputedStyle(node).animationIterationCount), "2");
+    await page.emulateMedia({reducedMotion:"reduce"});
+    assert.equal(await hero.evaluate(node => getComputedStyle(node).animationName), "none");
     const first = new URL("/nurse/slide/50?utm_source=demo", demoBase);
     const next = new URL("/nurse/slide/51?utm_source=demo", demoBase);
     let documents = 0;
@@ -288,7 +321,7 @@ try {
   await mockExternalScripts(page);
   await page.goto(new URL("/nurse", base).href);
   assert.ok(await page.locator('[data-slide-gallery="1"]').isVisible());
-  assert.ok(await page.getByRole("button", {name:"Next Page", exact:true}).isDisabled());
+  assert.ok(await page.getByRole("button", {name:"See The Signs", exact:true}).isDisabled());
   assert.equal(await page.locator("[data-slide-gallery] a").count(), 0);
   await page.goto(new URL("/nurse/slide/2", base).href);
   assert.ok(await page.locator('[data-slide-gallery="2"]').isVisible());

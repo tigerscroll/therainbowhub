@@ -20,7 +20,7 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
     onAdStarted: trackRewardedQuizStart,
     onIncomplete: result => setAdNotice(result === "unavailable"
       ? "No ad available right now. Please try again."
-      : "The ad wasn’t completed. Tap Next Page to try again."),
+      : "The ad wasn’t completed. Tap the button to try again."),
   });
 
   useLayoutEffect(() => {
@@ -54,6 +54,7 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
   const nextSlide = atEnd ? 1 : slide + 1;
   const nextImage = gallery.items[slide]?.image?.src;
   const isCheckpoint = gallery.slug === "nurse" && isNurseRewardCheckpoint(slide, slideCount);
+  const isFirstImage = isCheckpoint && slide === 1 && Boolean(item.image);
 
   function advance() {
     const search = window.location.search;
@@ -83,28 +84,38 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
       <path d="M5 12h14m-7-7 7 7-7 7" />
     </svg>
   );
-  const actionLabel = atEnd ? gallery.gallery.restartLabel : gallery.gallery.nextLabel;
+  const actionLabel = isFirstImage ? "See The Signs" : atEnd ? gallery.gallery.restartLabel : gallery.gallery.nextLabel;
   const nextHref = getNurseSlideHref(path, nextSlide, query);
-  const image = item.image && (
-    <img alt={item.image.alt} className={styles.image} decoding="sync" fetchPriority="high"
-      height={item.image.height} src={item.image.src} width={item.image.width} />
+  const rewardedButton = (
+    <button type="button" className={isFirstImage ? `${styles.next} ${styles.heroNext}` : styles.next}
+      data-google-interstitial="false" aria-describedby="nurse-ad-note" aria-busy={busy}
+      disabled={!interactive || busy} onClick={watchAndContinue}>
+      {actionLabel}{isFirstImage ? (
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m9 6 6 6-6 6" />
+        </svg>
+      ) : !atEnd && arrow}
+    </button>
   );
 
   return (
-    <article aria-label={`Slide ${slide} of ${slideCount}`} className={styles.gallery}
+    <article aria-label={`Slide ${slide} of ${slideCount}`} className={isFirstImage ? `${styles.gallery} ${styles.firstSlide}` : styles.gallery}
       data-slide-gallery={slide} data-nurse-reward={isCheckpoint ? slide : undefined}>
       {nextImage && <link as="image" fetchPriority="low" href={nextImage} rel="preload" />}
       <h1 className={styles.title} ref={heading} tabIndex={-1}>{item.title}</h1>
-      {image}
-      {image && gallery.slug === "nurse"
+      {item.image && (
+        <div className={isFirstImage ? `${styles.media} ${styles.heroMedia}` : styles.media} data-nurse-media>
+          <img alt={item.image.alt} className={styles.image} decoding="sync" fetchPriority="high"
+            height={item.image.height} src={item.image.src} width={item.image.width} />
+        </div>
+      )}
+      {item.image && gallery.slug === "nurse"
         ? <NurseSlidePresage className={styles.copy}>{item.paragraphs[0]}</NurseSlidePresage>
         : <p className={styles.copy}>{item.paragraphs[0]}</p>}
+      {isFirstImage && rewardedButton}
       {isCheckpoint ? (
         <div className={styles.reward}>
-          <button type="button" className={styles.next} data-google-interstitial="false"
-            aria-describedby="nurse-ad-note" aria-busy={busy} disabled={!interactive || busy} onClick={watchAndContinue}>
-            {actionLabel}{!atEnd && arrow}
-          </button>
+          {!isFirstImage && rewardedButton}
           <p id="nurse-ad-note" className={styles.adNote}>Short ad first, then continue.</p>
           {adNotice && <p className={styles.adNote} role="status">{adNotice}</p>}
         </div>

@@ -247,7 +247,7 @@ for (const [locale, popupTitle, cta, continueLabel] of [
   assert.notEqual(localized.gallery.introduction[0], english.gallery.introduction[0]);
 });
 
-test("nurse preserves one originally worded paragraph and matching local image for each section", () => {
+test("nurse keeps the brief intro and one distinct paragraph and matching image per slide", () => {
   const gallery = JSON.parse(fs.readFileSync("data/galleries/hospice-nurses.json", "utf8"));
   assert.equal(gallery.slug, "nurse");
   assert.equal(gallery.landing.title, "Things That Hospice Nurses Notice Before Death");
@@ -266,14 +266,14 @@ test("nurse preserves one originally worded paragraph and matching local image f
   for (const [index, item] of gallery.items.entries()) {
     assert.equal(item.number, index + 1);
     assert.equal(item.paragraphs.length, 1);
-    assert.ok(item.paragraphs[0].length > 90);
+    if (index > 0) assert.ok(item.paragraphs[0].length > 90);
     assert.equal(item.image.src, `/images/nurse/${String(item.number).padStart(2, "0")}.webp`);
     assert.ok(item.image.alt);
     assert.equal(item.image.width, 600);
     assert.ok(item.image.height > 300);
     assert.equal(fs.readFileSync(`public${item.image.src}`).subarray(8, 12).toString(), "WEBP");
   }
-  assert.match(gallery.items[0].paragraphs[0], /how loved ones can offer comfort\.$/);
+  assert.equal(gallery.items[0].paragraphs[0], "What changes families may notice, and what can bring comfort.");
   assert.ok(gallery.gallery.sources.links.some(link => link.url.startsWith("https://www.nhs.uk/")));
 });
 
