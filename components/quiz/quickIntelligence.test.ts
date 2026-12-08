@@ -22,7 +22,7 @@ test("the optional short question set uses one question from each topic in every
     assert.match(questions[0].presentation.display ?? "", /8, 12, 11, 15, 14/);
     assert.match(questions[9].presentation.question, /4–7–2–9/);
     for (const question of questions) {
-      assert.match(question.presentation.question, /\?$/u);
+      assert.match(question.presentation.question, locale === "ar" ? /؟$/u : /\?$/u);
       assert.equal(question.choices.length, 3);
       assert.equal(question.choices.filter(choice => choice.id === CORRECT_PUZZLE_CHOICE_ID).length, 1);
     }
@@ -91,8 +91,8 @@ test("only visits with fbclid and utm see the exact intelligence popup on first 
     ["/it/intelligence", "?fbclid&utm", true],
     ["/nl/intelligence", "?fbclid=example&utm_source=meta", true],
     ["/nl/intelligence", "?utm_source=meta", false],
-    ["/pt/intelligence", "?fbclid&utm", false],
-    ["/ar/intelligence", "?fbclid&utm", false],
+    ["/pt/intelligence", "?fbclid&utm", true],
+    ["/ar/intelligence", "?fbclid&utm", true],
   ] as const) {
     let active = false;
     runInNewContext(nursePopupBootstrapScript, {

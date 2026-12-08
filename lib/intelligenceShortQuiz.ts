@@ -14,6 +14,8 @@ const nextNumber = {
   es: "¿Qué número sigue?",
   nl: "Welk getal komt hierna?",
   it: "Quale numero viene dopo?",
+  ar: "ما العدد التالي؟",
+  pt: "Qual é o próximo número?",
 } satisfies Record<IntelligenceLocale, string>;
 
 export function getIntelligenceQuestions(edition: IntelligenceEdition, locale: IntelligenceLocale) {

@@ -1,4 +1,4 @@
-export const localizedIntelligenceLocales = ["fr", "de", "es", "nl", "it"] as const;
+export const localizedIntelligenceLocales = ["fr", "de", "es", "nl", "it", "ar", "pt"] as const;
 export const intelligenceLocales = ["en", ...localizedIntelligenceLocales] as const;
 export type IntelligenceLocale = (typeof intelligenceLocales)[number];
 

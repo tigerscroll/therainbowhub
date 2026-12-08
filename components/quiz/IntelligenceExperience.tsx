@@ -19,6 +19,13 @@ function initialProgress(): IntelligenceProgressState {
   return { step: "landing", round: 0, answers: [] };
 }
 
+function puzzleText(text: string, locale: IntelligenceLocale) {
+  if (locale !== "ar") return text;
+  // Keep maths, clock times and digit strings in their written order inside RTL prose.
+  return text.split(/(\d+(?:[.:]\d+|[²³])*(?:[%°])?(?:\s*[,×÷+−–]\s*\d+(?:[.:]\d+|[²³])*(?:[%°])?)*)/gu)
+    .map((part, index) => index % 2 ? <bdi dir="ltr" key={index}>{part}</bdi> : part);
+}
+
 export function IntelligenceExperience({ edition, loadingLabel, locale }: {
   edition: IntelligenceEdition;
   loadingLabel: string;
@@ -195,7 +202,7 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
           <p className={styles.intro}>{copy.intro}</p>
           <button ref={startButton} type="button" className={styles.primary} disabled={busy}
             aria-describedby={showsAdNote ? noteId : undefined} onClick={start}>
-            {busy ? loadingLabel : copy.start}{!busy && <span aria-hidden="true" className={styles.arrow}>→</span>}
+            {busy ? loadingLabel : copy.start}{!busy && <span aria-hidden="true" className={styles.arrow}>{locale === "ar" ? "←" : "→"}</span>}
           </button>
         </div>
       ) : step === "question" ? (
@@ -204,17 +211,17 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
             question={question + 1} total={questions.length}
             text={intelligenceText(copy.question, {number: question + 1, total: questions.length})} />
           <div className={styles.stem}>
-            <h2 id={headingId} ref={heading} tabIndex={-1}>{isStudy ? ui.memorise : presentation.question}</h2>
+            <h2 id={headingId} ref={heading} tabIndex={-1}>{isStudy ? ui.memorise : puzzleText(presentation.question, locale)}</h2>
             {(isStudy || presentation.display) && <p className={styles.stimulus} dir="ltr">{isStudy ? presentation.study : presentation.display}</p>}
           </div>
           {isStudy
             ? <button type="button" className={styles.primary} onClick={() => setStudiedKey(questionKey)}>{ui.ready}</button>
             : <div className={`${styles.answers} ${styles.neutralAnswers}`} key={questionKey} aria-busy={selectedAnswer !== null}>
-            {choiceOptions.map(choice => (
-              <PressFeedbackButton className={styles.answer} type="button" key={choice.id}
-                selected={selectedAnswer === choice.id} aria-pressed={selectedAnswer === choice.id}
-                disabled={selectedAnswer !== null} onClick={() => answer(choice.id)}>{choice.label}</PressFeedbackButton>
-            ))}
+              {choiceOptions.map(choice => (
+                <PressFeedbackButton className={styles.answer} type="button" key={choice.id}
+                  selected={selectedAnswer === choice.id} aria-pressed={selectedAnswer === choice.id}
+                  disabled={selectedAnswer !== null} onClick={() => answer(choice.id)}>{puzzleText(choice.label, locale)}</PressFeedbackButton>
+              ))}
             </div>}
         </div>
       ) : step === "checkpoint" ? (
@@ -223,7 +230,7 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
             <span className={styles.celebration} aria-hidden="true">{roundScore === questions.length ? "🏆" : "✓"}</span>
             <p className={styles.kicker}>{roundLabel}</p>
             <h2 id={headingId} ref={heading} tabIndex={-1}
-              aria-label={intelligenceText(copy.score, {score: roundScore, total: questions.length})}>{roundScore} / {questions.length}</h2>
+              aria-label={intelligenceText(copy.score, {score: roundScore, total: questions.length})}><bdi dir="ltr">{roundScore} / {questions.length}</bdi></h2>
             <p className={styles.reaction}>{roundReaction}</p>
             <div className={styles.points} aria-hidden="true">{roundHits.map((hit, index) => <span key={index} data-hit={hit || undefined} />)}</div>
           </div>
@@ -240,7 +247,7 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
             <span className={styles.celebration} aria-hidden="true">{rank[0]}</span>
             <p className={styles.kicker}>{intelligenceText(ui.everything, {total: rounds.length})}</p>
             <h2 id={headingId} ref={heading} tabIndex={-1} aria-label={intelligenceText(copy.score, {score: total, total: totalQuestions})}>
-              {total} / {totalQuestions}
+              <bdi dir="ltr">{total} / {totalQuestions}</bdi>
             </h2>
             <p className={styles.reaction}>{rank[1]}</p>
             {record && <p className={styles.record}>{record.improved ? ui.newRecord : intelligenceText(ui.record, {score: record.score, total: totalQuestions})}</p>}
@@ -257,7 +264,7 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
               {rounds.map((item, index) => {
                 const start = intelligenceRoundOffset(roundLengths, index);
                 const score = hits.slice(start, start + item.questions.length).filter(Boolean).length;
-                return <li key={item.category}><span>{item.category}</span><strong>{score}/{item.questions.length}</strong></li>;
+                return <li key={item.category}><span>{item.category}</span><strong><bdi dir="ltr">{score}/{item.questions.length}</bdi></strong></li>;
               })}
             </ol>
           </details>
@@ -271,9 +278,9 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
                 <section key={item.category} aria-label={intelligenceText(copy.missedCategory, {category: item.category})}>
                   <h4>{item.category}</h4>
                   <ol>{missed.map(({puzzle, i}) => <li key={i} value={i + 1}>
-                    <strong>{puzzle[0]}</strong>
-                    <p>{copy.yourAnswer} {puzzleChoiceLabel(puzzle, answers[start + i], extra[index][i])}</p>
-                    <p><strong>{copy.correctAnswer}</strong> {puzzleChoiceLabel(puzzle, CORRECT_PUZZLE_CHOICE_ID, extra[index][i])}</p>
+                    <strong>{puzzleText(puzzle[0], locale)}</strong>
+                    <p>{copy.yourAnswer} {puzzleText(puzzleChoiceLabel(puzzle, answers[start + i], extra[index][i]), locale)}</p>
+                    <p><strong>{copy.correctAnswer}</strong> {puzzleText(puzzleChoiceLabel(puzzle, CORRECT_PUZZLE_CHOICE_ID, extra[index][i]), locale)}</p>
                   </li>)}</ol>
                 </section>
               );

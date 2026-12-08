@@ -18,7 +18,7 @@ try {
     const { copy, rounds } = edition;
     const extras = intelligenceThirdChoices[locale];
     const ui = intelligenceGameCopy[locale];
-    const width = locale === "it" || locale === "nl" ? 320 : 390;
+    const width = ["it", "nl", "ar", "pt"].includes(locale) ? 320 : 390;
     const page = await browser.newPage({viewport: {width, height: 660}, isMobile: true, hasTouch: true});
     const errors = [];
     let documentRequests = 0;
@@ -33,9 +33,14 @@ try {
     const experience = page.locator("[data-intelligence-experience][data-campaign]");
     await experience.getByRole("heading", {name: copy.title}).waitFor();
     assert.equal(await page.locator("html").getAttribute("lang"), locale);
+    assert.equal(await page.locator("html").getAttribute("dir"), locale === "ar" ? "rtl" : "ltr");
     assert.ok(await experience.getByText(copy.intro, {exact: true}).isVisible());
     assert.ok(await experience.getByText(copy.adNote, {exact: true}).isVisible());
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${locale}: landing fits the viewport`);
+    const guide = page.locator("[data-intelligence-guide]");
+    assert.ok(await guide.evaluate(node => node.getBoundingClientRect().top >= window.innerHeight - 1),
+      `${locale}: guide is below the initial viewport`);
+    assert.ok(await guide.evaluate(node => node.querySelectorAll("h3").length >= 5));
     assert.ok((await page.title()).includes(copy.title));
     assert.equal(await page.locator('link[rel="canonical"]').evaluate(node => new URL(node.href).pathname), path);
     for (const other of ["en", ...localizedIntelligenceLocales]) {
@@ -66,9 +71,16 @@ try {
         await questionScreen.getByText(intelligenceText(copy.question, {number: index + 1, total: round.questions.length}), {exact: true}).waitFor();
         const presentation = intelligenceQuestionPresentation(puzzle[0], roundIndex);
         if (presentation.study) {
+          assert.equal(await questionScreen.locator("p[dir=ltr]").textContent(), presentation.study);
           await questionScreen.getByRole("button", {name: ui.ready, exact: true}).evaluate(button => button.click());
         }
         await questionScreen.getByRole("heading", {name: presentation.question, exact: true}).waitFor();
+        if (locale === "ar" && presentation.display) {
+          assert.equal(await questionScreen.locator("p[dir=ltr]").textContent(), presentation.display);
+        }
+        if (locale === "ar" && roundIndex === 2 && index === 4) {
+          assert.equal(await questionScreen.locator("h2 bdi[dir=ltr]").textContent(), "37 + 48 − 19");
+        }
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${locale}: round ${position}, question ${index + 1} fits the viewport`);
         const choices = puzzleChoices(puzzle, roundIndex, index, extras[roundIndex][index]);
         assert.deepEqual(await questionScreen.getByRole("button").allTextContents(), choices.map(choice => choice.label));
@@ -84,6 +96,9 @@ try {
       await reward(last ? copy.finalResults : copy.nextRound, last ? "results" : `r${position + 1}`);
     }
     await experience.getByRole("heading", {name: intelligenceText(copy.score, {score: 99, total: 100}), exact: true}).waitFor();
+    if (locale === "ar") {
+      assert.equal(await experience.locator("h2 bdi[dir=ltr]").textContent(), "99 / 100");
+    }
     assert.equal(await experience.getByRole("list", {name: copy.scoresByCategory}).getByRole("listitem").count(), 10);
     const first = rounds[0];
     const [prompt, correct] = first.questions[0];

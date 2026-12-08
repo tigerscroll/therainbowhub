@@ -73,6 +73,9 @@
   white-space: nowrap;
 }
 
+.frame:lang(ar) { font-family: inherit; }
+.frame:lang(ar) :is(.landing h1, .stem h2, .scoreHero h2) { letter-spacing: normal; }
+
 .frame .intro { margin-block: 1rem 1.5rem; color: var(--muted); line-height: 1.5; }
 
 .frame button { font-family: inherit; touch-action: manipulation; cursor: pointer; }
