@@ -10,12 +10,12 @@ import { SHARED_SHELL_CSS_HREF } from "@/lib/quizzes";
 import { absoluteUrl, getGalleryPath } from "@/lib/seo";
 import { siteConfig } from "@/lib/siteConfig";
 
-export function GalleryTemplate({ gallery, slide = 1 }: { gallery: GalleryManifest; slide?: number }) {
+export function GalleryTemplate({ gallery, slide }: { gallery: GalleryManifest; slide?: number }) {
   const path = getGalleryPath(gallery.slug, gallery.locale);
   const translations = getTranslations(gallery.locale);
   const rewardedArticle = gallery.gallery.flow === "rewarded-article";
   const slides = gallery.gallery.flow === "slides";
-  const articleImage = gallery.items[slide - 1]?.image;
+  const articleImage = gallery.items[(slide ?? 1) - 1]?.image;
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -36,7 +36,7 @@ export function GalleryTemplate({ gallery, slide = 1 }: { gallery: GalleryManife
   if (slides) return (
     <>
       <script dangerouslySetInnerHTML={{ __html: articleSchema }} type="application/ld+json" />
-      <SlideGallery gallery={gallery} path={path} slide={slide} />
+      <SlideGallery gallery={gallery} path={path} initialSlide={slide ?? 1} />
     </>
   );
 

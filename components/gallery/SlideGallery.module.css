@@ -52,6 +52,19 @@
 .next:hover { background: #10443d; }
 .next:focus-visible { outline: 3px solid #165950; outline-offset: 3px; }
 
+.reward {
+  text-align: center;
+}
+
+.reward .next { width: 100%; }
+.reward .next:disabled { cursor: wait; opacity: .72; }
+
+.adNote {
+  margin: .5rem 0 0;
+  font-size: .8125rem;
+  color: #4a5b58;
+}
+
 @media (max-width: 700px) {
   .gallery {
     width: 100%;

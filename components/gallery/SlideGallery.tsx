@@ -1,12 +1,85 @@
+"use client";
+
+import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { NurseSlidePresage } from "@/components/ConsentGatedAdTags";
+import { useRewardedGate } from "@/components/experience/useRewardedGate";
 import type { GalleryManifest } from "@/lib/galleries";
-import { SlideNavigation } from "./SlideNavigation";
+import { getNurseSlideHref, isNurseRewardCheckpoint, readNurseSlide } from "@/lib/nurseSlides";
+import { trackRewardedQuizStart } from "@/lib/tracking";
 import styles from "./SlideGallery.module.css";
 
-export function SlideGallery({ gallery, path, slide }: { gallery: GalleryManifest; path: string; slide: number }) {
+export function SlideGallery({ gallery, path, initialSlide }: { gallery: GalleryManifest; path: string; initialSlide: number }) {
+  const [slide, setSlide] = useState(initialSlide);
+  const [query, setQuery] = useState("");
+  const [interactive, setInteractive] = useState(false);
+  const [unavailable, setUnavailable] = useState(false);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const focusOnChange = useRef(false);
+  const slideCount = gallery.items.length;
+  const { busy, cancelGate, runGate } = useRewardedGate({
+    attempts: 1,
+    requireClose: true,
+    onAdStarted: trackRewardedQuizStart,
+  });
+
+  useLayoutEffect(() => {
+    const syncLocation = () => {
+      const url = new URL(window.location.href);
+      const current = readNurseSlide(url, path, slideCount);
+      if (current === null) return;
+      cancelGate();
+      setUnavailable(false);
+      setQuery(url.search);
+      setSlide(current);
+      if (url.searchParams.has("story")) {
+        window.history.replaceState(null, "", getNurseSlideHref(path, current, url.search));
+      }
+    };
+    syncLocation();
+    setInteractive(true);
+    window.addEventListener("popstate", syncLocation);
+    return () => window.removeEventListener("popstate", syncLocation);
+  }, [cancelGate, path, slideCount]);
+
+  useLayoutEffect(() => {
+    if (!focusOnChange.current) return;
+    focusOnChange.current = false;
+    heading.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [slide]);
+
   const item = gallery.items[slide - 1];
-  const atEnd = slide === gallery.items.length;
+  const atEnd = slide === slideCount;
+  const nextSlide = atEnd ? 1 : slide + 1;
   const nextImage = gallery.items[slide]?.image?.src;
+  const isCheckpoint = gallery.slug === "nurse" && isNurseRewardCheckpoint(slide, slideCount);
+
+  function advance() {
+    const search = window.location.search;
+    const target = getNurseSlideHref(path, nextSlide, search);
+    window.history.pushState(null, "", target);
+    setQuery(search);
+    setUnavailable(false);
+    focusOnChange.current = true;
+    setSlide(nextSlide);
+  }
+
+  function navigate(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    cancelGate();
+    advance();
+  }
+
+  function watchAndContinue() {
+    if (!interactive || !isCheckpoint || busy) return;
+    setUnavailable(false);
+    void runGate(advance, {
+      retryOnClose: false,
+      scrollAfter: false,
+      onUnavailable: () => setUnavailable(true),
+    });
+  }
 
   const arrow = (
     <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -14,22 +87,35 @@ export function SlideGallery({ gallery, path, slide }: { gallery: GalleryManifes
     </svg>
   );
   const actionLabel = atEnd ? gallery.gallery.restartLabel : gallery.gallery.nextLabel;
+  const nextHref = getNurseSlideHref(path, nextSlide, query);
   const image = item.image && (
     <img alt={item.image.alt} className={styles.image} decoding="sync" fetchPriority="high"
       height={item.image.height} src={item.image.src} width={item.image.width} />
   );
 
   return (
-    <article aria-label={`Slide ${slide} of ${gallery.items.length}`} className={styles.gallery} data-slide-gallery={slide}>
+    <article aria-label={`Slide ${slide} of ${slideCount}`} className={styles.gallery}
+      data-slide-gallery={slide} data-nurse-reward={isCheckpoint ? slide : undefined}>
       {nextImage && <link as="image" fetchPriority="low" href={nextImage} rel="preload" />}
-      <h1 className={styles.title}>{item.title}</h1>
+      <h1 className={styles.title} ref={heading} tabIndex={-1}>{item.title}</h1>
       {image}
       {image && gallery.slug === "nurse"
         ? <NurseSlidePresage className={styles.copy}>{item.paragraphs[0]}</NurseSlidePresage>
         : <p className={styles.copy}>{item.paragraphs[0]}</p>}
-      <SlideNavigation className={styles.next} eligible={!atEnd} galleryPath={path} slide={slide} slideCount={gallery.items.length}>
-        {actionLabel}{!atEnd && arrow}
-      </SlideNavigation>
+      {isCheckpoint ? (
+        <div className={styles.reward}>
+          <button type="button" className={styles.next} data-google-interstitial="false"
+            aria-describedby="nurse-ad-note" aria-busy={busy} disabled={!interactive || busy} onClick={watchAndContinue}>
+            {actionLabel}{!atEnd && arrow}
+          </button>
+          <p id="nurse-ad-note" className={styles.adNote}>Short ad first, then continue.</p>
+          {unavailable && <p className={styles.adNote} role="status">No ad available right now. Please try again.</p>}
+        </div>
+      ) : (
+        <a className={styles.next} data-google-interstitial="false" href={nextHref} onClick={navigate}>
+          {actionLabel}{!atEnd && arrow}
+        </a>
+      )}
     </article>
   );
 }

@@ -4,6 +4,7 @@ import { IntelligenceExperience } from "@/components/quiz/IntelligenceExperience
 import { getTranslations } from "@/lib/i18n";
 import { intelligenceEditions } from "@/lib/intelligenceLocales";
 import { getIntelligencePath, intelligenceLocalePaths, intelligenceLocales, isLocalizedIntelligenceLocale, localizedIntelligenceLocales } from "@/lib/intelligenceRoutes";
+import { getIntelligenceQuestions } from "@/lib/intelligenceShortQuiz";
 import { buildMetadata, intelligenceAlternates } from "@/lib/seo";
 
 type PageProps = { params: Promise<{ locale: string }> };
@@ -25,9 +26,10 @@ export default async function LocalizedIntelligencePage({ params }: PageProps) {
   const { locale } = await params;
   if (!isLocalizedIntelligenceLocale(locale)) notFound();
   const translations = getTranslations(locale);
+  const edition = intelligenceEditions[locale];
   return (
     <SiteShell availableLocales={[...intelligenceLocales]} localePaths={intelligenceLocalePaths} currentPath={getIntelligencePath(locale)} locale={locale} translations={translations}>
-      <IntelligenceExperience edition={intelligenceEditions[locale]} loadingLabel={translations.ad.loading} locale={locale} />
+      <IntelligenceExperience copy={edition.copy} questions={getIntelligenceQuestions(edition, locale)} loadingLabel={translations.ad.loading} locale={locale} />
     </SiteShell>
   );
 }

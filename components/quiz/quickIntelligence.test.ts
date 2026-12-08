@@ -9,6 +9,43 @@ import { getIntelligencePath, localizedIntelligenceLocales } from "../../lib/int
 import { CORRECT_PUZZLE_CHOICE_ID, intelligenceRounds, puzzleChoiceLabel, puzzleChoices } from "../../lib/intelligenceRounds.ts";
 import { nursePopupBootstrapScript } from "../../lib/nursePopup.ts";
 import { intelligenceThirdChoices } from "../../lib/intelligenceThirdChoices.ts";
+import { getIntelligenceQuestions } from "../../lib/intelligenceShortQuiz.ts";
+import { intelligencePageMarker, intelligenceResumeBootScript, intelligenceSessionKey, readIntelligenceProgress } from "../../lib/intelligenceSession.ts";
+
+test("every public edition uses exactly ten questions with one from each topic", () => {
+  for (const locale of ["en", ...localizedIntelligenceLocales] as const) {
+    const questions = getIntelligenceQuestions(intelligenceEditions[locale], locale);
+    assert.equal(questions.length, 10);
+    assert.equal(new Set(questions.map(question => question.category)).size, 10);
+    assert.equal(questions.filter(question => question.presentation.display).length, 1);
+    assert.equal(new Set(questions.map(question => question.prompt)).size, 10);
+    assert.match(questions[0].presentation.display ?? "", /8, 12, 11, 15, 14/);
+    assert.match(questions[9].presentation.question, /4–7–2–9/);
+    for (const question of questions) {
+      assert.match(question.presentation.question, /\?$/u);
+      assert.equal(question.choices.length, 3);
+      assert.equal(question.choices.filter(choice => choice.id === CORRECT_PUZZLE_CHOICE_ID).length, 1);
+    }
+  }
+});
+
+test("the URL only selects the page; valid answers stay in the tab's session", () => {
+  const state = {step: "question", answers: ["a2"]} as const;
+  const raw = JSON.stringify(state);
+  assert.equal(intelligencePageMarker({step: "question", answers: ["a2"]}), "2");
+  assert.deepEqual(readIntelligenceProgress(raw, "2", 10), state);
+  assert.equal(readIntelligenceProgress(raw, "results", 10), null);
+  assert.equal(readIntelligenceProgress('{"step":"question","answers":["invalid"]}', "2", 10), null);
+  assert.equal(readIntelligenceProgress(null, "results", 10), null);
+  const flags: string[] = [];
+  runInNewContext(intelligenceResumeBootScript, {
+    URLSearchParams,
+    location: {pathname: "/it/intelligence/", search: "?iqStep=2"},
+    sessionStorage: {getItem: (key: string) => key === intelligenceSessionKey("it") ? raw : null},
+    document: {documentElement: {setAttribute: (flag: string) => flags.push(flag)}},
+  });
+  assert.deepEqual(flags, ["data-intelligence-resuming"]);
+});
 
 test("the short reasoning quiz has eight distinct questions with one scoreable answer and an explanation each", () => {
   assert.equal(reasoningQuestions.length, 8);

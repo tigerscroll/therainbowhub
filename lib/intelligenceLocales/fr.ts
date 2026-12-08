@@ -17,7 +17,7 @@ export const frIntelligence = {
     upNext: "Prochaine manche : {category}.",
     resultsReady: "Votre score total et le détail par catégorie sont prêts.",
     nextRound: "Manche suivante",
-    finalResults: "Résultats finaux",
+    finalResults: "Voir les résultats",
     complete: "Défi terminé",
     scoresByCategory: "Scores par catégorie",
     incorrectAnswers: "Réponses incorrectes ({count})",

@@ -6,7 +6,7 @@ import { galleryArticleTheme, getGalleryLocales, type GalleryManifest } from "@/
 import { getTranslations } from "@/lib/i18n";
 import { getGalleryPath } from "@/lib/seo";
 
-export function GalleryRoute({ gallery, slide = 1 }: { gallery: GalleryManifest; slide?: number }) {
+export function GalleryRoute({ gallery, slide }: { gallery: GalleryManifest; slide?: number }) {
   const { locale, slug } = gallery;
   const path = getGalleryPath(slug, locale);
   const availableLocales = getGalleryLocales(slug);
@@ -17,7 +17,7 @@ export function GalleryRoute({ gallery, slide = 1 }: { gallery: GalleryManifest;
   return (
     <SiteShell
       availableLocales={availableLocales}
-      currentPath={slide > 1 ? `${path}/slide/${slide}` : path}
+      currentPath={slide !== undefined ? `${path}/slide/${slide}` : path}
       locale={locale}
       localePaths={localePaths}
       quizTheme={usesDefaultTheme ? undefined : galleryArticleTheme}

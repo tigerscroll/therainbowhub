@@ -17,7 +17,7 @@ export const esIntelligence = {
     upNext: "Siguiente ronda: {category}.",
     resultsReady: "Ya puedes ver tu puntuación total y el detalle por categoría.",
     nextRound: "Siguiente ronda",
-    finalResults: "Resultados finales",
+    finalResults: "Ver resultados",
     complete: "Desafío completado",
     scoresByCategory: "Puntuación por categoría",
     incorrectAnswers: "Respuestas incorrectas ({count})",

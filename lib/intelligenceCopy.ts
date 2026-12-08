@@ -17,7 +17,7 @@ export const englishIntelligenceCopy = {
   upNext: "Up next: {category}.",
   resultsReady: "Your full score and category breakdown are ready.",
   nextRound: "Next Round",
-  finalResults: "Final Results",
+  finalResults: "See Results",
   complete: "Challenge complete",
   scoresByCategory: "Scores by category",
   incorrectAnswers: "Incorrect answers ({count})",

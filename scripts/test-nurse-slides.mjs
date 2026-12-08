@@ -16,12 +16,18 @@ function assertNoVendorTags(html, path) {
   assert.ok(tags.every(tag => !tag.includes(presageUrl) && !tag.includes(gumgumUrl)), `${path} does not load or preload either vendor`);
 }
 
+const rootHtml = readFileSync("out/nurse.html", "utf8");
+assert.match(rootHtml, /data-slide-gallery="1"/);
+assert.doesNotMatch(rootHtml, /data-nurse-landing|data-nurse-popup-dialog/);
+assertNoVendorTags(rootHtml, "/nurse");
+
 for (const item of gallery.items) {
-  const path = item.number === 1 ? "out/nurse.html" : `out/nurse/slide/${item.number}.html`;
+  const path = `out/nurse/slide/${item.number}.html`;
   const html = readFileSync(path, "utf8");
   assert.ok(html.includes(`data-slide-gallery="${item.number}"`), `${path} renders the right slide at first paint`);
   assert.ok(html.includes(item.image.src));
   assertNoVendorTags(html, path);
+  assert.equal(html.includes(`data-nurse-reward="${item.number}"`), item.number === 1 || item.number % 5 === 0);
   const article = html.match(/<article\b[^>]*data-slide-gallery="\d+"[^>]*>(.*?)<\/article>/s)?.[1] ?? "";
   assert.match(article, /<img\b[^>]*>\s*<p\b/);
 }
@@ -63,7 +69,7 @@ async function assertConsentGate() {
       };
     });
     const ready = () => page.waitForFunction(() => window.googlefc?.callbackQueue?.length > 0);
-    await page.goto(new URL("/nurse", base).href);
+    await page.goto(new URL("/nurse/slide/1", base).href);
     await ready();
     assert.deepEqual(requests, [], "no vendor requests before a consent decision");
 
@@ -126,27 +132,37 @@ async function run(width, noFill) {
         addEventListener(name, callback) { listeners.set(name, callback); },
         removeEventListener(name, callback) { if (listeners.get(name) === callback) listeners.delete(name); },
       };
-      window.nurseAds = { slots: [], displayed: [], destroyed: 0 };
-      window.nurseImpression = () => listeners.get("impressionViewable")?.({ slot: window.nurseAds.slots.at(-1) });
+      window.nurseAds = { slots: [], displayed: [], visible: 0, destroyed: 0 };
+      window.nurseNoFill = noFill;
+      window.closeNurseAd = granted => {
+        const slot = window.nurseAds.slots.at(-1);
+        if (granted) listeners.get("rewardedSlotGranted")?.({slot});
+        listeners.get("rewardedSlotClosed")?.({slot});
+      };
       window.googletag = {
         cmd: { push(callback) { callback(); } },
         enums: { OutOfPageFormat: { INTERSTITIAL: "INTERSTITIAL", REWARDED: "REWARDED" } },
         pubads: () => service,
-        display(slot) { window.nurseAds.displayed.push(slot.path); },
+        display(slot) {
+          window.nurseAds.displayed.push(slot.path);
+          queueMicrotask(() => listeners.get("rewardedSlotReady")?.({
+            slot, makeRewardedVisible() { window.nurseAds.visible++; return true; },
+          }));
+        },
         destroySlots() { window.nurseAds.destroyed++; return true; },
         defineOutOfPageSlot(path, format) {
           const slot = { path, format, addService() { return this; }, setConfig() {} };
           window.nurseAds.slots.push(slot);
-          return noFill ? null : slot;
+          return window.nurseNoFill ? null : slot;
         },
       };
     }, noFill);
 
     await page.goto(target.href);
     const article = page.locator("[data-slide-gallery]");
-    const next = page.getByRole("link", { name: "Next Slide", exact: true });
+    const next = page.getByRole("link", { name: "Next Page", exact: true });
     assert.equal(await page.getByRole("dialog").count(), 0);
-    assert.equal(await article.getByRole("button").count(), 0, "there is no rewarded gate");
+    assert.deepEqual(await page.evaluate(() => window.nurseAds.slots), [], "nothing is requested before opt-in");
 
     async function assertSlide(index) {
       await page.locator(`[data-slide-gallery="${index}"]`).waitFor();
@@ -158,45 +174,79 @@ async function run(width, noFill) {
       assert.deepEqual(requests, [], "neither vendor is contacted on slides without a CMP decision");
     }
 
-    async function assertSlot() {
-      await page.waitForFunction(() => window.nurseAds.slots.length === 1);
-      assert.deepEqual(await page.evaluate(() => window.nurseAds.slots.map(({path,format}) => [path,format])), [["/22677279144/display", "INTERSTITIAL"]]);
-      assert.deepEqual(await page.evaluate(() => window.nurseAds.displayed), noFill ? [] : ["/22677279144/display"]);
+    async function advance(slide, href, label = "Next Page") {
+      const offer = article.getByRole("button", {name: label, exact: true});
+      if (slide !== 1 && slide % 5 !== 0) {
+        assert.equal(await offer.count(), 0);
+        await Promise.all([page.waitForURL(href), next.click()]);
+        return;
+      }
+      await offer.waitFor();
+      assert.equal(await article.getByRole("link").count(), 0, "the checkpoint has no advance link");
+      assert.equal(await article.locator("#nurse-ad-note").innerText(), "Short ad first, then continue.");
+      assert.equal(await offer.getAttribute("aria-describedby"), "nurse-ad-note");
+      assert.equal(await offer.getAttribute("data-google-interstitial"), "false");
+      if (noFill && slide === 1) {
+        await offer.click();
+        await article.getByRole("status").waitFor();
+        assert.equal(await article.getAttribute("data-slide-gallery"), "1");
+        await page.evaluate(() => {window.nurseNoFill = false;});
+      }
+      const {slotsBefore, visibleBefore} = await page.evaluate(() => ({
+        slotsBefore: window.nurseAds.slots.length, visibleBefore: window.nurseAds.visible,
+      }));
+      await offer.click();
+      await page.waitForFunction(n => window.nurseAds.slots.length === n, slotsBefore + 1);
+      assert.deepEqual(await page.evaluate(() => {
+        const {path, format} = window.nurseAds.slots.at(-1);
+        return [path,format];
+      }), ["/22677279144/rewarded", "REWARDED"]);
+      await page.waitForFunction(n => window.nurseAds.visible === n, visibleBefore + 1);
+      if (slide === 1) {
+        await page.evaluate(() => window.closeNurseAd(false));
+        await offer.waitFor();
+        assert.equal(await article.getAttribute("data-slide-gallery"), "1");
+        await offer.click();
+        await page.waitForFunction(n => window.nurseAds.visible === n, visibleBefore + 2);
+      }
+      await Promise.all([page.waitForURL(href), page.evaluate(() => window.closeNurseAd(true))]);
     }
 
     for (let index = 1; index <= 5; index++) {
       await assertSlide(index);
-      await assertSlot();
-      assert.equal(await next.getAttribute("data-google-interstitial"), "true");
-      assert.ok((await next.boundingBox()).height >= 76);
-      const href = new URL(await next.getAttribute("href"), base);
-      assert.equal(href.pathname, `/nurse/slide/${index + 1}`);
-      assert.equal(href.searchParams.get("fbclid"), "example");
-      assert.equal(href.searchParams.get("utm_source"), "test");
-      if (!noFill) await page.evaluate(() => window.nurseImpression());
-      await Promise.all([page.waitForURL(href.href), next.click()]);
-      assert.equal(documents, index + 1, "each click creates a new document request");
+      const checkpoint = index === 1 || index % 5 === 0;
+      const primary = checkpoint ? article.getByRole("button", {name:"Next Page", exact:true}) : next;
+      assert.equal(await primary.getAttribute("data-google-interstitial"), "false");
+      assert.ok((await primary.boundingBox()).height >= 76);
+      const href = new URL(`/nurse/slide/${index + 1}?fbclid=example&utm_source=test`, base);
+      if (!checkpoint) assert.equal(new URL(await primary.getAttribute("href"), base).href, href.href);
+      await advance(index, href.href);
+      assert.equal(documents, 1, "slide navigation uses the current document");
     }
-    await assertSlide(6);
-    await page.reload();
     await assertSlide(6);
     await page.goBack();
     await assertSlide(5);
+    await page.goForward();
+    await assertSlide(6);
+    assert.equal(documents, 1, "history traversal uses the current document");
+    await page.reload();
+    await assertSlide(6);
 
     const legacy = new URL("/nurse?story=41&utm_source=test", base);
+    const beforeLegacy = documents;
     await page.goto(legacy.href);
     await page.waitForURL(new URL("/nurse/slide/41?utm_source=test", base).href);
     await assertSlide(41);
+    assert.equal(documents, beforeLegacy + 1, "an old bookmark is normalised without a second document request");
 
     await page.goto(new URL("/nurse/slide/70", base).href);
     await assertSlide(70);
     assert.deepEqual(await page.evaluate(() => window.nurseAds.slots), []);
-    const restart = page.getByRole("link", { name: "Back to First Slide", exact: true });
-    assert.equal(await restart.getAttribute("data-google-interstitial"), "false");
-    await restart.click();
+    await page.evaluate(() => {window.nurseNoFill = false;});
+    await advance(70, new URL("/nurse", base).href, "Back to First Slide");
     await assertSlide(1);
     assert.deepEqual(errors, []);
-    console.log(`/nurse ${width}px: ${noFill ? "no fill" : "single slot per document"}, native navigation, reload, and legacy links passed`);
+    console.log(`/nurse ${width}px: ${noFill ? "no fill" : "reward and early close"}, no-refresh navigation, history, direct links, and legacy links passed`);
   } finally { await page.close(); }
 }
 
@@ -206,10 +256,14 @@ try {
   await run(1280, true);
   const page = await browser.newPage({ javaScriptEnabled: false });
   await mockExternalScripts(page);
-  await page.goto(new URL("/nurse/slide/30", base).href);
-  assert.ok(await page.locator('[data-slide-gallery="30"]').isVisible());
-  await page.getByRole("link", { name: "Next Slide", exact: true }).click();
-  assert.ok(await page.locator('[data-slide-gallery="31"]').isVisible());
+  await page.goto(new URL("/nurse", base).href);
+  assert.ok(await page.locator('[data-slide-gallery="1"]').isVisible());
+  assert.ok(await page.getByRole("button", {name:"Next Page", exact:true}).isDisabled());
+  assert.equal(await page.locator("[data-slide-gallery] a").count(), 0);
+  await page.goto(new URL("/nurse/slide/2", base).href);
+  assert.ok(await page.locator('[data-slide-gallery="2"]').isVisible());
+  await page.getByRole("link", { name: "Next Page", exact: true }).click();
+  assert.ok(await page.locator('[data-slide-gallery="3"]').isVisible());
   await page.close();
-  console.log("/nurse: all 70 slides prerendered and slide links work without JavaScript");
+  console.log("/nurse: all 70 slides prerendered; ungated links work without JavaScript");
 } finally { await browser.close(); }

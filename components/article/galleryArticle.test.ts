@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { getNurseSlideHref, isNurseRewardCheckpoint, readNurseSlide } from "../../lib/nurseSlides.ts";
 import fs from "node:fs";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
@@ -249,14 +250,16 @@ for (const [locale, popupTitle, cta, continueLabel] of [
 test("nurse preserves one originally worded paragraph and matching local image for each section", () => {
   const gallery = JSON.parse(fs.readFileSync("data/galleries/hospice-nurses.json", "utf8"));
   assert.equal(gallery.slug, "nurse");
-  assert.equal(gallery.landing.title, "What Nurses See Just Before Death");
+  assert.equal(gallery.landing.title, "Things That Hospice Nurses Notice Before Death");
   assert.equal(gallery.gallery.flow, "slides");
   assert.equal(gallery.landing.cta, "");
+  assert.equal(gallery.landing.intro, "");
   assert.equal(gallery.landing.presentation, undefined);
   assert.equal(gallery.landing.rewardedPopup, undefined);
   assert.equal(gallery.landing.adNote, "");
-  assert.equal(gallery.gallery.nextLabel, "Next Slide");
-  assert.equal(gallery.items[0].title, gallery.metadata.title, "the gallery opens with the article title");
+  assert.equal(gallery.gallery.nextLabel, "Next Page");
+  assert.equal(gallery.landing.title, gallery.metadata.title, "the landing page and metadata share the article title");
+  assert.equal(gallery.items[0].title, gallery.metadata.title, "the first slide still opens with the article title");
   assert.equal(gallery.items.length, 70);
   assert.equal(new Set(gallery.items.map(item => item.id)).size, 70);
   assert.equal(new Set(gallery.items.map(item => item.paragraphs[0])).size, 70);
@@ -274,17 +277,25 @@ test("nurse preserves one originally worded paragraph and matching local image f
   assert.ok(gallery.gallery.sources.links.some(link => link.url.startsWith("https://www.nhs.uk/")));
 });
 
-test("nurse uses native links and one interstitial slot per unfinished slide", () => {
+test("nurse uses a disclosed rewarded Next action on the first and every fifth slide", () => {
   const template = fs.readFileSync("components/GalleryTemplate.tsx", "utf8");
   const slides = fs.readFileSync("components/gallery/SlideGallery.tsx", "utf8");
-  const navigation = fs.readFileSync("components/gallery/SlideNavigation.tsx", "utf8");
   assert.match(template, /if \(slides\) return \([\s\S]*?<SlideGallery/);
   assert.doesNotMatch(template, /isAccessibleForFree: false/);
-  assert.match(slides, /eligible=\{!atEnd\}/);
-  assert.match(navigation, /mountQuizInterstitial\(siteConfig\.displayAdUnitPath/);
-  assert.match(navigation, /rearm: "none"/);
-  assert.match(navigation, /<a[^>]+href=\{destination \+ campaignQuery\}/);
-  assert.doesNotMatch(slides + navigation, /useRewardedGate|onClick=|pushState|preventDefault/);
+  assert.match(slides, /useRewardedGate/);
+  assert.match(slides, /onClick=\{watchAndContinue\}/);
+  assert.match(slides, /Short ad first, then continue\./);
+  assert.match(slides, /onUnavailable: \(\) => setUnavailable\(true\)/);
+  assert.doesNotMatch(slides, /Continue without ad|Restart without ad/);
+  assert.match(slides, /window\.history\.pushState/);
+  assert.doesNotMatch(slides, /mountQuizInterstitial|location\.reload/);
+  assert.deepEqual(Array.from({length:70}, (_, i) => i + 1).filter(i => isNurseRewardCheckpoint(i, 70)),
+    [1,5,10,15,20,25,30,35,40,45,50,55,60,65,70]);
+  assert.equal(readNurseSlide(new URL("https://example.test/nurse?story=41"), "/nurse", 70), 41);
+  assert.equal(readNurseSlide(new URL("https://example.test/nurse/slide/4"), "/nurse", 70), 4);
+  assert.equal(readNurseSlide(new URL("https://example.test/nurse/slide/71"), "/nurse", 70), null);
+  assert.equal(getNurseSlideHref("/nurse", 2, "?story=13&fbclid=abc&utm_source=test"),
+    "/nurse/slide/2?fbclid=abc&utm_source=test");
 });
 
 test("rewarded articles retain their single-page campaign popup", () => {

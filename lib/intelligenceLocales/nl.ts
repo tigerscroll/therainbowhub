@@ -17,7 +17,7 @@ export const nlIntelligence = {
     upNext: "Hierna: {category}.",
     resultsReady: "Je totaalscore en de uitslag per categorie staan klaar.",
     nextRound: "Volgende ronde",
-    finalResults: "Eindresultaat",
+    finalResults: "Bekijk je resultaat",
     complete: "Uitdaging voltooid",
     scoresByCategory: "Scores per categorie",
     incorrectAnswers: "Foute antwoorden ({count})",

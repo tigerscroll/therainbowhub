@@ -141,9 +141,11 @@ const uiPageFiles = files.filter((filePath) => /(?:^|\/)app\/.+(?:page|not-found
 const sharedShellEntrypoints = ["SiteShell", "ArticleTemplate", "NotFoundContent", "GlobalNotFound", "SportsPhotoRoute"];
 const sportsPhotoRoute = fs.readFileSync(path.join(rootDir, "components", "gallery", "SportsPhotoRoute.tsx"), "utf8");
 if (!sportsPhotoRoute.includes("<SiteShell")) addError("SportsPhotoRoute must render the shared site shell.");
+const galleryRoute = fs.readFileSync(path.join(rootDir, "components", "article", "GalleryRoute.tsx"), "utf8");
+if (!galleryRoute.includes("<SiteShell")) addError("GalleryRoute must render the shared site shell.");
 for (const filePath of uiPageFiles) {
   const source = fs.readFileSync(filePath, "utf8");
-  if (!sharedShellEntrypoints.some((entrypoint) => source.includes(entrypoint))) {
+  if (!source.includes("<GalleryRoute") && !sharedShellEntrypoints.some((entrypoint) => source.includes(entrypoint))) {
     addError(`UI page bypasses the shared header/footer shell: ${relative(filePath)}`);
   }
 }

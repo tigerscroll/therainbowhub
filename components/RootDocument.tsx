@@ -5,6 +5,7 @@ import { ConsentGatedAdTags } from "@/components/ConsentGatedAdTags";
 import { FbclidHeaderVisibility } from "@/components/FbclidHeaderVisibility";
 import { campaignGuideBootScript, campaignGuideBootStyle } from "@/lib/campaignGuides";
 import type { SupportedLocale } from "@/lib/i18n";
+import { intelligenceResumeBootScript } from "@/lib/intelligenceSession";
 import { localeLanguageTag } from "@/lib/localeConfig";
 import { nursePopupBootstrapScript } from "@/lib/nursePopup";
 import { siteConfig } from "@/lib/siteConfig";
@@ -24,6 +25,7 @@ export function RootDocument({ children, direction, head, locale }: RootDocument
         <style dangerouslySetInnerHTML={{ __html: campaignGuideBootStyle }} />
         <script dangerouslySetInnerHTML={{ __html: campaignGuideBootScript }} />
         <script dangerouslySetInnerHTML={{ __html: nursePopupBootstrapScript }} />
+        <script dangerouslySetInnerHTML={{ __html: intelligenceResumeBootScript }} />
         <script
           id="google-analytics"
           dangerouslySetInnerHTML={{

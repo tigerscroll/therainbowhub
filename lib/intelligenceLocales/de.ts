@@ -17,7 +17,7 @@ export const deIntelligence = {
     upNext: "Als Nächstes: {category}.",
     resultsReady: "Dein Gesamtergebnis und die Punkte pro Kategorie stehen fest.",
     nextRound: "Nächste Runde",
-    finalResults: "Gesamtergebnis",
+    finalResults: "Ergebnis ansehen",
     complete: "Test abgeschlossen",
     scoresByCategory: "Punkte pro Kategorie",
     incorrectAnswers: "Falsche Antworten ({count})",
