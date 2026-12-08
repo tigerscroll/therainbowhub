@@ -66,8 +66,7 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
   const isStudy = step === "question" && Boolean(presentation.study) && studiedKey !== questionKey;
   const roundLabel = intelligenceText(copy.round, {number: round + 1, total: rounds.length, category});
   const hits = answers.map(choice => choice === CORRECT_PUZZLE_CHOICE_ID);
-  const roundHits = hits.slice(offset, offset + questions.length);
-  const roundScore = roundHits.filter(Boolean).length;
+  const roundScore = hits.slice(offset, offset + questions.length).filter(Boolean).length;
   const total = hits.filter(Boolean).length;
   const mistakeCount = hits.length - total;
   let streak = 0;
@@ -175,9 +174,12 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
 
   const rank = total === totalQuestions ? ["🏆", ui.flawless] : total >= totalQuestions * .85 ? ["⚡", ui.sharp]
     : total >= totalQuestions * .65 ? ["🎯", ui.rhythm] : ["🙌", ui.finished];
-  const roundReaction = roundScore === questions.length ? ui.perfectRound
-    : roundScore >= Math.ceil(questions.length * .8) ? ui.sharpRound
-    : round + 1 === Math.ceil(rounds.length / 2) ? ui.halfway : copy.complete;
+  const perfectRound = roundScore === questions.length;
+  const sharpRound = roundScore >= Math.ceil(questions.length * .8);
+  const halfway = round + 1 === Math.ceil(rounds.length / 2);
+  const roundReaction = !nextRound ? copy.complete : perfectRound ? ui.perfectRound
+    : halfway ? ui.halfway : sharpRound ? ui.sharpRound : ui.roundComplete;
+  const roundBadge = perfectRound ? "🏆" : !nextRound ? "🏁" : sharpRound ? "⚡" : "✓";
 
   return (
     <section className={styles.frame} data-intelligence-experience
@@ -226,19 +228,32 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
         </div>
       ) : step === "checkpoint" ? (
         <div className={styles.checkpoint} data-intelligence-checkpoint>
-          <div className={styles.scoreHero}>
-            <span className={styles.celebration} aria-hidden="true">{roundScore === questions.length ? "🏆" : "✓"}</span>
-            <p className={styles.kicker}>{roundLabel}</p>
-            <h2 id={headingId} ref={heading} tabIndex={-1}
-              aria-label={intelligenceText(copy.score, {score: roundScore, total: questions.length})}><bdi dir="ltr">{roundScore} / {questions.length}</bdi></h2>
-            <p className={styles.reaction}>{roundReaction}</p>
-            <div className={styles.points} aria-hidden="true">{roundHits.map((hit, index) => <span key={index} data-hit={hit || undefined} />)}</div>
+          <div className={`${styles.scoreHero} ${styles.checkpointHero}`}>
+            <p className={styles.checkpointRound} dir="auto">{roundLabel}</p>
+            <div className={styles.checkpointMilestones} data-checkpoint-milestones aria-hidden="true">
+              {rounds.map((item, index) => (
+                <span key={item.category} data-completed={index <= round || undefined} data-current={index === round || undefined} />
+              ))}
+            </div>
+            <div className={styles.checkpointEmblem} aria-hidden="true">
+              <span className={styles.checkpointSpark}>✦</span>
+              <span className={styles.checkpointBadge}>{roundBadge}</span>
+              <span className={styles.checkpointSpark}>✧</span>
+            </div>
+            <h2 className={styles.checkpointScore} id={headingId} ref={heading} tabIndex={-1}
+              aria-label={intelligenceText(copy.score, {score: roundScore, total: questions.length})}>
+              <bdi dir="ltr">{roundScore}<span> / {questions.length}</span></bdi>
+            </h2>
+            <p className={styles.checkpointReaction}>{roundReaction}</p>
           </div>
-          {nextRound ? <div className={styles.nextTopic}><span>{ui.nextTopic}</span><strong>{nextRound.category}</strong></div>
+          {nextRound ? <div className={styles.checkpointNext}>
+            <span>{ui.nextTopic}</span><strong>{nextRound.category}</strong>
+          </div>
             : <p className={styles.resultNote}>{copy.resultsReady}</p>}
-          <button type="button" className={styles.primary} disabled={busy}
+          <button type="button" className={styles.primary} disabled={busy} data-next-round={Boolean(nextRound) || undefined}
             aria-describedby={showsAdNote ? noteId : undefined} onClick={continueRound}>
-            {busy ? loadingLabel : nextRound ? copy.nextRound : copy.finalResults}
+            {busy ? loadingLabel : (nextRound ? copy.nextRound : copy.finalResults)}
+            {!busy && <span aria-hidden="true" className={styles.arrow}>{locale === "ar" ? "←" : "→"}</span>}
           </button>
         </div>
       ) : (

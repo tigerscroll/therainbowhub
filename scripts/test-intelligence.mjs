@@ -215,8 +215,18 @@ try {
       const checkpoint = experience.locator("[data-intelligence-checkpoint]");
       const expectedScore = roundIndex === 0 || roundIndex === 6 ? 9 : 10;
       await checkpoint.getByRole("heading", {name: `You scored ${expectedScore} out of 10`, exact: true}).waitFor();
+      const milestones = checkpoint.locator("[data-checkpoint-milestones]");
+      assert.equal(await milestones.locator("span").count(), 10);
+      assert.equal(await milestones.locator("[data-completed]").count(), position, "the track counts completed rounds, not correct answers");
+      assert.equal(await milestones.locator("span").nth(roundIndex).getAttribute("data-current"), "true");
+      assert.equal(await experience.locator("[data-intelligence-results]").count(), 0);
+      await assertTopAligned(checkpoint, "the checkpoint opens at the top");
       await assertGuideBelowFold(page);
       const watch = checkpoint.getByRole("button", {name: position === 10 ? enCopy.finalResults : enCopy.nextRound, exact: true});
+      if (position === 1 || position === 10) {
+        assert.equal(await watch.evaluate(node => getComputedStyle(node).animationName !== "none"), position === 1,
+          "only the Next Round button pulses");
+      }
       await assertAdNoteAtBottom(watch, experience.getByText(enCopy.adNote, {exact: true}));
       if (position === 1) {
         await page.evaluate(() => { window.intelligenceAdTest.noFill = true; });

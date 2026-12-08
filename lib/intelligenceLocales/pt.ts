@@ -4,7 +4,7 @@ export const ptIntelligence = {
   copy: {
     title: "Teste rápido de inteligência",
     description: "Experimente 10 etapas de raciocínio, com sequências numéricas, lógica e cálculo mental. Veja a pontuação e as respostas no final.",
-    intro: "Será que consegue resolver os 100 desafios?",
+    intro: "A maioria dos adultos não consegue passar neste teste.",
     start: "Começar o teste",
     adNote: "Um breve anúncio antes de continuar.",
     adUnavailable: "Não há anúncios disponíveis neste momento. Tente novamente.",

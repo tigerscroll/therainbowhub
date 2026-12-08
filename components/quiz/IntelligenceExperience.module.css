@@ -216,14 +216,109 @@
 .frame .kicker { margin-block: .3rem .5rem; color: var(--muted); font-size: .875rem; font-weight: 750; }
 .scoreHero h2 { font-size: clamp(2.25rem, 10vw, 3.35rem); font-weight: 850; line-height: 1.12; letter-spacing: -.055em; }
 .frame .reaction { margin-block-start: .55rem; font-size: 1.04rem; font-weight: 780; }
-.points {
+
+.checkpointHero {
+  padding: 1rem 1rem 1.25rem;
+  border-color: #5f2e43;
+  border-radius: 1.35rem;
+  background:
+    radial-gradient(ellipse at 50% 48%, #6d2444aa 0, transparent 68%),
+    linear-gradient(145deg, #361d31 0%, #261728 62%, #3d172a 100%);
+  color: #fff;
+  box-shadow: 0 .5rem 1.6rem #48173324;
+}
+.frame .checkpointRound {
+  display: inline-block;
+  padding: .35rem .75rem;
+  border: 1px solid #ffffff36;
+  border-radius: 1rem;
+  background: #ffffff12;
+  color: #fff0f5;
+  font-size: .78rem;
+  font-weight: 730;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.checkpointMilestones {
   display: flex;
   gap: .3rem;
-  max-inline-size: 14rem;
-  margin: .95rem auto 0;
+  max-inline-size: 13.5rem;
+  margin: .65rem auto 0;
 }
-.points span { flex: 1; block-size: .43rem; border-radius: 99px; background: #eadbdf; }
-.points span[data-hit] { background: var(--red); }
+.checkpointMilestones span { flex: 1; block-size: .28rem; border-radius: 1rem; background: #ffffff38; }
+.checkpointMilestones span[data-completed] { background: #f2a0bb; }
+.checkpointMilestones span[data-current] { background: #ffe4ad; box-shadow: 0 0 .55rem #ffce8290; }
+.checkpointEmblem {
+  display: grid;
+  grid-template-columns: 1.5rem 3.6rem 1.5rem;
+  place-items: center;
+  justify-content: center;
+  gap: .6rem;
+  margin-block: 1rem .45rem;
+}
+.checkpointBadge {
+  display: grid;
+  place-items: center;
+  inline-size: 3.6rem;
+  aspect-ratio: 1;
+  border: 1px solid #ffdc9380;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 20%, #fff4ce, #fbd688 76%);
+  color: #442228;
+  box-shadow: 0 0 0 .25rem #ffdf8c18, 0 0 1.15rem #ffd48c48;
+  font-size: 1.8rem;
+  line-height: 1;
+}
+.checkpointSpark { color: #ffe3a8; font-size: 1.05rem; }
+.checkpointSpark:first-child { align-self: start; }
+.checkpointSpark:last-child { align-self: end; }
+.checkpointHero .checkpointScore {
+  font-size: clamp(3.2rem, 14vw, 4.4rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.checkpointScore span { color: #f8cddd; font-size: .53em; font-weight: 740; letter-spacing: normal; }
+.frame .checkpointReaction { margin-block-start: .35rem; color: #fff0cd; font-size: 1.05rem; font-weight: 800; }
+.checkpointNext {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "eyebrow icon" "title icon";
+  align-items: center;
+  column-gap: .75rem;
+  margin-block: .9rem;
+  padding: .7rem .9rem;
+  border: 1px solid #f2e2e9;
+  border-radius: .9rem;
+  background: #fff7fa;
+  text-align: start;
+}
+.checkpointNext span { grid-area: eyebrow; color: #7e3b57; font-size: .78rem; font-weight: 740; }
+.checkpointNext strong { grid-area: title; color: #3a1d2e; font-size: 1.05rem; line-height: 1.35; overflow-wrap: anywhere; }
+.checkpointNext::after {
+  content: "";
+  grid-area: icon;
+  inline-size: .95rem;
+  aspect-ratio: 1;
+  background: #a61e4b;
+  clip-path: polygon(50% 0, 64% 36%, 100% 50%, 64% 64%, 50% 100%, 36% 64%, 0 50%, 36% 36%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .checkpointBadge, .checkpointSpark { animation: checkpointPop .4s ease-out both; }
+  .checkpointSpark:last-child { animation-delay: .08s; }
+  .checkpointScore { animation: checkpointPop .32s ease-out both; }
+  .checkpoint .primary[data-next-round]:enabled:not(:active):not(:focus-visible) {
+    animation: nextRoundPulse 3.6s ease-in-out .45s infinite;
+  }
+}
+@keyframes checkpointPop {
+  0% { transform: translateY(.18rem) scale(.9); }
+  65% { transform: translateY(-.07rem) scale(1.035); }
+  100% { transform: none; }
+}
+@keyframes nextRoundPulse {
+  0%, 45%, 100% { transform: scale(1); }
+  22% { transform: scale(1.017); }
+}
 
 .scoreHero .pendingHeading { font-size: clamp(1.65rem, 7vw, 2.25rem); text-wrap: balance; }
 .resultSpinner {
