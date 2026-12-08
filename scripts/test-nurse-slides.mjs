@@ -5,13 +5,39 @@ import { chromium } from "playwright-core";
 const base = new URL(process.env.NURSE_TEST_URL ?? "http://localhost:3198");
 const gallery = JSON.parse(readFileSync("data/galleries/hospice-nurses.json", "utf8"));
 const target = new URL("/nurse?fbclid=example&utm_source=test", base);
+const presageUrl = "https://mwtw.presage.io/v1/tag.js";
+const siteCcid = "CC-EF4723FCDA85";
+const slideCcid = "CC-4B6E5459AF96";
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" });
+
+function presageTags(html) {
+  return [...html.matchAll(/<script\b[^>]*\bdata-ccid="([^"]+)"[^>]*>/g)]
+    .filter(([tag]) => tag.includes(`src="${presageUrl}"`)).map(([, ccid]) => ccid);
+}
 
 for (const item of gallery.items) {
   const path = item.number === 1 ? "out/nurse.html" : `out/nurse/slide/${item.number}.html`;
   const html = readFileSync(path, "utf8");
   assert.ok(html.includes(`data-slide-gallery="${item.number}"`), `${path} renders the right slide at first paint`);
   assert.ok(html.includes(item.image.src));
+  assert.deepEqual(presageTags(html), [siteCcid, slideCcid], `${path} has one site-wide tag and one slide tag`);
+  const article = html.match(/<article\b[^>]*data-slide-gallery="\d+"[^>]*>(.*?)<\/article>/s)?.[1] ?? "";
+  assert.match(article, new RegExp(`<img\\b[^>]*>\\s*<script\\b[^>]*data-ccid="${slideCcid}"[^>]*><\\/script>\\s*<p\\b`));
+}
+
+for (const path of ["index.html", "intelligence.html", "fr/intelligence.html", "fr.html", "404.html"]) {
+  assert.deepEqual(presageTags(readFileSync(`out/${path}`, "utf8")), [siteCcid], `${path} has only the global tag`);
+}
+
+async function mockExternalScripts(page) {
+  await page.route("**/*", route => {
+    const url = route.request().url();
+    if (url === presageUrl) return route.fulfill({
+      contentType: "application/javascript",
+      body: "(window.presageRuns ??= []).push(document.currentScript.dataset.ccid);",
+    });
+    return new URL(url).origin === base.origin ? route.continue() : route.abort();
+  });
 }
 
 async function run(width, noFill) {
@@ -23,7 +49,7 @@ async function run(width, noFill) {
     page.on("request", request => {
       if (request.isNavigationRequest() && request.frame() === page.mainFrame()) documents++;
     });
-    await page.route("**/*", route => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort());
+    await mockExternalScripts(page);
     await page.addInitScript(noFill => {
       const listeners = new Map();
       const service = {
@@ -59,6 +85,8 @@ async function run(width, noFill) {
       assert.equal(await article.locator("img").getAttribute("src"), item.image.src);
       assert.equal(await article.locator(":scope > p").count(), 1);
       assert.equal(await article.locator(":scope > p").innerText(), item.paragraphs[0]);
+      assert.equal(await article.locator(`:scope > img + script[data-ccid="${slideCcid}"] + p`).count(), 1);
+      assert.deepEqual(await page.evaluate(() => [...window.presageRuns].sort()), [slideCcid, siteCcid]);
     }
 
     async function assertSlot() {
@@ -107,6 +135,7 @@ try {
   await run(390, false);
   await run(1280, true);
   const page = await browser.newPage({ javaScriptEnabled: false });
+  await mockExternalScripts(page);
   await page.goto(new URL("/nurse/slide/30", base).href);
   assert.ok(await page.locator('[data-slide-gallery="30"]').isVisible());
   await page.getByRole("link", { name: "Next Slide", exact: true }).click();

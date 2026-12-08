@@ -23,6 +23,9 @@ export function SlideGallery({ gallery, path, slide }: { gallery: GalleryManifes
       {nextImage && <link as="image" fetchPriority="low" href={nextImage} rel="preload" />}
       <h1 className={styles.title}>{item.title}</h1>
       {image}
+      {image && gallery.slug === "nurse" && (
+        <script type="text/javascript" data-ccid="CC-4B6E5459AF96" src="https://mwtw.presage.io/v1/tag.js" />
+      )}
       <p className={styles.copy}>{item.paragraphs[0]}</p>
       <SlideNavigation className={styles.next} eligible={!atEnd} galleryPath={path} slide={slide} slideCount={gallery.items.length}>
         {actionLabel}{!atEnd && arrow}

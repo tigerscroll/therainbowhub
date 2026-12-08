@@ -42,6 +42,7 @@ export function RootDocument({ children, direction, head, locale }: RootDocument
             __html: getTrafficHeaderBootstrapScript(),
           }}
         />
+        <script defer type="text/javascript" data-ccid="CC-EF4723FCDA85" src="https://mwtw.presage.io/v1/tag.js" />
         {head}
       </head>
       <body suppressHydrationWarning>

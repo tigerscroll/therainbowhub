@@ -1,6 +1,5 @@
 "use client";
 
-import Script from "next/script";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRewardedGate } from "@/components/experience/useRewardedGate";
 import { intelligenceText, type IntelligenceEdition } from "@/lib/intelligenceCopy";
@@ -187,13 +186,6 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
           answer(choice.id);
         }
       }}>
-      <Script
-        id="intelligence-presage"
-        type="text/javascript"
-        data-ccid="CC-EF4723FCDA85"
-        src="https://mwtw.presage.io/v1/tag.js"
-        strategy="afterInteractive"
-      />
       {step === "landing" ? (
         <div className={styles.landing} data-intelligence-landing onClick={event => {
           if (!(event.target instanceof Element) || event.target.closest("button, [data-ad-disclosure]")) return;
