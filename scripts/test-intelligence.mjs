@@ -173,6 +173,7 @@ try {
         assert.equal(await experience.getByText(intelligenceTest.popup.adNote, {exact: true}).count(), 0);
         const missed = missesAt(roundIndex).includes(questionIndex);
         const choice = experience.getByRole("button", {name: missed ? wrongPick(roundIndex, questionIndex, distractor) : correct, exact: true});
+        const neutralPressColor = "rgb(241, 242, 244)";
         const expectedFeedbackColor = missed ? "rgb(255, 240, 243)" : "rgb(222, 243, 229)";
         const nextQuestion = round.questions[questionIndex + 1];
         const reusedLabel = nextQuestion?.slice(1).find(label => label === correct || label === distractor);
@@ -181,12 +182,12 @@ try {
         if (touch && (questionIndex === 0 || reusedLabel)) {
           const pointer = { pointerId: 1, pointerType: "touch", button: 0, isPrimary: true };
           await choice.dispatchEvent("pointerdown", pointer);
-          assert.equal(await pressedColor(), "rgb(222, 243, 229)");
+          assert.equal(await pressedColor(), neutralPressColor);
           if (questionIndex === 0) {
             await choice.dispatchEvent("pointerup", pointer);
             await choice.dispatchEvent("lostpointercapture", pointer);
             await choice.dispatchEvent("pointerleave", pointer);
-            assert.equal(await pressedColor(), "rgb(222, 243, 229)", "touch release cannot flash white before selection");
+            assert.equal(await pressedColor(), neutralPressColor, "touch release stays neutral until selection");
             await page.clock.fastForward(150);
           } else {
             await choice.dispatchEvent("pointercancel", pointer);
@@ -197,16 +198,16 @@ try {
         else if (questionIndex === 0 && roundIndex === 1) {
           await choice.focus();
           await page.keyboard.down("Space");
-          assert.equal(await pressedColor(), "rgb(222, 243, 229)");
+          assert.equal(await pressedColor(), neutralPressColor);
           await page.keyboard.up("Space");
         } else if (questionIndex === 0) {
           await choice.hover();
           assert.equal(await pressedColor(), "rgb(252, 252, 253)");
           await page.mouse.down();
-          assert.equal(await pressedColor(), "rgb(222, 243, 229)");
+          assert.equal(await pressedColor(), neutralPressColor);
           await page.mouse.up();
         } else await choice.click();
-        if (roundIndex === 0 && questionIndex === 0) {
+        if (roundIndex <= 1 && questionIndex === 0) {
           assert.deepEqual(await choice.evaluate(button => ({
             selected: button.dataset.answerSelected,
             color: getComputedStyle(button).backgroundColor,

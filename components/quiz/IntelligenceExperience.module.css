@@ -156,6 +156,13 @@
 }
 
 .answer:disabled { cursor: default; }
+
+.answer[data-answer-pressed]:not([data-answer-selected]) {
+  border-color: #a8aab2;
+  background: #f1f2f4;
+  box-shadow: 0 1px 0 #dcdde2, inset 0 0 0 1px #a8aab2;
+}
+
 .answers .answer[data-result="wrong"] {
   border-color: #c96b80;
   background: #fff0f3;

@@ -35,7 +35,7 @@ export function PressFeedbackButton({ children, className, onClick, selected = f
       onPointerUp={event => {
         if (event.pointerType !== "touch") return clearPress();
         // Touch can release capture and paint before dispatching its click.
-        // Hold the same green through that handoff; this only clears a tap that doesn't click.
+        // Hold the press styling through that handoff; this only clears a tap that doesn't click.
         cancelRelease();
         releaseTimer.current = window.setTimeout(clearPress, 150);
       }}
