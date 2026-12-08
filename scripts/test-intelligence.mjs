@@ -182,6 +182,7 @@ try {
         if (answered === 0) {
           await assertPageScrollUnlocked(experience);
           await assertTopAligned(questionScreen, "questions remain top-aligned after Start");
+          await page.clock.runFor(250); // Let scroll restoration and the next animation frame finish.
           await page.waitForFunction(() => window.scrollY === 0);
           await assertFooterBelowFold(page);
           await assertGuideBelowFold(page);
