@@ -9,7 +9,7 @@ export function ArticleRewardLanding({
 }: {
   headingId: string;
   headingRef?: Ref<HTMLHeadingElement>;
-  icon: string;
+  icon?: string;
   title: string;
   wrapTitle?: boolean;
   intro: string;
@@ -30,7 +30,7 @@ export function ArticleRewardLanding({
         if (busy || !(event.target instanceof Element) || event.target.closest("button")) return;
         if (window.getSelection()?.isCollapsed !== false) onStart();
       }}>
-        <img className={styles.landingIcon} src={icon} alt="" width={72} height={72} loading="lazy" decoding="async" />
+        {icon && <img className={styles.landingIcon} src={icon} alt="" width={72} height={72} loading="lazy" decoding="async" />}
         <h1 className={wrapTitle ? styles.wrappedLandingTitle : undefined} id={headingId}
           ref={headingRef} tabIndex={headingRef ? -1 : undefined}>{title}</h1>
         <p className={styles.intro}>{intro}</p>

@@ -110,7 +110,7 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
       {nextImage && <link as="image" fetchPriority="low" href={nextImage} rel="preload" />}
       <section aria-labelledby="nurse-entry-title">
         <ArticleRewardLanding
-          headingId="nurse-entry-title" headingRef={heading} icon="/images/nurse/hospice-landing-icon.webp"
+          headingId="nurse-entry-title" headingRef={heading}
           title="What Nurses See Before Death" intro="Nurses reveal exactly what happens before death." wrapTitle cta="See Signs"
           disclosure="Short ad first, then continue." disclosureId="nurse-entry-note" loadingLabel="Loading…"
           busy={busy} notice={adNotice} campaign resolved={interactive} onStart={watchAndContinue}

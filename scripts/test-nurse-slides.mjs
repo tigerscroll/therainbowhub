@@ -7,7 +7,6 @@ const gallery = JSON.parse(readFileSync("data/galleries/hospice-nurses.json", "u
 const target = new URL("/nurse?fbclid=example&utm_source=test", base);
 const landingTitle = "What Nurses See Before Death";
 const landingCta = "See Signs";
-const landingIcon = "/images/nurse/hospice-landing-icon.webp";
 const presageUrl = "https://mwtw.presage.io/v1/tag.js";
 const gumgumUrl = "https://js.gumgum.com/services.js";
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" });
@@ -21,6 +20,7 @@ const rootHtml = readFileSync("out/nurse.html", "utf8");
 assert.match(rootHtml, /data-slide-gallery="1"/);
 assert.match(rootHtml, /data-rewarded-article-landing="true"/);
 assert.match(rootHtml, /id="nurse-entry-title"[^>]*>What Nurses See Before Death<\/h1>/);
+assert.doesNotMatch(rootHtml, /hospice-landing-icon\.webp/);
 assert.doesNotMatch(rootHtml, /data-nurse-entry|data-nurse-popup-dialog/);
 assertNoVendorTags(rootHtml, "/nurse");
 
@@ -28,7 +28,7 @@ for (const item of gallery.items) {
   const path = `out/nurse/slide/${item.number}.html`;
   const html = readFileSync(path, "utf8");
   assert.ok(html.includes(`data-slide-gallery="${item.number}"`), `${path} renders the right slide at first paint`);
-  assert.ok(html.includes(item.number === 1 ? landingIcon : item.image.src));
+  if (item.number > 1) assert.ok(html.includes(item.image.src));
   assertNoVendorTags(html, path);
   assert.equal(html.includes(`data-nurse-reward="${item.number}"`), item.number === 1 || item.number % 5 === 0);
   const article = html.match(/<article\b[^>]*data-slide-gallery="\d+"[^>]*>(.*?)<\/article>/s)?.[1] ?? "";
@@ -145,11 +145,12 @@ async function run(width, noFill) {
       await page.locator(`[data-slide-gallery="${index}"]`).waitFor();
       const item = gallery.items[index - 1];
       assert.equal(await article.locator("h1").innerText(), index === 1 ? landingTitle : item.title);
-      assert.equal(await article.locator("img").getAttribute("src"), index === 1 ? landingIcon : item.image.src);
       const copy = article.locator(":scope > p");
       if (index === 1) {
+        assert.equal(await intro.locator("img").count(), 0, "the landing has no icon");
         assert.ok(await intro.getByText("Nurses reveal exactly what happens before death.", {exact:true}).isVisible());
       } else {
+        assert.equal(await article.locator("img").getAttribute("src"), item.image.src);
         assert.equal(await copy.count(), 1);
         assert.equal(await copy.innerText(), item.paragraphs[0]);
       }
@@ -208,12 +209,8 @@ async function run(width, noFill) {
       const buttonBox = await primary.boundingBox();
       assert.ok(buttonBox.height >= (index === 1 ? 72 : 76));
       if (index === 1) {
-        const titleBox = await article.locator("h1").boundingBox();
-        const imageBox = await intro.locator("img").boundingBox();
         const noteBox = await intro.locator("#nurse-entry-note").boundingBox();
         const cardBox = await intro.locator("[data-article-popup-card]").boundingBox();
-        assert.equal(imageBox.height, 72, "the photo icon matches the mobility landing");
-        assert.ok(imageBox.y + imageBox.height <= titleBox.y, "the photo icon sits above the title");
         assert.ok(Math.abs((cardBox.x + cardBox.width / 2) - width / 2) <= 1, "the card is centered in the viewport");
         assert.ok(noteBox.y >= cardBox.y + cardBox.height, "the disclosure is outside the card");
         assert.ok(Math.abs(page.viewportSize().height - noteBox.y - noteBox.height - 10) <= 1, "the disclosure sits at the viewport bottom");
