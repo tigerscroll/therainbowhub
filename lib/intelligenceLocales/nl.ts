@@ -3,6 +3,7 @@ import type { IntelligenceEdition } from "../intelligenceCopy.ts";
 export const nlIntelligence = {
   copy: {
     title: "Snelle intelligentietest",
+    popupTitle: "Klaar om te beginnen?",
     description: "Test je denkvermogen met getallenreeksen, hoofdrekenen en logische puzzels. Bekijk daarna je score en de juiste antwoorden.",
     intro: "De meeste volwassenen slagen niet voor deze test.",
     start: "Start de test",

@@ -5,7 +5,7 @@ export const intelligenceTest = {
   publishedAt: "2026-12-06",
   passScore: 6,
   popup: {
-    title: "Quick Intelligence Test",
+    title: "Are You Ready To Begin?",
     intro: "Most adults cannot pass this.",
     cta: "Start Test",
     adNote: "Short ad first, then continue.",

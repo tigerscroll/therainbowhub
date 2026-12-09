@@ -72,11 +72,16 @@ test("scoring counts only the correct answer IDs and ignores unknown data", () =
 
 test("only visits with fbclid and utm see the exact intelligence popup on first paint", () => {
   assert.deepEqual(intelligenceTest.popup, {
-    title: "Quick Intelligence Test",
+    title: "Are You Ready To Begin?",
     intro: "Most adults cannot pass this.",
     cta: "Start Test",
     adNote: "Short ad first, then continue.",
   });
+  for (const locale of ["en", ...localizedIntelligenceLocales] as const) {
+    const {title, popupTitle} = intelligenceEditions[locale].copy;
+    assert.notEqual(popupTitle, title);
+    assert.match(popupTitle, /[?؟]$/u);
+  }
   for (const [pathname, search, expected] of [
     ["/intelligence", "?fbclid&utm", true],
     ["/intelligence/", "?fbclid=example&utm_medium=social", true],

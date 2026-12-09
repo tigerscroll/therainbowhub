@@ -3,6 +3,7 @@ import type { IntelligenceEdition } from "../intelligenceCopy.ts";
 export const arIntelligence = {
   copy: {
     title: "اختبار ذكاء سريع",
+    popupTitle: "هل أنت مستعد للبدء؟",
     description: "جرّب 10 جولات من الألغاز التي تجمع بين الأنماط العددية والمنطق والحساب الذهني. اطّلع على نتيجتك وراجع إجاباتك في النهاية.",
     intro: "معظم البالغين لا يستطيعون اجتياز هذا الاختبار.",
     start: "ابدأ الاختبار",

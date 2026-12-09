@@ -73,6 +73,12 @@
   white-space: nowrap;
 }
 
+.popupTitle { display: none; }
+.frame[data-campaign] .popupTitle,
+:global(html[data-nurse-popup]) .frame:not([data-popup-resolved]) .popupTitle { display: inline; }
+.frame[data-campaign] .publicTitle,
+:global(html[data-nurse-popup]) .frame:not([data-popup-resolved]) .publicTitle { display: none; }
+
 .frame:lang(ar) { font-family: inherit; }
 .frame:lang(ar) :is(.landing h1, .stem h2, .scoreHero h2) { letter-spacing: normal; }
 

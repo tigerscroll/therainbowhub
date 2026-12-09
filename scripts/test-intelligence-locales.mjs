@@ -31,7 +31,7 @@ try {
     const path = getIntelligencePath(locale);
     await page.goto(new URL(`${path}?fbclid=demo&utm_source=demo`, base).href);
     const experience = page.locator("[data-intelligence-experience][data-campaign]");
-    await experience.getByRole("heading", {name: copy.title}).waitFor();
+    await experience.getByRole("heading", {name: copy.popupTitle, exact: true}).waitFor();
     assert.equal(await page.locator("html").getAttribute("lang"), locale);
     assert.equal(await page.locator("html").getAttribute("dir"), locale === "ar" ? "rtl" : "ltr");
     assert.ok(await experience.getByText(copy.intro, {exact: true}).isVisible());
@@ -112,6 +112,7 @@ try {
     await page.goto(new URL(path, base).href);
     await page.locator("[data-popup-resolved]").waitFor();
     assert.equal(await experience.count(), 0);
+    assert.ok(await page.getByRole("heading", {name: copy.title, exact: true}).isVisible());
     assert.equal(await page.getByText(copy.adNote, {exact: true}).count(), 0);
     await page.getByRole("button", {name: copy.start, exact: true}).click();
     await page.getByText(intelligenceText(copy.question, {number: 1, total: 10}), {exact: true}).waitFor();

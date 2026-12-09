@@ -3,6 +3,7 @@ import { intelligenceTest } from "./intelligenceTest.ts";
 
 export const englishIntelligenceCopy = {
   title: intelligenceTest.title,
+  popupTitle: intelligenceTest.popup.title,
   description: intelligenceTest.description,
   intro: intelligenceTest.popup.intro,
   start: intelligenceTest.popup.cta,

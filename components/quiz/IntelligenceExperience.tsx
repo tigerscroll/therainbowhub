@@ -200,7 +200,10 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
           if (window.getSelection()?.isCollapsed !== false) start();
         }}>
           <span className={styles.brain} aria-hidden="true">🧠</span>
-          <h1 id={headingId}>{copy.title}</h1>
+          <h1 id={headingId}>
+            <span className={styles.publicTitle}>{copy.title}</span>
+            <span className={styles.popupTitle}>{copy.popupTitle}</span>
+          </h1>
           <p className={styles.intro}>{copy.intro}</p>
           <button ref={startButton} type="button" className={styles.primary} disabled={busy}
             aria-describedby={showsAdNote ? noteId : undefined} onClick={start}>

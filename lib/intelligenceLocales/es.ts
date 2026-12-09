@@ -3,6 +3,7 @@ import type { IntelligenceEdition } from "../intelligenceCopy.ts";
 export const esIntelligence = {
   copy: {
     title: "Prueba rápida de inteligencia",
+    popupTitle: "¿Todo listo para empezar?",
     description: "Pon a prueba tu razonamiento con series, cálculo mental y acertijos. Al final verás tu puntuación y las respuestas correctas.",
     intro: "La mayoría de los adultos no supera esta prueba.",
     start: "Empezar la prueba",

@@ -94,7 +94,7 @@ try {
     await page.goto(campaignUrl.href);
     const experience = page.locator("[data-intelligence-experience][data-campaign]");
     await experience.waitFor();
-    assert.equal(await experience.getByRole("heading").innerText(), intelligenceTest.title);
+    assert.equal(await experience.getByRole("heading").innerText(), intelligenceTest.popup.title);
     await assertPageScrollUnlocked(experience);
     assert.equal(await experience.evaluate(node => getComputedStyle(node).alignItems), "center");
     await assertFooterBelowFold(page);
@@ -113,10 +113,10 @@ try {
     else await page.mouse.click(2, 2);
     const mockRequests = () => page.evaluate(() => window.intelligenceAdTest.requests);
     const signal = name => page.evaluate(event => window.intelligenceAdTest.emit(event), name);
-    const landingHeading = experience.getByRole("heading", {name: intelligenceTest.title, exact: true});
+    const landingHeading = experience.getByRole("heading", {name: intelligenceTest.popup.title, exact: true});
     const titleFits = await landingHeading.evaluate(heading => {
       const range = document.createRange();
-      range.selectNodeContents(heading);
+      range.selectNodeContents(heading.lastElementChild);
       return range.getClientRects().length === 1 && range.getBoundingClientRect().width <= heading.clientWidth;
     });
     assert.ok(titleFits, "the English title fits on one line without overflowing");
@@ -266,6 +266,7 @@ try {
     const quiz = page.locator("[data-intelligence-experience][data-popup-resolved]");
     await quiz.waitFor();
     assert.equal(await experience.count(), 0);
+    assert.ok(await quiz.getByRole("heading", {name: intelligenceTest.title, exact: true}).isVisible());
     assert.equal(await quiz.getByText(intelligenceTest.popup.adNote, {exact: true}).count(), 0);
     await quiz.getByRole("button", {name: intelligenceTest.popup.cta}).click();
     await quiz.getByText("Question 1 of 10", {exact: true}).waitFor();
@@ -290,7 +291,7 @@ try {
   });
   await firstPaint.goto(new URL(quest + "?fbclid&utm", base).href);
   const frame = firstPaint.locator("[data-intelligence-experience]");
-  assert.ok(await frame.getByRole("heading", {name: intelligenceTest.title}).isVisible());
+  assert.ok(await frame.getByRole("heading", {name: intelligenceTest.popup.title, exact: true}).isVisible());
   assert.equal(await frame.getAttribute("data-popup-resolved"), null);
   assert.equal(await firstPaint.locator("html").getAttribute("data-nurse-popup"), "");
   await assertPageScrollUnlocked(frame);
@@ -302,6 +303,7 @@ try {
   assert.ok(await firstPaint.locator(".site-footer").evaluate(node => node.getBoundingClientRect().top < window.innerHeight));
   await firstPaint.goto(new URL(quest + "?fbclid", base).href);
   assert.equal(await firstPaint.locator("html").getAttribute("data-nurse-popup"), null, "fbclid alone does not activate the campaign on first paint");
+  assert.ok(await frame.getByRole("heading", {name: intelligenceTest.title, exact: true}).isVisible());
   await assertPageScrollUnlocked(frame);
   await firstPaint.close();
   console.log(quest + ": campaign landing appears before hydration and can scroll on a short screen.");

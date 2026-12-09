@@ -3,6 +3,7 @@ import type { IntelligenceEdition } from "../intelligenceCopy.ts";
 export const ptIntelligence = {
   copy: {
     title: "Teste rápido de inteligência",
+    popupTitle: "Tudo pronto para começar?",
     description: "Experimente 10 etapas de raciocínio, com sequências numéricas, lógica e cálculo mental. Veja a pontuação e as respostas no final.",
     intro: "A maioria dos adultos não consegue passar neste teste.",
     start: "Começar o teste",

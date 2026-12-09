@@ -3,6 +3,7 @@ import type { IntelligenceEdition } from "../intelligenceCopy.ts";
 export const deIntelligence = {
   copy: {
     title: "Schneller Intelligenztest",
+    popupTitle: "Bereit, loszulegen?",
     description: "Teste dein logisches Denken mit Zahlenfolgen, Kopfrechnen und Rätseln. Am Ende siehst du dein Ergebnis und die richtigen Antworten.",
     intro: "Die meisten Erwachsenen bestehen diesen Test nicht.",
     start: "Test starten",
