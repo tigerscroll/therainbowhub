@@ -4,7 +4,7 @@ export const esIntelligence = {
   copy: {
     title: "Prueba rápida de inteligencia",
     popupTitle: "¿Todo listo para empezar?",
-    description: "Pon a prueba tu razonamiento con series, cálculo mental y acertijos. Al final verás tu puntuación y las respuestas correctas.",
+    description: "Pon a prueba tu razonamiento con diez preguntas de lógica, cálculo mental y series. Al final verás tu puntuación y las respuestas correctas.",
     intro: "La mayoría de los adultos no supera esta prueba.",
     start: "Empezar la prueba",
     adNote: "Primero un anuncio breve y luego podrás continuar.",
@@ -16,7 +16,7 @@ export const esIntelligence = {
     round: "Ronda {number} de {total} · {category}",
     score: "Obtuviste {score} de {total} puntos",
     upNext: "Siguiente ronda: {category}.",
-    resultsReady: "Ya puedes ver tu puntuación total y el detalle por categoría.",
+    resultsReady: "Tu puntuación y las diez respuestas ya están listas.",
     nextRound: "Siguiente ronda",
     finalResults: "Ver resultados",
     complete: "Desafío completado",

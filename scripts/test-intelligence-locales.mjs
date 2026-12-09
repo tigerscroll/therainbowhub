@@ -1,11 +1,10 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { intelligenceText } from "../lib/intelligenceCopy.ts";
-import { intelligenceGameCopy, intelligenceQuestionPresentation } from "../lib/intelligenceGameCopy.ts";
+import { intelligenceGameCopy } from "../lib/intelligenceGameCopy.ts";
 import { intelligenceEditions } from "../lib/intelligenceLocales/index.ts";
 import { getIntelligencePath, localizedIntelligenceLocales } from "../lib/intelligenceRoutes.ts";
-import { puzzleChoices } from "../lib/intelligenceRounds.ts";
-import { intelligenceThirdChoices } from "../lib/intelligenceThirdChoices.ts";
+import { getIntelligenceQuestions } from "../lib/intelligenceShortQuiz.ts";
 
 const base = new URL(process.env.INTELLIGENCE_TEST_URL ?? "http://127.0.0.1:3217");
 const browser = await chromium.launch({
@@ -15,8 +14,8 @@ const browser = await chromium.launch({
 try {
   await Promise.all(localizedIntelligenceLocales.map(async locale => {
     const edition = intelligenceEditions[locale];
-    const { copy, rounds } = edition;
-    const extras = intelligenceThirdChoices[locale];
+    const { copy } = edition;
+    const questions = getIntelligenceQuestions(edition, locale);
     const ui = intelligenceGameCopy[locale];
     const width = ["it", "nl", "ar", "pt"].includes(locale) ? 320 : 390;
     const page = await browser.newPage({viewport: {width, height: 660}, isMobile: true, hasTouch: true});
@@ -61,51 +60,36 @@ try {
       await navigated;
     }
 
-    await reward(copy.start, "r1");
-    for (const [roundIndex, round] of rounds.entries()) {
-      const position = roundIndex + 1;
-      const questionScreen = experience.locator("[data-intelligence-question]");
-      await questionScreen.waitFor();
-      assert.equal(await questionScreen.getByText(intelligenceText(copy.round, {number: position, total: rounds.length, category: round.category}), {exact: true}).count(), 0);
-      for (const [index, puzzle] of round.questions.entries()) {
-        await questionScreen.getByText(intelligenceText(copy.question, {number: index + 1, total: round.questions.length}), {exact: true}).waitFor();
-        const presentation = intelligenceQuestionPresentation(puzzle[0], roundIndex);
-        if (presentation.study) {
-          assert.equal(await questionScreen.locator("p[dir=ltr]").textContent(), presentation.study);
-          await questionScreen.getByRole("button", {name: ui.ready, exact: true}).evaluate(button => button.click());
-        }
-        await questionScreen.getByRole("heading", {name: presentation.question, exact: true}).waitFor();
-        if (locale === "ar" && presentation.display) {
-          assert.equal(await questionScreen.locator("p[dir=ltr]").textContent(), presentation.display);
-        }
-        if (locale === "ar" && roundIndex === 2 && index === 4) {
-          assert.equal(await questionScreen.locator("h2 bdi[dir=ltr]").textContent(), "37 + 48 − 19");
-        }
-        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${locale}: round ${position}, question ${index + 1} fits the viewport`);
-        const choices = puzzleChoices(puzzle, roundIndex, index, extras[roundIndex][index]);
-        assert.deepEqual(await questionScreen.getByRole("button").allTextContents(), choices.map(choice => choice.label));
-        const chosen = choices.find(choice => choice.id === (position === 1 && index === 0 ? "a3" : "a1"));
-        await questionScreen.getByRole("button", {name: chosen.label, exact: true}).evaluate(button => button.click());
-        await page.clock.fastForward(520);
+    await reward(copy.start, "questions");
+    const questionScreen = experience.locator("[data-intelligence-question]");
+    for (const [index, item] of questions.entries()) {
+      await questionScreen.getByText(intelligenceText(copy.question, {number:index + 1, total:10}), {exact:true}).waitFor();
+      await questionScreen.getByRole("heading", {name:item.presentation.question, exact:true}).waitFor();
+      if (locale === "ar" && item.presentation.display) {
+        assert.equal(await questionScreen.locator("p[dir=ltr]").textContent(), item.presentation.display);
       }
-      await page.waitForURL(routeAt(`r${position}-complete`));
-      await experience.locator("[data-intelligence-checkpoint]").getByRole("heading", {
-        name: intelligenceText(copy.score, {score: position === 1 ? 9 : 10, total: 10}), exact: true,
-      }).waitFor();
-      const last = position === rounds.length;
-      await reward(last ? copy.finalResults : copy.nextRound, last ? "results" : `r${position + 1}`);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${locale}: question ${index + 1} fits the viewport`);
+      assert.deepEqual(await questionScreen.getByRole("button").allTextContents(), item.choices.map(choice => choice.label));
+      const chosen = item.choices.find(choice => choice.id === (index === 0 ? "a3" : "a1"));
+      await questionScreen.getByRole("button", {name:chosen.label, exact:true}).evaluate(button => button.click());
+      await page.clock.fastForward(520);
     }
-    await experience.getByRole("heading", {name: intelligenceText(copy.score, {score: 99, total: 100}), exact: true}).waitFor();
+    await page.waitForURL(routeAt("prepare"));
+    await experience.getByRole("heading", {name:ui.calculating, exact:true}).waitFor();
+    await page.clock.fastForward(4250);
+    await reward(copy.finalResults, "results");
+    await experience.getByRole("heading", {name:intelligenceText(copy.score, {score:9, total:10}), exact:true}).waitFor();
     if (locale === "ar") {
-      assert.equal(await experience.locator("h2 bdi[dir=ltr]").textContent(), "99 / 100");
+      assert.equal(await experience.locator("h2 bdi[dir=ltr]").textContent(), "9 / 10");
     }
-    assert.equal(await experience.getByRole("list", {name: copy.scoresByCategory}).getByRole("listitem").count(), 10);
-    const first = rounds[0];
-    const [prompt, correct] = first.questions[0];
-    const wrong = extras[0][0];
-    const review = experience.getByRole("region", {name: intelligenceText(copy.missedCategory, {category: first.category})});
-    for (const line of [prompt, `${copy.yourAnswer} ${wrong}`, `${copy.correctAnswer} ${correct}`]) {
-      assert.ok(await review.getByText(line, {exact: true}).isVisible());
+    const review = experience.getByRole("list", {name:copy.quickReview, exact:true}).getByRole("listitem");
+    assert.equal(await review.count(), 10);
+    for (const [index, item] of questions.entries()) {
+      const row = review.nth(index);
+      assert.equal(await row.getAttribute("data-correct"), String(index !== 0));
+      const correct = item.choices.find(choice => choice.id === "a1").label;
+      assert.equal(await row.locator(":scope > strong").textContent(), item.prompt);
+      assert.equal(await row.locator("p").last().textContent(), `${copy.correctAnswer} ${correct}`);
     }
     assert.equal(documentRequests, 1, "the campaign quiz stays in the original document");
 
@@ -119,7 +103,7 @@ try {
     assert.equal(await page.locator("[data-intelligence-question] button").count(), 3);
     assert.deepEqual(errors, []);
     await page.close();
-    console.log(`${locale}: 10 rounds and 100 questions, no-refresh navigation, scoring, reward gates and locale metadata passed`);
+    console.log(`${locale}: ten questions, full results and answer review, reward gates and locale metadata passed`);
   }));
 } finally {
   await browser.close();

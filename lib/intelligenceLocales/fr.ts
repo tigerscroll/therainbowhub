@@ -4,7 +4,7 @@ export const frIntelligence = {
   copy: {
     title: "Test d’intelligence rapide",
     popupTitle: "Prêt à commencer ?",
-    description: "Testez votre raisonnement avec des suites, du calcul mental et des énigmes. Découvrez votre score et les bonnes réponses.",
+    description: "Testez votre raisonnement avec dix questions de logique, de calcul mental et de suites. Retrouvez votre score et les bonnes réponses à la fin.",
     intro: "La plupart des adultes ne réussissent pas ce test.",
     start: "Commencer le test",
     adNote: "Une courte publicité, puis vous pourrez continuer.",
@@ -16,7 +16,7 @@ export const frIntelligence = {
     round: "Manche {number} sur {total} · {category}",
     score: "Vous avez obtenu {score} sur {total}",
     upNext: "Prochaine manche : {category}.",
-    resultsReady: "Votre score total et le détail par catégorie sont prêts.",
+    resultsReady: "Votre score et les dix réponses sont prêts.",
     nextRound: "Manche suivante",
     finalResults: "Voir les résultats",
     complete: "Défi terminé",

@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useStrictRewardedCheckpoint } from "@/components/experience/useStrictRewardedCheckpoint";
-import { intelligenceText, type IntelligenceEdition } from "@/lib/intelligenceCopy";
-import { intelligenceGameCopy, intelligenceQuestionPresentation } from "@/lib/intelligenceGameCopy";
-import { CORRECT_PUZZLE_CHOICE_ID, puzzleChoiceLabel, puzzleChoices, type PuzzleChoiceId } from "@/lib/intelligenceRounds";
+import { intelligenceText, type IntelligenceCopy } from "@/lib/intelligenceCopy";
+import { intelligenceGameCopy } from "@/lib/intelligenceGameCopy";
+import { CORRECT_PUZZLE_CHOICE_ID, type PuzzleChoiceId } from "@/lib/intelligenceRounds";
 import type { IntelligenceLocale } from "@/lib/intelligenceRoutes";
-import { intelligencePageMarker, intelligenceRoundOffset, intelligenceSessionKey, intelligenceStepParam, readIntelligenceProgress, type IntelligenceProgressState } from "@/lib/intelligenceSession";
-import { intelligenceThirdChoices } from "@/lib/intelligenceThirdChoices";
+import { intelligencePageMarker, intelligenceSessionKey, intelligenceStepParam, readIntelligenceProgress, type IntelligenceProgressState } from "@/lib/intelligenceSession";
+import type { IntelligenceQuestion } from "@/lib/intelligenceShortQuiz";
 import { hasNursePopup } from "@/lib/nursePopup";
 import { trackRewardedQuizStart } from "@/lib/tracking";
 import { IntelligenceProgress } from "./IntelligenceProgress";
@@ -16,7 +16,7 @@ import { useDelayedAnswer } from "./useDelayedAnswer";
 import styles from "./IntelligenceExperience.module.css";
 
 function initialProgress(): IntelligenceProgressState {
-  return { step: "landing", round: 0, answers: [] };
+  return { step: "landing", answers: [] };
 }
 
 function puzzleText(text: string, locale: IntelligenceLocale) {
@@ -26,20 +26,21 @@ function puzzleText(text: string, locale: IntelligenceLocale) {
     .map((part, index) => index % 2 ? <bdi dir="ltr" key={index}>{part}</bdi> : part);
 }
 
-export function IntelligenceExperience({ edition, loadingLabel, locale }: {
-  edition: IntelligenceEdition;
+const calculationInterval = 1400;
+
+export function IntelligenceExperience({ copy, questions, loadingLabel, locale }: {
+  copy: IntelligenceCopy;
+  questions: readonly IntelligenceQuestion[];
   loadingLabel: string;
   locale: IntelligenceLocale;
 }) {
-  const { copy, rounds } = edition;
   const ui = intelligenceGameCopy[locale];
-  const extra = intelligenceThirdChoices[locale];
-  const roundLengths = useMemo(() => rounds.map(({questions}) => questions.length), [rounds]);
   const [campaign, setCampaign] = useState<boolean | null>(null);
   const [progress, setProgress] = useState<IntelligenceProgressState>(initialProgress);
-  const { step, round, answers } = progress;
+  const { step, answers } = progress;
   const [notice, setNotice] = useState("");
-  const [studiedKey, setStudiedKey] = useState("");
+  const [calculationStage, setCalculationStage] = useState(0);
+  const [sparks, setSparks] = useState(0);
   const [record, setRecord] = useState<{score: number; improved: boolean} | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const startButton = useRef<HTMLButtonElement>(null);
@@ -54,19 +55,12 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
     onIncomplete: result => setNotice(result === "unavailable" ? copy.adUnavailable : copy.adClosed),
   });
   const { selected: selectedAnswer, select } = useDelayedAnswer();
-  const { category, questions } = rounds[round];
-  const nextRound = rounds[round + 1];
-  const offset = intelligenceRoundOffset(roundLengths, round);
-  const totalQuestions = intelligenceRoundOffset(roundLengths, rounds.length);
-  const question = Math.min(answers.length - offset, questions.length - 1);
-  const current = questions[question];
-  const choiceOptions = puzzleChoices(current, round, question, extra[round][question]);
-  const presentation = intelligenceQuestionPresentation(current[0], round);
-  const questionKey = `${round}:${question}`;
-  const isStudy = step === "question" && Boolean(presentation.study) && studiedKey !== questionKey;
-  const roundLabel = intelligenceText(copy.round, {number: round + 1, total: rounds.length, category});
-  const hits = answers.map(choice => choice === CORRECT_PUZZLE_CHOICE_ID);
-  const roundScore = hits.slice(offset, offset + questions.length).filter(Boolean).length;
+  const totalQuestions = questions.length;
+  const question = Math.min(answers.length, totalQuestions - 1);
+  const { presentation, choices: choiceOptions } = questions[question];
+  const calculationLabels = [ui.calculationGather, ui.calculationCheck, ui.calculationPrepare];
+  const reviewReady = calculationStage >= calculationLabels.length;
+  const hits = step === "result" ? answers.map(choice => choice === CORRECT_PUZZLE_CHOICE_ID) : [];
   const total = hits.filter(Boolean).length;
   const mistakeCount = hits.length - total;
   let streak = 0;
@@ -75,7 +69,7 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
     streak = hit ? streak + 1 : 0;
     bestStreak = Math.max(bestStreak, streak);
   }
-  const showsAdNote = campaign !== false && (step === "landing" || step === "checkpoint");
+  const showsAdNote = campaign !== false && (step === "landing" || (step === "prepare" && reviewReady));
   const headingId = "intelligence-heading";
   const noteId = "intelligence-reward-note";
   const adNote = showsAdNote ? <p className={styles.adNote} id={noteId} data-ad-disclosure>{copy.adNote}</p> : null;
@@ -84,12 +78,12 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
     setCampaign(hasNursePopup(window.location.search, window.location.pathname));
     try {
       const marker = new URLSearchParams(window.location.search).get(intelligenceStepParam);
-      const restored = readIntelligenceProgress(window.sessionStorage.getItem(intelligenceSessionKey(locale)), marker, roundLengths);
+      const restored = readIntelligenceProgress(window.sessionStorage.getItem(intelligenceSessionKey(locale)), marker, totalQuestions);
       if (restored) setProgress(restored);
     } catch {
       // Storage can be unavailable; the quiz still runs in memory.
     }
-  }, [locale, roundLengths]);
+  }, [locale, totalQuestions]);
 
   useLayoutEffect(() => {
     if (step === "landing") return;
@@ -99,12 +93,18 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
     // The browser can restore the old scroll position after a same-document transition.
     const frame = window.requestAnimationFrame(scrollToTop);
     return () => window.cancelAnimationFrame(frame);
-  }, [step, questionKey, isStudy]);
+  }, [step, question, reviewReady]);
+
+  useEffect(() => {
+    if (step !== "prepare") return;
+    const timers = [1, 2, 3].map(phase => window.setTimeout(() => setCalculationStage(phase), phase * calculationInterval));
+    return () => timers.forEach(timer => window.clearTimeout(timer));
+  }, [step]);
 
   useEffect(() => {
     if (step !== "result") return;
     try {
-      const key = "intelligence:personal-best:v2:" + locale;
+      const key = "intelligence:personal-best:short:v4:" + locale;
       const value = window.localStorage.getItem(key);
       const previous = value !== null && /^\d{1,3}$/.test(value) && Number(value) <= totalQuestions ? Number(value) : null;
       if (previous === null || total > previous) window.localStorage.setItem(key, String(total));
@@ -125,7 +125,7 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
         window.sessionStorage.setItem(intelligenceSessionKey(locale), JSON.stringify(next));
         destination.searchParams.set(intelligenceStepParam, marker);
       }
-      // Save every answer, but only change the URL at round and screen boundaries.
+      // Save every answer, but only change the URL when the screen changes.
       if (destination.href !== window.location.href) {
         window.history.replaceState(null, "", destination.href);
       }
@@ -136,10 +136,10 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
   }
 
   function answer(choice: PuzzleChoiceId) {
-    if (step !== "question" || isStudy) return;
+    if (step !== "question") return;
     select(choice, () => {
       const nextAnswers = [...answers, choice];
-      showStep({answers: nextAnswers, round, step: question === questions.length - 1 ? "checkpoint" : "question"});
+      showStep({answers: nextAnswers, step: nextAnswers.length === totalQuestions ? "prepare" : "question"});
     });
   }
 
@@ -151,18 +151,17 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
   }
 
   function start() {
-    if (step === "landing") continueCampaign(() => showStep({answers: [], round: 0, step: "question"}));
+    if (step === "landing") continueCampaign(() => showStep({answers: [], step: "question"}));
   }
 
-  function continueRound() {
-    if (step === "checkpoint") continueCampaign(() => showStep(nextRound
-      ? {answers, round: round + 1, step: "question"}
-      : {answers, round, step: "result"}));
+  function seeResults() {
+    if (step === "prepare" && reviewReady) continueCampaign(() => showStep({answers, step: "result"}));
   }
 
   function replay() {
     showStep(initialProgress());
-    setStudiedKey("");
+    setCalculationStage(0);
+    setSparks(0);
     setRecord(null);
     setNotice("");
     trackedStart.current = false;
@@ -174,19 +173,13 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
 
   const rank = total === totalQuestions ? ["🏆", ui.flawless] : total >= totalQuestions * .85 ? ["⚡", ui.sharp]
     : total >= totalQuestions * .65 ? ["🎯", ui.rhythm] : ["🙌", ui.finished];
-  const perfectRound = roundScore === questions.length;
-  const sharpRound = roundScore >= Math.ceil(questions.length * .8);
-  const halfway = round + 1 === Math.ceil(rounds.length / 2);
-  const roundReaction = !nextRound ? copy.complete : perfectRound ? ui.perfectRound
-    : halfway ? ui.halfway : sharpRound ? ui.sharpRound : ui.roundComplete;
-  const roundBadge = perfectRound ? "🏆" : !nextRound ? "🏁" : sharpRound ? "⚡" : "✓";
 
   return (
     <section className={styles.frame} data-intelligence-experience
       data-campaign={campaign || undefined} data-popup-resolved={campaign !== null || undefined}
       aria-labelledby={headingId} data-google-interstitial="false"
       onKeyDown={event => {
-        if (step !== "question" || isStudy || selectedAnswer !== null || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (step !== "question" || selectedAnswer !== null || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
         if (!/^[123]$/.test(event.key)) return;
         const choice = choiceOptions[Number(event.key) - 1];
         if (choice) {
@@ -212,58 +205,52 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
         </div>
       ) : step === "question" ? (
         <div className={styles.quiz} data-intelligence-question>
-          <IntelligenceProgress label={intelligenceText(copy.categoryProgress, {category})}
-            question={question + 1} total={questions.length}
-            text={intelligenceText(copy.question, {number: question + 1, total: questions.length})} />
+          <IntelligenceProgress label={copy.questionProgress} question={question + 1} total={totalQuestions}
+            text={intelligenceText(copy.question, {number: question + 1, total: totalQuestions})} />
           <div className={styles.stem}>
-            <h2 id={headingId} ref={heading} tabIndex={-1}>{isStudy ? ui.memorise : puzzleText(presentation.question, locale)}</h2>
-            {(isStudy || presentation.display) && <p className={styles.stimulus} dir="ltr">{isStudy ? presentation.study : presentation.display}</p>}
+            <h2 id={headingId} ref={heading} tabIndex={-1}>{puzzleText(presentation.question, locale)}</h2>
+            {presentation.display && <p className={styles.stimulus} dir="ltr">{presentation.display}</p>}
           </div>
-          {isStudy
-            ? <button type="button" className={styles.primary} onClick={() => setStudiedKey(questionKey)}>{ui.ready}</button>
-            : <div className={`${styles.answers} ${styles.neutralAnswers}`} key={questionKey} aria-busy={selectedAnswer !== null}>
-              {choiceOptions.map(choice => (
-                <PressFeedbackButton className={styles.answer} type="button" key={choice.id}
-                  selected={selectedAnswer === choice.id} aria-pressed={selectedAnswer === choice.id}
-                  disabled={selectedAnswer !== null} onClick={() => answer(choice.id)}>{puzzleText(choice.label, locale)}</PressFeedbackButton>
-              ))}
-            </div>}
+          <div className={`${styles.answers} ${styles.neutralAnswers}`} key={question} aria-busy={selectedAnswer !== null}>
+            {choiceOptions.map(choice => (
+              <PressFeedbackButton className={styles.answer} type="button" key={choice.id}
+                selected={selectedAnswer === choice.id} aria-pressed={selectedAnswer === choice.id}
+                disabled={selectedAnswer !== null} onClick={() => answer(choice.id)}>{puzzleText(choice.label, locale)}</PressFeedbackButton>
+            ))}
+          </div>
         </div>
-      ) : step === "checkpoint" ? (
-        <div className={styles.checkpoint} data-intelligence-checkpoint>
-          <div className={`${styles.scoreHero} ${styles.checkpointHero}`}>
-            <p className={styles.checkpointRound} dir="auto">{roundLabel}</p>
-            <div className={styles.checkpointMilestones} data-checkpoint-milestones aria-hidden="true">
-              {rounds.map((item, index) => (
-                <span key={item.category} data-completed={index <= round || undefined} data-current={index === round || undefined} />
-              ))}
-            </div>
-            <div className={styles.checkpointEmblem} aria-hidden="true">
-              <span className={styles.checkpointSpark}>✦</span>
-              <span className={styles.checkpointBadge}>{roundBadge}</span>
-              <span className={styles.checkpointSpark}>✧</span>
-            </div>
-            <h2 className={styles.checkpointScore} id={headingId} ref={heading} tabIndex={-1}
-              aria-label={intelligenceText(copy.score, {score: roundScore, total: questions.length})}>
-              <bdi dir="ltr">{roundScore}<span> / {questions.length}</span></bdi>
-            </h2>
-            <p className={styles.checkpointReaction}>{roundReaction}</p>
+      ) : step === "prepare" ? (
+        <div className={styles.checkpoint} data-intelligence-prepare={reviewReady ? "ready" : "calculating"}>
+          <div className={styles.scoreHero}>
+            {reviewReady ? <span className={styles.celebration} aria-hidden="true">✓</span> : <span className={styles.resultSpinner} aria-hidden="true" />}
+            <h2 className={styles.pendingHeading} id={headingId} ref={heading} tabIndex={-1}>{reviewReady ? copy.complete : ui.calculating}</h2>
+            {!reviewReady && <>
+              <div className={styles.calculationTrack} aria-hidden="true">
+                {calculationLabels.map((label, index) => <span key={label} data-active={calculationStage >= index || undefined} />)}
+              </div>
+              <p className={styles.calculationStatus} role="status">{calculationLabels[calculationStage]}</p>
+              <button type="button" className={styles.calculationNudge} onClick={() => setSparks(value => value + 1)}>
+                <span className={styles.nudgeIcon} aria-hidden="true">
+                  🧠{sparks > 0 && <span className={styles.nudgeSpark} key={sparks}>{sparks % 2 ? "✦" : "✧"}</span>}
+                </span>
+                {ui.calculationNudge}
+              </button>
+            </>}
           </div>
-          {nextRound ? <div className={styles.checkpointNext}>
-            <span>{ui.nextTopic}</span><strong>{nextRound.category}</strong>
-          </div>
-            : <p className={styles.resultNote}>{copy.resultsReady}</p>}
-          <button type="button" className={styles.primary} disabled={busy} data-next-round={Boolean(nextRound) || undefined}
-            aria-describedby={showsAdNote ? noteId : undefined} onClick={continueRound}>
-            {busy ? loadingLabel : (nextRound ? copy.nextRound : copy.finalResults)}
-            {!busy && <span aria-hidden="true" className={styles.arrow}>{locale === "ar" ? "←" : "→"}</span>}
-          </button>
+          {reviewReady && <>
+            <p className={styles.resultNote}>{copy.resultsReady}</p>
+            <button type="button" className={styles.primary} disabled={busy}
+              aria-describedby={showsAdNote ? noteId : undefined} onClick={seeResults}>
+              {busy ? loadingLabel : copy.finalResults}
+              {!busy && <span aria-hidden="true" className={styles.arrow}>{locale === "ar" ? "←" : "→"}</span>}
+            </button>
+          </>}
         </div>
       ) : (
         <div className={styles.results} data-intelligence-results>
           <div className={styles.scoreHero}>
             <span className={styles.celebration} aria-hidden="true">{rank[0]}</span>
-            <p className={styles.kicker}>{intelligenceText(ui.everything, {total: rounds.length})}</p>
+            <p className={styles.kicker}>{intelligenceText(ui.everything, {total: totalQuestions})}</p>
             <h2 id={headingId} ref={heading} tabIndex={-1} aria-label={intelligenceText(copy.score, {score: total, total: totalQuestions})}>
               <bdi dir="ltr">{total} / {totalQuestions}</bdi>
             </h2>
@@ -275,35 +262,23 @@ export function IntelligenceExperience({ edition, loadingLabel, locale }: {
             <div><dt>{ui.correctCount}</dt><dd>{total}</dd></div>
             <div><dt>{ui.incorrectCount}</dt><dd>{mistakeCount}</dd></div>
           </dl>
-          <button type="button" className={styles.primary} onClick={replay}>{ui.replay}</button>
-          <details className={styles.breakdown} open>
-            <summary>{ui.breakdown}</summary>
-            <ol aria-label={copy.scoresByCategory}>
-              {rounds.map((item, index) => {
-                const start = intelligenceRoundOffset(roundLengths, index);
-                const score = hits.slice(start, start + item.questions.length).filter(Boolean).length;
-                return <li key={item.category}><span>{item.category}</span><strong><bdi dir="ltr">{score}/{item.questions.length}</bdi></strong></li>;
+          <div className={styles.review}>
+            <h3 id="intelligence-answer-review">{copy.quickReview}</h3>
+            <ol aria-labelledby="intelligence-answer-review">
+              {questions.map((item, index) => {
+                const chosen = item.choices.find(choice => choice.id === answers[index]);
+                const correct = item.choices.find(choice => choice.id === CORRECT_PUZZLE_CHOICE_ID);
+                return (
+                  <li key={item.category} data-correct={hits[index]}>
+                    <strong>{puzzleText(item.prompt, locale)}</strong>
+                    <p>{copy.yourAnswer} {chosen && puzzleText(chosen.label, locale)}</p>
+                    <p><strong>{copy.correctAnswer}</strong> {correct && puzzleText(correct.label, locale)}</p>
+                  </li>
+                );
               })}
             </ol>
-          </details>
-          <div className={styles.review}>
-            <h3>{intelligenceText(copy.incorrectAnswers, {count: mistakeCount})}</h3>
-            {mistakeCount === 0 ? <p>{copy.allCorrect}</p> : rounds.map((item, index) => {
-              const start = intelligenceRoundOffset(roundLengths, index);
-              const missed = item.questions.flatMap((puzzle, i) => hits[start + i] ? [] : [{puzzle, i}]);
-              if (!missed.length) return null;
-              return (
-                <section key={item.category} aria-label={intelligenceText(copy.missedCategory, {category: item.category})}>
-                  <h4>{item.category}</h4>
-                  <ol>{missed.map(({puzzle, i}) => <li key={i} value={i + 1}>
-                    <strong>{puzzleText(puzzle[0], locale)}</strong>
-                    <p>{copy.yourAnswer} {puzzleText(puzzleChoiceLabel(puzzle, answers[start + i], extra[index][i]), locale)}</p>
-                    <p><strong>{copy.correctAnswer}</strong> {puzzleText(puzzleChoiceLabel(puzzle, CORRECT_PUZZLE_CHOICE_ID, extra[index][i]), locale)}</p>
-                  </li>)}</ol>
-                </section>
-              );
-            })}
           </div>
+          <button type="button" className={styles.primary} onClick={replay}>{ui.replay}</button>
           <p className={styles.disclaimer}>{copy.quickDisclaimer}</p>
         </div>
       )}

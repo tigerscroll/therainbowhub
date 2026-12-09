@@ -4,7 +4,7 @@ export const deIntelligence = {
   copy: {
     title: "Schneller Intelligenztest",
     popupTitle: "Bereit, loszulegen?",
-    description: "Teste dein logisches Denken mit Zahlenfolgen, Kopfrechnen und Rätseln. Am Ende siehst du dein Ergebnis und die richtigen Antworten.",
+    description: "Teste dein logisches Denken mit zehn Fragen zu Zahlenfolgen, Kopfrechnen und Logik. Am Ende siehst du dein Ergebnis und die richtigen Antworten.",
     intro: "Die meisten Erwachsenen bestehen diesen Test nicht.",
     start: "Test starten",
     adNote: "Erst ein kurzer Werbespot, dann geht’s weiter.",
@@ -16,7 +16,7 @@ export const deIntelligence = {
     round: "Runde {number} von {total} · {category}",
     score: "{score} von {total} Punkten",
     upNext: "Als Nächstes: {category}.",
-    resultsReady: "Dein Gesamtergebnis und die Punkte pro Kategorie stehen fest.",
+    resultsReady: "Dein Ergebnis und alle zehn Antworten sind bereit.",
     nextRound: "Nächste Runde",
     finalResults: "Ergebnis ansehen",
     complete: "Test abgeschlossen",

@@ -12,7 +12,7 @@ import { intelligenceThirdChoices } from "../../lib/intelligenceThirdChoices.ts"
 import { getIntelligenceQuestions } from "../../lib/intelligenceShortQuiz.ts";
 import { intelligencePageMarker, intelligenceResumeBootScript, intelligenceSessionKey, readIntelligenceProgress } from "../../lib/intelligenceSession.ts";
 
-test("the optional short question set uses one question from each topic in every edition", () => {
+test("the ten-question quiz uses one standalone question from each topic in every edition", () => {
   for (const locale of ["en", ...localizedIntelligenceLocales] as const) {
     const questions = getIntelligenceQuestions(intelligenceEditions[locale], locale);
     assert.equal(questions.length, 10);
@@ -29,23 +29,25 @@ test("the optional short question set uses one question from each topic in every
   }
 });
 
-test("the round URL selects a matching saved question or checkpoint without advancing it", () => {
-  const lengths = Array(10).fill(10);
-  const state = {step: "question", round: 0, answers: ["a2"]} as const;
+test("the quiz restores only a matching question, preparation or review state", () => {
+  const total = 10;
+  const state = {step: "question", answers: ["a2"]} as const;
   const raw = JSON.stringify(state);
-  const check = {step: "checkpoint", round: 0, answers: Array(10).fill("a1")};
-  assert.equal(intelligencePageMarker({step: "question", round: 0, answers: ["a2"]}), "r1");
-  assert.deepEqual(readIntelligenceProgress(raw, "r1", lengths), state);
-  assert.deepEqual(readIntelligenceProgress(JSON.stringify(check), "r1-complete", lengths), check);
-  assert.equal(readIntelligenceProgress(JSON.stringify(check), "r2", lengths), null);
-  assert.equal(readIntelligenceProgress(JSON.stringify({...check, step:"result"}), "results", lengths), null);
-  assert.equal(readIntelligenceProgress(raw, "results", lengths), null);
-  assert.equal(readIntelligenceProgress('{"step":"question","round":0,"answers":["invalid"]}', "r1", lengths), null);
-  assert.equal(readIntelligenceProgress(null, "results", lengths), null);
+  const complete = {step: "prepare", answers: Array(10).fill("a1")};
+  const review = {...complete, step:"result"};
+  assert.equal(intelligencePageMarker({step: "question", answers: ["a2"]}), "questions");
+  assert.deepEqual(readIntelligenceProgress(raw, "questions", total), state);
+  assert.deepEqual(readIntelligenceProgress(JSON.stringify(complete), "prepare", total), complete);
+  assert.deepEqual(readIntelligenceProgress(JSON.stringify(review), "results", total), review);
+  assert.equal(readIntelligenceProgress(JSON.stringify(complete), "results", total), null);
+  assert.equal(readIntelligenceProgress(raw, "results", total), null);
+  assert.equal(readIntelligenceProgress('{"step":"question","answers":["invalid"]}', "questions", total), null);
+  assert.equal(readIntelligenceProgress(JSON.stringify({...complete, step:"checkpoint", round:0}), "r1-complete", total), null);
+  assert.equal(readIntelligenceProgress(null, "results", total), null);
   const flags: string[] = [];
   runInNewContext(intelligenceResumeBootScript, {
     URLSearchParams,
-    location: {pathname: "/it/intelligence/", search: "?iqStep=r1"},
+    location: {pathname: "/it/intelligence/", search: "?iqStep=questions"},
     sessionStorage: {getItem: (key: string) => key === intelligenceSessionKey("it") ? raw : null},
     document: {documentElement: {setAttribute: (flag: string) => flags.push(flag)}},
   });

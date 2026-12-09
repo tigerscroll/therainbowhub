@@ -4,7 +4,7 @@ export const itIntelligence = {
   copy: {
     title: "Test rapido di intelligenza",
     popupTitle: "Pronto per iniziare?",
-    description: "Metti alla prova il tuo ragionamento con sequenze, calcoli a mente e quesiti di logica. Alla fine puoi vedere il punteggio e rivedere le risposte.",
+    description: "Metti alla prova il tuo ragionamento con dieci domande di logica, calcolo a mente e sequenze. Alla fine puoi vedere il punteggio e rivedere le risposte.",
     intro: "La maggior parte degli adulti non supera questo test.",
     start: "Inizia il test",
     adNote: "Prima un breve annuncio, poi puoi continuare.",
@@ -16,7 +16,7 @@ export const itIntelligence = {
     round: "Round {number} di {total} · {category}",
     score: "Hai ottenuto {score} punti su {total}",
     upNext: "A seguire: {category}.",
-    resultsReady: "Il tuo punteggio totale e i risultati per categoria sono pronti.",
+    resultsReady: "Il tuo punteggio e tutte le dieci risposte sono pronti.",
     nextRound: "Prossimo round",
     finalResults: "Vedi i risultati",
     complete: "Sfida completata",

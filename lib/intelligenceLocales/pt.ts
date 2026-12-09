@@ -4,7 +4,7 @@ export const ptIntelligence = {
   copy: {
     title: "Teste rápido de inteligência",
     popupTitle: "Tudo pronto para começar?",
-    description: "Experimente 10 etapas de raciocínio, com sequências numéricas, lógica e cálculo mental. Veja a pontuação e as respostas no final.",
+    description: "Experimente dez perguntas de raciocínio, com sequências numéricas, lógica e cálculo mental. Veja a pontuação e as respostas no final.",
     intro: "A maioria dos adultos não consegue passar neste teste.",
     start: "Começar o teste",
     adNote: "Um breve anúncio antes de continuar.",
@@ -16,7 +16,7 @@ export const ptIntelligence = {
     round: "Etapa {number} de {total} · {category}",
     score: "Pontuação: {score} de {total}",
     upNext: "A seguir: {category}.",
-    resultsReady: "A pontuação final e os resultados por tema estão prontos.",
+    resultsReady: "A sua pontuação e as dez respostas já estão disponíveis.",
     nextRound: "Próxima etapa",
     finalResults: "Ver resultados",
     complete: "Desafio concluído",

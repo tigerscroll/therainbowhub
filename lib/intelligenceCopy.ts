@@ -16,7 +16,7 @@ export const englishIntelligenceCopy = {
   round: "Round {number} of {total} · {category}",
   score: "You scored {score} out of {total}",
   upNext: "Up next: {category}.",
-  resultsReady: "Your full score and category breakdown are ready.",
+  resultsReady: "Your score and all ten answers are ready.",
   nextRound: "Next Round",
   finalResults: "See Results",
   complete: "Challenge complete",

@@ -1,7 +1,7 @@
 export const intelligenceTest = {
   path: "/intelligence",
   title: "Quick Intelligence Test",
-  description: "Take ten rounds of patterns, logic and mental maths. See your score and review your answers at the end.",
+  description: "Try ten questions on patterns, logic and mental maths. See your score and review all the answers at the end.",
   publishedAt: "2026-12-06",
   passScore: 6,
   popup: {

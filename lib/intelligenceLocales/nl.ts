@@ -4,7 +4,7 @@ export const nlIntelligence = {
   copy: {
     title: "Snelle intelligentietest",
     popupTitle: "Klaar om te beginnen?",
-    description: "Test je denkvermogen met getallenreeksen, hoofdrekenen en logische puzzels. Bekijk daarna je score en de juiste antwoorden.",
+    description: "Test je denkvermogen met tien vragen over getallenreeksen, hoofdrekenen en logica. Bekijk daarna je score en de juiste antwoorden.",
     intro: "De meeste volwassenen slagen niet voor deze test.",
     start: "Start de test",
     adNote: "Eerst een korte advertentie, dan ga je verder.",
@@ -16,7 +16,7 @@ export const nlIntelligence = {
     round: "Ronde {number} van {total} · {category}",
     score: "Je scoorde {score} van de {total} punten",
     upNext: "Hierna: {category}.",
-    resultsReady: "Je totaalscore en de uitslag per categorie staan klaar.",
+    resultsReady: "Je score en alle tien de antwoorden staan klaar.",
     nextRound: "Volgende ronde",
     finalResults: "Bekijk je resultaat",
     complete: "Uitdaging voltooid",

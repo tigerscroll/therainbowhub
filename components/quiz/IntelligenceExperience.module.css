@@ -117,6 +117,7 @@
 }
 
 .primary:disabled { background: #636771; cursor: wait; box-shadow: 0 4px 0 #484b53; }
+.frame[data-intelligence-experience] .landing .primary { min-block-size: 5.375rem; font-size: 1.55rem; }
 .primary:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 var(--deep), 0 4px 8px #ca002b1c; }
 .arrow { font-weight: 500; font-size: 1.25em; }
 
@@ -432,7 +433,7 @@
 .breakdown li { display: flex; justify-content: space-between; gap: .65rem; padding: .65rem 0; border-block-end: 1px solid var(--line); text-align: start; }
 .breakdown strong { white-space: nowrap; }
 
-.review { display: grid; gap: .85rem; margin-block-start: 1.6rem; text-align: start; overflow-wrap: anywhere; }
+.review { display: grid; gap: .85rem; margin-block: 1.6rem; text-align: start; overflow-wrap: anywhere; }
 .review h3 { font-size: 1.12rem; }
 .review h4 { color: #8a1932; font-size: 1rem; }
 .review ol { margin: 0; padding-inline-start: 1.4rem; }
