@@ -16,6 +16,8 @@ function assertNoVendorTags(html, path) {
 
 const rootHtml = readFileSync("out/nurse.html", "utf8");
 assert.match(rootHtml, /data-slide-gallery="1"/);
+assert.match(rootHtml, /data-nurse-entry="true"[^>]*data-entry-phase="opening"/);
+assert.match(rootHtml, /id="nurse-entry-title"[^>]*>Loading Article<\/h2>/);
 assert.doesNotMatch(rootHtml, /data-nurse-landing|data-nurse-popup-dialog/);
 assertNoVendorTags(rootHtml, "/nurse");
 
@@ -62,7 +64,7 @@ async function assertVendorTagsRemoved() {
       };
     });
     for (const [path, ready] of [
-      ["/nurse/slide/1", "button[data-nurse-cta]:enabled"],
+      ["/nurse/slide/1", '[data-nurse-entry][data-entry-phase="ready"] button'],
       ["/fr/intelligence", "[data-intelligence-experience][data-popup-resolved]"],
     ]) {
       await page.goto(new URL(path, base).href);
@@ -121,7 +123,10 @@ async function run(width, noFill) {
     await page.goto(target.href);
     const article = page.locator("[data-slide-gallery]");
     const next = page.getByRole("link", { name: "Next Page", exact: true });
-    assert.equal(await page.getByRole("dialog").count(), 0);
+    const intro = page.getByRole("dialog", {name:"Article Is Ready", exact:true});
+    await intro.waitFor();
+    assert.equal(await intro.evaluate(node => getComputedStyle(node).backdropFilter), "blur(8px)");
+    assert.equal(await article.getAttribute("inert"), "");
     assert.deepEqual(await page.evaluate(() => window.nurseAds.slots), [], "nothing is requested before opt-in");
 
     async function assertSlide(index) {
@@ -139,8 +144,9 @@ async function run(width, noFill) {
       assert.deepEqual(requests, [], "neither vendor is contacted on slides without a CMP decision");
     }
 
-    async function advance(slide, href, label = slide === 1 ? "See The Signs" : "Next Page") {
-      const offer = article.getByRole("button", {name: label, exact: true});
+    async function advance(slide, href, label = slide === 1 ? "See the Signs" : "Next Page") {
+      const gate = slide === 1 ? intro : article;
+      const offer = gate.getByRole("button", {name: label, exact: true});
       if (slide !== 1 && slide % 5 !== 0) {
         assert.equal(await offer.count(), 0);
         await Promise.all([page.waitForURL(href), next.click()]);
@@ -148,20 +154,20 @@ async function run(width, noFill) {
       }
       await offer.waitFor();
       assert.equal(await article.getByRole("link").count(), 0, "the checkpoint has no advance link");
-      assert.equal(await article.locator("#nurse-ad-note").innerText(), "Short ad first, then continue.");
-      assert.equal(await offer.getAttribute("aria-describedby"), "nurse-ad-note");
-      assert.equal(await offer.getAttribute("data-google-interstitial"), "false");
+      const noteId = slide === 1 ? "nurse-entry-note" : "nurse-ad-note";
+      assert.equal(await gate.locator(`#${noteId}`).innerText(), "Short ad first, then continue.");
+      assert.equal(await offer.getAttribute("aria-describedby"), noteId);
+      assert.equal(await offer.evaluate(node => node.closest('[data-google-interstitial]')?.getAttribute('data-google-interstitial')), "false");
       if (noFill && slide === 1) {
         await offer.click();
-        await article.getByRole("status").waitFor();
+        await gate.getByRole("status").waitFor();
         assert.equal(await article.getAttribute("data-slide-gallery"), "1");
         await page.evaluate(() => {window.nurseNoFill = false;});
       }
       const {slotsBefore, visibleBefore} = await page.evaluate(() => ({
         slotsBefore: window.nurseAds.slots.length, visibleBefore: window.nurseAds.visible,
       }));
-      if (slide === 1) await article.locator("[data-nurse-media] img").click({position:{x:12,y:12}});
-      else await offer.click();
+      await offer.click();
       await page.waitForFunction(n => window.nurseAds.slots.length === n, slotsBefore + 1);
       assert.deepEqual(await page.evaluate(() => {
         const {path, format} = window.nurseAds.slots.at(-1);
@@ -169,7 +175,7 @@ async function run(width, noFill) {
       }), ["/22677279144/rewarded", "REWARDED"]);
       await page.waitForFunction(n => window.nurseAds.visible === n, visibleBefore + 1);
       if (slide === 1) {
-        const loading = article.getByRole("button", {name:"Loading…", exact:true});
+        const loading = intro.getByRole("button", {name:"Loading…", exact:true});
         assert.ok(await loading.isDisabled());
         assert.equal(await loading.evaluate(node => getComputedStyle(node).backgroundColor), "rgb(99, 103, 113)");
         await page.evaluate(() => window.closeNurseAd(false));
@@ -184,38 +190,37 @@ async function run(width, noFill) {
     for (let index = 1; index <= 5; index++) {
       await assertSlide(index);
       const checkpoint = index === 1 || index % 5 === 0;
-      const primary = checkpoint ? article.getByRole("button", {name:index === 1 ? "See The Signs" : "Next Page", exact:true}) : next;
-      assert.equal(await primary.getAttribute("data-google-interstitial"), "false");
+      const primary = index === 1 ? intro.getByRole("button", {name:"See the Signs", exact:true})
+        : checkpoint ? article.getByRole("button", {name:"Next Page", exact:true}) : next;
+      assert.equal(await primary.evaluate(node => node.closest('[data-google-interstitial]')?.getAttribute('data-google-interstitial')), "false");
       const buttonBox = await primary.boundingBox();
-      assert.ok(buttonBox.height >= (index === 1 ? 72 : 76));
+      assert.ok(buttonBox.height >= (index === 1 ? 54 : 76));
       if (index === 1) {
         const titleBox = await article.locator("h1").boundingBox();
         const media = article.locator("[data-nurse-media]");
         const imageBox = await media.locator("img").boundingBox();
         const articleBox = await article.boundingBox();
-        const noteBox = await article.locator("#nurse-ad-note").boundingBox();
+        const noteBox = await intro.locator("#nurse-entry-note").boundingBox();
+        const cardBox = await intro.locator(":scope > div").boundingBox();
         assert.ok(imageBox.y + imageBox.height <= titleBox.y, "the photo is the landing header");
-        assert.ok(titleBox.y + titleBox.height <= buttonBox.y, "the button is below the title");
         assert.equal(await media.evaluate(node => getComputedStyle(node).borderRadius), "0px");
         assert.equal(await media.locator("img").evaluate(node => getComputedStyle(node).borderRadius), "0px");
-        assert.ok(Math.abs((buttonBox.x + buttonBox.width / 2) - (imageBox.x + imageBox.width / 2)) <= 1,
-          "the button and photo share a centre line");
-        assert.ok(noteBox.y >= buttonBox.y + buttonBox.height, "the ad note stays below the button");
-        assert.ok(Math.abs(page.viewportSize().height - (noteBox.y + noteBox.height)) <= 15,
-          "the ad note is at the bottom of the first viewport");
+        assert.ok(Math.abs((cardBox.x + cardBox.width / 2) - width / 2) <= 1, "the card is centered in the viewport");
+        assert.ok(noteBox.y >= cardBox.y + cardBox.height, "the disclosure is outside the card");
+        assert.ok(Math.abs(page.viewportSize().height - noteBox.y - noteBox.height - 16) <= 1, "the disclosure sits at the viewport bottom");
         if (width === 390) {
           assert.ok(Math.abs(imageBox.x - articleBox.x) <= 1 && Math.abs(imageBox.width - articleBox.width) <= 1,
             "the image reaches both article edges on mobile");
           assert.equal(await article.locator("h1").evaluate(node => getComputedStyle(node).fontSize), "26px");
-          assert.equal(await primary.evaluate(node => getComputedStyle(node).fontSize), "22px");
-          assert.equal(await article.locator("#nurse-ad-note").evaluate(node => getComputedStyle(node).fontSize), "12px");
+          assert.equal(await intro.locator("#nurse-entry-note").evaluate(node => getComputedStyle(node).fontSize), "13px");
         }
         assert.equal(await primary.evaluate(node => getComputedStyle(node).animationName), "none", "reduced motion disables the pulse");
-        assert.equal(await article.locator("button").count(), 1);
+        assert.equal(await intro.getByRole("button").count(), 1);
       }
       const href = new URL(`/nurse/slide/${index + 1}?fbclid=example&utm_source=test`, base);
       if (!checkpoint) assert.equal(new URL(await primary.getAttribute("href"), base).href, href.href);
       await advance(index, href.href);
+      assert.equal(await page.locator("[data-nurse-entry]").count(), 0, "the opener is only on slide one");
       assert.equal(documents, 1, "slide navigation uses the current document");
     }
     await assertSlide(6);
@@ -249,11 +254,23 @@ async function assertNurseDemo(demoBase) {
   const page = await browser.newPage({ viewport: {width:390,height:844} });
   try {
     await page.goto(new URL("/nurse", demoBase).href);
-    const hero = page.getByRole("button", {name:"See The Signs", exact:true});
-    await page.waitForFunction(() => document.querySelector('[data-slide-gallery="1"] [data-nurse-cta]')?.getAnimations().length > 0);
-    assert.equal(await hero.evaluate(node => getComputedStyle(node).animationIterationCount), "2");
-    await page.emulateMedia({reducedMotion:"reduce"});
-    assert.equal(await hero.evaluate(node => getComputedStyle(node).animationName), "none");
+    const intro = page.getByRole("dialog", {name:"Article Is Ready", exact:true});
+    await intro.waitFor();
+    const offer = intro.getByRole("button", {name:"See the Signs",exact:true});
+    const mock = page.getByRole("dialog", { name: "Rewarded ad preview" });
+    assert.notEqual(await offer.evaluate(el => getComputedStyle(el).animationName), "none");
+    await page.mouse.click(4, 4);
+    await intro.locator("#nurse-entry-note").click();
+    assert.equal(await mock.count(), 0);
+    assert.ok(await offer.isEnabled(), "the backdrop and disclosure do not start an ad");
+    await intro.getByRole("heading", {name:"Article Is Ready",exact:true}).click();
+    await mock.waitFor();
+    assert.equal(await intro.locator("button").evaluate(el => getComputedStyle(el).animationName), "none");
+    await mock.getByRole("button", {name:"Close early"}).click();
+    await intro.getByRole("status").waitFor();
+    await page.keyboard.press("Escape");
+    assert.equal(await intro.count(), 0, "Escape returns to the original first-slide CTA");
+    assert.ok(await page.getByRole("button", {name:"See The Signs",exact:true}).isEnabled());
     const first = new URL("/nurse/slide/50?utm_source=demo", demoBase);
     const next = new URL("/nurse/slide/51?utm_source=demo", demoBase);
     let documents = 0;
@@ -262,7 +279,6 @@ async function assertNurseDemo(demoBase) {
     });
     await page.goto(first.href);
     const button = page.getByRole("button", { name: "Next Page", exact: true });
-    const mock = page.getByRole("dialog", { name: "Rewarded ad preview" });
     assert.equal(await mock.count(), 0);
     await button.click();
     await mock.waitFor();
@@ -289,6 +305,7 @@ try {
   await blockExternalScripts(page);
   await page.goto(new URL("/nurse", base).href);
   assert.ok(await page.locator('[data-slide-gallery="1"]').isVisible());
+  assert.equal(await page.getByRole("dialog").count(), 0, "the opener does not block the article without JavaScript");
   assert.ok(await page.getByRole("button", {name:"See The Signs", exact:true}).isDisabled());
   assert.equal(await page.locator("[data-slide-gallery] a").count(), 0);
   await page.goto(new URL("/nurse/slide/2", base).href);
