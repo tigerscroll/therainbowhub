@@ -126,11 +126,12 @@ async function run(width, result, directQuery = "?utm_source=google") {
       assert.equal(await page.evaluate(() => scrollY), 0, "wheel and keyboard scrolling cannot move the locked landing");
     };
     await dialog.waitFor();
+    const headline = dialog.getByRole("heading", {name:gallery.landing.rewardedPopup.title, exact:true});
     assert.equal(await dialog.getByRole("button").count(), 1, "there is no dismiss button");
-    assert.equal(await dialog.getByRole("heading").innerText(), gallery.landing.rewardedPopup.title);
+    assert.equal(await headline.innerText(), gallery.landing.rewardedPopup.title);
     const description = dialog.getByText(gallery.landing.rewardedPopup.intro, { exact: true });
-    assert.ok(await dialog.getByRole("heading").evaluate((el, min) => parseFloat(getComputedStyle(el).fontSize) >= min, quizLanding ? 25 : 30));
-    assert.equal(await dialog.getByRole("heading").evaluate(el => getComputedStyle(el).textWrapStyle), quizLanding ? "balance" : "auto");
+    assert.ok(await headline.evaluate((el, min) => parseFloat(getComputedStyle(el).fontSize) >= min, quizLanding ? 25 : 30));
+    assert.equal(await headline.evaluate(el => getComputedStyle(el).textWrapStyle), quizLanding ? "balance" : "auto");
     const descriptionStyle = await description.evaluate(el => {
       const style = getComputedStyle(el);
       return { color: style.color, size: parseFloat(style.fontSize), weight: style.fontWeight, wrap: style.textWrapStyle };
@@ -150,6 +151,11 @@ async function run(width, result, directQuery = "?utm_source=google") {
       return [...range.getClientRects()].every(line => line.left >= popup.left + 16 && line.right <= popup.right - 16);
     }), "description wraps without crowding the sides of the popup");
     if (quizLanding) {
+      const guide = dialog.getByRole("region", {name:"About the Mobility Scooter Guide", exact:true});
+      assert.ok((await guide.boundingBox()).y >= page.viewportSize().height - 1, "the About section starts below the first screen");
+      await guide.getByRole("heading", {name:"How to use the guide"}).scrollIntoViewIfNeeded();
+      assert.ok(await page.evaluate(() => scrollY > 0), "the About section can be read by scrolling");
+      await page.evaluate(() => scrollTo({top:0, behavior:"instant"}));
       const icon = card.locator("img");
       assert.equal(await icon.getAttribute("src"), "/images/mobility-scooter-landing-icon.webp");
       await icon.evaluate(el => el.decode());

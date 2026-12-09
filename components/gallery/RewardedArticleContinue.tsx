@@ -2,10 +2,11 @@
 
 import { useCallback, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useRewardedGate } from "@/components/experience/useRewardedGate";
-import intelligenceStyles from "@/components/quiz/IntelligenceExperience.module.css";
 import type { RewardedArticlePopup } from "@/lib/galleries";
 import { hasNursePopup } from "@/lib/nursePopup";
 import { trackRewardedQuizStart } from "@/lib/tracking";
+import { ArticleLandingGuide } from "./ArticleLandingGuide";
+import { ArticleRewardLanding } from "./ArticleRewardLanding";
 import styles from "./RewardedGalleryArticle.module.css";
 
 const followUpFlows = {
@@ -98,23 +99,11 @@ export function RewardedArticleContinue({ articleId, children, challenge: Challe
       </header>
       {showEntry && (quizLanding ? (
         <section className={styles.quizLander} data-popup-ready={popupMode === true || undefined} aria-labelledby={popupTitleId}>
-          <div className={`${intelligenceStyles.frame} ${intelligenceStyles.fullViewport}`}
-            data-campaign={popupActive || undefined} data-popup-resolved={popupMode !== null || undefined} data-google-interstitial="false">
-            <div className={intelligenceStyles.landing} data-article-popup-card onClick={handlePopupCardClick}>
-              <img className={styles.mobilityIcon} src="/images/mobility-scooter-landing-icon.webp"
-                alt="" width={72} height={72} loading="lazy" decoding="async" />
-              <h1 id={popupTitleId}>{popup.title}</h1>
-              <p className={intelligenceStyles.intro}>{popup.intro}</p>
-              <button className={intelligenceStyles.primary} disabled={busy}
-                aria-describedby={adNote ? popupNoteId : undefined} onClick={continueReading} type="button">
-                {busy ? loadingLabel : <>{popup.cta}<span aria-hidden="true" className={intelligenceStyles.arrow}>→</span></>}
-              </button>
-            </div>
-            {(adNote || unavailable) && <div className={intelligenceStyles.screenMessages}>
-              {unavailable && <p className={intelligenceStyles.notice} role="status">{unavailableLabel}</p>}
-              {adNote && <p className={intelligenceStyles.adNote} id={popupNoteId}>{adNote}</p>}
-            </div>}
-          </div>
+          <ArticleRewardLanding headingId={popupTitleId} icon="/images/mobility-scooter-landing-icon.webp"
+            title={popup.title} intro={popup.intro} cta={popup.cta} disclosure={adNote} disclosureId={popupNoteId}
+            loadingLabel={loadingLabel} busy={busy} notice={unavailable ? unavailableLabel : undefined}
+            campaign={popupActive} resolved={popupMode !== null} onStart={continueReading} />
+          <ArticleLandingGuide topic="mobility-scooter" />
         </section>
       ) : (
         <div

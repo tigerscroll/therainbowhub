@@ -5,6 +5,9 @@ import { chromium } from "playwright-core";
 const base = new URL(process.env.NURSE_TEST_URL ?? "http://localhost:3198");
 const gallery = JSON.parse(readFileSync("data/galleries/hospice-nurses.json", "utf8"));
 const target = new URL("/nurse?fbclid=example&utm_source=test", base);
+const landingTitle = "What Nurses See Before Death";
+const landingCta = "See Signs";
+const landingIcon = "/images/nurse/hospice-landing-icon.webp";
 const presageUrl = "https://mwtw.presage.io/v1/tag.js";
 const gumgumUrl = "https://js.gumgum.com/services.js";
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" });
@@ -16,21 +19,21 @@ function assertNoVendorTags(html, path) {
 
 const rootHtml = readFileSync("out/nurse.html", "utf8");
 assert.match(rootHtml, /data-slide-gallery="1"/);
-assert.match(rootHtml, /data-nurse-entry="true"[^>]*data-entry-phase="opening"/);
-assert.match(rootHtml, /id="nurse-entry-title"[^>]*>Loading Article<\/h2>/);
-assert.doesNotMatch(rootHtml, /data-nurse-landing|data-nurse-popup-dialog/);
+assert.match(rootHtml, /data-rewarded-article-landing="true"/);
+assert.match(rootHtml, /id="nurse-entry-title"[^>]*>What Nurses See Before Death<\/h1>/);
+assert.doesNotMatch(rootHtml, /data-nurse-entry|data-nurse-popup-dialog/);
 assertNoVendorTags(rootHtml, "/nurse");
 
 for (const item of gallery.items) {
   const path = `out/nurse/slide/${item.number}.html`;
   const html = readFileSync(path, "utf8");
   assert.ok(html.includes(`data-slide-gallery="${item.number}"`), `${path} renders the right slide at first paint`);
-  assert.ok(html.includes(item.image.src));
+  assert.ok(html.includes(item.number === 1 ? landingIcon : item.image.src));
   assertNoVendorTags(html, path);
   assert.equal(html.includes(`data-nurse-reward="${item.number}"`), item.number === 1 || item.number % 5 === 0);
   const article = html.match(/<article\b[^>]*data-slide-gallery="\d+"[^>]*>(.*?)<\/article>/s)?.[1] ?? "";
   assert.match(article, item.number === 1
-    ? /<div\b[^>]*data-nurse-media[^>]*>\s*<img\b[^>]*><\/div>\s*<h1\b/
+    ? /data-rewarded-article-landing="true"/
     : /<div\b[^>]*data-nurse-media[^>]*>\s*<img\b[^>]*><\/div>\s*<p\b/);
 }
 
@@ -64,7 +67,7 @@ async function assertVendorTagsRemoved() {
       };
     });
     for (const [path, ready] of [
-      ["/nurse/slide/1", '[data-nurse-entry][data-entry-phase="ready"] button'],
+      ["/nurse/slide/1", '[data-rewarded-article-landing][data-popup-resolved] button'],
       ["/fr/intelligence", "[data-intelligence-experience][data-popup-resolved]"],
     ]) {
       await page.goto(new URL(path, base).href);
@@ -123,20 +126,29 @@ async function run(width, noFill) {
     await page.goto(target.href);
     const article = page.locator("[data-slide-gallery]");
     const next = page.getByRole("link", { name: "Next Page", exact: true });
-    const intro = page.getByRole("dialog", {name:"Article Is Ready", exact:true});
-    await intro.waitFor();
-    assert.equal(await intro.evaluate(node => getComputedStyle(node).backdropFilter), "blur(8px)");
-    assert.equal(await article.getAttribute("inert"), "");
+    const intro = page.getByRole("region", {name:landingTitle, exact:true});
+    const landing = intro.locator("[data-rewarded-article-landing][data-popup-resolved]");
+    await landing.waitFor();
+    assert.deepEqual(await landing.evaluate(node => {
+      const style = getComputedStyle(node);
+      return [style.backgroundColor, style.backdropFilter];
+    }), ["rgb(255, 255, 255)", "none"]);
+    assert.notEqual(await page.locator("html").evaluate(node => getComputedStyle(node).overflowY), "hidden");
+    const guide = page.getByRole("region", {name:"About the Hospice Care Gallery", exact:true});
+    assert.ok((await guide.boundingBox()).y >= page.viewportSize().height - 1, "the About section starts below the first screen");
+    await guide.getByRole("heading", {name:"How to read it"}).scrollIntoViewIfNeeded();
+    assert.ok(await page.evaluate(() => scrollY > 0), "the About section can be read by scrolling");
+    await page.evaluate(() => scrollTo({top:0, behavior:"instant"}));
     assert.deepEqual(await page.evaluate(() => window.nurseAds.slots), [], "nothing is requested before opt-in");
 
     async function assertSlide(index) {
       await page.locator(`[data-slide-gallery="${index}"]`).waitFor();
       const item = gallery.items[index - 1];
-      assert.equal(await article.locator("h1").innerText(), item.title);
-      assert.equal(await article.locator("img").getAttribute("src"), item.image.src);
+      assert.equal(await article.locator("h1").innerText(), index === 1 ? landingTitle : item.title);
+      assert.equal(await article.locator("img").getAttribute("src"), index === 1 ? landingIcon : item.image.src);
       const copy = article.locator(":scope > p");
       if (index === 1) {
-        assert.equal(await copy.count(), 0, "the landing displays no subtitle");
+        assert.ok(await intro.getByText("Nurses reveal exactly what happens before death.", {exact:true}).isVisible());
       } else {
         assert.equal(await copy.count(), 1);
         assert.equal(await copy.innerText(), item.paragraphs[0]);
@@ -144,7 +156,7 @@ async function run(width, noFill) {
       assert.deepEqual(requests, [], "neither vendor is contacted on slides without a CMP decision");
     }
 
-    async function advance(slide, href, label = slide === 1 ? "See It Now" : "Next Page") {
+    async function advance(slide, href, label = slide === 1 ? landingCta : "Next Page") {
       const gate = slide === 1 ? intro : article;
       const offer = gate.getByRole("button", {name: label, exact: true});
       if (slide !== 1 && slide % 5 !== 0) {
@@ -153,7 +165,7 @@ async function run(width, noFill) {
         return;
       }
       await offer.waitFor();
-      assert.equal(await article.getByRole("link").count(), 0, "the checkpoint has no advance link");
+      assert.equal(await article.locator('a[href^="/nurse"]').count(), 0, "the checkpoint has no advance link");
       const noteId = slide === 1 ? "nurse-entry-note" : "nurse-ad-note";
       assert.equal(await gate.locator(`#${noteId}`).innerText(), "Short ad first, then continue.");
       assert.equal(await offer.getAttribute("aria-describedby"), noteId);
@@ -190,37 +202,29 @@ async function run(width, noFill) {
     for (let index = 1; index <= 5; index++) {
       await assertSlide(index);
       const checkpoint = index === 1 || index % 5 === 0;
-      const primary = index === 1 ? intro.getByRole("button", {name:"See It Now", exact:true})
+      const primary = index === 1 ? intro.getByRole("button", {name:landingCta, exact:true})
         : checkpoint ? article.getByRole("button", {name:"Next Page", exact:true}) : next;
       assert.equal(await primary.evaluate(node => node.closest('[data-google-interstitial]')?.getAttribute('data-google-interstitial')), "false");
       const buttonBox = await primary.boundingBox();
-      assert.ok(buttonBox.height >= (index === 1 ? (width === 390 ? 72 : 68) : 76));
+      assert.ok(buttonBox.height >= (index === 1 ? 72 : 76));
       if (index === 1) {
         const titleBox = await article.locator("h1").boundingBox();
-        const media = article.locator("[data-nurse-media]");
-        const imageBox = await media.locator("img").boundingBox();
-        const articleBox = await article.boundingBox();
+        const imageBox = await intro.locator("img").boundingBox();
         const noteBox = await intro.locator("#nurse-entry-note").boundingBox();
-        const cardBox = await intro.locator(":scope > div").boundingBox();
-        assert.ok(imageBox.y + imageBox.height <= titleBox.y, "the photo is the landing header");
-        assert.equal(await media.evaluate(node => getComputedStyle(node).borderRadius), "0px");
-        assert.equal(await media.locator("img").evaluate(node => getComputedStyle(node).borderRadius), "0px");
+        const cardBox = await intro.locator("[data-article-popup-card]").boundingBox();
+        assert.equal(imageBox.height, 72, "the photo icon matches the mobility landing");
+        assert.ok(imageBox.y + imageBox.height <= titleBox.y, "the photo icon sits above the title");
         assert.ok(Math.abs((cardBox.x + cardBox.width / 2) - width / 2) <= 1, "the card is centered in the viewport");
         assert.ok(noteBox.y >= cardBox.y + cardBox.height, "the disclosure is outside the card");
-        assert.ok(Math.abs(page.viewportSize().height - noteBox.y - noteBox.height - 16) <= 1, "the disclosure sits at the viewport bottom");
-        if (width === 390) {
-          assert.ok(Math.abs(imageBox.x - articleBox.x) <= 1 && Math.abs(imageBox.width - articleBox.width) <= 1,
-            "the image reaches both article edges on mobile");
-          assert.equal(await article.locator("h1").evaluate(node => getComputedStyle(node).fontSize), "26px");
-          assert.equal(await intro.locator("#nurse-entry-note").evaluate(node => getComputedStyle(node).fontSize), "13px");
-        }
+        assert.ok(Math.abs(page.viewportSize().height - noteBox.y - noteBox.height - 10) <= 1, "the disclosure sits at the viewport bottom");
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "the headline does not overflow");
         assert.equal(await primary.evaluate(node => getComputedStyle(node).animationName), "none", "reduced motion disables the pulse");
         assert.equal(await intro.getByRole("button").count(), 1);
       }
       const href = new URL(`/nurse/slide/${index + 1}?fbclid=example&utm_source=test`, base);
       if (!checkpoint) assert.equal(new URL(await primary.getAttribute("href"), base).href, href.href);
       await advance(index, href.href);
-      assert.equal(await page.locator("[data-nurse-entry]").count(), 0, "the opener is only on slide one");
+      assert.equal(await page.locator("[data-rewarded-article-landing]").count(), 0, "the landing is only on slide one");
       assert.equal(documents, 1, "slide navigation uses the current document");
     }
     await assertSlide(6);
@@ -311,8 +315,9 @@ async function assertNoOverlappingRewards() {
       };
     });
     await page.goto(target.href);
-    const intro = page.getByRole("dialog", {name:"Article Is Ready",exact:true});
-    const offer = intro.getByRole("button", {name:"See It Now",exact:true});
+    const intro = page.getByRole("region", {name:landingTitle,exact:true});
+    const offer = intro.getByRole("button", {name:landingCta,exact:true});
+    await intro.locator("[data-popup-resolved]").waitFor();
     await offer.waitFor();
     await page.evaluate(() => { window.nurseRace.foreign = window.nurseRace.overlay(); });
     await offer.click();
@@ -359,23 +364,24 @@ async function assertNurseDemo(demoBase) {
   const page = await browser.newPage({ viewport: {width:390,height:844} });
   try {
     await page.goto(new URL("/nurse", demoBase).href);
-    const intro = page.getByRole("dialog", {name:"Article Is Ready", exact:true});
-    await intro.waitFor();
-    const offer = intro.getByRole("button", {name:"See It Now",exact:true});
+    const intro = page.getByRole("region", {name:landingTitle, exact:true});
+    await intro.locator("[data-popup-resolved]").waitFor();
+    const offer = intro.getByRole("button", {name:landingCta,exact:true});
     const mock = page.getByRole("dialog", { name: "Rewarded ad preview" });
     assert.notEqual(await offer.evaluate(el => getComputedStyle(el).animationName), "none");
     await page.mouse.click(4, 4);
     await intro.locator("#nurse-entry-note").click();
     assert.equal(await mock.count(), 0);
     assert.ok(await offer.isEnabled(), "the backdrop and disclosure do not start an ad");
-    await intro.getByRole("heading", {name:"Article Is Ready",exact:true}).click();
+    await intro.getByRole("heading", {name:landingTitle,exact:true}).click();
     await mock.waitFor();
     assert.equal(await intro.locator("button").evaluate(el => getComputedStyle(el).animationName), "none");
     await mock.getByRole("button", {name:"Close early"}).click();
     await intro.getByRole("status").waitFor();
-    await page.keyboard.press("Escape");
-    assert.equal(await intro.count(), 0, "Escape returns to the original first-slide CTA");
-    assert.ok(await page.getByRole("button", {name:"See The Signs",exact:true}).isEnabled());
+    assert.ok(await offer.isEnabled(), "an early close keeps the landing and lets the visitor retry");
+    await offer.click();
+    await mock.getByRole("button", {name:"Complete demo ad"}).click();
+    await page.locator('[data-slide-gallery="2"]').waitFor();
     const first = new URL("/nurse/slide/50?utm_source=demo", demoBase);
     const next = new URL("/nurse/slide/51?utm_source=demo", demoBase);
     let documents = 0;
@@ -407,13 +413,14 @@ try {
   await run(1280, true);
   await assertNoOverlappingRewards();
   if (process.env.NURSE_TEST_DEMO_URL) await assertNurseDemo(process.env.NURSE_TEST_DEMO_URL);
-  const page = await browser.newPage({ javaScriptEnabled: false });
+  const page = await browser.newPage({ javaScriptEnabled: false, reducedMotion: "reduce" });
   await blockExternalScripts(page);
   await page.goto(new URL("/nurse", base).href);
   assert.ok(await page.locator('[data-slide-gallery="1"]').isVisible());
-  assert.equal(await page.getByRole("dialog").count(), 0, "the opener does not block the article without JavaScript");
-  assert.ok(await page.getByRole("button", {name:"See The Signs", exact:true}).isDisabled());
-  assert.equal(await page.locator("[data-slide-gallery] a").count(), 0);
+  assert.equal(await page.getByRole("dialog").count(), 0, "the first paint is a page, not an overlay");
+  await page.getByRole("button", {name:landingCta, exact:true}).click();
+  assert.ok(await page.locator('[data-slide-gallery="1"]').isVisible(), "without JavaScript a click cannot bypass the reward");
+  assert.equal(await page.locator('[data-slide-gallery] a[href^="/nurse"]').count(), 0);
   await page.goto(new URL("/nurse/slide/2", base).href);
   assert.ok(await page.locator('[data-slide-gallery="2"]').isVisible());
   await page.getByRole("link", { name: "Next Page", exact: true }).click();
