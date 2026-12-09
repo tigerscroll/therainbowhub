@@ -7,6 +7,8 @@ const slug = process.env.REWARDED_ARTICLE_TEST_SLUG ?? "photo";
 assert(["mobilityscooter", "dentalimplants", "hearingaids", "photo"].includes(slug));
 const gallery = JSON.parse(fs.readFileSync(`data/galleries/${slug}.json`, "utf8"));
 const path = "/" + slug;
+const quizLanding = slug === "mobilityscooter";
+const entryRole = quizLanding ? "region" : "dialog";
 const followUp = slug === "photo" ? { first: "What Photos Do You Want To See?", next: "How Long Back?", readyTitle: "Your Content Is Ready", cta: "See Options", mobile: ["Deleted Photos", "Recent"], desktop: ["Old Photos", "Years Ago"] }
   : undefined;
 const needsUtm = ["hearingaids", "dentalimplants", "mobilityscooter", "photo"].includes(slug);
@@ -74,6 +76,7 @@ async function run(width, result, directQuery = "?utm_source=google") {
     if (result === "direct") {
       await page.locator("[data-rewarded-gallery][data-popup-resolved]").waitFor();
       assert.equal(await page.getByRole("dialog").count(), 0);
+      if (quizLanding) assert.equal(await page.getByRole("region", {name: gallery.landing.rewardedPopup.title, exact:true}).count(), 0);
       assert.equal(await page.locator("[data-rewarded-gallery] button").count(), 0);
       assert.equal(await body.locator("section > p").count(), sectionCount);
       assert.equal(await body.locator("section a").count(), sourceCount);
@@ -98,17 +101,23 @@ async function run(width, result, directQuery = "?utm_source=google") {
       return;
     }
     const image = hero.locator("img");
-    const dialog = page.getByRole("dialog");
+    const dialog = quizLanding
+      ? page.getByRole(entryRole, {name: gallery.landing.rewardedPopup.title, exact:true})
+      : page.getByRole(entryRole);
     const card = dialog.locator("[data-article-popup-card]");
     const button = dialog.getByRole("button", { name: gallery.landing.rewardedPopup.cta, exact: true });
     const note = dialog.getByText(gallery.landing.rewardedPopup.adNote, { exact: true });
     const quizStarts = () => page.evaluate(() => window.metaEvents.filter(([, name]) => name === "QuizStart"));
     const assertArticleLocked = async () => {
       assert.equal(await body.getAttribute("inert"), "", "readers cannot interact with article content before the reward");
-      assert.equal(await body.evaluate(el => getComputedStyle(el).display), "block");
+      assert.equal(await body.evaluate(el => getComputedStyle(el).display), quizLanding ? "none" : "block");
     };
     const overflow = () => page.locator("html").evaluate(el => getComputedStyle(el).overflowY);
     const assertScrollLocked = async () => {
+      if (quizLanding) {
+        assert.notEqual(await overflow(), "hidden", "the Intelligence-style landing leaves the page scrollable");
+        return;
+      }
       assert.equal(await overflow(), "hidden");
       await page.mouse.move(width / 2, 740);
       await page.mouse.wheel(0, 900);
@@ -120,35 +129,43 @@ async function run(width, result, directQuery = "?utm_source=google") {
     assert.equal(await dialog.getByRole("button").count(), 1, "there is no dismiss button");
     assert.equal(await dialog.getByRole("heading").innerText(), gallery.landing.rewardedPopup.title);
     const description = dialog.getByText(gallery.landing.rewardedPopup.intro, { exact: true });
-    assert.ok(await dialog.getByRole("heading").evaluate(el => parseFloat(getComputedStyle(el).fontSize) >= 30));
-    assert.equal(await dialog.getByRole("heading").evaluate(el => getComputedStyle(el).textWrapStyle), "auto");
+    assert.ok(await dialog.getByRole("heading").evaluate((el, min) => parseFloat(getComputedStyle(el).fontSize) >= min, quizLanding ? 25 : 30));
+    assert.equal(await dialog.getByRole("heading").evaluate(el => getComputedStyle(el).textWrapStyle), quizLanding ? "balance" : "auto");
     const descriptionStyle = await description.evaluate(el => {
       const style = getComputedStyle(el);
       return { color: style.color, size: parseFloat(style.fontSize), weight: style.fontWeight, wrap: style.textWrapStyle };
     });
-    assert.equal(descriptionStyle.color, "rgb(52, 54, 61)");
-    assert.equal(descriptionStyle.weight, "500");
+    assert.equal(descriptionStyle.color, quizLanding ? "rgb(80, 84, 93)" : "rgb(52, 54, 61)");
+    assert.equal(descriptionStyle.weight, quizLanding ? "400" : "500");
     assert.equal(descriptionStyle.wrap, "auto");
-    const minimumDescriptionSize = width <= 390 ? 17 : 20;
+    const minimumDescriptionSize = quizLanding ? 16 : width <= 390 ? 17 : 20;
     assert.ok(descriptionStyle.size >= minimumDescriptionSize, "popup description uses a larger readable size");
     const popupSpacing = await description.evaluate(el =>
       el.getBoundingClientRect().top - el.previousElementSibling.getBoundingClientRect().bottom);
     assert.equal(popupSpacing, 16);
-    assert(await description.evaluate(el => {
+    if (!quizLanding) assert(await description.evaluate(el => {
       const range = document.createRange();
       range.selectNodeContents(el);
       const popup = el.parentElement.getBoundingClientRect();
       return [...range.getClientRects()].every(line => line.left >= popup.left + 16 && line.right <= popup.right - 16);
     }), "description wraps without crowding the sides of the popup");
-    assert.equal(await button.locator("svg").getAttribute("stroke-width"), "3");
-    assert.ok(await button.evaluate(el => {
+    if (quizLanding) {
+      const icon = card.locator("img");
+      assert.equal(await icon.getAttribute("src"), "/images/mobility-scooter-landing-icon.webp");
+      await icon.evaluate(el => el.decode());
+      assert.equal((await icon.boundingBox()).height, 72);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "the lander fits the viewport");
+    } else {
+      assert.equal(await button.locator("svg").getAttribute("stroke-width"), "3");
+      assert.ok(await button.evaluate(el => {
       const label = el.firstElementChild.getBoundingClientRect();
       const bounds = el.getBoundingClientRect();
       return Math.abs(label.left + label.width / 2 - bounds.left - bounds.width / 2) < 1
         && Math.abs(label.top + label.height / 2 - bounds.top - bounds.height / 2) < 1;
-    }), "the label and arrow are centered as a group");
+      }), "the label and arrow are centered as a group");
+    }
     assert.equal(await hero.getAttribute("inert"), "");
-    assert.equal(await dialog.evaluate(el => getComputedStyle(el).backdropFilter), "blur(9px)");
+    assert.equal(await dialog.evaluate(el => getComputedStyle(el).backdropFilter), quizLanding ? "none" : "blur(9px)");
     assert.equal(await hero.locator("h1").innerText(), gallery.landing.title);
     if (gallery.items[0].image) assert.equal(await image.getAttribute("src"), gallery.items[0].image.src);
     else assert.equal(await image.count(), 0);
@@ -163,24 +180,28 @@ async function run(width, result, directQuery = "?utm_source=google") {
       const style = getComputedStyle(el);
       return {
         color: style.backgroundColor,
+        gradient: style.backgroundImage,
         minHeight: style.minHeight,
         weight: style.fontWeight,
         animation: style.animationName,
         scales: el.getAnimations().flatMap(animation => animation.effect?.getKeyframes().map(frame => frame.transform) ?? []),
       };
     });
-    assert.equal(buttonStyle.color, "rgb(205, 23, 52)");
-    assert.equal(buttonStyle.minHeight, "76px");
-    assert.equal(buttonStyle.weight, "900");
+    if (quizLanding) assert.match(buttonStyle.gradient, /rgb\(226, 9, 54\)/);
+    else assert.equal(buttonStyle.color, "rgb(205, 23, 52)");
+    assert.equal(buttonStyle.minHeight, quizLanding ? "72px" : "76px");
+    assert.equal(buttonStyle.weight, quizLanding ? "750" : "900");
     if (reducedMotion) assert.equal(buttonStyle.animation, "none");
     else {
-      assert.match(buttonStyle.animation, /popupActionPulse/);
+      assert.match(buttonStyle.animation, quizLanding ? /startTestPulse/ : /popupActionPulse/);
       assert.ok(buttonStyle.scales.includes("scale(1.025)"), "the popup button pulses gently as a whole");
     }
     assert.ok(noteBox.y >= cardBox.y + cardBox.height && noteBox.y + noteBox.height >= 825 && noteBox.y + noteBox.height <= 845, "disclosure is visible at the bottom of the screen, outside the tappable card");
     assert.equal(await button.getAttribute("aria-describedby"), await note.getAttribute("id"));
-    if (width < 700 && gallery.items[0].image) assert.equal((await image.boundingBox()).width, width);
-    assert.equal(await page.locator(".site-footer").isVisible(), false, "the footer cannot receive focus off-screen while locked");
+    if (!quizLanding && width < 700 && gallery.items[0].image) assert.equal((await image.boundingBox()).width, width);
+    const footer = page.locator(".site-footer");
+    assert.equal(await footer.isVisible(), quizLanding);
+    if (quizLanding) assert.ok((await footer.boundingBox()).y >= 843, "the visible footer starts below the landing viewport");
     await assertScrollLocked();
     assert.deepEqual(await page.evaluate(() => window.nurseAds.slots), [], "no preload");
     if (width <= 390) {
@@ -203,7 +224,7 @@ async function run(width, result, directQuery = "?utm_source=google") {
       const loading = dialog.getByRole("button", { name: /^loading/i });
       await loading.waitFor();
       assert.equal(await loading.isDisabled(), true);
-      assert.equal(await loading.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(98, 106, 115)", "the loading CTA is grey");
+      assert.equal(await loading.evaluate(el => getComputedStyle(el).backgroundColor), quizLanding ? "rgb(99, 103, 113)" : "rgb(98, 106, 115)", "the loading CTA is grey");
       assert.equal(await loading.evaluate(el => getComputedStyle(el).animationName), "none");
       if (width <= 390) await card.tap({position: {x: 20, y: 20}});
       else await card.click({position: {x: 20, y: 20}});
@@ -226,7 +247,7 @@ async function run(width, result, directQuery = "?utm_source=google") {
       if (completeFirstAd) {
         await page.evaluate(() => window.nurseGrant());
         await assertArticleLocked();
-        assert.equal(await overflow(), "hidden", "a grant alone does not release the lock while the ad is open");
+        if (!quizLanding) assert.equal(await overflow(), "hidden", "a grant alone does not release the lock while the ad is open");
         if (followUp) assert.equal(await dialog.getByRole("heading", { name: followUp.first }).count(), 0);
       }
       await page.evaluate(() => window.nurseClose());
@@ -284,7 +305,7 @@ async function run(width, result, directQuery = "?utm_source=google") {
         await button.waitFor();
         await assertScrollLocked();
         await assertArticleLocked();
-        assert.equal(await dialog.isVisible(), true, "closing early keeps the blur and popup");
+        assert.equal(await dialog.isVisible(), true, "closing early keeps the landing");
       }
       assert.deepEqual(await quizStarts(), event, "only the first ad records QuizStart");
     }
@@ -310,18 +331,19 @@ try {
   });
   const prerendered = await firstPaint.newPage();
   await prerendered.goto(new URL(path + (needsUtm ? "?fbclid&utm" : "?fbclid"), base).toString());
-  await prerendered.getByRole("dialog", { name: gallery.landing.rewardedPopup.title }).waitFor();
+  const prerenderedEntry = prerendered.getByRole(entryRole, { name: gallery.landing.rewardedPopup.title, exact:true });
+  await prerenderedEntry.waitFor();
   assert.equal(await prerendered.locator("html").getAttribute("data-nurse-popup"), "");
   assert.equal(await prerendered.locator("[data-rewarded-gallery]").getAttribute("data-popup-resolved"), null, "the dialog appears before React runs");
-  assert.equal(await prerendered.locator("[data-gallery-body]").evaluate(el => getComputedStyle(el).display), "block", "the first paint includes the article behind the blur");
+  assert.equal(await prerendered.locator("[data-gallery-body]").evaluate(el => getComputedStyle(el).display), quizLanding ? "none" : "block");
   assert.equal(await prerendered.locator("[data-gallery-hero] button").count(), 0, "there is no alternate CTA to flash");
   if (needsUtm) {
     await prerendered.goto(new URL(path + "?fbclid", base).toString());
-    assert.equal(await prerendered.getByRole("dialog").count(), 0, "fbclid alone does not open the popup on first paint");
+    assert.equal(await prerenderedEntry.count(), 0, "fbclid alone does not open the popup on first paint");
     assert.equal(await prerendered.locator("html").getAttribute("data-nurse-popup"), null);
   }
   await prerendered.goto(new URL(path + "?utm_source=google&source=%3Ffbclid%3Dexample", base).toString());
-  assert.equal(await prerendered.getByRole("dialog").count(), 0, "only an actual fbclid key opens the popup");
+  assert.equal(await prerenderedEntry.count(), 0, "only an actual fbclid key opens the popup");
   assert.equal(await prerendered.locator("[data-gallery-body]").isVisible(), true);
   await firstPaint.close();
   console.log(path + ": fbclid popup is visible with hydration disabled");

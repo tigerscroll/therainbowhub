@@ -2,6 +2,7 @@
 
 import { useCallback, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useRewardedGate } from "@/components/experience/useRewardedGate";
+import intelligenceStyles from "@/components/quiz/IntelligenceExperience.module.css";
 import type { RewardedArticlePopup } from "@/lib/galleries";
 import { hasNursePopup } from "@/lib/nursePopup";
 import { trackRewardedQuizStart } from "@/lib/tracking";
@@ -19,12 +20,13 @@ const followUpFlows = {
 } as const;
 type FollowUpStep = 0 | 1 | "ready";
 
-export function RewardedArticleContinue({ articleId, children, challenge: Challenge, followUp, image, loadingLabel, popup, title, unavailableLabel = "No ad is available right now. Please try again." }: {
+export function RewardedArticleContinue({ articleId, children, challenge: Challenge, followUp, image, landingStyle, loadingLabel, popup, title, unavailableLabel = "No ad is available right now. Please try again." }: {
   articleId: string;
   children: ReactNode;
   challenge?: (props: { headingId: string; loadingLabel: string }) => ReactNode;
   followUp?: keyof typeof followUpFlows;
   image: ReactNode;
+  landingStyle?: "intelligence";
   loadingLabel: string;
   popup?: RewardedArticlePopup;
   title: string;
@@ -47,6 +49,8 @@ export function RewardedArticleContinue({ articleId, children, challenge: Challe
   const question = followUpStep === 0 || followUpStep === 1 ? flow?.questions[followUpStep] : undefined;
   const { busy, runGate } = useRewardedGate({ attempts: 1, requireClose: true, onAdStarted: inFollowUp ? undefined : trackLandingAd });
   const popupActive = popupMode === true && !completed;
+  const showEntry = popup && popupMode !== false && !completed;
+  const quizLanding = landingStyle === "intelligence";
   const popupTitleId = `${articleId}-popup-title`;
   const popupIntroId = `${articleId}-popup-intro`;
   const popupNoteId = `${articleId}-popup-note`;
@@ -86,12 +90,33 @@ export function RewardedArticleContinue({ articleId, children, challenge: Challe
   }
 
   return (
-    <article className={styles.gallery} data-rewarded-gallery data-opaque-popup={Boolean(Challenge) || undefined} data-popup-resolved={popupMode !== null || undefined} data-popup-active={popupActive || undefined}>
+    <article className={styles.gallery} data-rewarded-gallery data-opaque-popup={Boolean(Challenge) || undefined} data-quiz-landing={quizLanding || undefined}
+      data-popup-resolved={popupMode !== null || undefined} data-popup-active={popupActive || undefined}>
       <header className={styles.hero} data-gallery-hero inert={popupActive}>
         <h1 className={styles.title}>{title}</h1>
         {image}
       </header>
-      {popup && popupMode !== false && !completed && (
+      {showEntry && (quizLanding ? (
+        <section className={styles.quizLander} data-popup-ready={popupMode === true || undefined} aria-labelledby={popupTitleId}>
+          <div className={`${intelligenceStyles.frame} ${intelligenceStyles.fullViewport}`}
+            data-campaign={popupActive || undefined} data-popup-resolved={popupMode !== null || undefined} data-google-interstitial="false">
+            <div className={intelligenceStyles.landing} data-article-popup-card onClick={handlePopupCardClick}>
+              <img className={styles.mobilityIcon} src="/images/mobility-scooter-landing-icon.webp"
+                alt="" width={72} height={72} loading="lazy" decoding="async" />
+              <h1 id={popupTitleId}>{popup.title}</h1>
+              <p className={intelligenceStyles.intro}>{popup.intro}</p>
+              <button className={intelligenceStyles.primary} disabled={busy}
+                aria-describedby={adNote ? popupNoteId : undefined} onClick={continueReading} type="button">
+                {busy ? loadingLabel : <>{popup.cta}<span aria-hidden="true" className={intelligenceStyles.arrow}>→</span></>}
+              </button>
+            </div>
+            {(adNote || unavailable) && <div className={intelligenceStyles.screenMessages}>
+              {unavailable && <p className={intelligenceStyles.notice} role="status">{unavailableLabel}</p>}
+              {adNote && <p className={intelligenceStyles.adNote} id={popupNoteId}>{adNote}</p>}
+            </div>}
+          </div>
+        </section>
+      ) : (
         <div
           className={styles.overlay}
           data-nurse-popup-dialog
@@ -136,7 +161,7 @@ export function RewardedArticleContinue({ articleId, children, challenge: Challe
           </div>}
           {adNote && <p className={styles.popupNote} id={popupNoteId}>{adNote}</p>}
         </div>
-      )}
+      ))}
       <div className={styles.body} id={articleId} inert={popupActive} data-gallery-body>
         {children}
       </div>

@@ -432,7 +432,7 @@
 
 .frame .notice, .frame .disclaimer { color: var(--muted); text-align: center; font-size: .875rem; line-height: 1.45; }
 .frame .adNote { margin-block-start: 1.125rem; color: #767676; font-size: .75rem; line-height: 1.45; text-align: center; cursor: default; }
-.frame[data-intelligence-experience] {
+.frame:is([data-intelligence-experience], .fullViewport) {
   min-block-size: calc(100dvh - var(--site-header-height, 0px));
   padding-block-end: max(.625rem, env(safe-area-inset-bottom));
 }

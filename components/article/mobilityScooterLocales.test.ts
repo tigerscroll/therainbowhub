@@ -15,7 +15,7 @@ test("English mobilityscooter uses the one-reward article and covers all four ma
   assert.deepEqual(english.landing.rewardedPopup, {
     title: "Free Mobility Scooter",
     intro: "Learn how to apply for a free mobility scooter.",
-    cta: "Apply Now",
+    cta: "Claim Now",
     adNote: "Short ad first, then start.",
   });
   assert.match(english.items[0].paragraphs[0], /There’s no single free scooter scheme/);
