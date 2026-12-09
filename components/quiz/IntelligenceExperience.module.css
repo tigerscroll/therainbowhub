@@ -466,44 +466,57 @@
 .frame:not([data-campaign]) .adNote { display: none; }
 :global(html[data-nurse-popup]) .frame:not([data-popup-resolved]) .adNote { display: block; }
 
+.frame[data-theme="death-clock"],
+.guide[data-theme="death-clock"] {
+  --ink: #211d1a;
+  --muted: #62554b;
+  --line: #cfbfae;
+  /* Match the /years-left landing's warm stone backdrop. */
+  background:
+    linear-gradient(rgba(67, 57, 46, .055) 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 44%, transparent 55%, rgba(45, 35, 29, .1) 100%),
+    radial-gradient(circle at 50% 0%, rgba(255, 255, 255, .62), transparent 38%),
+    linear-gradient(180deg, #fffaf0, #eee7d9);
+  background-color: #eee7d9;
+  color: var(--ink);
+}
+
 .frame[data-theme="death-clock"] {
-  --ink: #faf5f5;
-  --muted: #cbc0c5;
-  --line: #51404a;
-  --red: #df899e;
+  --red: #a3243c;
   --deep: #741729;
-  background: #181419;
-  color-scheme: dark;
+  --answer-selected-fill: #f3e1be;
+  --answer-selected-ring: #89591f;
 }
 
 .frame[data-theme="death-clock"] .primary:enabled { background: linear-gradient(#bc344c, #a3243c); }
 .frame[data-theme="death-clock"] .primary:enabled:hover { background: linear-gradient(#c33c54, #ae2b43); }
-.frame[data-theme="death-clock"] .answer { background: #2b232b; --answer-ledge: #100e12; }
-.frame[data-theme="death-clock"] .answer:enabled:hover { background: #372b35; }
+.frame[data-theme="death-clock"] .answer { background: #fffaf0; --answer-ledge: #dfd1c1; }
+@media (hover: hover) and (pointer: fine) {
+  .frame[data-theme="death-clock"] .answer:enabled:not([data-answer-pressed]):not([data-answer-selected]):hover { background: #f7eee1; }
+}
 .frame[data-theme="death-clock"] .answer[data-answer-pressed],
 .frame[data-theme="death-clock"] .answer[data-answer-selected] {
-  background: #54303e;
+  background: var(--answer-selected-fill);
   color: var(--ink);
-  border-color: #df899e;
-  box-shadow: 0 1px 0 #25131a, inset 0 0 0 1px #df899e;
+  border-color: var(--answer-selected-ring);
+  box-shadow: 0 1px 0 #d4b783, inset 0 0 0 1px var(--answer-selected-ring);
 }
 
-.frame[data-theme="death-clock"] .scoreHero { border-color: var(--line); background: linear-gradient(150deg, #382631, #251d25 78%); }
+.frame[data-theme="death-clock"] .scoreHero { border-color: var(--line); background: linear-gradient(150deg, #fffaf0, #f2e5d8 78%); }
 .frame[data-theme="death-clock"] .answer[data-answer-selected]::after {
-  border-color: var(--red);
-  background: var(--red);
-  box-shadow: inset 0 0 0 2px #54303e;
+  border-color: var(--answer-selected-ring);
+  background: var(--answer-selected-ring);
+  box-shadow: inset 0 0 0 2px var(--answer-selected-fill);
 }
 .frame[data-theme="death-clock"] .resultSpinner { border-color: var(--line); border-block-start-color: var(--red); }
 .frame[data-theme="death-clock"] .calculationTrack span:not([data-active]) { background: var(--line); }
-.frame[data-theme="death-clock"] .calculationNudge { border-color: #745365; background: #2b232b; }
-.frame[data-theme="death-clock"] .nudgeSpark { color: #f8b0c2; }
-.frame[data-theme="death-clock"] .adNote { color: #b7a8b0; }
-.frame[data-theme="death-clock"] .notice { color: #ffc0cf; }
+.frame[data-theme="death-clock"] .calculationNudge { border-color: var(--line); background: #fffaf0; }
+.frame[data-theme="death-clock"] .adNote { color: var(--muted); }
+.frame[data-theme="death-clock"] .notice { color: #8a1932; }
 .scoreHero .clockHeading { font-size: clamp(1.75rem, 7vw, 2.45rem); text-wrap: balance; }
 .frame .clockProfileDetail { margin-block-start: .35rem; color: var(--muted); line-height: 1.45; }
-.guide[data-theme="death-clock"] { background: #181419; color: #faf5f5; border-block-start-color: #51404a; }
-.guide[data-theme="death-clock"] p { color: #cbc0c5; }
+.guide[data-theme="death-clock"] { border-block-start-color: var(--line); }
+.guide[data-theme="death-clock"] p { color: var(--muted); }
 
 @media (prefers-reduced-motion: reduce) {
   .primary { transition: none; }

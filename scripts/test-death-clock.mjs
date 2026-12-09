@@ -6,6 +6,19 @@ import { clockProfiles, deathClockQuestions, deathClockTest } from "../lib/death
 const base = new URL(process.env.YEARS_TEST_URL ?? "http://127.0.0.1:3219");
 const browser = await chromium.launch({executablePath: process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"});
 try {
+  const reference = await browser.newPage({viewport: {width: 320, height: 600}, isMobile: true});
+  await reference.route("**/*", route => new URL(route.request().url()).origin === base.origin && route.request().resourceType() !== "script"
+    ? route.continue() : route.abort());
+  await reference.goto(new URL("/years-left", base).href);
+  const background = node => {
+    const css = getComputedStyle(node);
+    // CSS optimization can serialize a zero gradient coordinate as 0px or 0%.
+    return [css.backgroundImage.replace(/at 50% 0(?:px|%)/g, "at 50% 0"), css.backgroundSize];
+  };
+  const referenceBackground = await reference.locator(".quiz-engine__landing").evaluate(background);
+  assert.match(referenceBackground[0], /linear-gradient\(rgb\(255, 250, 240\), rgb\(238, 231, 217\)\)/);
+  await reference.close();
+
   const page = await browser.newPage({viewport: {width: 320, height: 600}, isMobile: true, hasTouch: true});
   const errors = [];
   let documentRequests = 0;
@@ -50,8 +63,9 @@ try {
   assert.ok(await landing.getByText(deathClockTest.subtitle, {exact: true}).isVisible());
   assert.equal(await disclosure.innerText(), "Short ad first, then continue.");
   assert.ok(await page.getByRole("heading", {name: "About the Death Clock Test"}).evaluate(node => node.getBoundingClientRect().top >= window.innerHeight - 1));
-  const assertDark = async () => assert.equal(await frame.evaluate(node => getComputedStyle(node).backgroundColor), "rgb(24, 20, 25)");
-  await assertDark();
+  const assertMatchingBackground = async () => assert.deepEqual(await frame.evaluate(background), referenceBackground);
+  await assertMatchingBackground();
+  assert.deepEqual(await page.locator("[data-years-guide]").evaluate(background), referenceBackground);
   const start = landing.getByRole("button", {name: "Start Test", exact: true});
   assert.equal(await start.evaluate(node => getComputedStyle(node).minBlockSize), "86px");
   assert.equal(await requests(), 0);
@@ -78,7 +92,9 @@ try {
       assert.deepEqual(await selected.evaluate(node => ({
         background: getComputedStyle(node).backgroundColor,
         labelColor: getComputedStyle(node.querySelector("span")).color,
-      })), {background: "rgb(84, 48, 62)", labelColor: "rgb(250, 245, 245)"}, "the selected label stays readable against the dark highlight");
+        indicator: getComputedStyle(node, "::after").backgroundColor,
+      })), {background: "rgb(243, 225, 190)", labelColor: "rgb(33, 29, 26)", indicator: "rgb(137, 89, 31)"},
+      "the cream theme has a readable selection with a brass indicator");
       assert.ok(await selected.getByText(label, {exact: true}).isVisible());
     } else {
       await choice.evaluate(button => button.click());
@@ -89,7 +105,7 @@ try {
   const prepare = frame.locator("[data-years-prepare]");
   await prepare.getByRole("heading", {name: "Calculating years left…", exact: true}).waitFor();
   assert.equal(await requests(), 1, "no ads are requested between questions or during preparation");
-  await assertDark();
+  await assertMatchingBackground();
   assert.equal(await prepare.getByText(deathClockTest.disclaimer, {exact: true}).count(), 0);
   assert.ok(await prepare.getByRole("status").getByText("Winding up the clock…", {exact: true}).isVisible());
   const seeResults = prepare.getByRole("button", {name: "See Results", exact: true});
@@ -115,7 +131,7 @@ try {
   assert.ok(await frame.getByText("For-fun age estimate", {exact: true}).isVisible());
   const lastResultLine = frame.locator("[data-years-results] > :last-child");
   assert.equal(await lastResultLine.innerText(), deathClockTest.disclaimer);
-  await assertDark();
+  await assertMatchingBackground();
   const review = frame.getByRole("list", {name: "Your Answers"}).getByRole("listitem");
   assert.equal(await review.count(), 10);
   for (const [index, row] of deathClockQuestions.entries()) {
@@ -133,6 +149,20 @@ try {
   await question.getByText("Question 1 of 10", {exact: true}).waitFor();
   assert.equal(await requests(), 0, "direct visits don't request an ad at Start");
   assert.deepEqual(errors, []);
+
+  const desktop = await browser.newPage({viewport: {width: 1280, height: 800}});
+  await desktop.route("**/*", route => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort());
+  await desktop.goto(new URL("/years", base).href);
+  await desktop.locator("[data-death-clock][data-popup-resolved]").getByRole("button", {name: "Start Test"}).click();
+  const desktopAnswer = desktop.locator("[data-years-question]").getByRole("button").first();
+  await desktopAnswer.hover();
+  await desktop.mouse.down();
+  await desktop.locator("button[data-answer-pressed]").waitFor();
+  assert.equal(await desktopAnswer.evaluate(node => getComputedStyle(node).backgroundColor), "rgb(243, 225, 190)",
+    "desktop hover does not override the warm pressed colour");
+  await desktop.mouse.up();
+  await desktop.getByText("Question 2 of 10", {exact: true}).waitFor();
+  await desktop.close();
   console.log("/years: mobile layout, 10 questions, interactive reveal, answer review and two campaign ads passed.");
 } finally {
   await browser.close();

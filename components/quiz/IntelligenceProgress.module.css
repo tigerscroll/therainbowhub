@@ -36,9 +36,9 @@
   transition: inline-size 240ms ease-out;
 }
 
-:global([data-death-clock]) .label { color: #d4c6ce; }
-:global([data-death-clock]) .track { background: #3d2d38; }
-:global([data-death-clock]) .fill { background: linear-gradient(90deg, #c3586f, #f09fb2); }
+:global([data-death-clock]) .label { color: var(--muted); }
+:global([data-death-clock]) .track { background: #e4d5c7; }
+:global([data-death-clock]) .fill { background: linear-gradient(90deg, #a3243c, #c3586f); }
 
 @media (prefers-reduced-motion: reduce) {
   .fill { transition: none; }
