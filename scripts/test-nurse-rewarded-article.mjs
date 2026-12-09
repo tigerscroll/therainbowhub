@@ -188,6 +188,8 @@ async function run(width, result, directQuery = "?utm_source=google") {
         color: style.backgroundColor,
         gradient: style.backgroundImage,
         minHeight: style.minHeight,
+        fontSize: style.fontSize,
+        fullWidth: el.offsetWidth === el.parentElement.clientWidth,
         weight: style.fontWeight,
         animation: style.animationName,
         scales: el.getAnimations().flatMap(animation => animation.effect?.getKeyframes().map(frame => frame.transform) ?? []),
@@ -195,7 +197,11 @@ async function run(width, result, directQuery = "?utm_source=google") {
     });
     if (quizLanding) assert.match(buttonStyle.gradient, /rgb\(226, 9, 54\)/);
     else assert.equal(buttonStyle.color, "rgb(205, 23, 52)");
-    assert.equal(buttonStyle.minHeight, quizLanding ? "72px" : "76px");
+    assert.equal(buttonStyle.minHeight, quizLanding ? "86px" : "76px");
+    if (quizLanding) {
+      assert.equal(buttonStyle.fontSize, "24.8px");
+      assert.ok(buttonStyle.fullWidth, "the landing CTA spans the whole content column");
+    }
     assert.equal(buttonStyle.weight, quizLanding ? "750" : "900");
     if (reducedMotion) assert.equal(buttonStyle.animation, "none");
     else {

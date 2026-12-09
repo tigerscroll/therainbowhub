@@ -166,6 +166,12 @@ async function run(width, noFill) {
         return;
       }
       await offer.waitFor();
+      if (slide === 1) {
+        assert.deepEqual(await offer.evaluate(node => {
+          const style = getComputedStyle(node);
+          return [style.minBlockSize, style.fontSize, node.offsetWidth === node.parentElement.clientWidth];
+        }), ["86px", "24.8px", true], "the nurse landing CTA matches the quiz landing buttons");
+      }
       assert.equal(await article.locator('a[href^="/nurse"]').count(), 0, "the checkpoint has no advance link");
       const noteId = slide === 1 ? "nurse-entry-note" : "nurse-ad-note";
       assert.equal(await gate.locator(`#${noteId}`).innerText(), "Short ad first, then continue.");

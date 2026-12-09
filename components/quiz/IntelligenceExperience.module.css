@@ -117,7 +117,10 @@
 }
 
 .primary:disabled { background: #636771; cursor: wait; box-shadow: 0 4px 0 #484b53; }
-.frame:is([data-intelligence-experience], [data-death-clock]) .landing .primary { min-block-size: 5.375rem; font-size: 1.55rem; }
+.frame:is([data-intelligence-experience], [data-death-clock], [data-rewarded-article-landing]) .landing .primary {
+  min-block-size: 5.375rem;
+  font-size: 1.55rem;
+}
 .primary:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 var(--deep), 0 4px 8px #ca002b1c; }
 .arrow { font-weight: 500; font-size: 1.25em; }
 
