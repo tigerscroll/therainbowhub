@@ -8,6 +8,7 @@ const root = path.resolve(process.cwd(), "out");
 const port = Number.parseInt(process.argv[2] ?? "3010", 10);
 const photoDemo = process.argv.includes("--photo-demo");
 const nurseDemo = process.argv.includes("--nurse-demo");
+const lifeHacksDemo = process.argv.includes("--lifehacks-demo");
 const mobilityScooterDemo = process.argv.includes("--mobilityscooter-demo");
 const dentalImplantsDemo = process.argv.includes("--dentalimplants-demo");
 const hearingAidsDemo = process.argv.includes("--hearingaids-demo");
@@ -64,7 +65,7 @@ const explicitRedirects = new Map(fs.readFileSync("public/_redirects", "utf8").s
   .map(line => line.trim().split(/\s+/))
   .filter(([from, to, status]) => from?.startsWith("/") && to?.startsWith("/") && !from.includes(":") && !from.includes("*") && status === "301")
   .map(([from, to]) => [from, to]));
-const demoScript = (showNurseRewardPreview) => `<script>
+const demoScript = (showRewardDialog) => `<script>
   (() => {
     const listeners = new Map();
     const service = {
@@ -140,7 +141,7 @@ const demoScript = (showNurseRewardPreview) => `<script>
       },
       display: slot => queueMicrotask(() => typeof slot === "string" ? renderDisplay(slot) : slot.format === "rewarded" && emit("rewardedSlotReady", slot, {
         makeRewardedVisible() {
-          if (${showNurseRewardPreview}) return showRewardPreview(slot);
+          if (${showRewardDialog}) return showRewardPreview(slot);
           setTimeout(() => {
             emit("rewardedSlotGranted", slot);
             emit("rewardedSlotClosed", slot);
@@ -207,9 +208,11 @@ const server = http.createServer((request, response) => {
   const status = resolveRequest(pathname) ? 200 : 404;
   const isQuizPayload = file.startsWith(path.join(root, "quiz-data") + path.sep);
   const mockNurseAds = nurseDemo && /^\/nurse(?:\/slide\/\d+)?\/?$/.test(pathname);
+  const mockLifeHacksAds = lifeHacksDemo && /^\/lifehacks\/?$/.test(pathname);
   const mockAds = status === 200 && (
     photoDemoPaths?.has(pathname.replace(/\/$/, "")) ||
     mockNurseAds ||
+    mockLifeHacksAds ||
     mobilityScooterDemo && /^\/mobilityscooter\/?$/.test(pathname) ||
     dentalImplantsDemo && /^\/dentalimplants\/?$/.test(pathname) ||
     hearingAidsDemo && /^\/hearingaids\/?$/.test(pathname) ||
@@ -250,11 +253,11 @@ const server = http.createServer((request, response) => {
     return;
   }
 
-  if (mockAds) response.end(fs.readFileSync(file, "utf8").replace("<head>", `<head>${demoScript(mockNurseAds)}`));
+  if (mockAds) response.end(fs.readFileSync(file, "utf8").replace("<head>", `<head>${demoScript(mockNurseAds || mockLifeHacksAds)}`));
   else fs.createReadStream(file).pipe(response);
 });
 
-const defaultHost = nurseDemo || mobilityScooterDemo || dentalImplantsDemo || hearingAidsDemo || lostPhotoDemo || intelligenceDemo || deathClockDemo || photoDemo || mockQuizPaths.size || dentalDemo || mobilityDemo || retiredDemo || retreatsDemo || beachesDemo || resortsDemo || jobsDemo || paradiseDemo || makeMoneyDemo || governmentHelpDemo || fullyFundedDemo || eventsDemo || prostateDemo || tvDemo || datingDemo || escapesDemo || cruisesDemo || safariDemo || streamingDemo ? "127.0.0.1" : "0.0.0.0";
+const defaultHost = nurseDemo || lifeHacksDemo || mobilityScooterDemo || dentalImplantsDemo || hearingAidsDemo || lostPhotoDemo || intelligenceDemo || deathClockDemo || photoDemo || mockQuizPaths.size || dentalDemo || mobilityDemo || retiredDemo || retreatsDemo || beachesDemo || resortsDemo || jobsDemo || paradiseDemo || makeMoneyDemo || governmentHelpDemo || fullyFundedDemo || eventsDemo || prostateDemo || tvDemo || datingDemo || escapesDemo || cruisesDemo || safariDemo || streamingDemo ? "127.0.0.1" : "0.0.0.0";
 const host = process.argv.find(arg => arg.startsWith("--host="))?.slice("--host=".length) || defaultHost;
 server.listen(port, host, () => {
   console.log(`Static export ready at http://${host}:${port}`);

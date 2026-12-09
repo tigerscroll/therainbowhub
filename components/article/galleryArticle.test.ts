@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { getNurseSlideHref, isNurseRewardCheckpoint, readNurseSlide } from "../../lib/nurseSlides.ts";
+import { hasNursePopup, nursePopupBootstrapScript } from "../../lib/nursePopup.ts";
 import fs from "node:fs";
 import test from "node:test";
 import { runInNewContext } from "node:vm";
@@ -302,6 +303,36 @@ test("nurse uses a disclosed rewarded Next action on the first and every fifth s
   assert.equal(readNurseSlide(new URL("https://example.test/nurse/slide/71"), "/nurse", 70), null);
   assert.equal(getNurseSlideHref("/nurse", 2, "?story=13&fbclid=abc&utm_source=test"),
     "/nurse/slide/2?fbclid=abc&utm_source=test");
+});
+
+test("lifehacks has 12 distinct tips and the same campaign rule before and after hydration", () => {
+  const gallery = JSON.parse(fs.readFileSync("data/galleries/lifehacks.json", "utf8"));
+  assert.equal(gallery.slug, "lifehacks");
+  assert.equal(gallery.locale, "en");
+  assert.equal(gallery.gallery.flow, "rewarded-article");
+  assert.equal(gallery.landing.rewardedPopup.title, "Life Hacks That Stretch The Boundaries");
+  assert.equal(gallery.landing.title, gallery.landing.rewardedPopup.title);
+  assert.equal(gallery.metadata.title, gallery.landing.title);
+  assert.equal(gallery.landing.rewardedPopup.cta, "See Now");
+  assert.equal(gallery.items.length, 13);
+  assert.equal(new Set(gallery.items.map((item: {id: string}) => item.id)).size, 13);
+  for (const [pathname, search, active] of [
+    ["/lifehacks", "", false],
+    ["/lifehacks", "?fbclid=test", false],
+    ["/lifehacks", "?utm_source=meta", false],
+    ["/lifehacks", "?fbclid=test&utm_source=meta", true],
+    ["/lifehacks/", "?fbclid&utm", true],
+    ["/other", "?fbclid&utm", false],
+  ] as const) {
+    let firstPaint = false;
+    runInNewContext(nursePopupBootstrapScript, {
+      URLSearchParams,
+      location: {pathname, search},
+      document: {documentElement: {setAttribute() {firstPaint = true;}}},
+    });
+    assert.equal(firstPaint, active);
+    assert.equal(hasNursePopup(search, pathname), active);
+  }
 });
 
 test("rewarded articles retain their single-page campaign popup", () => {

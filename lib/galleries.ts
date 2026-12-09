@@ -24,6 +24,7 @@ import hospiceNurses from "@/data/galleries/hospice-nurses.json";
 import dentalImplants from "@/data/galleries/dentalimplants.json";
 import hearingAids from "@/data/galleries/hearingaids.json";
 import lostPhotos from "@/data/galleries/photo.json";
+import lifeHacks from "@/data/galleries/lifehacks.json";
 import catAffection from "@/data/galleries/cat.json";
 import memoryTest from "@/data/galleries/memory-test.json";
 import mobilityScooter from "@/data/galleries/mobilityscooter.json";
@@ -232,6 +233,7 @@ const galleryManifests = [
   dentalImplants,
   hearingAids,
   lostPhotos,
+  lifeHacks,
   catAffection,
   memoryTest,
   mobilityScooter,

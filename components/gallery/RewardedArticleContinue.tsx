@@ -27,7 +27,7 @@ export function RewardedArticleContinue({ articleId, children, challenge: Challe
   challenge?: (props: { headingId: string; loadingLabel: string }) => ReactNode;
   followUp?: keyof typeof followUpFlows;
   image: ReactNode;
-  landingStyle?: "intelligence";
+  landingStyle?: "intelligence" | "nurse";
   loadingLabel: string;
   popup?: RewardedArticlePopup;
   title: string;
@@ -51,7 +51,8 @@ export function RewardedArticleContinue({ articleId, children, challenge: Challe
   const { busy, runGate } = useRewardedGate({ attempts: 1, requireClose: true, onAdStarted: inFollowUp ? undefined : trackLandingAd });
   const popupActive = popupMode === true && !completed;
   const showEntry = popup && popupMode !== false && !completed;
-  const quizLanding = landingStyle === "intelligence";
+  const quizLanding = landingStyle !== undefined;
+  const mobilityLanding = landingStyle === "intelligence";
   const popupTitleId = `${articleId}-popup-title`;
   const popupIntroId = `${articleId}-popup-intro`;
   const popupNoteId = `${articleId}-popup-note`;
@@ -99,11 +100,12 @@ export function RewardedArticleContinue({ articleId, children, challenge: Challe
       </header>
       {showEntry && (quizLanding ? (
         <section className={styles.quizLander} data-popup-ready={popupMode === true || undefined} aria-labelledby={popupTitleId}>
-          <ArticleRewardLanding headingId={popupTitleId} icon="/images/mobility-scooter-landing-icon.webp"
+          <ArticleRewardLanding headingId={popupTitleId} icon={mobilityLanding ? "/images/mobility-scooter-landing-icon.webp" : undefined}
+            wrapTitle={landingStyle === "nurse"}
             title={popup.title} intro={popup.intro} cta={popup.cta} disclosure={adNote} disclosureId={popupNoteId}
             loadingLabel={loadingLabel} busy={busy} notice={unavailable ? unavailableLabel : undefined}
             campaign={popupActive} resolved={popupMode !== null} onStart={continueReading} />
-          <ArticleLandingGuide topic="mobility-scooter" />
+          {mobilityLanding && <ArticleLandingGuide topic="mobility-scooter" />}
         </section>
       ) : (
         <div

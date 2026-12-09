@@ -4,14 +4,15 @@ import { chromium } from "playwright-core";
 
 const base = new URL(process.env.NURSE_TEST_URL ?? "http://localhost:3198");
 const slug = process.env.REWARDED_ARTICLE_TEST_SLUG ?? "photo";
-assert(["mobilityscooter", "dentalimplants", "hearingaids", "photo"].includes(slug));
+assert(["mobilityscooter", "dentalimplants", "hearingaids", "photo", "lifehacks"].includes(slug));
 const gallery = JSON.parse(fs.readFileSync(`data/galleries/${slug}.json`, "utf8"));
 const path = "/" + slug;
-const quizLanding = slug === "mobilityscooter";
+const mobilityLanding = slug === "mobilityscooter";
+const quizLanding = mobilityLanding || slug === "lifehacks";
 const entryRole = quizLanding ? "region" : "dialog";
 const followUp = slug === "photo" ? { first: "What Photos Do You Want To See?", next: "How Long Back?", readyTitle: "Your Content Is Ready", cta: "See Options", mobile: ["Deleted Photos", "Recent"], desktop: ["Old Photos", "Years Ago"] }
   : undefined;
-const needsUtm = ["hearingaids", "dentalimplants", "mobilityscooter", "photo"].includes(slug);
+const needsUtm = true;
 const sectionCount = gallery.items.length;
 const sourceCount = gallery.gallery.sources?.visible ? gallery.gallery.sources.links.length : 0;
 const browser = await chromium.launch({
@@ -150,7 +151,7 @@ async function run(width, result, directQuery = "?utm_source=google") {
       const popup = el.parentElement.getBoundingClientRect();
       return [...range.getClientRects()].every(line => line.left >= popup.left + 16 && line.right <= popup.right - 16);
     }), "description wraps without crowding the sides of the popup");
-    if (quizLanding) {
+    if (mobilityLanding) {
       const guide = dialog.getByRole("region", {name:"About the Mobility Scooter Guide", exact:true});
       assert.ok((await guide.boundingBox()).y >= page.viewportSize().height - 1, "the About section starts below the first screen");
       await guide.getByRole("heading", {name:"How to use the guide"}).scrollIntoViewIfNeeded();
@@ -160,6 +161,9 @@ async function run(width, result, directQuery = "?utm_source=google") {
       assert.equal(await icon.getAttribute("src"), "/images/mobility-scooter-landing-icon.webp");
       await icon.evaluate(el => el.decode());
       assert.equal((await icon.boundingBox()).height, 72);
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "the lander fits the viewport");
+    } else if (quizLanding) {
+      assert.equal(await card.locator("img").count(), 0, "the Nurse-style lander has no icon");
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "the lander fits the viewport");
     } else {
       assert.equal(await button.locator("svg").getAttribute("stroke-width"), "3");
