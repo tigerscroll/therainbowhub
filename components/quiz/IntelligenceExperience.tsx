@@ -12,6 +12,7 @@ import { hasNursePopup } from "@/lib/nursePopup";
 import { trackRewardedQuizStart } from "@/lib/tracking";
 import { IntelligenceProgress } from "./IntelligenceProgress";
 import { PressFeedbackButton } from "./PressFeedbackButton";
+import { QuizResultPreparation, useQuizResultPreparation } from "./QuizResultPreparation";
 import { useDelayedAnswer } from "./useDelayedAnswer";
 import styles from "./IntelligenceExperience.module.css";
 
@@ -26,8 +27,6 @@ function puzzleText(text: string, locale: IntelligenceLocale) {
     .map((part, index) => index % 2 ? <bdi dir="ltr" key={index}>{part}</bdi> : part);
 }
 
-const calculationInterval = 1400;
-
 export function IntelligenceExperience({ copy, questions, loadingLabel, locale }: {
   copy: IntelligenceCopy;
   questions: readonly IntelligenceQuestion[];
@@ -39,8 +38,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
   const [progress, setProgress] = useState<IntelligenceProgressState>(initialProgress);
   const { step, answers } = progress;
   const [notice, setNotice] = useState("");
-  const [calculationStage, setCalculationStage] = useState(0);
-  const [sparks, setSparks] = useState(0);
+  const { stage: calculationStage, ready: reviewReady, reset: resetPreparation } = useQuizResultPreparation(step === "prepare");
   const [record, setRecord] = useState<{score: number; improved: boolean} | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const startButton = useRef<HTMLButtonElement>(null);
@@ -58,8 +56,6 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
   const totalQuestions = questions.length;
   const question = Math.min(answers.length, totalQuestions - 1);
   const { presentation, choices: choiceOptions } = questions[question];
-  const calculationLabels = [ui.calculationGather, ui.calculationCheck, ui.calculationPrepare];
-  const reviewReady = calculationStage >= calculationLabels.length;
   const hits = step === "result" ? answers.map(choice => choice === CORRECT_PUZZLE_CHOICE_ID) : [];
   const total = hits.filter(Boolean).length;
   const mistakeCount = hits.length - total;
@@ -94,12 +90,6 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
     const frame = window.requestAnimationFrame(scrollToTop);
     return () => window.cancelAnimationFrame(frame);
   }, [step, question, reviewReady]);
-
-  useEffect(() => {
-    if (step !== "prepare") return;
-    const timers = [1, 2, 3].map(phase => window.setTimeout(() => setCalculationStage(phase), phase * calculationInterval));
-    return () => timers.forEach(timer => window.clearTimeout(timer));
-  }, [step]);
 
   useEffect(() => {
     if (step !== "result") return;
@@ -160,8 +150,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
 
   function replay() {
     showStep(initialProgress());
-    setCalculationStage(0);
-    setSparks(0);
+    resetPreparation();
     setRecord(null);
     setNotice("");
     trackedStart.current = false;
@@ -221,30 +210,11 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
         </div>
       ) : step === "prepare" ? (
         <div className={styles.checkpoint} data-intelligence-prepare={reviewReady ? "ready" : "calculating"}>
-          <div className={styles.scoreHero}>
-            {reviewReady ? <span className={styles.celebration} aria-hidden="true">✓</span> : <span className={styles.resultSpinner} aria-hidden="true" />}
-            <h2 className={styles.pendingHeading} id={headingId} ref={heading} tabIndex={-1}>{reviewReady ? copy.complete : ui.calculating}</h2>
-            {!reviewReady && <>
-              <div className={styles.calculationTrack} aria-hidden="true">
-                {calculationLabels.map((label, index) => <span key={label} data-active={calculationStage >= index || undefined} />)}
-              </div>
-              <p className={styles.calculationStatus} role="status">{calculationLabels[calculationStage]}</p>
-              <button type="button" className={styles.calculationNudge} onClick={() => setSparks(value => value + 1)}>
-                <span className={styles.nudgeIcon} aria-hidden="true">
-                  🧠{sparks > 0 && <span className={styles.nudgeSpark} key={sparks}>{sparks % 2 ? "✦" : "✧"}</span>}
-                </span>
-                {ui.calculationNudge}
-              </button>
-            </>}
-          </div>
-          {reviewReady && <>
-            <p className={styles.resultNote}>{copy.resultsReady}</p>
-            <button type="button" className={styles.primary} disabled={busy}
-              aria-describedby={showsAdNote ? noteId : undefined} onClick={seeResults}>
-              {busy ? loadingLabel : copy.finalResults}
-              {!busy && <span aria-hidden="true" className={styles.arrow}>{locale === "ar" ? "←" : "→"}</span>}
-            </button>
-          </>}
+          <QuizResultPreparation stage={calculationStage} phases={[ui.calculationGather, ui.calculationCheck, ui.calculationPrepare]}
+            headingId={headingId} headingRef={heading} calculating={ui.calculating} complete={copy.complete}
+            nudge={ui.calculationNudge} icon="🧠" readyNote={copy.resultsReady} buttonLabel={copy.finalResults}
+            loadingLabel={loadingLabel} busy={busy} adNoteId={showsAdNote ? noteId : undefined}
+            arrow={locale === "ar" ? "←" : "→"} onContinue={seeResults} />
         </div>
       ) : (
         <div className={styles.results} data-intelligence-results>

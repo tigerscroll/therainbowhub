@@ -3,7 +3,7 @@ export const deathClockTest = {
   title: "Death Clock Test",
   subtitle: "How long do you have left?",
   emoji: "🪦",
-  description: "Ten rounds about the way you live, with playful check-ins and a lifestyle profile. For entertainment, not a lifespan prediction.",
+  description: "Ten quick questions about everyday habits, with a playful lifestyle profile. For entertainment, not a lifespan prediction.",
   disclaimer: "This test cannot predict your lifespan.",
   publishedAt: "2026-12-08",
 } as const;
@@ -197,8 +197,15 @@ export function clockChoices(question: LifestyleQuestion, round: number, index: 
   return [...choices.slice(offset), ...choices.slice(0, offset)];
 }
 
+// One distinct everyday scenario per topic, with answer positions rotated across the quiz.
+const shortQuestionIndices = [0, 2, 0, 1, 0, 0, 0, 4, 0, 9] as const;
+export const deathClockQuestions = deathClockRounds.map((round, index) => {
+  const question = round.questions[shortQuestionIndices[index]];
+  return { topic: round.name, prompt: question[0], choices: clockChoices(question, index, 0) };
+});
+
 export const clockProfiles = {
-  spontaneous: { name: "The Free-Spirited Clock", label: "Spontaneous", detail: "You like to decide in the moment and leave room for a surprise. Your round breakdown shows where you improvise and where you prefer a plan." },
-  flexible: { name: "The Flexible Clock", label: "Flexible", detail: "Part routine, part improvisation. Your answers suggest you like having a plan you can change, with room for life to happen in between." },
-  structured: { name: "The Steady Clock", label: "Structured", detail: "You tend to build small routines around things you care about. Your round breakdown shows where those routines are most noticeable." },
-} as const satisfies Record<ClockRhythm, {name: string; label: string; detail: string}>;
+  spontaneous: { name: "The Free-Spirited Clock", label: "Spontaneous", detail: "You like to decide in the moment and leave room for a surprise. Your answers show where you improvise and where you prefer a plan.", gameAge: 85 },
+  flexible: { name: "The Flexible Clock", label: "Flexible", detail: "Part routine, part improvisation. Your answers suggest you like having a plan you can change, with room for life to happen in between.", gameAge: 88 },
+  structured: { name: "The Steady Clock", label: "Structured", detail: "You tend to build small routines around things you care about. Your answers show where those routines are most noticeable.", gameAge: 86 },
+} as const satisfies Record<ClockRhythm, {name: string; label: string; detail: string; gameAge: number}>;

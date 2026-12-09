@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
-import { clockProfiles, clockRhythms, deathClockRounds, deathClockTest, describeClockRhythm } from "../lib/deathClockTest.ts";
+import { clockProfiles, deathClockQuestions, deathClockTest } from "../lib/deathClockTest.ts";
 
 // Run against the static export served with --years-demo. Never request live ads.
 const base = new URL(process.env.YEARS_TEST_URL ?? "http://127.0.0.1:3219");
@@ -8,71 +8,132 @@ const browser = await chromium.launch({executablePath: process.env.CHROME_PATH ?
 try {
   const page = await browser.newPage({viewport: {width: 320, height: 600}, isMobile: true, hasTouch: true});
   const errors = [];
+  let documentRequests = 0;
   page.on("pageerror", error => errors.push(error.message));
+  page.on("request", request => {
+    if (request.isNavigationRequest() && request.resourceType() === "document") documentRequests++;
+  });
   await page.clock.install();
   await page.route("**/*", route => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort());
+  await page.addInitScript(() => {
+    let slot;
+    const listeners = new Map();
+    const service = {
+      addEventListener: (event, handler) => listeners.set(event, handler),
+      removeEventListener: (event, handler) => {
+        if (listeners.get(event) === handler) listeners.delete(event);
+      },
+    };
+    const emit = (event, details) => listeners.get(event)?.({slot, ...details});
+    window.yearsAdTest = {requests: 0, emit};
+    window.googletag = {
+      cmd: {push: callback => callback()},
+      enums: {OutOfPageFormat: {REWARDED: "rewarded"}},
+      pubads: () => service,
+      defineOutOfPageSlot: () => ({addService() {}}),
+      destroySlots: () => true,
+      display: activeSlot => {
+        slot = activeSlot;
+        window.yearsAdTest.requests++;
+        emit("rewardedSlotReady", {makeRewardedVisible: () => true});
+      },
+    };
+  });
+  const requests = () => page.evaluate(() => window.yearsAdTest.requests);
+  const signal = event => page.evaluate(name => window.yearsAdTest.emit(name), event);
   const landing = page.locator("[data-years-landing]");
   const frame = page.locator("[data-death-clock]");
+  const disclosure = frame.locator("[data-ad-disclosure]");
   await page.goto(new URL("/years?fbclid=demo&utm_source=meta", base).href);
-  await frame.locator("[data-years-landing]").waitFor();
   await page.locator("[data-death-clock][data-campaign]").waitFor();
   assert.equal(await landing.getByRole("heading").innerText(), deathClockTest.title);
   assert.ok(await landing.getByText(deathClockTest.subtitle, {exact: true}).isVisible());
-  assert.equal(await landing.getByText(deathClockTest.disclaimer, {exact: true}).count(), 0);
-  assert.ok(await landing.getByText("Short ad first, then continue.", {exact: true}).isVisible());
+  assert.equal(await disclosure.innerText(), "Short ad first, then continue.");
+  assert.ok(await page.getByRole("heading", {name: "About the Death Clock Test"}).evaluate(node => node.getBoundingClientRect().top >= window.innerHeight - 1));
   const assertDark = async () => assert.equal(await frame.evaluate(node => getComputedStyle(node).backgroundColor), "rgb(24, 20, 25)");
   await assertDark();
-  assert.equal(await landing.getByRole("button", {name: "Start Test"}).evaluate(node => getComputedStyle(node).backgroundImage),
-    "linear-gradient(rgb(188, 52, 76), rgb(163, 36, 60))");
+  const start = landing.getByRole("button", {name: "Start Test", exact: true});
+  assert.equal(await start.evaluate(node => getComputedStyle(node).minBlockSize), "86px");
+  assert.equal(await requests(), 0);
+  await start.tap();
+  await frame.getByRole("button", {name: /^loading/i}).waitFor();
+  await signal("rewardedSlotGranted");
+  assert.ok(await landing.isVisible(), "a grant alone does not start the quiz");
+  await signal("rewardedSlotClosed");
 
-  async function reward(label) {
-    await frame.getByRole("button", {name: label, exact: true}).evaluate(button => button.click());
-    await frame.getByRole("button", {disabled: true}).waitFor();
-    await page.clock.fastForward(600);
-  }
-
-  await reward("Start Test");
-  const allRhythms = [];
-  for (const [roundIndex, round] of deathClockRounds.entries()) {
-    const roundRhythms = [];
-    for (const [index, row] of round.questions.entries()) {
-      await page.getByRole("heading", {name: row[0], exact: true}).waitFor();
-      if (index === 0) await assertDark();
-      assert.equal(await frame.locator("progress").getAttribute("value"), String(index + 1));
-      assert.deepEqual((await frame.getByRole("button").allTextContents()).sort(), row.slice(1).sort());
-      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
-      const answerIndex = (roundIndex + index) % clockRhythms.length;
-      await frame.getByRole("button", {name: row[answerIndex + 1], exact: true}).evaluate(button => button.click());
-      await page.clock.fastForward(520);
-      roundRhythms.push(clockRhythms[answerIndex]);
+  const question = frame.locator("[data-years-question]");
+  for (const [index, row] of deathClockQuestions.entries()) {
+    await question.getByRole("heading", {name: row.prompt, exact: true}).waitFor();
+    assert.equal(await frame.locator("progress").getAttribute("value"), String(index + 1));
+    assert.equal(await frame.locator("[data-progress-fill]").evaluate(fill => fill.style.inlineSize), `${(index + 1) * 10}%`);
+    assert.deepEqual(await question.getByRole("button").allTextContents(), row.choices.map(choice => choice.label));
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+    assert.equal(await disclosure.count(), 0);
+    const label = row.choices.find(choice => choice.rhythm === "structured").label;
+    const choice = question.getByRole("button", {name: label, exact: true});
+    if (index === 0) {
+      await choice.tap();
+      const selected = question.locator("button[data-answer-selected]");
+      assert.equal(await selected.getAttribute("aria-pressed"), "true");
+      assert.deepEqual(await selected.evaluate(node => ({
+        background: getComputedStyle(node).backgroundColor,
+        labelColor: getComputedStyle(node.querySelector("span")).color,
+      })), {background: "rgb(84, 48, 62)", labelColor: "rgb(250, 245, 245)"}, "the selected label stays readable against the dark highlight");
+      assert.ok(await selected.getByText(label, {exact: true}).isVisible());
+    } else {
+      await choice.evaluate(button => button.click());
     }
-    allRhythms.push(...roundRhythms);
-    const rhythm = describeClockRhythm(roundRhythms);
-    await frame.getByRole("heading", {name: `${clockProfiles[rhythm].label} rhythm`, exact: true}).waitFor();
-    await assertDark();
-    assert.ok(await frame.getByText(round.feedback[clockRhythms.indexOf(rhythm)], {exact: true}).isVisible());
-    assert.ok(await frame.getByText(`Your clock so far: ${clockProfiles[describeClockRhythm(allRhythms)].name}`, {exact: true}).isVisible());
-    assert.doesNotMatch(await frame.innerText(), /points|score|\d+\s*\/\s*\d+/i);
-    const next = deathClockRounds[roundIndex + 1];
-    if (next) assert.ok(await frame.getByText(next.name, {exact: true}).isVisible());
-    await reward(next ? "Next Round" : "See My Result");
+    await page.clock.fastForward(520);
   }
-  await frame.getByRole("heading", {name: clockProfiles[describeClockRhythm(allRhythms)].name, exact: true}).waitFor();
-  await assertDark();
-  assert.ok(await frame.getByText(deathClockTest.disclaimer, {exact: true}).isVisible());
-  assert.equal(await frame.getByRole("list", {name: "Lifestyle patterns by round"}).getByRole("listitem").count(), 10);
-  assert.doesNotMatch(await frame.innerText(), /points|score|\d+\s*\/\s*\d+/i);
-  await frame.getByRole("button", {name: "Play Again", exact: true}).click();
-  await landing.waitFor();
-  await assertDark();
 
+  const prepare = frame.locator("[data-years-prepare]");
+  await prepare.getByRole("heading", {name: "Calculating years left…", exact: true}).waitFor();
+  assert.equal(await requests(), 1, "no ads are requested between questions or during preparation");
+  await assertDark();
+  assert.equal(await prepare.getByText(deathClockTest.disclaimer, {exact: true}).count(), 0);
+  assert.ok(await prepare.getByRole("status").getByText("Winding up the clock…", {exact: true}).isVisible());
+  const seeResults = prepare.getByRole("button", {name: "See Results", exact: true});
+  assert.equal(await seeResults.count(), 0);
+  await prepare.getByRole("button", {name: "Tap the hourglass for a spark", exact: true}).tap();
+  assert.ok(await prepare.getByText("✦", {exact: true}).isVisible());
+  await page.clock.fastForward(1400);
+  await prepare.getByRole("status").getByText("Counting your snoozes, routines and curveballs…", {exact: true}).waitFor();
+  await page.clock.fastForward(1400);
+  await prepare.getByRole("status").getByText("Giving the hourglass one last shake…", {exact: true}).waitFor();
+  await page.clock.fastForward(1450);
+  await prepare.getByRole("heading", {name: "Your Clock Is Ready", exact: true}).waitFor();
+  assert.ok(await disclosure.isVisible());
+  await seeResults.tap();
+  await frame.getByRole("button", {name: /^loading/i}).waitFor();
+  assert.equal(await requests(), 2);
+  await signal("rewardedSlotGranted");
+  assert.ok(await prepare.isVisible(), "a grant alone does not show the results");
+  await signal("rewardedSlotClosed");
+
+  await frame.getByRole("heading", {name: `${clockProfiles.structured.gameAge} years old`, exact: true}).waitFor();
+  assert.ok(await frame.getByRole("heading", {name: clockProfiles.structured.name, exact: true}).isVisible());
+  assert.ok(await frame.getByText("For-fun age estimate", {exact: true}).isVisible());
+  const lastResultLine = frame.locator("[data-years-results] > :last-child");
+  assert.equal(await lastResultLine.innerText(), deathClockTest.disclaimer);
+  await assertDark();
+  const review = frame.getByRole("list", {name: "Your Answers"}).getByRole("listitem");
+  assert.equal(await review.count(), 10);
+  for (const [index, row] of deathClockQuestions.entries()) {
+    assert.ok(await review.nth(index).getByText(row.prompt, {exact: true}).isVisible());
+    assert.ok(await review.nth(index).getByText(row.choices.find(choice => choice.rhythm === "structured").label, {exact: true}).isVisible());
+  }
+  assert.doesNotMatch(await frame.innerText(), /correct answer|your score|\d+\s*\/\s*\d+/i);
+  assert.equal(documentRequests, 1, "start, all answers and the reveal use the same document");
+  await frame.getByRole("button", {name: "Play Again", exact: true}).click();
+  await start.waitFor();
   await page.goto(new URL("/years", base).href);
   await page.locator("[data-death-clock][data-popup-resolved]").waitFor();
-  assert.equal(await landing.getByText("Short ad first, then continue.", {exact: true}).count(), 0);
-  await landing.getByRole("button", {name: "Start Test", exact: true}).click();
-  await page.getByRole("heading", {name: deathClockRounds[0].questions[0][0], exact: true}).waitFor();
+  assert.equal(await disclosure.count(), 0);
+  await start.tap();
+  await question.getByText("Question 1 of 10", {exact: true}).waitFor();
+  assert.equal(await requests(), 0, "direct visits don't request an ad at Start");
   assert.deepEqual(errors, []);
-  console.log("/years: dark landing and game screens, ten score-free checkpoints, profile, mocked ads and replay passed.");
+  console.log("/years: mobile layout, 10 questions, interactive reveal, answer review and two campaign ads passed.");
 } finally {
   await browser.close();
 }

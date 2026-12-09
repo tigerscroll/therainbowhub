@@ -138,11 +138,13 @@ for (const contract of ["<HeaderChrome", "<FooterChrome"]) {
 
 const uiPageFiles = files.filter((filePath) => /(?:^|\/)app\/.+(?:page|not-found)\.tsx$/.test(filePath))
   .filter((filePath) => !filePath.endsWith("app/global-not-found.tsx"));
-const sharedShellEntrypoints = ["SiteShell", "ArticleTemplate", "NotFoundContent", "GlobalNotFound", "SportsPhotoRoute"];
+const sharedShellEntrypoints = ["SiteShell", "ArticleTemplate", "NotFoundContent", "GlobalNotFound", "SportsPhotoRoute", "DeathClockPage"];
 const sportsPhotoRoute = fs.readFileSync(path.join(rootDir, "components", "gallery", "SportsPhotoRoute.tsx"), "utf8");
 if (!sportsPhotoRoute.includes("<SiteShell")) addError("SportsPhotoRoute must render the shared site shell.");
 const galleryRoute = fs.readFileSync(path.join(rootDir, "components", "article", "GalleryRoute.tsx"), "utf8");
 if (!galleryRoute.includes("<SiteShell")) addError("GalleryRoute must render the shared site shell.");
+const deathClockPage = fs.readFileSync(path.join(rootDir, "components", "quiz", "DeathClockPage.tsx"), "utf8");
+if (!deathClockPage.includes("<SiteShell")) addError("DeathClockPage must render the shared site shell.");
 for (const filePath of uiPageFiles) {
   const source = fs.readFileSync(filePath, "utf8");
   if (!source.includes("<GalleryRoute") && !sharedShellEntrypoints.some((entrypoint) => source.includes(entrypoint))) {
