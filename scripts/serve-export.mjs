@@ -128,11 +128,14 @@ const demoScript = (showNurseRewardPreview) => `<script>
         return slot;
       },
       defineOutOfPageSlot: (_path, format) => ({ format, addService() {} }),
-      destroySlots: removed => removed.forEach(slot => {
-        slots.delete(slot.id);
-        rewardPreviews.get(slot)?.remove();
-        rewardPreviews.delete(slot);
-      }),
+      destroySlots(removed) {
+        removed.forEach(slot => {
+          slots.delete(slot.id);
+          rewardPreviews.get(slot)?.remove();
+          rewardPreviews.delete(slot);
+        });
+        return true;
+      },
       display: slot => queueMicrotask(() => typeof slot === "string" ? renderDisplay(slot) : slot.format === "rewarded" && emit("rewardedSlotReady", slot, {
         makeRewardedVisible() {
           if (${showNurseRewardPreview}) return showRewardPreview(slot);

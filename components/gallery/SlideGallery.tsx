@@ -1,36 +1,36 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState, type MouseEvent } from "react";
-import { useStrictRewardedCheckpoint } from "@/components/experience/useStrictRewardedCheckpoint";
+import { useCallback, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import intelligenceStyles from "@/components/quiz/IntelligenceExperience.module.css";
 import type { GalleryManifest } from "@/lib/galleries";
 import { getNurseSlideHref, isNurseRewardCheckpoint, readNurseSlide } from "@/lib/nurseSlides";
-import { trackRewardedQuizStart } from "@/lib/tracking";
+import { requestNurseReward } from "./nurseRewardedAd";
 import styles from "./SlideGallery.module.css";
 
 export function SlideGallery({ gallery, path, initialSlide }: { gallery: GalleryManifest; path: string; initialSlide: number }) {
   const [slide, setSlide] = useState(initialSlide);
   const [query, setQuery] = useState("");
   const [interactive, setInteractive] = useState(false);
+  const [busy, setBusy] = useState(false);
   const [adNotice, setAdNotice] = useState("");
   const [entryDismissed, setEntryDismissed] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const firstSlideButton = useRef<HTMLButtonElement>(null);
   const focusOnChange = useRef(false);
+  const adAttempt = useRef<AbortController | null>(null);
   const slideCount = gallery.items.length;
-  const { busy, cancelGate, passRewardGate } = useStrictRewardedCheckpoint({
-    onAdStarted: trackRewardedQuizStart,
-    onIncomplete: result => setAdNotice(result === "unavailable"
-      ? "No ad available right now. Please try again."
-      : "The ad wasn’t completed. Tap the button to try again."),
-  });
+  const cancelReward = useCallback(() => {
+    adAttempt.current?.abort();
+    adAttempt.current = null;
+    setBusy(false);
+  }, []);
 
   useLayoutEffect(() => {
     const syncLocation = () => {
       const url = new URL(window.location.href);
       const current = readNurseSlide(url, path, slideCount);
       if (current === null) return;
-      cancelGate();
+      cancelReward();
       setAdNotice("");
       setEntryDismissed(false);
       setQuery(url.search);
@@ -42,8 +42,12 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
     syncLocation();
     setInteractive(true);
     window.addEventListener("popstate", syncLocation);
-    return () => window.removeEventListener("popstate", syncLocation);
-  }, [cancelGate, path, slideCount]);
+    return () => {
+      window.removeEventListener("popstate", syncLocation);
+      adAttempt.current?.abort();
+      adAttempt.current = null;
+    };
+  }, [cancelReward, path, slideCount]);
 
   useLayoutEffect(() => {
     if (!focusOnChange.current) return;
@@ -74,14 +78,27 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
   function navigate(event: MouseEvent<HTMLAnchorElement>) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
-    cancelGate();
+    cancelReward();
     advance();
   }
 
-  function watchAndContinue() {
-    if (!interactive || !isCheckpoint || busy) return;
+  async function watchAndContinue() {
+    if (!interactive || !isCheckpoint || adAttempt.current) return;
+    const controller = new AbortController();
+    adAttempt.current = controller;
     setAdNotice("");
-    void passRewardGate(advance);
+    setBusy(true);
+    const result = await requestNurseReward(controller.signal).catch(() => "unavailable" as const);
+    if (adAttempt.current !== controller || controller.signal.aborted) return;
+    adAttempt.current = null;
+    setBusy(false);
+    if (result === "earned") {
+      advance();
+      return;
+    }
+    setAdNotice(result === "occupied" ? "An ad is still open or closing. Please try again in a moment."
+      : result === "closed" ? "The ad wasn’t completed. Tap the button to try again."
+      : "No ad available right now. Please try again.");
   }
 
   const arrow = (
@@ -216,7 +233,7 @@ function NurseEntryOverlay({ interactive, busy, notice, onSeeIt, onDismiss }: {
           {ready ? (
             <button ref={button} type="button" className={`${intelligenceStyles.primary} ${styles.entryButton}`}
               disabled={busy} aria-busy={busy} aria-describedby="nurse-entry-note" onClick={onSeeIt}>
-              {busy ? "Loading…" : <>See the Signs <span aria-hidden="true">→</span></>}
+              {busy ? "Loading…" : <>See It Now <span aria-hidden="true">→</span></>}
             </button>
           ) : <div className={styles.entryProgress} aria-hidden="true"><span /></div>}
         </div>

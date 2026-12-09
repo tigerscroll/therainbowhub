@@ -151,6 +151,7 @@
 }
 
 .entryCard {
+  --nurse-entry-cta-height: 4.25rem;
   box-sizing: border-box;
   display: grid;
   grid-row: 2;
@@ -190,15 +191,15 @@
   display: grid;
   align-content: center;
   inline-size: 100%;
-  min-block-size: 3.45rem;
+  min-block-size: var(--nurse-entry-cta-height);
 }
 .entryButton {
   --deep: #a80024;
   --nurse-cta-pulse-scale: 1.025;
-  min-block-size: 3.45rem;
+  min-block-size: var(--nurse-entry-cta-height);
   border-radius: .9rem;
   font-family: inherit;
-  font-size: 1.15rem;
+  font-size: 1.375rem;
   cursor: pointer;
   touch-action: manipulation;
 }
@@ -239,6 +240,16 @@
 }
 @keyframes nurseEntryProgress {
   to { transform: scaleX(1); }
+}
+
+@media (max-width: 480px) {
+  .entryOverlay { padding-inline: 10px; }
+  .entryCard {
+    --nurse-entry-cta-height: 4.5rem;
+    padding: 1.5rem 1.25rem;
+    gap: 1rem;
+  }
+  .entryCard h2 { font-size: clamp(1.65rem, 7.25vw, 2rem); }
 }
 
 @media (max-width: 700px) {

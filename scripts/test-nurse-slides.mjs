@@ -144,7 +144,7 @@ async function run(width, noFill) {
       assert.deepEqual(requests, [], "neither vendor is contacted on slides without a CMP decision");
     }
 
-    async function advance(slide, href, label = slide === 1 ? "See the Signs" : "Next Page") {
+    async function advance(slide, href, label = slide === 1 ? "See It Now" : "Next Page") {
       const gate = slide === 1 ? intro : article;
       const offer = gate.getByRole("button", {name: label, exact: true});
       if (slide !== 1 && slide % 5 !== 0) {
@@ -190,11 +190,11 @@ async function run(width, noFill) {
     for (let index = 1; index <= 5; index++) {
       await assertSlide(index);
       const checkpoint = index === 1 || index % 5 === 0;
-      const primary = index === 1 ? intro.getByRole("button", {name:"See the Signs", exact:true})
+      const primary = index === 1 ? intro.getByRole("button", {name:"See It Now", exact:true})
         : checkpoint ? article.getByRole("button", {name:"Next Page", exact:true}) : next;
       assert.equal(await primary.evaluate(node => node.closest('[data-google-interstitial]')?.getAttribute('data-google-interstitial')), "false");
       const buttonBox = await primary.boundingBox();
-      assert.ok(buttonBox.height >= (index === 1 ? 54 : 76));
+      assert.ok(buttonBox.height >= (index === 1 ? (width === 390 ? 72 : 68) : 76));
       if (index === 1) {
         const titleBox = await article.locator("h1").boundingBox();
         const media = article.locator("[data-nurse-media]");
@@ -250,13 +250,118 @@ async function run(width, noFill) {
   } finally { await page.close(); }
 }
 
+async function assertNoOverlappingRewards() {
+  const page = await browser.newPage({viewport:{width:320,height:568}, reducedMotion:"reduce"});
+  try {
+    await blockExternalScripts(page);
+    await page.addInitScript(() => {
+      const listeners = new Map();
+      const slots = new Set();
+      const state = window.nurseRace = {
+        defined: 0, fetched: 0, shown: 0, blockedShows: 0, allowDestroy: false, current: null, previous: null,
+        meta: 0, google: 0,
+        overlay() {
+          const element = document.createElement("ins");
+          element.style.cssText = "position:fixed;inset:0;pointer-events:none";
+          element.append(document.createElement("iframe"));
+          document.body.append(element);
+          return element;
+        },
+        emit(name, slot) { listeners.get(name)?.({slot}); },
+      };
+      window.fbq = (command, name) => { if (command === "trackCustom" && name === "QuizStart") state.meta++; };
+      window.gtag = (command, name) => { if (command === "event" && name === "conversion") state.google++; };
+      const service = {
+        addEventListener(name, fn) { listeners.set(name, fn); },
+        removeEventListener(name, fn) { if (listeners.get(name) === fn) listeners.delete(name); },
+        getSlots() { return [...slots]; },
+        refresh(requested) {
+          if (requested.length !== 1 || !requested[0].registered) throw Error("Expected one registered rewarded slot");
+          const [slot] = requested;
+          state.fetched++;
+          queueMicrotask(() => listeners.get("rewardedSlotReady")?.({slot, makeRewardedVisible() {
+            if (document.querySelector("body > ins")) { state.blockedShows++; return false; }
+            state.current = slot;
+            slot.overlay = state.overlay();
+            state.shown++;
+            return true;
+          }}));
+        },
+      };
+      window.googletag = {
+        cmd: { push(fn) { fn(); } },
+        enums: { OutOfPageFormat: { REWARDED: "REWARDED" } },
+        getConfig() { return {disableInitialLoad:true}; },
+        pubads() { return service; },
+        defineOutOfPageSlot(path) {
+          const slot = { getAdUnitPath() { return path; }, addService() { return this; } };
+          state.defined++;
+          slots.add(slot);
+          return slot;
+        },
+        display(slot) { slot.registered = true; },
+        destroySlots(removed) {
+          if (!state.allowDestroy) return false;
+          for (const slot of removed) {
+            slots.delete(slot);
+            slot.overlay?.remove();
+          }
+          return true;
+        },
+      };
+    });
+    await page.goto(target.href);
+    const intro = page.getByRole("dialog", {name:"Article Is Ready",exact:true});
+    const offer = intro.getByRole("button", {name:"See It Now",exact:true});
+    await offer.waitFor();
+    await page.evaluate(() => { window.nurseRace.foreign = window.nurseRace.overlay(); });
+    await offer.click();
+    await intro.getByRole("status").filter({hasText:"still open or closing"}).waitFor();
+    assert.equal(await page.evaluate(() => window.nurseRace.defined), 0, "a visible foreign fullscreen overlay blocks the slot request");
+    await page.evaluate(() => window.nurseRace.foreign.remove());
+    await offer.evaluate(button => { button.click(); button.click(); });
+    await page.waitForFunction(() => window.nurseRace.shown === 1);
+    await page.evaluate(() => {
+      const race = window.nurseRace;
+      race.previous = race.current;
+      race.emit("rewardedSlotClosed", race.previous);
+    });
+    await intro.getByRole("status").filter({hasText:"wasn’t completed"}).waitFor();
+    await offer.click();
+    await intro.getByRole("status").filter({hasText:"still open or closing"}).waitFor();
+    assert.equal(await page.evaluate(() => window.nurseRace.defined), 1, "a refused cleanup must not open a second slot");
+    await page.evaluate(() => {
+      const race = window.nurseRace;
+      race.previous.overlay.remove();
+      race.allowDestroy = true;
+    });
+    await offer.click();
+    await page.waitForFunction(() => window.nurseRace.shown === 2);
+    assert.deepEqual(await page.evaluate(() => {
+      const {defined, fetched, meta, google, blockedShows} = window.nurseRace;
+      return [defined, fetched, meta, google, blockedShows];
+    }), [2, 2, 2, 2, 0], "only one fetch and conversion per successfully shown slot, and no competing shows");
+    await page.evaluate(() => {
+      const race = window.nurseRace;
+      race.emit("rewardedSlotClosed", race.previous);
+      race.emit("rewardedSlotGranted", race.current);
+    });
+    assert.equal(page.url(), target.href, "a stale close or grant alone cannot advance the gallery");
+    await Promise.all([
+      page.waitForURL(url => url.pathname === "/nurse/slide/2"),
+      page.evaluate(() => window.nurseRace.emit("rewardedSlotClosed", window.nurseRace.current)),
+    ]);
+    console.log("/nurse: manual fetch, double tap, overlapping overlay, refused cleanup, stale events and grant-before-close passed.");
+  } finally { await page.close(); }
+}
+
 async function assertNurseDemo(demoBase) {
   const page = await browser.newPage({ viewport: {width:390,height:844} });
   try {
     await page.goto(new URL("/nurse", demoBase).href);
     const intro = page.getByRole("dialog", {name:"Article Is Ready", exact:true});
     await intro.waitFor();
-    const offer = intro.getByRole("button", {name:"See the Signs",exact:true});
+    const offer = intro.getByRole("button", {name:"See It Now",exact:true});
     const mock = page.getByRole("dialog", { name: "Rewarded ad preview" });
     assert.notEqual(await offer.evaluate(el => getComputedStyle(el).animationName), "none");
     await page.mouse.click(4, 4);
@@ -300,6 +405,7 @@ try {
   await assertVendorTagsRemoved();
   await run(390, false);
   await run(1280, true);
+  await assertNoOverlappingRewards();
   if (process.env.NURSE_TEST_DEMO_URL) await assertNurseDemo(process.env.NURSE_TEST_DEMO_URL);
   const page = await browser.newPage({ javaScriptEnabled: false });
   await blockExternalScripts(page);

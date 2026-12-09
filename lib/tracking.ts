@@ -46,3 +46,17 @@ export function trackInterstitialQuizStart() {
 export function trackRewardedQuizStart() {
   trackMetaQuizStart("Rewarded ad started");
 }
+
+export function trackRewardedAdStarted() {
+  const sendTo = "AW-18146485081/0p8ACLL9tv4cENnG9cxD";
+  try {
+    if (!window.gtag) {
+      console.warn("[RewardedAd] Ad started; Google tag unavailable, conversion not queued.");
+      return;
+    }
+    window.gtag("event", "conversion", { send_to: sendTo });
+    console.log("[RewardedAd] Ad started; Google Ads conversion queued.", { send_to: sendTo });
+  } catch (error) {
+    console.warn("[RewardedAd] Ad started; Google Ads conversion tracking failed.", error);
+  }
+}

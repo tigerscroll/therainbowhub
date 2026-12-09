@@ -2,6 +2,7 @@
 
 import type { GptSlot } from "./gpt";
 import { queueGptAd } from "./gptStartup.mjs";
+import { trackRewardedAdStarted } from "../../lib/tracking.ts";
 
 export type RewardedResult = "granted" | "closed" | "unavailable";
 type RequestResult = RewardedResult | "occupied" | "display-refused";
@@ -38,20 +39,6 @@ function hasVisibleGoogleFullPageAd() {
     }
     return true;
   });
-}
-
-function trackRewardedAdStarted() {
-  const sendTo = "AW-18146485081/0p8ACLL9tv4cENnG9cxD";
-  try {
-    if (!window.gtag) {
-      console.warn("[RewardedAd] Ad started; Google tag unavailable, conversion not queued.");
-      return;
-    }
-    window.gtag("event", "conversion", { send_to: sendTo });
-    console.log("[RewardedAd] Ad started; Google Ads conversion queued.", { send_to: sendTo });
-  } catch (error) {
-    console.warn("[RewardedAd] Ad started; Google Ads conversion tracking failed.", error);
-  }
 }
 
 function finish(result: RequestResult) {

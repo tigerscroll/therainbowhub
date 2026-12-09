@@ -1,5 +1,6 @@
 export type GptSlot = {
   addService(service: unknown): GptSlot;
+  getAdUnitPath?: () => string;
   setConfig?: (config: {
     adExpansion?: { enabled: boolean };
     interstitial?: { triggers?: Partial<Record<"unhideWindow" | "navBar" | "inactivity" | "endOfArticle" | "continueReading" | "backward", boolean>> };
@@ -15,6 +16,7 @@ export type GptEvent = {
 
 export type PubAds = {
   addEventListener(name: string, listener: (event: GptEvent) => void): void;
+  getSlots?: () => GptSlot[];
   isInitialLoadDisabled?: () => boolean;
   removeEventListener?: (name: string, listener: (event: GptEvent) => void) => void;
   refresh?: (slots: GptSlot[], options?: { changeCorrelator: boolean }) => void;

@@ -284,7 +284,8 @@ test("nurse uses a disclosed rewarded Next action on the first and every fifth s
   const rewardedCheckpoint = fs.readFileSync("components/experience/useStrictRewardedCheckpoint.ts", "utf8");
   assert.match(template, /if \(slides\) return \([\s\S]*?<SlideGallery/);
   assert.doesNotMatch(template, /isAccessibleForFree: false/);
-  assert.match(slides, /useStrictRewardedCheckpoint/);
+  assert.match(slides, /requestNurseReward\(controller\.signal\)/);
+  assert.doesNotMatch(slides, /useStrictRewardedCheckpoint|useRewardedGate/);
   assert.match(intelligence, /useStrictRewardedCheckpoint/);
   assert.match(slides, /onClick=\{watchAndContinue\}/);
   assert.match(slides, /Short ad first, then continue\./);
