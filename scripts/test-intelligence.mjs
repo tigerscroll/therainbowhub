@@ -90,7 +90,7 @@ try {
         },
       };
     });
-    const campaignUrl = new URL(quest + "?fbclid=demo&utm_source=demo", base);
+    const campaignUrl = new URL(quest + "?utm_source=demo", base);
     await page.goto(campaignUrl.href);
     const experience = page.locator("[data-intelligence-experience][data-campaign]");
     await experience.waitFor();
@@ -255,7 +255,7 @@ try {
     const url = new URL(route.request().url());
     return url.origin !== base.origin || route.request().resourceType() === "script" ? route.abort() : route.continue();
   });
-  await firstPaint.goto(new URL(quest + "?fbclid&utm", base).href);
+  await firstPaint.goto(new URL(quest + "?utm", base).href);
   const frame = firstPaint.locator("[data-intelligence-experience]");
   assert.ok(await frame.getByRole("heading", {name: intelligenceTest.popup.title, exact: true}).isVisible());
   assert.equal(await frame.getAttribute("data-popup-resolved"), null);

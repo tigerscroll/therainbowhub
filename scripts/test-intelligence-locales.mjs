@@ -28,7 +28,8 @@ try {
     await page.clock.install();
     await page.route("**/*", route => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort());
     const path = getIntelligencePath(locale);
-    await page.goto(new URL(`${path}?fbclid=demo&utm_source=demo`, base).href);
+    const campaignUrl = new URL(`${path}?utm_source=demo`, base);
+    await page.goto(campaignUrl.href);
     const experience = page.locator("[data-intelligence-experience][data-campaign]");
     await experience.getByRole("heading", {name: copy.popupTitle, exact: true}).waitFor();
     assert.equal(await page.locator("html").getAttribute("lang"), locale);
@@ -46,7 +47,6 @@ try {
       assert.equal(await page.locator(`link[rel="alternate"][hreflang="${other}"]`).evaluate(node => new URL(node.href).pathname), getIntelligencePath(other));
     }
 
-    const campaignUrl = new URL(`${path}?fbclid=demo&utm_source=demo`, base);
     const routeAt = marker => {
       const url = new URL(campaignUrl);
       url.searchParams.set("iqStep", marker);

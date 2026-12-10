@@ -7,7 +7,7 @@ import { intelligenceEditions } from "../../lib/intelligenceLocales/index.ts";
 import { intelligenceGameCopy, intelligenceQuestionPresentation } from "../../lib/intelligenceGameCopy.ts";
 import { getIntelligencePath, localizedIntelligenceLocales } from "../../lib/intelligenceRoutes.ts";
 import { CORRECT_PUZZLE_CHOICE_ID, intelligenceRounds, puzzleChoiceLabel, puzzleChoices } from "../../lib/intelligenceRounds.ts";
-import { nursePopupBootstrapScript } from "../../lib/nursePopup.ts";
+import { hasNursePopup, nursePopupBootstrapScript } from "../../lib/nursePopup.ts";
 import { intelligenceThirdChoices } from "../../lib/intelligenceThirdChoices.ts";
 import { getIntelligenceQuestions } from "../../lib/intelligenceShortQuiz.ts";
 import { intelligencePageMarker, intelligenceResumeBootScript, intelligenceSessionKey, readIntelligenceProgress } from "../../lib/intelligenceSession.ts";
@@ -72,7 +72,7 @@ test("scoring counts only the correct answer IDs and ignores unknown data", () =
   assert.equal(scoreReasoningAnswers({ unknown: "correct", [correct[0][0]]: "not-a-choice" }), 0);
 });
 
-test("only visits with fbclid and utm see the exact intelligence popup on first paint", () => {
+test("intelligence uses UTM alone on first paint and after hydration", () => {
   assert.deepEqual(intelligenceTest.popup, {
     title: "Are You Ready To Begin?",
     intro: "Most adults cannot pass this.",
@@ -85,21 +85,28 @@ test("only visits with fbclid and utm see the exact intelligence popup on first 
     assert.match(popupTitle, /[?؟]$/u);
   }
   for (const [pathname, search, expected] of [
-    ["/intelligence", "?fbclid&utm", true],
-    ["/intelligence/", "?fbclid=example&utm_medium=social", true],
+    ["/intelligence", "?utm", true],
+    ["/intelligence/", "?utm_medium=social", true],
     ["/intelligence", "?fbclid", false],
-    ["/intelligence", "?utm_source=google", false],
+    ["/intelligence", "", false],
+    ["/intelligence", "?utm_source=google", true],
+    ["/intelligence", "?fbclid=example&utm_source=meta", true],
+    ["/intelligence", "?redirect=%3Futm_source%3Dgoogle", false],
     ["/intelligence", "?other=fbclid", false],
     ["/en/intelligence", "?fbclid=example&utm", false],
-    ["/fr/intelligence", "?fbclid=example&utm_source=meta", true],
-    ["/de/intelligence/", "?fbclid&utm", true],
+    ["/fr/intelligence", "?utm_source=meta", true],
+    ["/de/intelligence/", "?utm", true],
     ["/es/intelligence", "?fbclid", false],
-    ["/es/intelligence", "?fbclid&utm_medium=social", true],
-    ["/it/intelligence", "?fbclid&utm", true],
+    ["/es/intelligence", "?utm_medium=social", true],
+    ["/it/intelligence", "?utm", true],
     ["/nl/intelligence", "?fbclid=example&utm_source=meta", true],
-    ["/nl/intelligence", "?utm_source=meta", false],
-    ["/pt/intelligence", "?fbclid&utm", true],
-    ["/ar/intelligence", "?fbclid&utm", true],
+    ["/nl/intelligence", "?utm_source=meta", true],
+    ["/pt/intelligence", "?utm", true],
+    ["/ar/intelligence", "?utm", true],
+    ["/ru/intelligence", "?utm", false],
+    ["/years", "?utm", false],
+    ["/fr/years", "?fbclid&utm", true],
+    ["/lifehacks", "?utm_source=google", false],
   ] as const) {
     let active = false;
     runInNewContext(nursePopupBootstrapScript, {
@@ -108,6 +115,7 @@ test("only visits with fbclid and utm see the exact intelligence popup on first 
       document: { documentElement: { setAttribute() { active = true; } } },
     });
     assert.equal(active, expected);
+    assert.equal(hasNursePopup(search, pathname), expected);
   }
 });
 
