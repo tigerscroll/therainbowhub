@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { useStrictRewardedCheckpoint } from "@/components/experience/useStrictRewardedCheckpoint";
 import { intelligenceText, type IntelligenceCopy } from "@/lib/intelligenceCopy";
-import { intelligenceGameCopy, intelligenceMobileStartCopy } from "@/lib/intelligenceGameCopy";
+import { intelligenceGameCopy } from "@/lib/intelligenceGameCopy";
 import { CORRECT_PUZZLE_CHOICE_ID, type PuzzleChoiceId } from "@/lib/intelligenceRounds";
 import type { IntelligenceLocale } from "@/lib/intelligenceRoutes";
 import { intelligencePageMarker, intelligenceSessionKey, intelligenceStepParam, readIntelligenceProgress, type IntelligenceProgressState } from "@/lib/intelligenceSession";
@@ -196,10 +196,6 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
             aria-describedby={showsAdNote ? noteId : undefined} onClick={start}>
             {busy ? loadingLabel : copy.start}{!busy && <span aria-hidden="true" className={styles.arrow}>{locale === "ar" ? "←" : "→"}</span>}
           </button>
-          <p className={styles.mobileStartHint} data-intelligence-mobile-start>
-            <span className={styles.publicTitle}>{intelligenceMobileStartCopy[locale].direct}</span>
-            <span className={styles.popupTitle}>{intelligenceMobileStartCopy[locale].campaign}</span>
-          </p>
         </div>
       ) : step === "question" ? (
         <div className={styles.quiz} data-intelligence-question>

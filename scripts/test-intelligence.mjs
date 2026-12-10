@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { chromium, devices, webkit } from "playwright-core";
 import { intelligenceTest } from "../lib/intelligenceTest.ts";
 import { englishIntelligenceEdition, englishIntelligenceCopy as enCopy, intelligenceText } from "../lib/intelligenceCopy.ts";
-import { intelligenceGameCopy, intelligenceMobileStartCopy } from "../lib/intelligenceGameCopy.ts";
+import { intelligenceGameCopy } from "../lib/intelligenceGameCopy.ts";
 import { getIntelligenceQuestions } from "../lib/intelligenceShortQuiz.ts";
 
 // Use the local preview with --intelligence-demo. No live ad traffic.
@@ -124,8 +124,7 @@ try {
     const loading = experience.getByRole("button", {name: /^loading/i});
     const adNote = experience.getByText(intelligenceTest.popup.adNote, {exact: true});
     await assertAdNoteAtBottom(start, adNote);
-    const tapHint = experience.getByText(intelligenceMobileStartCopy.en.campaign, {exact: true});
-    assert.equal(await tapHint.isVisible(), touch, "touch users see where to tap and that an ad comes first");
+    assert.equal(await experience.getByText(/tap anywhere/i).count(), 0, "the tap hint is not displayed");
     if (touch) await adNote.tap();
     assert.equal(await mockRequests(), 0, "desktop clicks outside the card and mobile disclosure taps do not request an ad");
     if (touch && !iphone) {
@@ -249,7 +248,7 @@ try {
     assert.ok(await quiz.getByRole("heading", {name: intelligenceTest.title, exact: true}).isVisible());
     assert.equal(await quiz.getByText(intelligenceTest.popup.adNote, {exact: true}).count(), 0);
     if (touch) {
-      assert.ok(await quiz.getByText(intelligenceMobileStartCopy.en.direct, {exact: true}).isVisible());
+      assert.equal(await quiz.getByText(/tap anywhere/i).count(), 0);
       const {y} = await quiz.boundingBox();
       await page.touchscreen.tap(2, Math.max(2, y + 2));
     } else await quiz.getByRole("button", {name: intelligenceTest.popup.cta}).click();

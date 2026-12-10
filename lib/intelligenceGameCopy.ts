@@ -32,17 +32,6 @@ const english = {
 
 type GameCopy = Record<keyof typeof english, string>;
 
-export const intelligenceMobileStartCopy = {
-  en: { direct: "Tap anywhere on this screen to start.", campaign: "Tap anywhere on this screen to watch a short ad and start the test." },
-  fr: { direct: "Touchez l’écran pour commencer.", campaign: "Touchez l’écran pour regarder une courte publicité et commencer le test." },
-  de: { direct: "Tippe irgendwo auf den Bildschirm, um zu starten.", campaign: "Tippe auf den Bildschirm, um einen kurzen Werbespot anzusehen und den Test zu starten." },
-  es: { direct: "Toca la pantalla para empezar.", campaign: "Toca la pantalla para ver un anuncio breve y empezar la prueba." },
-  nl: { direct: "Tik ergens op het scherm om te starten.", campaign: "Tik op het scherm om een korte advertentie te bekijken en de test te starten." },
-  it: { direct: "Tocca lo schermo per iniziare.", campaign: "Tocca lo schermo per guardare un breve annuncio e iniziare il test." },
-  ar: { direct: "اضغط في أي مكان على الشاشة للبدء.", campaign: "اضغط على الشاشة لمشاهدة إعلان قصير وبدء الاختبار." },
-  pt: { direct: "Toque em qualquer ponto para começar.", campaign: "Toque em qualquer ponto para ver um anúncio breve e começar o teste." },
-} satisfies Record<IntelligenceLocale, {direct: string; campaign: string}>;
-
 export const intelligenceGameCopy = {
   en: english,
   fr: {
