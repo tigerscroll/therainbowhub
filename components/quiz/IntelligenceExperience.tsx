@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { useStrictRewardedCheckpoint } from "@/components/experience/useStrictRewardedCheckpoint";
 import { intelligenceText, type IntelligenceCopy } from "@/lib/intelligenceCopy";
-import { intelligenceGameCopy } from "@/lib/intelligenceGameCopy";
+import { intelligenceGameCopy, intelligenceMobileStartCopy } from "@/lib/intelligenceGameCopy";
 import { CORRECT_PUZZLE_CHOICE_ID, type PuzzleChoiceId } from "@/lib/intelligenceRounds";
 import type { IntelligenceLocale } from "@/lib/intelligenceRoutes";
 import { intelligencePageMarker, intelligenceSessionKey, intelligenceStepParam, readIntelligenceProgress, type IntelligenceProgressState } from "@/lib/intelligenceSession";
@@ -144,6 +144,14 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
     if (step === "landing") continueCampaign(() => showStep({answers: [], step: "question"}));
   }
 
+  function startFromLanding(event: MouseEvent<HTMLElement>) {
+    if (step !== "landing" || event.defaultPrevented || !(event.target instanceof Element)) return;
+    if (event.target.closest("button, a, input, select, textarea, summary, [data-ad-disclosure]")) return;
+    const touchScreen = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
+    if (!touchScreen && !event.target.closest("[data-intelligence-landing]")) return;
+    if (window.getSelection()?.isCollapsed !== false) start();
+  }
+
   function seeResults() {
     if (step === "prepare" && reviewReady) continueCampaign(() => showStep({answers, step: "result"}));
   }
@@ -166,7 +174,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
   return (
     <section className={styles.frame} data-intelligence-experience
       data-campaign={campaign || undefined} data-popup-resolved={campaign !== null || undefined}
-      aria-labelledby={headingId} data-google-interstitial="false"
+      aria-labelledby={headingId} data-google-interstitial="false" onClick={startFromLanding}
       onKeyDown={event => {
         if (step !== "question" || selectedAnswer !== null || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
         if (!/^[123]$/.test(event.key)) return;
@@ -177,10 +185,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
         }
       }}>
       {step === "landing" ? (
-        <div className={styles.landing} data-intelligence-landing onClick={event => {
-          if (!(event.target instanceof Element) || event.target.closest("button, [data-ad-disclosure]")) return;
-          if (window.getSelection()?.isCollapsed !== false) start();
-        }}>
+        <div className={styles.landing} data-intelligence-landing>
           <span className={styles.brain} aria-hidden="true">🧠</span>
           <h1 id={headingId}>
             <span className={styles.publicTitle}>{copy.title}</span>
@@ -191,6 +196,10 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
             aria-describedby={showsAdNote ? noteId : undefined} onClick={start}>
             {busy ? loadingLabel : copy.start}{!busy && <span aria-hidden="true" className={styles.arrow}>{locale === "ar" ? "←" : "→"}</span>}
           </button>
+          <p className={styles.mobileStartHint} data-intelligence-mobile-start>
+            <span className={styles.publicTitle}>{intelligenceMobileStartCopy[locale].direct}</span>
+            <span className={styles.popupTitle}>{intelligenceMobileStartCopy[locale].campaign}</span>
+          </p>
         </div>
       ) : step === "question" ? (
         <div className={styles.quiz} data-intelligence-question>

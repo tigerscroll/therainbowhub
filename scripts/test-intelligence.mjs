@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { chromium, devices, webkit } from "playwright-core";
 import { intelligenceTest } from "../lib/intelligenceTest.ts";
 import { englishIntelligenceEdition, englishIntelligenceCopy as enCopy, intelligenceText } from "../lib/intelligenceCopy.ts";
-import { intelligenceGameCopy } from "../lib/intelligenceGameCopy.ts";
+import { intelligenceGameCopy, intelligenceMobileStartCopy } from "../lib/intelligenceGameCopy.ts";
 import { getIntelligenceQuestions } from "../lib/intelligenceShortQuiz.ts";
 
 // Use the local preview with --intelligence-demo. No live ad traffic.
@@ -109,8 +109,7 @@ try {
       return [css.backgroundColor, css.backdropFilter];
     }), ["rgb(255, 255, 255)", "none"]);
     assert.equal(await experience.getByText(intelligenceTest.popup.intro, { exact: true }).count(), 1);
-    if (touch) await page.touchscreen.tap(2, 2);
-    else await page.mouse.click(2, 2);
+    if (!touch) await page.mouse.click(2, 2);
     const mockRequests = () => page.evaluate(() => window.intelligenceAdTest.requests);
     const signal = name => page.evaluate(event => window.intelligenceAdTest.emit(event), name);
     const landingHeading = experience.getByRole("heading", {name: intelligenceTest.popup.title, exact: true});
@@ -123,15 +122,30 @@ try {
     const start = experience.getByRole("button", {name: intelligenceTest.popup.cta});
     assert.equal(await start.evaluate(el => getComputedStyle(el).minBlockSize), "86px");
     const loading = experience.getByRole("button", {name: /^loading/i});
-    await assertAdNoteAtBottom(start, experience.getByText(intelligenceTest.popup.adNote, {exact: true}));
-    assert.equal(await mockRequests(), 0, "taps outside the landing card do not request an ad");
+    const adNote = experience.getByText(intelligenceTest.popup.adNote, {exact: true});
+    await assertAdNoteAtBottom(start, adNote);
+    const tapHint = experience.getByText(intelligenceMobileStartCopy.en.campaign, {exact: true});
+    assert.equal(await tapHint.isVisible(), touch, "touch users see where to tap and that an ad comes first");
+    if (touch) await adNote.tap();
+    assert.equal(await mockRequests(), 0, "desktop clicks outside the card and mobile disclosure taps do not request an ad");
+    if (touch && !iphone) {
+      const input = await page.context().newCDPSession(page);
+      await input.send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [{x: 8, y: height - 85}]});
+      await input.send("Input.dispatchTouchEvent", {type: "touchMove", touchPoints: [{x: 8, y: height - 155}]});
+      await input.send("Input.dispatchTouchEvent", {type: "touchMove", touchPoints: [{x: 8, y: height - 260}]});
+      await input.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
+      await page.waitForFunction(() => window.scrollY > 0);
+      await page.evaluate(() => window.scrollTo({top: 0, behavior: "instant"}));
+      assert.equal(await mockRequests(), 0, "swiping the landing scrolls without starting an ad");
+      await input.detach();
+    }
     assert.equal(starts.length, 0);
 
     await page.evaluate(() => { window.intelligenceAdTest.noFill = true; });
-    if (touch) await landingHeading.tap();
+    if (touch) await page.touchscreen.tap(2, 2);
     else await landingHeading.click();
     await experience.getByRole("status").filter({hasText: "No ad is available"}).waitFor();
-    assert.equal(await mockRequests(), 1, "the title inside the landing card requests one ad");
+    assert.equal(await mockRequests(), 1, "a touch tap outside the card or a desktop title click requests one ad");
     assert.ok(await landingHeading.isVisible());
     await page.evaluate(() => { window.intelligenceAdTest.noFill = false; });
     const card = experience.locator("[data-intelligence-landing]");
@@ -234,7 +248,11 @@ try {
     assert.equal(await experience.count(), 0);
     assert.ok(await quiz.getByRole("heading", {name: intelligenceTest.title, exact: true}).isVisible());
     assert.equal(await quiz.getByText(intelligenceTest.popup.adNote, {exact: true}).count(), 0);
-    await quiz.getByRole("button", {name: intelligenceTest.popup.cta}).click();
+    if (touch) {
+      assert.ok(await quiz.getByText(intelligenceMobileStartCopy.en.direct, {exact: true}).isVisible());
+      const {y} = await quiz.boundingBox();
+      await page.touchscreen.tap(2, Math.max(2, y + 2));
+    } else await quiz.getByRole("button", {name: intelligenceTest.popup.cta}).click();
     await quiz.getByText("Question 1 of 10", {exact: true}).waitFor();
     assert.equal(await quiz.getByRole("button").count(), 3);
     assert.equal(await mockRequests(), 0);

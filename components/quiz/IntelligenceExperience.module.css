@@ -93,6 +93,17 @@
 .frame:lang(ar) :is(.landing h1, .stem h2, .scoreHero h2) { letter-spacing: normal; }
 
 .frame .intro { margin-block: 1rem 1.5rem; color: var(--muted); line-height: 1.5; }
+.frame .mobileStartHint { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .frame[data-intelligence-experience]:has([data-intelligence-landing]) { cursor: pointer; }
+  .frame .mobileStartHint {
+    display: block;
+    margin-block-start: .9rem;
+    color: var(--muted);
+    font-size: .875rem;
+    line-height: 1.45;
+  }
+}
 
 .frame button { font-family: inherit; touch-action: manipulation; cursor: pointer; }
 .frame button:focus-visible, .breakdown summary:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
