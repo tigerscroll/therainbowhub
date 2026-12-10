@@ -11,9 +11,13 @@ const presageUrl = "https://mwtw.presage.io/v1/tag.js";
 const gumgumUrl = "https://js.gumgum.com/services.js";
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" });
 
-function assertNoVendorTags(html, path) {
+function assertVendorTags(html, path) {
   const tags = html.match(/<(?:script|link)\b[^>]*>/g) ?? [];
-  assert.ok(tags.every(tag => !tag.includes(presageUrl) && !tag.includes(gumgumUrl)), `${path} does not load or preload either vendor`);
+  assert.ok(tags.every(tag => !tag.includes(presageUrl)), `${path} does not load or preload Ogury`);
+  assert.equal(tags.filter(tag => tag.includes(gumgumUrl)).length, 1, `${path} includes GumGum exactly once`);
+  const body = html.match(/<body\b[^>]*>([\s\S]*?)<\/body>/)?.[1] ?? "";
+  assert.match(body, /<script\b[^>]*>ggv2id='r17tdxya';<\/script>\s*<script\b[^>]*src="https:\/\/js\.gumgum\.com\/services\.js"/,
+    `${path} sets the placement ID immediately before the footer tag`);
 }
 
 const rootHtml = readFileSync("out/nurse.html", "utf8");
@@ -22,14 +26,14 @@ assert.match(rootHtml, /data-rewarded-article-landing="true"/);
 assert.match(rootHtml, /id="nurse-entry-title"[^>]*>What Nurses See Before Death<\/h1>/);
 assert.doesNotMatch(rootHtml, /hospice-landing-icon\.webp/);
 assert.doesNotMatch(rootHtml, /data-nurse-entry|data-nurse-popup-dialog/);
-assertNoVendorTags(rootHtml, "/nurse");
+assertVendorTags(rootHtml, "/nurse");
 
 for (const item of gallery.items) {
   const path = `out/nurse/slide/${item.number}.html`;
   const html = readFileSync(path, "utf8");
   assert.ok(html.includes(`data-slide-gallery="${item.number}"`), `${path} renders the right slide at first paint`);
   if (item.number > 1) assert.ok(html.includes(item.image.src));
-  assertNoVendorTags(html, path);
+  assertVendorTags(html, path);
   assert.equal(html.includes(`data-nurse-reward="${item.number}"`), item.number === 1 || item.number % 5 === 0);
   const article = html.match(/<article\b[^>]*data-slide-gallery="\d+"[^>]*>(.*?)<\/article>/s)?.[1] ?? "";
   assert.match(article, item.number === 1
@@ -38,32 +42,32 @@ for (const item of gallery.items) {
 }
 
 for (const path of ["index.html", "intelligence.html", "fr/intelligence.html", "fr.html", "404.html"]) {
-  assertNoVendorTags(readFileSync(`out/${path}`, "utf8"), path);
+  assertVendorTags(readFileSync(`out/${path}`, "utf8"), path);
 }
 
 async function blockExternalScripts(page) {
   const requests = [];
   await page.route("**/*", route => {
     const url = new URL(route.request().url());
-    if (/(?:^|\.)(?:presage\.io|ogury\.com|gumgum\.com)$/.test(url.hostname)) requests.push(url.href);
+    if (/(?:^|\.)(?:presage\.io|ogury\.com)$/.test(url.hostname)) requests.push(url.href);
     return url.origin === base.origin ? route.continue() : route.abort();
   });
   return requests;
 }
 
-async function assertVendorTagsRemoved() {
+async function assertGumGumTag() {
   const page = await browser.newPage();
   try {
-    const requests = await blockExternalScripts(page);
+    await blockExternalScripts(page);
+    await page.route(gumgumUrl, route => route.fulfill({
+      contentType: "application/javascript",
+      body: "window.gumgumPlacementAtLoad = window.ggv2id; window.gumgumLoads = (window.gumgumLoads || 0) + 1;",
+    }));
     await page.addInitScript(() => {
       window.googlefc = { callbackQueue: [] };
-      const data = {
-        listenerId: 1, cmpStatus: "loaded", eventStatus: "tcloaded", gdprApplies: true, tcString: "test-only",
-        purpose: {consents: {1: true, 2: true, 3: true, 4: true, 7: true, 9: true, 10: true}},
-        vendor: {consents: {31: true, 61: true}},
-      };
       window.__tcfapi = (command, version, listener) => {
-        if (command === "addEventListener" && version === 2) listener(data, true);
+        if (command !== "addEventListener" || version !== 2) return;
+        listener({cmpStatus: "loaded", eventStatus: "tcloaded", gdprApplies: true, vendor: {consents: {61: false}}}, true);
       };
     });
     for (const [path, ready] of [
@@ -72,12 +76,11 @@ async function assertVendorTagsRemoved() {
     ]) {
       await page.goto(new URL(path, base).href);
       await page.locator(ready).waitFor();
-      await page.evaluate(() => window.googlefc.callbackQueue.splice(0).forEach(entry => entry.CONSENT_DATA_READY?.()));
-      await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-      assert.deepEqual(requests, [], `${path} makes no vendor requests even after consent`);
-      assert.equal(await page.locator('script[src*="presage.io"], script[src*="ogury.com"], script[src*="gumgum.com"]').count(), 0);
+      assert.deepEqual(await page.evaluate(() => [window.gumgumPlacementAtLoad, window.gumgumLoads]), ["r17tdxya", 1]);
+      assert.equal(await page.locator(`script[src="${gumgumUrl}"]`).count(), 1);
+      assert.equal(await page.locator('script[src*="presage.io"], script[src*="ogury.com"]').count(), 0);
     }
-    console.log("GumGum and Ogury are absent from the site and Nurse slide, even after mock consent.");
+    console.log("GumGum runs once from the shared footer without a consent callback; Ogury stays off.");
   } finally { await page.close(); }
 }
 
@@ -154,7 +157,7 @@ async function run(width, noFill) {
         assert.equal(await copy.count(), 1);
         assert.equal(await copy.innerText(), item.paragraphs[0]);
       }
-      assert.deepEqual(requests, [], "neither vendor is contacted on slides without a CMP decision");
+      assert.deepEqual(requests, [], "Ogury is not contacted on the slides");
     }
 
     async function advance(slide, href, label = slide === 1 ? landingCta : "Next Page") {
@@ -411,7 +414,7 @@ async function assertNurseDemo(demoBase) {
 }
 
 try {
-  await assertVendorTagsRemoved();
+  await assertGumGumTag();
   await run(390, false);
   await run(1280, true);
   await assertNoOverlappingRewards();
