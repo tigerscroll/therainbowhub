@@ -69,3 +69,9 @@ npm run test:chapter-flows
 ```
 
 Run lint and build sequentially because both prepare public assets. Build validates all quiz content and exports the static site to `out/`. The [localization workflow](scripts/chapter-locales/README.md) describes optional authoring tools and the browser test matrix. JSON files are the runtime source; building the site never calls a translation service.
+
+## Beach video
+
+The build publishes the standalone interactive beach player to `https://therainbowhub.com/beaches` after the Next static export. Its source is in `src/interactive-video`, its publisher configuration and media are in `public/beaches-video`, and `scripts/build-beaches-video.mjs` emits only `out/beaches.html` and fingerprinted assets under `/assets/beaches-video/`. Other routes and beach translations keep their existing export.
+
+Only URLs with a bare `utm` flag or a `utm_*` parameter show the player and lock page scrolling. Other visits show the readable beach guide. Five completed Google rewarded ads are required; partial credits persist, retries are unlimited, and playback waits for the fifth reward grant and close. The existing hardcoded Assertive Yield and GPT tags are included once each. The old Articles-host address remains unchanged. Run `npm run test:beaches` to check the host, assets, reward requirement, UTM routing and persistence.
