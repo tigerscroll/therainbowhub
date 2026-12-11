@@ -18,20 +18,23 @@ export function useStrictRewardedCheckpoint({
     cancel();
   }, [cancel]);
 
-  async function passRewardGate(complete: () => void) {
+  async function passRewardGate(complete: () => void, { unlockOnGrant = false } = {}) {
     if (busy || pendingReward.current !== null) return;
     const request = Symbol();
     pendingReward.current = request;
     let earned = false;
     let unavailable = false;
     let current = false;
+    const completeOnce = () => {
+      if (earned || pendingReward.current !== request) return;
+      earned = true;
+      complete();
+    };
     try {
-      await runGate(() => {
-        earned = true;
-        complete();
-      }, {
+      await runGate(completeOnce, {
         retryOnClose: false,
         scrollAfter: false,
+        onAdGranted: unlockOnGrant ? completeOnce : undefined,
         onUnavailable: () => { unavailable = true; },
       });
     } finally {

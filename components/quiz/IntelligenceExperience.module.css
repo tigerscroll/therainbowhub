@@ -95,6 +95,13 @@
   from { inline-size: 0; }
 }
 
+.publicTitle:lang(en) {
+  display: block;
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: normal;
+}
+
 .popupTitle { display: none; }
 .popupTitle:lang(en) { font-size: .98em; }
 .frame[data-campaign] .popupTitle,

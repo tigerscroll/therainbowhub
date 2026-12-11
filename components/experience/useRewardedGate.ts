@@ -15,6 +15,7 @@ type RewardedGateOptions = {
 
 type RunGateOptions = {
   onUnavailable?: () => void;
+  onAdGranted?: () => void;
   retryOnClose?: boolean;
   scrollAfter?: boolean;
   scrollBehavior?: ScrollBehavior;
@@ -91,11 +92,13 @@ export function useRewardedGate({ attempts, preload = false, onAdStarted, requir
 
   const runGate = useCallback(async (
     onComplete: () => void,
-    { onUnavailable, retryOnClose = true, scrollAfter = true, scrollBehavior = "auto", minimumVisibleDelayMs = 0 }: RunGateOptions = {},
+    { onUnavailable, onAdGranted, retryOnClose = true, scrollAfter = true, scrollBehavior = "auto", minimumVisibleDelayMs = 0 }: RunGateOptions = {},
   ) => {
     if (active.current) return;
     const requestGeneration = ++generation.current;
-    const cached = prepared.current;
+    // The grant callback is attached at request time, so it needs a fresh slot.
+    const cached = onAdGranted ? null : prepared.current;
+    if (onAdGranted) prepared.current?.controller.abort();
     prepared.current = null;
     const requestController = cached?.controller ?? new AbortController();
     const visibleAt = Date.now() + Math.max(0, minimumVisibleDelayMs);
@@ -110,6 +113,9 @@ export function useRewardedGate({ attempts, preload = false, onAdStarted, requir
         adUnitPath: siteConfig.rewardedAdUnitPath,
         attempts,
         onAdStarted,
+        onAdGranted: onAdGranted ? () => {
+          if (generation.current === requestGeneration && !requestController.signal.aborted) onAdGranted();
+        } : undefined,
         requireClose,
         retryOnClose,
         signal: requestController.signal,

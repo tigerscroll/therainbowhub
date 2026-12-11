@@ -74,7 +74,7 @@ try {
       const service = { addEventListener: (name, fn) => listeners.set(name, fn) };
       let slot;
       const emit = (name, detail) => listeners.get(name)?.({slot, ...detail});
-      window.intelligenceAdTest = { requests: 0, shows: 0, noFill: false, slots: [], emit };
+      window.intelligenceAdTest = { requests: 0, shows: 0, destroyed: 0, noFill: false, slots: [], emit };
       window.googletag = {
         cmd: { push: fn => fn() },
         enums: { OutOfPageFormat: { REWARDED: "rewarded" } },
@@ -83,7 +83,10 @@ try {
           window.intelligenceAdTest.slots.push([path, format]);
           return { addService() {} };
         },
-        destroySlots: () => true,
+        destroySlots: () => {
+          window.intelligenceAdTest.destroyed++;
+          return true;
+        },
         display: requested => {
           slot = requested;
           window.intelligenceAdTest.requests++;
@@ -103,6 +106,7 @@ try {
     assert.equal(await experience.evaluate(node => getComputedStyle(node).alignItems), "center");
     await assertFooterBelowFold(page);
     await assertGuideBelowFold(page);
+    assert.equal(await page.locator("[data-intelligence-guide] h2").textContent(), "About the Intelligence and Job Fit Quiz");
     const guideHeading = page.getByRole("heading", {name: "How to play", exact: true});
     await guideHeading.scrollIntoViewIfNeeded();
     assert.ok(await guideHeading.evaluate(node => window.scrollY > 0 && node.getBoundingClientRect().top < window.innerHeight));
@@ -230,14 +234,19 @@ try {
     assert.equal(await questionScreen.count(), 0, "the second completed ad is not enough to start");
     await entryDialog.getByRole("button", {name: entryCopy.final, exact: true}).click();
     await loading.waitFor();
+    const destroyedBeforeGrant = await page.evaluate(() => window.intelligenceAdTest.destroyed);
     await signal("rewardedSlotGranted");
-    assert.equal(await questionScreen.count(), 0, "final start reward still needs to close");
-    assert.equal(await adProgress.getAttribute("value"), "2");
-    await signal("rewardedSlotClosed");
     await entryDialog.getByText("Ads completed: 3 of 3", {exact: true}).waitFor();
     assert.equal(await adProgress.getAttribute("value"), "3");
     await page.clock.fastForward(400);
     await page.waitForURL(routeAt("questions"));
+    await questionScreen.getByText(questionText(1), {exact:true}).waitFor();
+    assert.equal(await page.evaluate(() => window.intelligenceAdTest.destroyed), destroyedBeforeGrant, "the final ad overlay stays active on grant");
+    assert.equal(await questionScreen.getByRole("button", {disabled:true}).count(), 3, "the prepared question does not take input while the ad is active");
+    await signal("rewardedSlotGranted");
+    await signal("rewardedSlotClosed");
+    await questionScreen.getByRole("button", {disabled:false}).first().waitFor();
+    assert.equal(await page.evaluate(() => window.intelligenceAdTest.destroyed), destroyedBeforeGrant + 1, "only close cleans up the ad slot");
     const requestsBeforeQuestions = await mockRequests();
     assert.equal(requestsBeforeQuestions, 6, "there are three successful ad gates plus the scripted retry attempts");
     for (const [index, item] of questions.entries()) {
@@ -313,7 +322,13 @@ try {
     const quiz = page.locator("[data-intelligence-experience][data-popup-resolved]");
     await quiz.waitFor();
     assert.equal(await experience.count(), 0);
-    assert.ok(await quiz.getByRole("heading", {name: enCopy.title, exact: true}).isVisible());
+    const publicTitle = quiz.getByRole("heading", {name: "What Job Suits Your Intelligence", exact: true});
+    assert.ok(await publicTitle.isVisible());
+    assert.ok(await publicTitle.evaluate(heading => {
+      const text = document.createRange();
+      text.selectNodeContents(heading.firstElementChild);
+      return Array.from(text.getClientRects()).every(rect => rect.width <= heading.clientWidth + 1);
+    }), "the longer public title fits the landing card");
     assert.equal(await quiz.getByText(intelligenceTest.popup.adNote, {exact: true}).count(), 0);
     if (touch) {
       assert.equal(await quiz.getByText(/tap anywhere/i).count(), 0);
@@ -338,8 +353,9 @@ try {
     await start.click();
     await loading.waitFor();
     await signal("rewardedSlotGranted");
-    await signal("rewardedSlotClosed");
     await questionScreen.getByText(questionText(1), {exact: true}).waitFor();
+    await signal("rewardedSlotClosed");
+    await questionScreen.getByRole("button", {disabled:false}).first().waitFor();
     assert.equal(await mockRequests(), 1, "UTM alone starts after one ad");
     for (const [index, item] of questions.entries()) {
       await questionScreen.getByRole("heading", {name: item.presentation.question, exact: true}).waitFor();

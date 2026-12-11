@@ -1,4 +1,5 @@
-import { englishIntelligenceCopy, type IntelligenceCopy } from "./intelligenceCopy.ts";
+import { englishIntelligenceCopy, intelligenceText, type IntelligenceCopy } from "./intelligenceCopy.ts";
+import type { IntelligenceLocale } from "./intelligenceRoutes.ts";
 import { puzzleChoices } from "./intelligenceRounds.ts";
 import type { IntelligenceQuestion } from "./intelligenceShortQuiz.ts";
 
@@ -33,6 +34,37 @@ export const careerAreas = {
 } as const;
 
 type Area = keyof typeof careerAreas;
+export type CareerResultCopy = {
+  areas: Record<Area, { label: string; job: string; detail: string }>;
+  jobMatch: string;
+  strongest: string;
+  tiedTitle: string;
+  balancedTitle: string;
+  tiedDetail: string;
+  lowTitle: string;
+  lowDetail: string;
+  why: string;
+};
+export type CareerPuzzleText = readonly [question: string, correct: string, distractor1: string, distractor2: string, explanation: string];
+export type CareerGuide = { title: string; sections: readonly (readonly [heading: string, ...paragraphs: string[]])[] };
+export type CareerTranslation = {
+  copy: Pick<IntelligenceCopy, "title" | "description" | "resultsReady" | "quickDisclaimer">;
+  questions: readonly CareerPuzzleText[];
+  result: CareerResultCopy;
+  guide: CareerGuide;
+};
+
+export const englishCareerResultCopy: CareerResultCopy = {
+  areas: careerAreas,
+  jobMatch: "Job to explore: {job}",
+  strongest: "{skill} was your strongest area. {detail}",
+  tiedTitle: "You have more than one strong match",
+  balancedTitle: "Your reasoning is well-rounded",
+  tiedDetail: "Your top areas were tied. Try exploring {jobs}. See which work sounds most interesting to you.",
+  lowTitle: "Keep exploring your strengths",
+  lowDetail: "This run didn’t show a clear strength to match to one job. Use the answer review to see what you’d like to practise, and try the kinds of work that catch your interest.",
+  why: "Why:",
+};
 type CareerPuzzle = {
   area: Area;
   question: string;
@@ -125,16 +157,27 @@ const puzzles: readonly CareerPuzzle[] = [
   },
 ];
 
-export const careerIntelligenceQuestions = puzzles.map((puzzle, index) => ({
-  category: careerAreas[puzzle.area].label,
-  area: puzzle.area,
-  prompt: puzzle.display ? `${puzzle.question} ${puzzle.display}` : puzzle.question,
-  presentation: {question: puzzle.question, display: puzzle.display},
-  choices: puzzleChoices([puzzle.question, puzzle.correct, puzzle.distractors[0]], 0, index, puzzle.distractors[1]),
-  explanation: puzzle.explanation,
-})) satisfies readonly IntelligenceQuestion[];
+export function getCareerIntelligenceQuestions(translation?: CareerTranslation) {
+  if (translation && translation.questions.length !== puzzles.length) {
+    throw new Error("An Intelligence career translation must include every puzzle.");
+  }
+  return puzzles.map((puzzle, index) => {
+    const [question, correct, distractor1, distractor2, explanation] = translation?.questions[index] ??
+      [puzzle.question, puzzle.correct, ...puzzle.distractors, puzzle.explanation];
+    const {area, display} = puzzle;
+    return {
+      area,
+      category: (translation?.result.areas ?? careerAreas)[area].label,
+      prompt: display ? `${question} ${display}` : question,
+      presentation: {question, display},
+      choices: puzzleChoices([question, correct, distractor1], 0, index, distractor2),
+      explanation,
+    };
+  }) satisfies readonly IntelligenceQuestion[];
+}
+export const careerIntelligenceQuestions = getCareerIntelligenceQuestions();
 
-export function matchIntelligenceCareers(hits: readonly boolean[]) {
+export function matchIntelligenceCareers(hits: readonly boolean[], copy = englishCareerResultCopy, locale: IntelligenceLocale = "en") {
   const breakdown = (Object.keys(careerAreas) as Area[]).map(area => {
     let score = 0;
     let total = 0;
@@ -143,29 +186,29 @@ export function matchIntelligenceCareers(hits: readonly boolean[]) {
       total++;
       if (hits[index]) score++;
     });
-    return {...careerAreas[area], score, total};
+    return {...copy.areas[area], score, total};
   });
   const high = Math.max(...breakdown.map(item => item.score));
   const matches = high >= 2 ? breakdown.filter(item => item.score === high) : [];
   if (matches.length === 1) {
     const [match] = matches;
     return {
-      title: `Job to explore: ${match.job}`,
-      detail: `${match.label} was your strongest area. ${match.detail}`,
+      title: intelligenceText(copy.jobMatch, {job: match.job}),
+      detail: intelligenceText(copy.strongest, {skill: match.label, detail: match.detail}),
       breakdown,
     };
   }
   if (matches.length > 1) {
-    const jobs = new Intl.ListFormat("en").format(matches.map(item => item.job.toLowerCase()));
+    const jobs = new Intl.ListFormat(locale).format(matches.map(item => locale === "en" ? item.job.toLowerCase() : item.job));
     return {
-      title: matches.length === breakdown.length ? "Your reasoning is well-rounded" : "You have more than one strong match",
-      detail: `Your top areas were tied. Try exploring ${jobs}. See which work sounds most interesting to you.`,
+      title: matches.length === breakdown.length ? copy.balancedTitle : copy.tiedTitle,
+      detail: intelligenceText(copy.tiedDetail, {jobs}),
       breakdown,
     };
   }
   return {
-    title: "Keep exploring your strengths",
-    detail: "This run didn’t show a clear strength to match to one job. Use the answer review to see what you’d like to practise, and try the kinds of work that catch your interest.",
+    title: copy.lowTitle,
+    detail: copy.lowDetail,
     breakdown,
   };
 }

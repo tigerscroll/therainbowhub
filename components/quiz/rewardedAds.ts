@@ -10,6 +10,7 @@ type RequestResult = RewardedResult | "occupied" | "display-refused";
 type ActiveRequest = {
   beforeVisible?: () => Promise<void>;
   onAdStarted?: () => void;
+  onAdGranted?: () => void;
   requireClose: boolean;
   cleanup?: () => void;
   ready: boolean;
@@ -102,6 +103,9 @@ function installListeners() {
   pubads.addEventListener("rewardedSlotGranted", (event) => {
     if (!activeRequest || event.slot !== activeRequest.slot || activeRequest.granted) return;
     activeRequest.granted = true;
+    // The page may prepare unlocked content now; GPT still owns the overlay
+    // and the slot remains active until the ad closes.
+    try { activeRequest.onAdGranted?.(); } catch { /* A UI callback must not interrupt the ad lifecycle. */ }
   });
   pubads.addEventListener("rewardedSlotClosed", (event) => {
     if (!activeRequest || event.slot !== activeRequest.slot) return;
@@ -121,6 +125,7 @@ function requestOnce(
   beforeVisible?: () => Promise<void>,
   onAdStarted?: () => void,
   requireClose = false,
+  onAdGranted?: () => void,
 ) {
   if (signal?.aborted) return Promise.resolve<RequestResult>("closed");
   if (activeRequest || hasVisibleGoogleFullPageAd()) return Promise.resolve<RequestResult>("occupied");
@@ -135,6 +140,7 @@ function requestOnce(
     activeRequest = {
       beforeVisible,
       onAdStarted,
+      onAdGranted,
       requireClose,
       cleanup: () => {
         signal?.removeEventListener("abort", onAbort);
@@ -210,6 +216,7 @@ export async function requestRewardedAd({
   attempts,
   onAttempt,
   onAdStarted,
+  onAdGranted,
   requireClose = false,
   signal,
   retryOnClose = true,
@@ -221,6 +228,7 @@ export async function requestRewardedAd({
   attempts: number;
   onAttempt?: (attempt: number, maximum: number) => void;
   onAdStarted?: () => void;
+  onAdGranted?: () => void;
   requireClose?: boolean;
   retryOnClose?: boolean;
   signal?: AbortSignal;
@@ -243,6 +251,7 @@ export async function requestRewardedAd({
       beforeVisible,
       onAdStarted,
       requireClose,
+      onAdGranted,
     );
     if (signal?.aborted) return "closed";
     if (result === "granted") return result;

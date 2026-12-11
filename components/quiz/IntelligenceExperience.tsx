@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { useStrictRewardedCheckpoint } from "@/components/experience/useStrictRewardedCheckpoint";
-import { matchIntelligenceCareers } from "@/lib/intelligenceCareer";
+import { matchIntelligenceCareers, type CareerResultCopy } from "@/lib/intelligenceCareer";
 import { intelligenceText, type IntelligenceCopy } from "@/lib/intelligenceCopy";
 import { intelligenceEntryCopy, intelligenceGameCopy } from "@/lib/intelligenceGameCopy";
 import { CORRECT_PUZZLE_CHOICE_ID, type PuzzleChoiceId } from "@/lib/intelligenceRounds";
@@ -23,17 +23,17 @@ function initialProgress(): IntelligenceProgressState {
 
 function puzzleText(text: string, locale: IntelligenceLocale) {
   if (locale !== "ar") return text;
-  // Keep maths, clock times and digit strings in their written order inside RTL prose.
-  return text.split(/(\d+(?:[.:]\d+|[²³])*(?:[%°])?(?:\s*[,×÷+−–]\s*\d+(?:[.:]\d+|[²³])*(?:[%°])?)*)/gu)
+  // Keep maths and Latin puzzle codes in their written order inside RTL prose.
+  return text.split(/(\b[A-Z]+\d*(?:, [A-Z]+\d*)*\b|\d+(?:[.:]\d+|[²³])*(?:[%°])?(?:\s*[,\/×÷+−–]\s*\d+(?:[.:]\d+|[²³])*(?:[%°])?)*)/gu)
     .map((part, index) => index % 2 ? <bdi dir="ltr" key={index}>{part}</bdi> : part);
 }
 
-export function IntelligenceExperience({ copy, questions, loadingLabel, locale, career = false }: {
+export function IntelligenceExperience({ copy, questions, loadingLabel, locale, career }: {
   copy: IntelligenceCopy;
   questions: readonly IntelligenceQuestion[];
   loadingLabel: string;
   locale: IntelligenceLocale;
-  career?: boolean;
+  career: CareerResultCopy;
 }) {
   const ui = intelligenceGameCopy[locale];
   const entry = intelligenceEntryCopy[locale];
@@ -68,7 +68,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   const { presentation, choices: choiceOptions } = questions[question];
   const hits = step === "result" ? answers.map(choice => choice === CORRECT_PUZZLE_CHOICE_ID) : [];
   const total = hits.filter(Boolean).length;
-  const careerResult = career && step === "result" ? matchIntelligenceCareers(hits) : null;
+  const careerResult = step === "result" ? matchIntelligenceCareers(hits, career, locale) : null;
   const mistakeCount = hits.length - total;
   let streak = 0;
   let bestStreak = 0;
@@ -96,14 +96,14 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   }, [locale, totalQuestions]);
 
   useLayoutEffect(() => {
-    if (step === "landing") return;
+    if (step === "landing" || busy) return;
     heading.current?.focus({preventScroll: true});
     const scrollToTop = () => window.scrollTo({top: 0, behavior: "instant"});
     scrollToTop();
     // The browser can restore the old scroll position after a same-document transition.
     const frame = window.requestAnimationFrame(scrollToTop);
     return () => window.cancelAnimationFrame(frame);
-  }, [step, question, reviewReady, entryFinishing]);
+  }, [step, question, reviewReady, entryFinishing, busy]);
 
   useEffect(() => {
     if (!entryFinishing) return;
@@ -114,7 +114,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   useEffect(() => {
     if (step !== "result") return;
     try {
-      const key = `intelligence:personal-best:${career ? "career:v1" : "short:v4"}:${locale}`;
+      const key = `intelligence:personal-best:career:v1:${locale}`;
       const value = window.localStorage.getItem(key);
       const previous = value !== null && /^\d{1,3}$/.test(value) && Number(value) <= totalQuestions ? Number(value) : null;
       if (previous === null || total > previous) window.localStorage.setItem(key, String(total));
@@ -122,7 +122,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     } catch {
       // The quiz is fully usable with browser storage disabled.
     }
-  }, [career, locale, step, total, totalQuestions]);
+  }, [locale, step, total, totalQuestions]);
 
   function showStep(next: IntelligenceProgressState) {
     try {
@@ -146,22 +146,22 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   }
 
   function answer(choice: PuzzleChoiceId) {
-    if (step !== "question" || entryFinishing) return;
+    if (step !== "question" || entryFinishing || busy) return;
     select(choice, () => {
       const nextAnswers = [...answers, choice];
       showStep({answers: nextAnswers, step: nextAnswers.length === totalQuestions ? "prepare" : "question"});
     });
   }
 
-  function continueCampaign(complete: () => void) {
+  function continueCampaign(complete: () => void, unlockOnGrant = false) {
     if (busy || campaign === null) return;
     setNotice("");
     if (!campaign) return complete();
-    void passRewardGate(complete);
+    void passRewardGate(complete, {unlockOnGrant});
   }
 
   function start() {
-    if (step === "landing") continueCampaign(() => showStep({answers: [], step: extraEntry ? "entry-two" : "question"}));
+    if (step === "landing") continueCampaign(() => showStep({answers: [], step: extraEntry ? "entry-two" : "question"}), !extraEntry);
   }
 
   function continueEntry() {
@@ -174,7 +174,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
         setEntryFinishing(true);
         showStep({answers: [], step: "question"});
       }
-    });
+    }, lastEntryAd);
   }
 
   function startFromLanding(event: MouseEvent<HTMLElement>) {
@@ -252,7 +252,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
             {choiceOptions.map(choice => (
               <PressFeedbackButton className={styles.answer} type="button" key={choice.id}
                 selected={selectedAnswer === choice.id} aria-pressed={selectedAnswer === choice.id}
-                disabled={selectedAnswer !== null} onClick={() => answer(choice.id)}>{puzzleText(choice.label, locale)}</PressFeedbackButton>
+                disabled={busy || selectedAnswer !== null} onClick={() => answer(choice.id)}>{puzzleText(choice.label, locale)}</PressFeedbackButton>
             ))}
           </div>
         </div>
@@ -276,7 +276,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
             {careerResult && <>
               <p className={styles.careerDetail}>{careerResult.detail}</p>
               <p className={styles.careerDetail} data-intelligence-skill-breakdown>
-                {careerResult.breakdown.map(area => `${area.label}: ${area.score}/${area.total}`).join(" · ")}
+                {puzzleText(careerResult.breakdown.map(area => `${area.label}: ${area.score}/${area.total}`).join(" · "), locale)}
               </p>
             </>}
             {record && <p className={styles.record}>{record.improved ? ui.newRecord : intelligenceText(ui.record, {score: record.score, total: totalQuestions})}</p>}
@@ -297,7 +297,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
                     <strong>{puzzleText(item.prompt, locale)}</strong>
                     <p>{copy.yourAnswer} {chosen && puzzleText(chosen.label, locale)}</p>
                     <p><strong>{copy.correctAnswer}</strong> {correct && puzzleText(correct.label, locale)}</p>
-                    {item.explanation && <p><strong>Why:</strong> {item.explanation}</p>}
+                    {item.explanation && <p><strong>{career.why}</strong> {puzzleText(item.explanation, locale)}</p>}
                   </li>
                 );
               })}
