@@ -153,6 +153,11 @@ try {
       return [css.getPropertyValue("user-select") || css.getPropertyValue("-webkit-user-select"), css.getPropertyValue("-webkit-tap-highlight-color")];
     }), ["none", "rgba(0, 0, 0, 0)"]);
     const position = { x: 24, y: 18 };
+    const ctaStyle = el => {
+      const css = getComputedStyle(el);
+      return [el.offsetWidth, css.minBlockSize, css.fontSize, css.borderRadius, css.animationName];
+    };
+    const landingCtaStyle = (await start.evaluate(ctaStyle)).slice(0, 4);
     if (touch) await card.tap({position});
     else await card.click({position});
     await loading.waitFor();
@@ -178,6 +183,13 @@ try {
     const nextAd = entryDialog.getByRole("button", {name: entryCopy.watch, exact: true});
     await page.waitForURL(routeAt("entry-two"));
     await entryDialog.getByRole("heading", {name: entryCopy.two, exact: true}).waitFor();
+    const entryCtaStyle = await nextAd.evaluate(ctaStyle);
+    assert.deepEqual(entryCtaStyle.slice(0, 4), landingCtaStyle, "entry keeps the landing button geometry");
+    assert.match(entryCtaStyle[4], /startTestPulse/);
+    assert.ok(await entryDialog.getByText("🧠", {exact: true}).isVisible());
+    const adProgress = entryDialog.getByRole("progressbar");
+    assert.equal(await adProgress.getAttribute("value"), "1");
+    assert.equal(await adProgress.getAttribute("max"), "3");
     assert.equal(await questionScreen.count(), 0, "the first ad is not enough to start");
     assert.equal(await mockRequests(), 3, "no additional ad is requested until the next button is chosen");
     if (touch) await page.touchscreen.tap(2, 2);
@@ -196,8 +208,9 @@ try {
     await signal("rewardedSlotClosed");
     await page.waitForURL(routeAt("entry-one"));
     await entryDialog.getByRole("heading", {name: entryCopy.one, exact: true}).waitFor();
+    assert.equal(await adProgress.getAttribute("value"), "2");
     assert.equal(await questionScreen.count(), 0, "the second completed ad is not enough to start");
-    await nextAd.click();
+    await entryDialog.getByRole("button", {name: entryCopy.final, exact: true}).click();
     await loading.waitFor();
     await signal("rewardedSlotGranted");
     assert.equal(await questionScreen.count(), 0, "final start reward still needs to close");

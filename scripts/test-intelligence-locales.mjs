@@ -64,10 +64,12 @@ try {
     const gate = experience.locator("[data-intelligence-entry]");
     await reward(copy.start, "entry-two");
     await gate.getByRole("heading", {name: entry.two, exact: true}).waitFor();
+    assert.ok(await gate.getByText(intelligenceText(entry.progress, {count: 1, total: 3}), {exact: true}).isVisible());
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${locale}: entry prompt fits the viewport`);
     await reward(entry.watch, "entry-one");
     await gate.getByRole("heading", {name: entry.one, exact: true}).waitFor();
-    await reward(entry.watch, "questions");
+    assert.ok(await gate.getByText(intelligenceText(entry.progress, {count: 2, total: 3}), {exact: true}).isVisible());
+    await reward(entry.final, "questions");
     const questionScreen = experience.locator("[data-intelligence-question]");
     for (const [index, item] of questions.entries()) {
       await questionScreen.getByText(intelligenceText(copy.question, {number:index + 1, total:10}), {exact:true}).waitFor();

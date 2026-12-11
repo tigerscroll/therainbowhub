@@ -38,6 +38,9 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
   const [campaign, setCampaign] = useState<boolean | null>(null);
   const [progress, setProgress] = useState<IntelligenceProgressState>(initialProgress);
   const { step, answers } = progress;
+  const inEntry = isIntelligenceEntryStep(step);
+  const lastEntryAd = step === "entry-one";
+  const entryProgress = intelligenceText(entry.progress, {count: lastEntryAd ? 2 : 1, total: 3});
   const [notice, setNotice] = useState("");
   const { stage: calculationStage, ready: reviewReady, reset: resetPreparation } = useQuizResultPreparation(step === "prepare");
   const [record, setRecord] = useState<{score: number; improved: boolean} | null>(null);
@@ -66,7 +69,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
     streak = hit ? streak + 1 : 0;
     bestStreak = Math.max(bestStreak, streak);
   }
-  const showsAdNote = campaign !== false && (step === "landing" || isIntelligenceEntryStep(step) || (step === "prepare" && reviewReady));
+  const showsAdNote = campaign !== false && (step === "landing" || inEntry || (step === "prepare" && reviewReady));
   const headingId = "intelligence-heading";
   const noteId = "intelligence-reward-note";
   const adNote = showsAdNote ? <p className={styles.adNote} id={noteId} data-ad-disclosure>{copy.adNote}</p> : null;
@@ -191,24 +194,25 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
           answer(choice.id);
         }
       }}>
-      {step === "landing" ? (
-        <div className={styles.landing} data-intelligence-landing>
+      {step === "landing" || inEntry ? (
+        <div className={styles.landing} data-intelligence-landing={!inEntry || undefined}
+          data-intelligence-entry={inEntry ? (lastEntryAd ? 1 : 2) : undefined}>
           <span className={styles.brain} aria-hidden="true">🧠</span>
-          <h1 id={headingId}>
-            <span className={styles.publicTitle}>{copy.title}</span>
-            <span className={styles.popupTitle}>{copy.popupTitle}</span>
-          </h1>
-          <p className={styles.intro}>{copy.intro}</p>
-          <button ref={startButton} type="button" className={styles.primary} disabled={busy}
-            aria-describedby={showsAdNote ? noteId : undefined} onClick={start}>
-            {busy ? loadingLabel : copy.start}{!busy && <span aria-hidden="true" className={styles.arrow}>{locale === "ar" ? "←" : "→"}</span>}
-          </button>
-        </div>
-      ) : isIntelligenceEntryStep(step) ? (
-        <div className={`${styles.checkpoint} ${styles.entryPrompt}`} data-intelligence-entry={step === "entry-two" ? 2 : 1}>
-          <h2 className={styles.entryHeading} id={headingId} ref={heading} tabIndex={-1}>{step === "entry-two" ? entry.two : entry.one}</h2>
-          <button type="button" className={styles.primary} disabled={busy} aria-describedby={noteId} onClick={continueEntry}>
-            {busy ? loadingLabel : entry.watch}{!busy && <span aria-hidden="true" className={styles.arrow}>{locale === "ar" ? "←" : "→"}</span>}
+          {inEntry ? <>
+            <h2 className={styles.entryHeading} id={headingId} ref={heading} tabIndex={-1}>{lastEntryAd ? entry.one : entry.two}</h2>
+            <IntelligenceProgress className={styles.entryProgress} label={entryProgress} text={entryProgress}
+              question={lastEntryAd ? 2 : 1} total={3} />
+          </> : <>
+            <h1 id={headingId}>
+              <span className={styles.publicTitle}>{copy.title}</span>
+              <span className={styles.popupTitle}>{copy.popupTitle}</span>
+            </h1>
+            <p className={styles.intro}>{copy.intro}</p>
+          </>}
+          <button ref={inEntry ? undefined : startButton} type="button" className={styles.primary} disabled={busy}
+            aria-describedby={showsAdNote ? noteId : undefined} onClick={inEntry ? continueEntry : start}>
+            {busy ? loadingLabel : inEntry ? (lastEntryAd ? entry.final : entry.watch) : copy.start}
+            {!busy && <span aria-hidden="true" className={styles.arrow}>{locale === "ar" ? "←" : "→"}</span>}
           </button>
         </div>
       ) : step === "question" ? (
