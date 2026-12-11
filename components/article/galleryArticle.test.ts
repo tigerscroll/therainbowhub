@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { getNurseSlideHref, isNurseRewardCheckpoint, readNurseSlide } from "../../lib/nurseSlides.ts";
+import { getNurseSlideHref, hasNurseExtraEntry, isNurseRewardCheckpoint, readNurseEntryProgress, readNurseSlide } from "../../lib/nurseSlides.ts";
 import { hasNursePopup, nursePopupBootstrapScript } from "../../lib/nursePopup.ts";
 import fs from "node:fs";
 import test from "node:test";
@@ -303,6 +303,18 @@ test("nurse uses a disclosed rewarded Next action on the first and every fifth s
   assert.equal(readNurseSlide(new URL("https://example.test/nurse/slide/71"), "/nurse", 70), null);
   assert.equal(getNurseSlideHref("/nurse", 2, "?story=13&fbclid=abc&utm_source=test"),
     "/nurse/slide/2?fbclid=abc&utm_source=test");
+});
+
+test("Nurse resumes extra entry rewards only for the same visit with both campaign keys", () => {
+  for (const query of ["?utm&fbclid", "?utm_source=meta&fbclid=demo"]) assert.ok(hasNurseExtraEntry(query));
+  for (const query of ["", "?utm_source=meta", "?fbclid=demo", "?fbclid=demo&other=utm", "?utm_source=fbclid"]) {
+    assert.equal(hasNurseExtraEntry(query), false);
+  }
+  const entry = getNurseSlideHref("/nurse", 1, "?utm_source=meta&fbclid=demo");
+  assert.equal(readNurseEntryProgress(`1:${entry}`, entry), 1);
+  assert.equal(readNurseEntryProgress(`2:${entry}`, entry), 2);
+  assert.equal(readNurseEntryProgress(`3:${entry}`, entry), 0);
+  assert.equal(readNurseEntryProgress(`2:${entry}`, "/nurse?utm_source=meta&fbclid=other"), 0);
 });
 
 test("lifehacks has 12 distinct tips and the same campaign rule before and after hydration", () => {

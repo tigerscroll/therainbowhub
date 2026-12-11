@@ -2,7 +2,8 @@
 
 import { useCallback, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import type { GalleryManifest } from "@/lib/galleries";
-import { getNurseSlideHref, isNurseRewardCheckpoint, readNurseSlide } from "@/lib/nurseSlides";
+import { intelligenceEntryCopy } from "@/lib/intelligenceGameCopy";
+import { getNurseSlideHref, hasNurseExtraEntry, isNurseRewardCheckpoint, nurseEntryProgressKey, readNurseEntryProgress, readNurseSlide, type NurseEntryProgress } from "@/lib/nurseSlides";
 import { ArticleLandingGuide } from "./ArticleLandingGuide";
 import { ArticleRewardLanding } from "./ArticleRewardLanding";
 import { requestNurseReward } from "./nurseRewardedAd";
@@ -14,6 +15,7 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
   const [interactive, setInteractive] = useState(false);
   const [busy, setBusy] = useState(false);
   const [adNotice, setAdNotice] = useState("");
+  const [entryCompleted, setEntryCompleted] = useState<NurseEntryProgress>(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const focusOnChange = useRef(false);
   const adAttempt = useRef<AbortController | null>(null);
@@ -33,6 +35,15 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
       setAdNotice("");
       setQuery(url.search);
       setSlide(current);
+      let completed: NurseEntryProgress = 0;
+      if (current === 1 && hasNurseExtraEntry(url.search)) {
+        try {
+          completed = readNurseEntryProgress(window.sessionStorage.getItem(nurseEntryProgressKey), getNurseSlideHref(path, 1, url.search));
+        } catch {
+          // The entry can still be completed without session storage.
+        }
+      }
+      setEntryCompleted(completed);
       if (url.searchParams.has("story")) {
         window.history.replaceState(null, "", getNurseSlideHref(path, current, url.search));
       }
@@ -52,7 +63,7 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
     focusOnChange.current = false;
     heading.current?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: "instant" });
-  }, [slide]);
+  }, [slide, entryCompleted]);
 
   const item = gallery.items[slide - 1];
   const atEnd = slide === slideCount;
@@ -60,6 +71,7 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
   const nextImage = gallery.items[slide]?.image?.src;
   const isCheckpoint = gallery.slug === "nurse" && isNurseRewardCheckpoint(slide, slideCount);
   const isFirstSlide = isCheckpoint && slide === 1;
+  const extraEntry = isFirstSlide && hasNurseExtraEntry(query);
 
   function advance() {
     const search = window.location.search;
@@ -67,6 +79,7 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
     window.history.pushState(null, "", target);
     setQuery(search);
     setAdNotice("");
+    setEntryCompleted(0);
     focusOnChange.current = true;
     setSlide(nextSlide);
   }
@@ -89,6 +102,21 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
     adAttempt.current = null;
     setBusy(false);
     if (result === "earned") {
+      if (extraEntry) {
+        const entry = getNurseSlideHref(path, 1, query);
+        const completed = entryCompleted === 0 ? 1 : entryCompleted === 1 ? 2 : 0;
+        try {
+          if (completed) window.sessionStorage.setItem(nurseEntryProgressKey, `${completed}:${entry}`);
+          else window.sessionStorage.removeItem(nurseEntryProgressKey);
+        } catch {
+          // Keep counting earned rewards in memory if storage is unavailable.
+        }
+        if (completed) {
+          focusOnChange.current = true;
+          setEntryCompleted(completed);
+          return;
+        }
+      }
       advance();
       return;
     }
@@ -104,6 +132,8 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
   );
   const actionLabel = atEnd ? gallery.gallery.restartLabel : gallery.gallery.nextLabel;
   const nextHref = getNurseSlideHref(path, nextSlide, query);
+  const entryCopy = intelligenceEntryCopy.en;
+  const followUp = extraEntry && entryCompleted > 0;
 
   if (isFirstSlide) return (
     <article aria-label={`Slide ${slide} of ${slideCount}`} data-slide-gallery={slide} data-nurse-reward={slide}>
@@ -111,7 +141,10 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
       <section aria-labelledby="nurse-entry-title">
         <ArticleRewardLanding
           headingId="nurse-entry-title" headingRef={heading}
-          title="What Nurses See Before Death" intro="Nurses reveal exactly what happens before death." wrapTitle cta="See Signs"
+          title={followUp ? (entryCompleted === 1 ? entryCopy.two : entryCopy.one) : "What Nurses See Before Death"}
+          intro="Nurses reveal exactly what happens before death." wrapTitle
+          cta={followUp ? (entryCompleted === 1 ? entryCopy.watch : entryCopy.final) : "See Signs"}
+          entryProgress={followUp ? {completed: entryCompleted, total: 3, label: `Ads completed: ${entryCompleted} of 3`} : undefined}
           disclosure="Short ad first, then continue." disclosureId="nurse-entry-note" loadingLabel="Loading…"
           busy={busy} notice={adNotice} campaign resolved={interactive} onStart={watchAndContinue}
         />

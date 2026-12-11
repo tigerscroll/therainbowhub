@@ -38,4 +38,4 @@ export function getIntelligenceQuestions(edition: IntelligenceEdition, locale: I
   });
 }
 
-export type IntelligenceQuestion = ReturnType<typeof getIntelligenceQuestions>[number];
+export type IntelligenceQuestion = ReturnType<typeof getIntelligenceQuestions>[number] & { explanation?: string };

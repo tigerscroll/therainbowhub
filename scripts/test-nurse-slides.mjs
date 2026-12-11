@@ -4,7 +4,7 @@ import { chromium } from "playwright-core";
 
 const base = new URL(process.env.NURSE_TEST_URL ?? "http://localhost:3198");
 const gallery = JSON.parse(readFileSync("data/galleries/hospice-nurses.json", "utf8"));
-const target = new URL("/nurse?fbclid=example&utm_source=test", base);
+const target = new URL("/nurse?utm_source=test", base);
 const landingTitle = "What Nurses See Before Death";
 const landingCta = "See Signs";
 const presageUrl = "https://mwtw.presage.io/v1/tag.js";
@@ -227,7 +227,7 @@ async function run(width, noFill) {
         assert.equal(await primary.evaluate(node => getComputedStyle(node).animationName), "none", "reduced motion disables the pulse");
         assert.equal(await intro.getByRole("button").count(), 1);
       }
-      const href = new URL(`/nurse/slide/${index + 1}?fbclid=example&utm_source=test`, base);
+      const href = new URL(`/nurse/slide/${index + 1}${target.search}`, base);
       if (!checkpoint) assert.equal(new URL(await primary.getAttribute("href"), base).href, href.href);
       await advance(index, href.href);
       assert.equal(await page.locator("[data-rewarded-article-landing]").count(), 0, "the landing is only on slide one");
@@ -388,6 +388,29 @@ async function assertNurseDemo(demoBase) {
     await offer.click();
     await mock.getByRole("button", {name:"Complete demo ad"}).click();
     await page.locator('[data-slide-gallery="2"]').waitFor();
+    const campaign = new URL("/nurse?utm_source=demo&fbclid=demo", demoBase);
+    await page.goto(campaign.href);
+    await offer.click();
+    await mock.getByRole("button", {name:"Complete demo ad"}).click();
+    const entry = page.locator("[data-article-entry-progress]");
+    await entry.getByRole("heading", {name:"2 more ads required to start", exact:true}).waitFor();
+    assert.equal(await entry.getByRole("progressbar").getAttribute("value"), "1");
+    assert.equal(await mock.count(), 0, "the next ad waits for its own button");
+    assert.equal(await page.locator('[data-slide-gallery="2"]').count(), 0);
+    await entry.getByRole("button", {name:"Watch Ad", exact:true}).click();
+    await mock.getByRole("button", {name:"Close early"}).click();
+    await page.getByRole("status").filter({hasText:"wasn’t completed"}).waitFor();
+    assert.equal(await entry.getByRole("progressbar").getAttribute("value"), "1");
+    await entry.getByRole("button", {name:"Watch Ad", exact:true}).click();
+    await mock.getByRole("button", {name:"Complete demo ad"}).click();
+    await entry.getByRole("heading", {name:"1 more ad required to start", exact:true}).waitFor();
+    assert.equal(await entry.getByRole("progressbar").getAttribute("value"), "2");
+    await page.reload();
+    await entry.getByRole("button", {name:"Watch Final Ad", exact:true}).click();
+    await mock.getByRole("button", {name:"Complete demo ad"}).click();
+    await page.waitForURL(new URL("/nurse/slide/2?utm_source=demo&fbclid=demo", demoBase).href);
+    assert.equal(await entry.count(), 0);
+    assert.equal(await mock.count(), 0);
     const first = new URL("/nurse/slide/50?utm_source=demo", demoBase);
     const next = new URL("/nurse/slide/51?utm_source=demo", demoBase);
     let documents = 0;
@@ -409,7 +432,7 @@ async function assertNurseDemo(demoBase) {
     await page.locator('[data-slide-gallery="51"]').waitFor();
     assert.equal(await mock.count(), 0);
     assert.equal(documents, 1);
-    console.log("/nurse demo: visible ad, early close, reward, and no-refresh progression passed");
+    console.log("/nurse demo: single-ad entry, three-ad campaign entry, reload recovery, and slide progression passed");
   } finally { await page.close(); }
 }
 

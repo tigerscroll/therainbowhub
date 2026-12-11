@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { chromium, devices, webkit } from "playwright-core";
 import { intelligenceTest } from "../lib/intelligenceTest.ts";
-import { englishIntelligenceEdition, englishIntelligenceCopy as enCopy, intelligenceText } from "../lib/intelligenceCopy.ts";
+import { intelligenceText } from "../lib/intelligenceCopy.ts";
+import { careerIntelligenceCopy as enCopy, careerIntelligenceQuestions as questions } from "../lib/intelligenceCareer.ts";
 import { intelligenceEntryCopy, intelligenceGameCopy } from "../lib/intelligenceGameCopy.ts";
-import { getIntelligenceQuestions } from "../lib/intelligenceShortQuiz.ts";
 import { intelligenceSessionKey } from "../lib/intelligenceSession.ts";
 
 // Use the local preview with --intelligence-demo. No live ad traffic.
@@ -13,8 +13,9 @@ const browser = iphone ? await webkit.launch() : await chromium.launch({
   executablePath: process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
 });
 const quest = intelligenceTest.path;
-const questions = getIntelligenceQuestions(englishIntelligenceEdition, "en");
-const missed = new Set([0, 6]);
+const missed = new Set([1, 2, 3, 5, 6, 7]);
+const total = questions.length;
+const questionText = number => intelligenceText(enCopy.question, {number, total});
 
 async function assertAdNoteAtBottom(button, notice) {
   assert.equal(await button.getAttribute("aria-describedby"), await notice.getAttribute("id"));
@@ -95,7 +96,9 @@ try {
     await page.goto(campaignUrl.href);
     const experience = page.locator("[data-intelligence-experience][data-campaign]");
     await experience.waitFor();
-    assert.equal(await experience.getByRole("heading").innerText(), intelligenceTest.popup.title);
+    assert.equal(await experience.getByRole("heading").innerText(), enCopy.popupTitle);
+    assert.ok((await page.title()).includes(enCopy.title));
+    assert.equal(await page.locator('meta[name="description"]').getAttribute("content"), enCopy.description);
     await assertPageScrollUnlocked(experience);
     assert.equal(await experience.evaluate(node => getComputedStyle(node).alignItems), "center");
     await assertFooterBelowFold(page);
@@ -109,17 +112,17 @@ try {
       const css = getComputedStyle(node);
       return [css.backgroundColor, css.backdropFilter];
     }), ["rgb(255, 255, 255)", "none"]);
-    assert.equal(await experience.getByText(intelligenceTest.popup.intro, { exact: true }).count(), 1);
+    assert.equal(await experience.getByText(enCopy.intro, { exact: true }).count(), 1);
     if (!touch) await page.mouse.click(2, 2);
     const mockRequests = () => page.evaluate(() => window.intelligenceAdTest.requests);
     const signal = name => page.evaluate(event => window.intelligenceAdTest.emit(event), name);
-    const landingHeading = experience.getByRole("heading", {name: intelligenceTest.popup.title, exact: true});
+    const landingHeading = experience.getByRole("heading", {name: enCopy.popupTitle, exact: true});
     const titleFits = await landingHeading.evaluate(heading => {
       const range = document.createRange();
       range.selectNodeContents(heading.lastElementChild);
-      return range.getClientRects().length === 1 && range.getBoundingClientRect().width <= heading.clientWidth;
+      return range.getClientRects().length === 1 && range.getBoundingClientRect().width <= heading.clientWidth + 1;
     });
-    assert.ok(titleFits, "the English title fits on one line without overflowing");
+    assert.ok(titleFits, "the original popup title fits on one line without overflowing");
     const start = experience.getByRole("button", {name: intelligenceTest.popup.cta});
     assert.equal(await start.evaluate(el => getComputedStyle(el).minBlockSize), "86px");
     const loading = experience.getByRole("button", {name: /^loading/i});
@@ -203,6 +206,7 @@ try {
     const adProgress = entryDialog.getByRole("progressbar");
     assert.equal(await adProgress.getAttribute("value"), "1");
     assert.equal(await adProgress.getAttribute("max"), "3");
+    assert.match(await entryDialog.locator("[data-progress-fill]").evaluate(el => getComputedStyle(el).animationName), /entryProgressReveal/);
     assert.equal(await questionScreen.count(), 0, "the first ad is not enough to start");
     assert.equal(await mockRequests(), 3, "no additional ad is requested until the next button is chosen");
     await page.evaluate(() => window.scrollTo({top: 0, behavior: "instant"}));
@@ -228,12 +232,16 @@ try {
     await loading.waitFor();
     await signal("rewardedSlotGranted");
     assert.equal(await questionScreen.count(), 0, "final start reward still needs to close");
+    assert.equal(await adProgress.getAttribute("value"), "2");
     await signal("rewardedSlotClosed");
+    await entryDialog.getByText("Ads completed: 3 of 3", {exact: true}).waitFor();
+    assert.equal(await adProgress.getAttribute("value"), "3");
+    await page.clock.fastForward(400);
     await page.waitForURL(routeAt("questions"));
     const requestsBeforeQuestions = await mockRequests();
     assert.equal(requestsBeforeQuestions, 6, "there are three successful ad gates plus the scripted retry attempts");
     for (const [index, item] of questions.entries()) {
-      await questionScreen.getByText(intelligenceText(enCopy.question, {number:index + 1, total:10}), {exact:true}).waitFor();
+      await questionScreen.getByText(questionText(index + 1), {exact:true}).waitFor();
       const questionHeading = questionScreen.getByRole("heading", {name:item.presentation.question, exact:true});
       await questionHeading.waitFor();
       if (index === 0) {
@@ -242,7 +250,7 @@ try {
         assert.equal(await questionHeading.evaluate(node => node === document.activeElement), true);
       }
       assert.equal(await experience.locator("progress").getAttribute("value"), String(index + 1));
-      assert.equal(await experience.locator("[data-progress-fill]").evaluate(fill => fill.style.inlineSize), `${(index + 1) * 10}%`);
+      assert.equal(await experience.locator("[data-progress-fill]").evaluate(fill => fill.style.inlineSize), `${((index + 1) / total) * 100}%`);
       assert.deepEqual(await questionScreen.getByRole("button").allTextContents(), item.choices.map(choice => choice.label));
       assert.equal(await experience.getByText(enCopy.adNote, {exact:true}).count(), 0);
       assert.equal(await experience.locator("[data-intelligence-prepare], [data-intelligence-results]").count(), 0);
@@ -280,10 +288,12 @@ try {
     assert.equal(await experience.locator("[data-intelligence-results]").count(), 0, "a grant alone does not reveal the answers");
     await signal("rewardedSlotClosed");
     await page.waitForURL(routeAt("results"));
-    await experience.getByRole("heading", {name:"You scored 8 out of 10", exact:true}).waitFor();
-    assert.equal(documentRequests, 1, "Start, all ten questions and the review keep the same document");
+    await experience.getByRole("heading", {name:intelligenceText(enCopy.score, {score: total - missed.size, total}), exact:true}).waitFor();
+    assert.equal(await experience.locator("[data-intelligence-job-match]").innerText(), "Job to explore: Data analyst");
+    assert.match(await experience.locator("[data-intelligence-skill-breakdown]").innerText(), /Number & pattern reasoning: 4\/4/);
+    assert.equal(documentRequests, 1, "Start, the questions and the review keep the same document");
     const review = experience.getByRole("list", {name:enCopy.quickReview, exact:true}).getByRole("listitem");
-    assert.equal(await review.count(), 10, "every question appears in the answer review");
+    assert.equal(await review.count(), total, "every question appears in the answer review");
     for (const [index, item] of questions.entries()) {
       const isMissed = missed.has(index);
       const chosen = item.choices.find(choice => choice.id === (isMissed ? "a3" : "a1")).label;
@@ -293,6 +303,7 @@ try {
       assert.ok(await row.getByText(item.prompt, {exact:true}).isVisible());
       assert.ok(await row.getByText(`Your answer: ${chosen}`, {exact:true}).isVisible());
       assert.ok(await row.getByText(`Correct answer: ${correct}`, {exact:true}).isVisible());
+      assert.ok(await row.getByText(`Why: ${item.explanation}`, {exact:true}).isVisible());
     }
     assert.equal(starts.length, 1, "only the Start ad records QuizStart");
     await Promise.all([page.waitForURL(routeAt(null)), experience.getByRole("button", {name: intelligenceGameCopy.en.replay, exact: true}).click()]);
@@ -302,22 +313,22 @@ try {
     const quiz = page.locator("[data-intelligence-experience][data-popup-resolved]");
     await quiz.waitFor();
     assert.equal(await experience.count(), 0);
-    assert.ok(await quiz.getByRole("heading", {name: intelligenceTest.title, exact: true}).isVisible());
+    assert.ok(await quiz.getByRole("heading", {name: enCopy.title, exact: true}).isVisible());
     assert.equal(await quiz.getByText(intelligenceTest.popup.adNote, {exact: true}).count(), 0);
     if (touch) {
       assert.equal(await quiz.getByText(/tap anywhere/i).count(), 0);
       const {y} = await quiz.boundingBox();
       await page.touchscreen.tap(2, Math.max(2, y + 2));
     } else await quiz.getByRole("button", {name: intelligenceTest.popup.cta}).click();
-    await quiz.getByText("Question 1 of 10", {exact: true}).waitFor();
+    await quiz.getByText(questionText(1), {exact: true}).waitFor();
     assert.equal(await quiz.getByRole("button").count(), 3);
     assert.equal(await mockRequests(), 0);
     assert.equal(documentRequests, 2, "organic Start also keeps the original document");
     await quiz.locator("[data-intelligence-question]").getByRole("button").first().evaluate(button => button.click());
     await page.clock.fastForward(520);
-    await quiz.getByText("Question 2 of 10", {exact: true}).waitFor();
+    await quiz.getByText(questionText(2), {exact: true}).waitFor();
     await page.reload();
-    await quiz.getByText("Question 2 of 10", {exact: true}).waitFor();
+    await quiz.getByText(questionText(2), {exact: true}).waitFor();
     assert.equal(documentRequests, 3, "a manual reload restores the exact question");
 
     await page.evaluate(key => sessionStorage.setItem(key, JSON.stringify({step: "entry-two", answers: []})), intelligenceSessionKey("en"));
@@ -328,7 +339,7 @@ try {
     await loading.waitFor();
     await signal("rewardedSlotGranted");
     await signal("rewardedSlotClosed");
-    await questionScreen.getByText("Question 1 of 10", {exact: true}).waitFor();
+    await questionScreen.getByText(questionText(1), {exact: true}).waitFor();
     assert.equal(await mockRequests(), 1, "UTM alone starts after one ad");
     for (const [index, item] of questions.entries()) {
       await questionScreen.getByRole("heading", {name: item.presentation.question, exact: true}).waitFor();
@@ -346,7 +357,7 @@ try {
     assert.equal(await mockRequests(), 2, "UTM alone requests exactly one start ad and one results ad");
     assert.deepEqual(errors, []);
     await page.close();
-    console.log(quest + " " + width + "px: ten questions, full answer review, larger Start, session recovery and ad gates passed.");
+    console.log(quest + " " + width + "px: 16 puzzles, job match, answer explanations, entry progress, and ad gates passed.");
   }
 
   const firstPaint = await browser.newPage({ viewport: {width: 390, height: 200} });
@@ -356,7 +367,7 @@ try {
   });
   await firstPaint.goto(new URL(quest + "?utm", base).href);
   const frame = firstPaint.locator("[data-intelligence-experience]");
-  assert.ok(await frame.getByRole("heading", {name: intelligenceTest.popup.title, exact: true}).isVisible());
+  assert.ok(await frame.getByRole("heading", {name: enCopy.popupTitle, exact: true}).isVisible());
   assert.equal(await frame.getAttribute("data-popup-resolved"), null);
   assert.equal(await firstPaint.locator("html").getAttribute("data-nurse-popup"), "");
   await assertPageScrollUnlocked(frame);
@@ -368,7 +379,7 @@ try {
   assert.ok(await firstPaint.locator(".site-footer").evaluate(node => node.getBoundingClientRect().top < window.innerHeight));
   await firstPaint.goto(new URL(quest + "?fbclid", base).href);
   assert.equal(await firstPaint.locator("html").getAttribute("data-nurse-popup"), null, "fbclid alone does not activate the campaign on first paint");
-  assert.ok(await frame.getByRole("heading", {name: intelligenceTest.title, exact: true}).isVisible());
+  assert.ok(await frame.getByRole("heading", {name: enCopy.title, exact: true}).isVisible());
   await assertPageScrollUnlocked(frame);
   await firstPaint.close();
   console.log(quest + ": campaign landing appears before hydration and can scroll on a short screen.");

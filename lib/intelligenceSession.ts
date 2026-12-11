@@ -7,7 +7,7 @@ export type IntelligenceProgressState = {
 };
 
 export const intelligenceStepParam = "iqStep";
-export const intelligenceSessionKey = (locale: IntelligenceLocale) => `intelligence:short:v4:${locale}`;
+export const intelligenceSessionKey = (locale: IntelligenceLocale) => locale === "en" ? "intelligence:career:v1:en" : `intelligence:short:v4:${locale}`;
 
 export function isIntelligenceEntryStep(step: IntelligenceProgressState["step"]): step is "entry-two" | "entry-one" {
   return step === "entry-two" || step === "entry-one";

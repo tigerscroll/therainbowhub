@@ -84,8 +84,16 @@
 }
 .landing h1.wrappedLandingTitle:lang(en) { white-space: normal; }
 .landing .entryHeading:lang(en) { white-space: normal; }
-.landing[data-intelligence-entry] { cursor: auto; }
+.landing:is([data-intelligence-entry], [data-article-entry-progress]) { cursor: auto; }
 .entryProgress { margin-block: 1rem 1.5rem; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-intelligence-entry="2"] .entryProgress [data-progress-fill] {
+    animation: entryProgressReveal 240ms ease-out;
+  }
+}
+@keyframes entryProgressReveal {
+  from { inline-size: 0; }
+}
 
 .popupTitle { display: none; }
 .popupTitle:lang(en) { font-size: .98em; }
@@ -525,7 +533,8 @@
 .frame[data-theme="death-clock"] .adNote { color: var(--muted); }
 .frame[data-theme="death-clock"] .notice { color: #8a1932; }
 .scoreHero .clockHeading { font-size: clamp(1.75rem, 7vw, 2.45rem); text-wrap: balance; }
-.frame .clockProfileDetail { margin-block-start: .35rem; color: var(--muted); line-height: 1.45; }
+.frame .clockProfileDetail,
+.frame .careerDetail { margin-block-start: .35rem; color: var(--muted); line-height: 1.45; }
 .guide[data-theme="death-clock"] { border-block-start-color: var(--line); }
 .guide[data-theme="death-clock"] p { color: var(--muted); }
 

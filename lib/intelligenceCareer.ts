@@ -1,0 +1,171 @@
+import { englishIntelligenceCopy, type IntelligenceCopy } from "./intelligenceCopy.ts";
+import { puzzleChoices } from "./intelligenceRounds.ts";
+import type { IntelligenceQuestion } from "./intelligenceShortQuiz.ts";
+
+export const careerIntelligenceCopy = {
+  ...englishIntelligenceCopy,
+  description: "Try 16 IQ-style puzzles to discover your strongest reasoning skills and explore jobs that use them.",
+  resultsReady: "Your reasoning score, job suggestions and answer review are ready.",
+  quickDisclaimer: "This is an informal reasoning quiz, not an IQ test, career assessment or hiring recommendation.",
+} satisfies IntelligenceCopy;
+
+export const careerAreas = {
+  numerical: {
+    label: "Number & pattern reasoning",
+    job: "Data analyst",
+    detail: "Data analysts compare numbers, spot patterns and explain what the evidence shows. Try taking a small table of information and summarising the most useful pattern in one sentence.",
+  },
+  logical: {
+    label: "Logical deduction",
+    job: "Software QA tester",
+    detail: "Software QA testers check whether a product follows its rules and work out when a problem appears. Try writing three test cases for a sign-up form, including an input that should be rejected.",
+  },
+  spatial: {
+    label: "Spatial & sequence reasoning",
+    job: "Operations coordinator",
+    detail: "Operations coordinators organise steps, resources and handovers so work happens in the right order. Try planning an event setup and noting which tasks must happen before the others.",
+  },
+  verbal: {
+    label: "Verbal reasoning",
+    job: "Technical writer",
+    detail: "Technical writers turn rules and complex ideas into instructions people can follow. Try rewriting a confusing set of directions so a first-time reader can act on it without guessing.",
+  },
+} as const;
+
+type Area = keyof typeof careerAreas;
+type CareerPuzzle = {
+  area: Area;
+  question: string;
+  display?: string;
+  correct: string;
+  distractors: readonly [string, string];
+  explanation: string;
+};
+
+const puzzles: readonly CareerPuzzle[] = [
+  {
+    area: "numerical", question: "Which number comes next?", display: "4, 7, 13, 25, 49, …",
+    correct: "97", distractors: ["73", "98"],
+    explanation: "The gaps double: 3, 6, 12, 24, then 48. Adding 48 to 49 gives 97.",
+  },
+  {
+    area: "logical", question: "Every blue token is square. No square token is striped. What must be true?",
+    correct: "No blue token is striped.", distractors: ["Every square token is blue.", "Every unstriped token is square."],
+    explanation: "Blue tokens are a subset of square tokens, and the rule rules out stripes for every square token.",
+  },
+  {
+    area: "spatial", question: "An arrow points up. Turn it 90° clockwise, then 180° anticlockwise. Where does it point?",
+    correct: "Left", distractors: ["Right", "Down"],
+    explanation: "The first turn points it right. A half-turn then points it in the opposite direction: left.",
+  },
+  {
+    area: "verbal", question: "Compass is to direction as thermometer is to what?",
+    correct: "Temperature", distractors: ["Length", "Humidity"],
+    explanation: "The relationship is the instrument and what it indicates: a compass shows direction, and a thermometer shows temperature.",
+  },
+  {
+    area: "numerical", question: "The average of 6, 11 and a missing number is 10. What’s the missing number?",
+    correct: "13", distractors: ["10", "17"],
+    explanation: "Three values with an average of 10 total 30. Subtract 6 and 11, leaving 13.",
+  },
+  {
+    area: "logical", question: "A valid code must contain exactly one vowel and end in an even digit. Which could be valid?",
+    correct: "KAT6", distractors: ["REO8", "LIN3"],
+    explanation: "KAT6 has just one vowel, A, and ends in 6. REO8 has two vowels, and LIN3 ends in an odd digit.",
+  },
+  {
+    area: "spatial", question: "Fold a sheet in half left to right, then bottom to top. Punch one hole through all layers, away from the folds. How many holes will appear when you unfold it?",
+    correct: "4", distractors: ["2", "8"],
+    explanation: "Each fold doubles the number of layers. One hole through four layers becomes four separate holes.",
+  },
+  {
+    area: "verbal", question: "Which statement means exactly the same as “The lamp turns on only when the room is dark”?",
+    correct: "If the lamp turns on, the room is dark.", distractors: ["The lamp always turns on when the room is dark.", "If the lamp is off, the room is bright."],
+    explanation: "Darkness is necessary for the lamp to turn on. The original statement doesn’t say darkness alone is enough.",
+  },
+  {
+    area: "numerical", question: "A mixture contains 3 parts red to 5 parts blue. It has 48 parts in total. How many more parts are blue than red?",
+    correct: "12", distractors: ["6", "18"],
+    explanation: "There are eight parts in each ratio group, so the multiplier is six. Blue is 30 and red is 18; the difference is 12.",
+  },
+  {
+    area: "logical", question: "A card has a letter on one side and a digit on the other. The rule is: a vowel must have an even digit on the reverse. You see A, K, 4 and 7. Which two must you turn over?",
+    correct: "A and 7", distractors: ["A and 4", "K and 7"],
+    explanation: "A could hide an odd digit, and 7 could hide a vowel. The rule says nothing about what must be on the reverse of a consonant or an even digit.",
+  },
+  {
+    area: "spatial", question: "Four tasks happen one at a time. R is before P, S is after P, and Q is before R. Which task is third?",
+    correct: "P", distractors: ["R", "S"],
+    explanation: "The only order that satisfies all three clues is Q, R, P, S.",
+  },
+  {
+    area: "verbal", question: "Editor is to manuscript as sculptor is to what?",
+    correct: "Stone", distractors: ["Gallery", "Visitor"],
+    explanation: "A manuscript is material an editor shapes. Stone can be the material a sculptor shapes.",
+  },
+  {
+    area: "numerical", question: "You toss a fair coin twice. You’re told at least one toss was heads. What’s the chance both were heads?",
+    correct: "1 in 3", distractors: ["1 in 2", "1 in 4"],
+    explanation: "The information rules out tails–tails. Heads–heads, heads–tails and tails–heads are equally likely; only one is two heads.",
+  },
+  {
+    area: "logical", question: "Exactly two of three lamps are on. If the green lamp is on, red is off. Green and blue are either both on or both off. Which must be off?",
+    correct: "Red", distractors: ["Green", "Blue"],
+    explanation: "If green and blue were both off, only red could be on. To have exactly two on, green and blue must both be on, so red is off.",
+  },
+  {
+    area: "spatial", question: "A dot starts in the top-middle cell of a 3 × 3 grid. Rotate the grid 90° clockwise, then mirror it left to right. Where does the dot finish?",
+    correct: "Middle left", distractors: ["Middle right", "Bottom middle"],
+    explanation: "The rotation moves the dot to middle right. The mirror swaps left and right without changing the row.",
+  },
+  {
+    area: "verbal", question: "Which statement means exactly the same as “At least one of the two doors must stay unlocked”?",
+    correct: "The two doors cannot both be locked.", distractors: ["Exactly one door must stay unlocked.", "Neither door can be locked."],
+    explanation: "The original rule allows either one or both doors to be unlocked. It forbids only the case where both are locked.",
+  },
+];
+
+export const careerIntelligenceQuestions = puzzles.map((puzzle, index) => ({
+  category: careerAreas[puzzle.area].label,
+  area: puzzle.area,
+  prompt: puzzle.display ? `${puzzle.question} ${puzzle.display}` : puzzle.question,
+  presentation: {question: puzzle.question, display: puzzle.display},
+  choices: puzzleChoices([puzzle.question, puzzle.correct, puzzle.distractors[0]], 0, index, puzzle.distractors[1]),
+  explanation: puzzle.explanation,
+})) satisfies readonly IntelligenceQuestion[];
+
+export function matchIntelligenceCareers(hits: readonly boolean[]) {
+  const breakdown = (Object.keys(careerAreas) as Area[]).map(area => {
+    let score = 0;
+    let total = 0;
+    puzzles.forEach((puzzle, index) => {
+      if (puzzle.area !== area) return;
+      total++;
+      if (hits[index]) score++;
+    });
+    return {...careerAreas[area], score, total};
+  });
+  const high = Math.max(...breakdown.map(item => item.score));
+  const matches = high >= 2 ? breakdown.filter(item => item.score === high) : [];
+  if (matches.length === 1) {
+    const [match] = matches;
+    return {
+      title: `Job to explore: ${match.job}`,
+      detail: `${match.label} was your strongest area. ${match.detail}`,
+      breakdown,
+    };
+  }
+  if (matches.length > 1) {
+    const jobs = new Intl.ListFormat("en").format(matches.map(item => item.job.toLowerCase()));
+    return {
+      title: matches.length === breakdown.length ? "Your reasoning is well-rounded" : "You have more than one strong match",
+      detail: `Your top areas were tied. Try exploring ${jobs}. See which work sounds most interesting to you.`,
+      breakdown,
+    };
+  }
+  return {
+    title: "Keep exploring your strengths",
+    detail: "This run didn’t show a clear strength to match to one job. Use the answer review to see what you’d like to practise, and try the kinds of work that catch your interest.",
+    breakdown,
+  };
+}

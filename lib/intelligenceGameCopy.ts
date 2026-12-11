@@ -35,37 +35,37 @@ type GameCopy = Record<keyof typeof english, string>;
 export const intelligenceEntryCopy = {
   en: {
     two: "2 more ads required to start", one: "1 more ad required to start",
-    watch: "Watch Ad", final: "Watch Final Ad", progress: "Ads completed: {count} of {total}",
+    watch: "Watch Ad", final: "Watch Final Ad", progress: "Ads completed: {count} of {total}", ready: "Your test is ready",
   },
   fr: {
     two: "Encore 2 publicités avant de commencer", one: "Encore 1 publicité avant de commencer",
-    watch: "Voir la publicité", final: "Voir la dernière publicité", progress: "Publicités terminées : {count} sur {total}",
+    watch: "Voir la publicité", final: "Voir la dernière publicité", progress: "Publicités terminées : {count} sur {total}", ready: "Votre test est prêt",
   },
   de: {
     two: "Noch 2 Werbespots bis zum Start", one: "Noch 1 Werbespot bis zum Start",
-    watch: "Werbespot ansehen", final: "Letzten Werbespot ansehen", progress: "Angesehen: {count} von {total} Werbespots",
+    watch: "Werbespot ansehen", final: "Letzten Werbespot ansehen", progress: "Angesehen: {count} von {total} Werbespots", ready: "Dein Test ist bereit",
   },
   es: {
     two: "Faltan 2 anuncios para empezar", one: "Falta 1 anuncio para empezar",
-    watch: "Ver anuncio", final: "Ver último anuncio", progress: "Anuncios completados: {count} de {total}",
+    watch: "Ver anuncio", final: "Ver último anuncio", progress: "Anuncios completados: {count} de {total}", ready: "La prueba está lista",
   },
   nl: {
     two: "Nog 2 advertenties voordat je kunt starten", one: "Nog 1 advertentie voordat je kunt starten",
-    watch: "Bekijk advertentie", final: "Bekijk de laatste advertentie", progress: "Bekeken: {count} van {total} advertenties",
+    watch: "Bekijk advertentie", final: "Bekijk de laatste advertentie", progress: "Bekeken: {count} van {total} advertenties", ready: "Je test staat klaar",
   },
   it: {
     two: "Ancora 2 annunci prima di iniziare", one: "Ancora 1 annuncio prima di iniziare",
-    watch: "Guarda l’annuncio", final: "Guarda l’ultimo annuncio", progress: "Annunci completati: {count} su {total}",
+    watch: "Guarda l’annuncio", final: "Guarda l’ultimo annuncio", progress: "Annunci completati: {count} su {total}", ready: "Il test è pronto",
   },
   ar: {
     two: "يتبقى إعلانان لبدء الاختبار", one: "يتبقى إعلان واحد لبدء الاختبار",
-    watch: "شاهد الإعلان", final: "شاهد الإعلان الأخير", progress: "الإعلانات المكتملة: {count} من {total}",
+    watch: "شاهد الإعلان", final: "شاهد الإعلان الأخير", progress: "الإعلانات المكتملة: {count} من {total}", ready: "الاختبار جاهز",
   },
   pt: {
     two: "Faltam 2 anúncios para começar", one: "Falta 1 anúncio para começar",
-    watch: "Ver anúncio", final: "Ver o último anúncio", progress: "Anúncios concluídos: {count} de {total}",
+    watch: "Ver anúncio", final: "Ver o último anúncio", progress: "Anúncios concluídos: {count} de {total}", ready: "O teste está pronto",
   },
-} satisfies Record<IntelligenceLocale, {two: string; one: string; watch: string; final: string; progress: string}>;
+} satisfies Record<IntelligenceLocale, {two: string; one: string; watch: string; final: string; progress: string; ready: string}>;
 
 export const intelligenceGameCopy = {
   en: english,
