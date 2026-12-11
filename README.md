@@ -72,6 +72,6 @@ Run lint and build sequentially because both prepare public assets. Build valida
 
 ## Beach video
 
-The build publishes the standalone interactive beach player to `https://therainbowhub.com/beaches` after the Next static export. Its source is in `src/interactive-video`, its publisher configuration and media are in `public/beaches-video`, and `scripts/build-beaches-video.mjs` emits only `out/beaches.html` and fingerprinted assets under `/assets/beaches-video/`. Other routes and beach translations keep their existing export.
+The Next build completion adapter publishes the standalone interactive beach player to `https://therainbowhub.com/beaches` after the Next static export, including when hosting runs `next build` directly. Its source is in `src/interactive-video`, its publisher configuration and media are in `public/beaches-video`, and `scripts/build-beaches-video.mjs` emits only `out/beaches.html` and fingerprinted assets under `/assets/beaches-video/`. Other routes and beach translations keep their existing export.
 
 Only URLs with a bare `utm` flag or a `utm_*` parameter show the player and lock page scrolling. Other visits show the readable beach guide. Five completed Google rewarded ads are required; partial credits persist, retries are unlimited, and playback waits for the fifth reward grant and close. The existing hardcoded Assertive Yield and GPT tags are included once each. The old Articles-host address remains unchanged. Run `npm run test:beaches` to check the host, assets, reward requirement, UTM routing and persistence.
