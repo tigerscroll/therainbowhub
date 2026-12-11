@@ -29,7 +29,7 @@ test("the ten-question quiz uses one standalone question from each topic in ever
   }
 });
 
-test("the quiz restores only a matching question, preparation or review state", () => {
+test("the quiz restores only a matching ad-entry, question, preparation or review state", () => {
   const total = 10;
   const state = {step: "question", answers: ["a2"]} as const;
   const raw = JSON.stringify(state);
@@ -44,6 +44,13 @@ test("the quiz restores only a matching question, preparation or review state", 
   assert.equal(readIntelligenceProgress('{"step":"question","answers":["invalid"]}', "questions", total), null);
   assert.equal(readIntelligenceProgress(JSON.stringify({...complete, step:"checkpoint", round:0}), "r1-complete", total), null);
   assert.equal(readIntelligenceProgress(null, "results", total), null);
+  for (const step of ["entry-two", "entry-one"] as const) {
+    const entry = {step, answers: []};
+    assert.equal(intelligencePageMarker(entry), step);
+    assert.deepEqual(readIntelligenceProgress(JSON.stringify(entry), step, total), entry);
+    assert.equal(readIntelligenceProgress(JSON.stringify(entry), "questions", total), null);
+    assert.equal(readIntelligenceProgress(JSON.stringify({step, answers: ["a1"]}), step, total), null);
+  }
   const flags: string[] = [];
   runInNewContext(intelligenceResumeBootScript, {
     URLSearchParams,

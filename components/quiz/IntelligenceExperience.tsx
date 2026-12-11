@@ -3,10 +3,10 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { useStrictRewardedCheckpoint } from "@/components/experience/useStrictRewardedCheckpoint";
 import { intelligenceText, type IntelligenceCopy } from "@/lib/intelligenceCopy";
-import { intelligenceGameCopy } from "@/lib/intelligenceGameCopy";
+import { intelligenceEntryCopy, intelligenceGameCopy } from "@/lib/intelligenceGameCopy";
 import { CORRECT_PUZZLE_CHOICE_ID, type PuzzleChoiceId } from "@/lib/intelligenceRounds";
 import type { IntelligenceLocale } from "@/lib/intelligenceRoutes";
-import { intelligencePageMarker, intelligenceSessionKey, intelligenceStepParam, readIntelligenceProgress, type IntelligenceProgressState } from "@/lib/intelligenceSession";
+import { intelligencePageMarker, intelligenceSessionKey, intelligenceStepParam, isIntelligenceEntryStep, readIntelligenceProgress, type IntelligenceProgressState } from "@/lib/intelligenceSession";
 import type { IntelligenceQuestion } from "@/lib/intelligenceShortQuiz";
 import { hasNursePopup } from "@/lib/nursePopup";
 import { trackRewardedQuizStart } from "@/lib/tracking";
@@ -34,6 +34,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
   locale: IntelligenceLocale;
 }) {
   const ui = intelligenceGameCopy[locale];
+  const entry = intelligenceEntryCopy[locale];
   const [campaign, setCampaign] = useState<boolean | null>(null);
   const [progress, setProgress] = useState<IntelligenceProgressState>(initialProgress);
   const { step, answers } = progress;
@@ -65,17 +66,18 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
     streak = hit ? streak + 1 : 0;
     bestStreak = Math.max(bestStreak, streak);
   }
-  const showsAdNote = campaign !== false && (step === "landing" || (step === "prepare" && reviewReady));
+  const showsAdNote = campaign !== false && (step === "landing" || isIntelligenceEntryStep(step) || (step === "prepare" && reviewReady));
   const headingId = "intelligence-heading";
   const noteId = "intelligence-reward-note";
   const adNote = showsAdNote ? <p className={styles.adNote} id={noteId} data-ad-disclosure>{copy.adNote}</p> : null;
 
   useLayoutEffect(() => {
-    setCampaign(hasNursePopup(window.location.search, window.location.pathname));
+    const isCampaign = hasNursePopup(window.location.search, window.location.pathname);
+    setCampaign(isCampaign);
     try {
       const marker = new URLSearchParams(window.location.search).get(intelligenceStepParam);
       const restored = readIntelligenceProgress(window.sessionStorage.getItem(intelligenceSessionKey(locale)), marker, totalQuestions);
-      if (restored) setProgress(restored);
+      if (restored && (isCampaign || !isIntelligenceEntryStep(restored.step))) setProgress(restored);
     } catch {
       // Storage can be unavailable; the quiz still runs in memory.
     }
@@ -141,7 +143,12 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
   }
 
   function start() {
-    if (step === "landing") continueCampaign(() => showStep({answers: [], step: "question"}));
+    if (step === "landing") continueCampaign(() => showStep({answers: [], step: campaign ? "entry-two" : "question"}));
+  }
+
+  function continueEntry() {
+    if (!isIntelligenceEntryStep(step) || !campaign) return;
+    continueCampaign(() => showStep({answers: [], step: step === "entry-two" ? "entry-one" : "question"}));
   }
 
   function startFromLanding(event: MouseEvent<HTMLElement>) {
@@ -195,6 +202,13 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
           <button ref={startButton} type="button" className={styles.primary} disabled={busy}
             aria-describedby={showsAdNote ? noteId : undefined} onClick={start}>
             {busy ? loadingLabel : copy.start}{!busy && <span aria-hidden="true" className={styles.arrow}>{locale === "ar" ? "←" : "→"}</span>}
+          </button>
+        </div>
+      ) : isIntelligenceEntryStep(step) ? (
+        <div className={`${styles.checkpoint} ${styles.entryPrompt}`} data-intelligence-entry={step === "entry-two" ? 2 : 1}>
+          <h2 className={styles.entryHeading} id={headingId} ref={heading} tabIndex={-1}>{step === "entry-two" ? entry.two : entry.one}</h2>
+          <button type="button" className={styles.primary} disabled={busy} aria-describedby={noteId} onClick={continueEntry}>
+            {busy ? loadingLabel : entry.watch}{!busy && <span aria-hidden="true" className={styles.arrow}>{locale === "ar" ? "←" : "→"}</span>}
           </button>
         </div>
       ) : step === "question" ? (

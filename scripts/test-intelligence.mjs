@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { chromium, devices, webkit } from "playwright-core";
 import { intelligenceTest } from "../lib/intelligenceTest.ts";
 import { englishIntelligenceEdition, englishIntelligenceCopy as enCopy, intelligenceText } from "../lib/intelligenceCopy.ts";
-import { intelligenceGameCopy } from "../lib/intelligenceGameCopy.ts";
+import { intelligenceEntryCopy, intelligenceGameCopy } from "../lib/intelligenceGameCopy.ts";
 import { getIntelligenceQuestions } from "../lib/intelligenceShortQuiz.ts";
 
 // Use the local preview with --intelligence-demo. No live ad traffic.
@@ -173,8 +173,38 @@ try {
       return url.href;
     };
     const questionScreen = experience.locator("[data-intelligence-question]");
+    const entryCopy = intelligenceEntryCopy.en;
+    const entryDialog = experience.locator("[data-intelligence-entry]");
+    const nextAd = entryDialog.getByRole("button", {name: entryCopy.watch, exact: true});
+    await page.waitForURL(routeAt("entry-two"));
+    await entryDialog.getByRole("heading", {name: entryCopy.two, exact: true}).waitFor();
+    assert.equal(await questionScreen.count(), 0, "the first ad is not enough to start");
+    assert.equal(await mockRequests(), 3, "no additional ad is requested until the next button is chosen");
+    if (touch) await page.touchscreen.tap(2, 2);
+    else await page.mouse.click(2, 2);
+    assert.equal(await mockRequests(), 3, "the additional ads have their own opt-in buttons");
+    await assertAdNoteAtBottom(nextAd, experience.getByText(enCopy.adNote, {exact: true}));
+    await nextAd.click();
+    await loading.waitFor();
+    await signal("rewardedSlotClosed");
+    await experience.getByText(enCopy.adClosed, {exact: true}).waitFor();
+    assert.ok(await entryDialog.getByRole("heading", {name: entryCopy.two, exact: true}).isVisible());
+    await nextAd.click();
+    await loading.waitFor();
+    await signal("rewardedSlotGranted");
+    assert.ok(await entryDialog.getByRole("heading", {name: entryCopy.two, exact: true}).isVisible());
+    await signal("rewardedSlotClosed");
+    await page.waitForURL(routeAt("entry-one"));
+    await entryDialog.getByRole("heading", {name: entryCopy.one, exact: true}).waitFor();
+    assert.equal(await questionScreen.count(), 0, "the second completed ad is not enough to start");
+    await nextAd.click();
+    await loading.waitFor();
+    await signal("rewardedSlotGranted");
+    assert.equal(await questionScreen.count(), 0, "final start reward still needs to close");
+    await signal("rewardedSlotClosed");
     await page.waitForURL(routeAt("questions"));
     const requestsBeforeQuestions = await mockRequests();
+    assert.equal(requestsBeforeQuestions, 6, "there are three successful ad gates plus the scripted retry attempts");
     for (const [index, item] of questions.entries()) {
       await questionScreen.getByText(intelligenceText(enCopy.question, {number:index + 1, total:10}), {exact:true}).waitFor();
       const questionHeading = questionScreen.getByRole("heading", {name:item.presentation.question, exact:true});

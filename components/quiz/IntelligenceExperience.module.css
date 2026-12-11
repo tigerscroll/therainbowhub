@@ -229,6 +229,23 @@
 }
 
 .checkpoint, .results { padding-block: 1rem; }
+.entryPrompt {
+  align-self: center;
+  display: grid;
+  gap: 1.25rem;
+  padding: clamp(1rem, 5vw, 1.6rem);
+  border: 1px solid #f5e1e7;
+  border-radius: 1.25rem;
+  background: #fffaf9;
+  box-shadow: 0 12px 36px #48173316;
+}
+.entryHeading {
+  font-size: clamp(1.5rem, 6.5vw, 2.15rem);
+  font-weight: 850;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
 .scoreHero {
   padding: 1.15rem .9rem;
   border: 1px solid #f5e1e7;

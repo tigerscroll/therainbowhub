@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { intelligenceText } from "../lib/intelligenceCopy.ts";
-import { intelligenceGameCopy } from "../lib/intelligenceGameCopy.ts";
+import { intelligenceEntryCopy, intelligenceGameCopy } from "../lib/intelligenceGameCopy.ts";
 import { intelligenceEditions } from "../lib/intelligenceLocales/index.ts";
 import { getIntelligencePath, localizedIntelligenceLocales } from "../lib/intelligenceRoutes.ts";
 import { getIntelligenceQuestions } from "../lib/intelligenceShortQuiz.ts";
@@ -60,7 +60,14 @@ try {
       await navigated;
     }
 
-    await reward(copy.start, "questions");
+    const entry = intelligenceEntryCopy[locale];
+    const gate = experience.locator("[data-intelligence-entry]");
+    await reward(copy.start, "entry-two");
+    await gate.getByRole("heading", {name: entry.two, exact: true}).waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${locale}: entry prompt fits the viewport`);
+    await reward(entry.watch, "entry-one");
+    await gate.getByRole("heading", {name: entry.one, exact: true}).waitFor();
+    await reward(entry.watch, "questions");
     const questionScreen = experience.locator("[data-intelligence-question]");
     for (const [index, item] of questions.entries()) {
       await questionScreen.getByText(intelligenceText(copy.question, {number:index + 1, total:10}), {exact:true}).waitFor();
