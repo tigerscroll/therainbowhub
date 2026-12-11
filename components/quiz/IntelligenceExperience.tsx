@@ -35,7 +35,9 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
 }) {
   const ui = intelligenceGameCopy[locale];
   const entry = intelligenceEntryCopy[locale];
-  const [campaign, setCampaign] = useState<boolean | null>(null);
+  const [traffic, setTraffic] = useState<"direct" | "campaign" | "extra" | null>(null);
+  const campaign = traffic === null ? null : traffic !== "direct";
+  const extraEntry = traffic === "extra";
   const [progress, setProgress] = useState<IntelligenceProgressState>(initialProgress);
   const { step, answers } = progress;
   const inEntry = isIntelligenceEntryStep(step);
@@ -76,11 +78,13 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
 
   useLayoutEffect(() => {
     const isCampaign = hasNursePopup(window.location.search, window.location.pathname);
-    setCampaign(isCampaign);
+    const params = new URLSearchParams(window.location.search);
+    const hasExtraEntry = isCampaign && params.has("fbclid");
+    setTraffic(hasExtraEntry ? "extra" : isCampaign ? "campaign" : "direct");
     try {
-      const marker = new URLSearchParams(window.location.search).get(intelligenceStepParam);
+      const marker = params.get(intelligenceStepParam);
       const restored = readIntelligenceProgress(window.sessionStorage.getItem(intelligenceSessionKey(locale)), marker, totalQuestions);
-      if (restored && (isCampaign || !isIntelligenceEntryStep(restored.step))) setProgress(restored);
+      if (restored && (hasExtraEntry || !isIntelligenceEntryStep(restored.step))) setProgress(restored);
     } catch {
       // Storage can be unavailable; the quiz still runs in memory.
     }
@@ -146,11 +150,11 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale }
   }
 
   function start() {
-    if (step === "landing") continueCampaign(() => showStep({answers: [], step: campaign ? "entry-two" : "question"}));
+    if (step === "landing") continueCampaign(() => showStep({answers: [], step: extraEntry ? "entry-two" : "question"}));
   }
 
   function continueEntry() {
-    if (!isIntelligenceEntryStep(step) || !campaign) return;
+    if (!isIntelligenceEntryStep(step) || !extraEntry) return;
     continueCampaign(() => showStep({answers: [], step: step === "entry-two" ? "entry-one" : "question"}));
   }
 

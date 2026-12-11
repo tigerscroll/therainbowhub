@@ -28,7 +28,7 @@ try {
     await page.clock.install();
     await page.route("**/*", route => new URL(route.request().url()).origin === base.origin ? route.continue() : route.abort());
     const path = getIntelligencePath(locale);
-    const campaignUrl = new URL(`${path}?utm_source=demo`, base);
+    const campaignUrl = new URL(`${path}?utm_source=demo&fbclid=demo`, base);
     await page.goto(campaignUrl.href);
     const experience = page.locator("[data-intelligence-experience][data-campaign]");
     await experience.getByRole("heading", {name: copy.popupTitle, exact: true}).waitFor();

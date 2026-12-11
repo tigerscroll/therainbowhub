@@ -4,6 +4,7 @@ import { intelligenceTest } from "../lib/intelligenceTest.ts";
 import { englishIntelligenceEdition, englishIntelligenceCopy as enCopy, intelligenceText } from "../lib/intelligenceCopy.ts";
 import { intelligenceEntryCopy, intelligenceGameCopy } from "../lib/intelligenceGameCopy.ts";
 import { getIntelligenceQuestions } from "../lib/intelligenceShortQuiz.ts";
+import { intelligenceSessionKey } from "../lib/intelligenceSession.ts";
 
 // Use the local preview with --intelligence-demo. No live ad traffic.
 const base = new URL(process.env.INTELLIGENCE_TEST_URL ?? "http://127.0.0.1:3207");
@@ -90,7 +91,7 @@ try {
         },
       };
     });
-    const campaignUrl = new URL(quest + "?utm_source=demo", base);
+    const campaignUrl = new URL(quest + "?utm_source=demo&fbclid=demo", base);
     await page.goto(campaignUrl.href);
     const experience = page.locator("[data-intelligence-experience][data-campaign]");
     await experience.waitFor();
@@ -134,6 +135,18 @@ try {
       await input.send("Input.dispatchTouchEvent", {type: "touchMove", touchPoints: [{x: 8, y: height - 260}]});
       await input.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
       await page.waitForFunction(() => window.scrollY > 0);
+      // Let native momentum finish before resetting and testing the next screen's position.
+      await page.evaluate(() => new Promise(resolve => {
+        let lastY = window.scrollY;
+        let steadyFrames = 0;
+        function tick() {
+          steadyFrames = lastY === window.scrollY ? steadyFrames + 1 : 0;
+          lastY = window.scrollY;
+          if (steadyFrames >= 5) resolve();
+          else window.requestAnimationFrame(tick);
+        }
+        window.requestAnimationFrame(tick);
+      }));
       await page.evaluate(() => window.scrollTo({top: 0, behavior: "instant"}));
       assert.equal(await mockRequests(), 0, "swiping the landing scrolls without starting an ad");
       await input.detach();
@@ -192,10 +205,11 @@ try {
     assert.equal(await adProgress.getAttribute("max"), "3");
     assert.equal(await questionScreen.count(), 0, "the first ad is not enough to start");
     assert.equal(await mockRequests(), 3, "no additional ad is requested until the next button is chosen");
+    await page.evaluate(() => window.scrollTo({top: 0, behavior: "instant"}));
+    await assertAdNoteAtBottom(nextAd, experience.getByText(enCopy.adNote, {exact: true}));
     if (touch) await page.touchscreen.tap(2, 2);
     else await page.mouse.click(2, 2);
     assert.equal(await mockRequests(), 3, "the additional ads have their own opt-in buttons");
-    await assertAdNoteAtBottom(nextAd, experience.getByText(enCopy.adNote, {exact: true}));
     await nextAd.click();
     await loading.waitFor();
     await signal("rewardedSlotClosed");
@@ -305,6 +319,31 @@ try {
     await page.reload();
     await quiz.getByText("Question 2 of 10", {exact: true}).waitFor();
     assert.equal(documentRequests, 3, "a manual reload restores the exact question");
+
+    await page.evaluate(key => sessionStorage.setItem(key, JSON.stringify({step: "entry-two", answers: []})), intelligenceSessionKey("en"));
+    await page.goto(new URL(quest + "?utm_source=demo&iqStep=entry-two", base).href);
+    await start.waitFor();
+    assert.equal(await entryDialog.count(), 0, "an old entry marker doesn't show extra ads without fbclid");
+    await start.click();
+    await loading.waitFor();
+    await signal("rewardedSlotGranted");
+    await signal("rewardedSlotClosed");
+    await questionScreen.getByText("Question 1 of 10", {exact: true}).waitFor();
+    assert.equal(await mockRequests(), 1, "UTM alone starts after one ad");
+    for (const [index, item] of questions.entries()) {
+      await questionScreen.getByRole("heading", {name: item.presentation.question, exact: true}).waitFor();
+      await questionScreen.getByRole("button").first().evaluate(button => button.click());
+      await page.clock.fastForward(520);
+      assert.equal(await entryDialog.count(), 0, `no extra entry after question ${index + 1}`);
+    }
+    await prepare.getByRole("heading", {name: intelligenceGameCopy.en.calculating, exact: true}).waitFor();
+    await page.clock.fastForward(4250);
+    await watch.click();
+    await loading.waitFor();
+    await signal("rewardedSlotGranted");
+    await signal("rewardedSlotClosed");
+    await experience.locator("[data-intelligence-results]").waitFor();
+    assert.equal(await mockRequests(), 2, "UTM alone requests exactly one start ad and one results ad");
     assert.deepEqual(errors, []);
     await page.close();
     console.log(quest + " " + width + "px: ten questions, full answer review, larger Start, session recovery and ad gates passed.");
