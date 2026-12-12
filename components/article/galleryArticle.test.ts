@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { getNurseSlideHref, isNurseRewardCheckpoint, nurseEntryRewardTotal, readNurseEntryProgress, readNurseSlide } from "../../lib/nurseSlides.ts";
+import { nurseEntryScope, readNurseEntryProgress } from "../../lib/nurseEntry.ts";
 import { hasNursePopup, nursePopupBootstrapScript } from "../../lib/nursePopup.ts";
 import fs from "node:fs";
 import test from "node:test";
@@ -255,19 +255,21 @@ for (const [locale, popupTitle, cta, continueLabel] of [
   assert.notEqual(localized.gallery.introduction[0], english.gallery.introduction[0]);
 });
 
-test("nurse keeps the brief intro and one distinct paragraph and matching image per slide", () => {
+test("nurse is one rewarded article with its original brief intro, sections, and images", () => {
   const gallery = JSON.parse(fs.readFileSync("data/galleries/hospice-nurses.json", "utf8"));
   assert.equal(gallery.slug, "nurse");
   assert.equal(gallery.landing.title, "Things That Hospice Nurses Notice Before Death");
-  assert.equal(gallery.gallery.flow, "slides");
+  assert.equal(gallery.gallery.flow, "rewarded-article");
   assert.equal(gallery.landing.cta, "");
   assert.equal(gallery.landing.intro, "");
   assert.equal(gallery.landing.presentation, undefined);
-  assert.equal(gallery.landing.rewardedPopup, undefined);
+  assert.equal(gallery.landing.rewardedPopup.title, "What Nurses See Before Death");
+  assert.equal(gallery.landing.rewardedPopup.intro, "Nurses reveal exactly what happens before death.");
+  assert.equal(gallery.landing.rewardedPopup.cta, "See Signs");
   assert.equal(gallery.landing.adNote, "");
-  assert.equal(gallery.gallery.nextLabel, "Next Page");
+  assert.equal(gallery.gallery.nextLabel, "");
   assert.equal(gallery.landing.title, gallery.metadata.title, "the landing page and metadata share the article title");
-  assert.equal(gallery.items[0].title, gallery.metadata.title, "the first slide still opens with the article title");
+  assert.equal(gallery.items[0].title, gallery.metadata.title, "the intro retains the article title");
   assert.equal(gallery.items.length, 70);
   assert.equal(new Set(gallery.items.map(item => item.id)).size, 70);
   assert.equal(new Set(gallery.items.map(item => item.paragraphs[0])).size, 70);
@@ -285,37 +287,19 @@ test("nurse keeps the brief intro and one distinct paragraph and matching image 
   assert.ok(gallery.gallery.sources.links.some(link => link.url.startsWith("https://www.nhs.uk/")));
 });
 
-test("nurse uses a disclosed rewarded Next action on the first and every fifth slide", () => {
-  const template = fs.readFileSync("components/GalleryTemplate.tsx", "utf8");
-  const slides = fs.readFileSync("components/gallery/SlideGallery.tsx", "utf8");
+test("strict rewarded entry does not advance on an early close", () => {
   const intelligence = fs.readFileSync("components/quiz/IntelligenceExperience.tsx", "utf8");
   const rewardedCheckpoint = fs.readFileSync("components/experience/useStrictRewardedCheckpoint.ts", "utf8");
-  assert.match(template, /if \(slides\) return \([\s\S]*?<SlideGallery/);
-  assert.doesNotMatch(template, /isAccessibleForFree: false/);
-  assert.match(slides, /requestNurseReward\(controller\.signal\)/);
-  assert.doesNotMatch(slides, /useStrictRewardedCheckpoint|useRewardedGate/);
   assert.match(intelligence, /useStrictRewardedCheckpoint/);
-  assert.match(slides, /onClick=\{watchAndContinue\}/);
-  assert.match(slides, /Short ad first, then continue\./);
   assert.match(rewardedCheckpoint, /useRewardedGate\(\{ attempts: 1, requireClose: true, onAdStarted \}\)/);
   assert.match(rewardedCheckpoint, /retryOnClose: false/);
   assert.match(rewardedCheckpoint, /onUnavailable: \(\) => \{ unavailable = true; \}/);
-  assert.doesNotMatch(slides, /Continue without ad|Restart without ad/);
-  assert.match(slides, /window\.history\.pushState/);
-  assert.doesNotMatch(slides, /mountQuizInterstitial|location\.reload/);
-  assert.deepEqual(Array.from({length:70}, (_, i) => i + 1).filter(i => isNurseRewardCheckpoint(i, 70)),
-    [1,5,10,15,20,25,30,35,40,45,50,55,60,65,70]);
-  assert.equal(readNurseSlide(new URL("https://example.test/nurse?story=41"), "/nurse", 70), 41);
-  assert.equal(readNurseSlide(new URL("https://example.test/nurse/slide/4"), "/nurse", 70), 4);
-  assert.equal(readNurseSlide(new URL("https://example.test/nurse/slide/71"), "/nurse", 70), null);
-  assert.equal(getNurseSlideHref("/nurse", 2, "?story=13&fbclid=abc&utm_source=test"),
-    "/nurse/slide/2?fbclid=abc&utm_source=test");
 });
 
-test("Nurse requires three entry rewards and restores partial progress only for the same URL", () => {
-  assert.equal(nurseEntryRewardTotal, 3);
+test("Nurse restores partial progress only for the same article visit", () => {
   assert.equal(readNurseEntryProgress("2:/nurse", "/nurse"), 2);
-  const entry = getNurseSlideHref("/nurse", 1, "?utm_source=meta&fbclid=demo");
+  const entry = nurseEntryScope("?utm_source=meta&fbclid=demo&story=4");
+  assert.equal(entry, "/nurse?utm_source=meta&fbclid=demo");
   assert.equal(readNurseEntryProgress(`1:${entry}`, entry), 1);
   assert.equal(readNurseEntryProgress(`2:${entry}`, entry), 2);
   assert.equal(readNurseEntryProgress(`3:${entry}`, entry), 0);

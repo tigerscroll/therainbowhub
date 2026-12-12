@@ -1,6 +1,5 @@
 import { GalleryExperience } from "@/components/gallery/GalleryExperience";
 import { RewardedGalleryArticle } from "@/components/gallery/RewardedGalleryArticle";
-import { SlideGallery } from "@/components/gallery/SlideGallery";
 import { ExperienceThemeBoundary } from "@/components/experience/ExperienceThemeBoundary";
 import type { GalleryManifest } from "@/lib/galleries";
 import { galleryArticleTheme } from "@/lib/galleries";
@@ -10,12 +9,11 @@ import { SHARED_SHELL_CSS_HREF } from "@/lib/quizzes";
 import { absoluteUrl, getGalleryPath } from "@/lib/seo";
 import { siteConfig } from "@/lib/siteConfig";
 
-export function GalleryTemplate({ gallery, slide }: { gallery: GalleryManifest; slide?: number }) {
+export function GalleryTemplate({ gallery }: { gallery: GalleryManifest }) {
   const path = getGalleryPath(gallery.slug, gallery.locale);
   const translations = getTranslations(gallery.locale);
   const rewardedArticle = gallery.gallery.flow === "rewarded-article";
-  const slides = gallery.gallery.flow === "slides";
-  const articleImage = gallery.items[(slide ?? 1) - 1]?.image;
+  const articleImage = gallery.items[0]?.image;
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "Article",
@@ -24,7 +22,7 @@ export function GalleryTemplate({ gallery, slide }: { gallery: GalleryManifest; 
     inLanguage: localeLanguageTag(gallery.locale),
     datePublished: gallery.publishedAt,
     url: absoluteUrl(path),
-    ...((rewardedArticle || slides) && articleImage ? { image: absoluteUrl(articleImage.src) } : {}),
+    ...(rewardedArticle && articleImage ? { image: absoluteUrl(articleImage.src) } : {}),
     publisher: {
       "@type": "Organization",
       name: siteConfig.name,
@@ -32,13 +30,6 @@ export function GalleryTemplate({ gallery, slide }: { gallery: GalleryManifest; 
     },
   };
   const articleSchema = JSON.stringify(structuredData).replace(/</g, "\\u003c");
-
-  if (slides) return (
-    <>
-      <script dangerouslySetInnerHTML={{ __html: articleSchema }} type="application/ld+json" />
-      <SlideGallery gallery={gallery} path={path} initialSlide={slide ?? 1} />
-    </>
-  );
 
   if (rewardedArticle) return (
     <>

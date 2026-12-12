@@ -30,12 +30,12 @@ const guides = {
     ],
   },
   nurse: {
-    title: "About the Hospice Care Gallery",
+    title: "About the Hospice Care Article",
     sections: [
-      ["What the gallery covers",
-        "The gallery describes changes hospice nurses and families may notice toward the end of life, including changes in alertness, appetite and breathing. It also looks at the small ways people can offer comfort and what they might want to ask the care team."],
+      ["What the article covers",
+        "The article describes changes hospice nurses and families may notice toward the end of life, including changes in alertness, appetite and breathing. It also looks at the small ways people can offer comfort and what they might want to ask the care team."],
       ["How to read it",
-        "Select See Signs to begin the three-ad opening. Each slide has an image and a short explanation. Use Next Page to move through the gallery at your own pace. An ad notice appears at the later checkpoints that require a short ad."],
+        "Select See Signs to begin the three-ad opening. After that, you can scroll through the full article without any more ad checkpoints."],
       ["What these signs can and can’t tell you",
         "Not everyone has the same changes, and there’s no reliable countdown. If you’re worried about a change in someone you care for or they seem uncomfortable, speak with their hospice or palliative care team. They can explain what it may mean for that person and what might help."],
     ],

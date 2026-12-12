@@ -108,7 +108,7 @@ export type GalleryManifest = {
     completeTitle: string;
     continueLabel?: string;
     finishLabel: string;
-    flow?: "article" | "gallery" | "rewarded-article" | "slides";
+    flow?: "article" | "gallery" | "rewarded-article";
     introduction: string[];
     nextLabel: string;
     restartLabel: string;
@@ -172,9 +172,7 @@ function isGalleryManifest(value: unknown): value is GalleryManifest {
         && /^https:\/\//.test(link.url))
     ))
     && (manifest.gallery.continueLabel === undefined || typeof manifest.gallery.continueLabel === "string")
-    && (manifest.gallery.flow === undefined || manifest.gallery.flow === "article" || manifest.gallery.flow === "gallery" || manifest.gallery.flow === "rewarded-article" || manifest.gallery.flow === "slides")
-    && (manifest.gallery.flow !== "slides" || (
-      manifest.gallery.nextLabel.trim().length > 0 && manifest.gallery.restartLabel.trim().length > 0))
+    && (manifest.gallery.flow === undefined || manifest.gallery.flow === "article" || manifest.gallery.flow === "gallery" || manifest.gallery.flow === "rewarded-article")
     && Array.isArray(manifest.gallery.introduction)
     && manifest.gallery.introduction.every(item => typeof item === "string")
     && Array.isArray(manifest.items)
@@ -197,12 +195,10 @@ function isGalleryManifest(value: unknown): value is GalleryManifest {
         && item.steps.every(step => step
           && typeof step.title === "string" && step.title.trim().length > 0
           && typeof step.text === "string" && step.text.trim().length > 0)))
-      && ((manifest.gallery!.flow !== "rewarded-article" && manifest.gallery!.flow !== "slides") || (
-        (manifest.gallery!.flow !== "slides" || item.paragraphs.length === 1) && (item.image === undefined || (
+      && (manifest.gallery!.flow !== "rewarded-article" || item.image === undefined || (
           item.image.src.startsWith("/images/")
           && Number.isInteger(item.image.width) && Number(item.image.width) > 0
           && Number.isInteger(item.image.height) && Number(item.image.height) > 0
-        ))
       )));
 }
 

@@ -21,6 +21,19 @@ function initialProgress(): IntelligenceProgressState {
   return { step: "landing", answers: [] };
 }
 
+function progressUrlScope(url: URL) {
+  const query = new URLSearchParams(url.search);
+  query.delete(intelligenceStepParam);
+  return `${url.pathname}?${query}`;
+}
+
+function writeProgressMarker(url: URL, marker: string | null) {
+  if (url.searchParams.get(intelligenceStepParam) === marker) return;
+  if (marker === null) url.searchParams.delete(intelligenceStepParam);
+  else url.searchParams.set(intelligenceStepParam, marker);
+  window.history.replaceState(null, "", url.href);
+}
+
 function puzzleText(text: string, locale: IntelligenceLocale) {
   if (locale !== "ar") return text;
   // Keep maths and Latin puzzle codes in their written order inside RTL prose.
@@ -53,6 +66,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   const heading = useRef<HTMLHeadingElement>(null);
   const startButton = useRef<HTMLButtonElement>(null);
   const trackedStart = useRef(false);
+  const pendingMarker = useRef<{scope: string; marker: string | null} | null>(null);
   const onAdStarted = useCallback(() => {
     if (step !== "landing" || trackedStart.current) return;
     trackedStart.current = true;
@@ -95,6 +109,34 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     }
   }, [locale, totalQuestions]);
 
+  const syncPendingMarker = useCallback(() => {
+    const pending = pendingMarker.current;
+    if (!pending) return;
+    const url = new URL(window.location.href);
+    if (url.hash === "#goog_rewarded") return;
+    pendingMarker.current = null;
+    // A real navigation must not inherit progress from the previous quiz URL.
+    if (progressUrlScope(url) !== pending.scope) return;
+    try {
+      writeProgressMarker(url, pending.marker);
+    } catch {
+      // The active quiz can still continue without history access.
+    }
+  }, []);
+
+  useLayoutEffect(() => {
+    window.addEventListener("popstate", syncPendingMarker);
+    window.addEventListener("hashchange", syncPendingMarker);
+    return () => {
+      window.removeEventListener("popstate", syncPendingMarker);
+      window.removeEventListener("hashchange", syncPendingMarker);
+    };
+  }, [syncPendingMarker]);
+
+  useLayoutEffect(() => {
+    if (!busy) syncPendingMarker();
+  }, [busy, syncPendingMarker]);
+
   useLayoutEffect(() => {
     if (step === "landing" || busy) return;
     heading.current?.focus({preventScroll: true});
@@ -130,14 +172,16 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
       const marker = intelligencePageMarker(next);
       if (marker === null) {
         window.sessionStorage.removeItem(intelligenceSessionKey(locale));
-        destination.searchParams.delete(intelligenceStepParam);
       } else {
         window.sessionStorage.setItem(intelligenceSessionKey(locale), JSON.stringify(next));
-        destination.searchParams.set(intelligenceStepParam, marker);
       }
-      // Save every answer, but only change the URL when the screen changes.
-      if (destination.href !== window.location.href) {
-        window.history.replaceState(null, "", destination.href);
+      // A reward can advance the quiz before GPT removes its temporary entry.
+      // Write the marker to the quiz URL, not the entry about to be discarded.
+      if (destination.hash === "#goog_rewarded") {
+        pendingMarker.current = {scope: progressUrlScope(destination), marker};
+      } else {
+        pendingMarker.current = null;
+        writeProgressMarker(destination, marker);
       }
     } catch {
       // Keep advancing in memory if session storage or history is unavailable.

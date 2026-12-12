@@ -61,10 +61,12 @@ const mockQuizPaths = new Set(
     .flatMap(slug => JSON.parse(fs.readFileSync(`data/quizzes/${slug}/quiz.json`, "utf8")).activeLocales
       .map(locale => locale === "en" ? `/${slug}` : `/${locale}/${slug}`)),
 );
-const explicitRedirects = new Map(fs.readFileSync("public/_redirects", "utf8").split("\n")
+const redirectRules = fs.readFileSync("public/_redirects", "utf8").split("\n")
   .map(line => line.trim().split(/\s+/))
-  .filter(([from, to, status]) => from?.startsWith("/") && to?.startsWith("/") && !from.includes(":") && !from.includes("*") && status === "301")
-  .map(([from, to]) => [from, to]));
+  .filter(([from, to, status]) => from?.startsWith("/") && to?.startsWith("/") && !from.includes(":") && !to.includes(":") && status === "301");
+const explicitRedirects = new Map(redirectRules.filter(([from]) => !from.includes("*")).map(([from, to]) => [from, to]));
+const prefixRedirects = redirectRules.filter(([from]) => from.endsWith("/*") && from.indexOf("*") === from.length - 1)
+  .map(([from, to]) => [from.slice(0, -1), to]);
 const demoScript = (showRewardDialog) => `<script>
   (() => {
     const listeners = new Map();
@@ -192,8 +194,9 @@ function resolveRequest(pathname) {
 
 const server = http.createServer((request, response) => {
   const {pathname, search} = new URL(request.url ?? "/", "http://localhost");
-  if (explicitRedirects.has(pathname)) {
-    response.writeHead(301, { Location: explicitRedirects.get(pathname) + search });
+  const redirect = explicitRedirects.get(pathname) ?? prefixRedirects.find(([prefix]) => pathname.startsWith(prefix))?.[1];
+  if (redirect) {
+    response.writeHead(301, { Location: redirect + search });
     response.end();
     return;
   }
@@ -207,7 +210,7 @@ const server = http.createServer((request, response) => {
 
   const status = resolveRequest(pathname) ? 200 : 404;
   const isQuizPayload = file.startsWith(path.join(root, "quiz-data") + path.sep);
-  const mockNurseAds = nurseDemo && /^\/nurse(?:\/slide\/\d+)?\/?$/.test(pathname);
+  const mockNurseAds = nurseDemo && /^\/nurse\/?$/.test(pathname);
   const mockLifeHacksAds = lifeHacksDemo && /^\/lifehacks\/?$/.test(pathname);
   const mockAds = status === 200 && (
     photoDemoPaths?.has(pathname.replace(/\/$/, "")) ||

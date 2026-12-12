@@ -3,6 +3,7 @@
 import { useCallback, useLayoutEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { useRewardedGate } from "@/components/experience/useRewardedGate";
 import type { RewardedArticlePopup } from "@/lib/galleries";
+import { nurseEntryProgressKey, nurseEntryScope, readNurseEntryProgress } from "@/lib/nurseEntry";
 import { hasNursePopup } from "@/lib/nursePopup";
 import { trackRewardedQuizStart } from "@/lib/tracking";
 import { ArticleLandingGuide } from "./ArticleLandingGuide";
@@ -21,8 +22,9 @@ const followUpFlows = {
 } as const;
 type FollowUpStep = 0 | 1 | "ready";
 
-export function RewardedArticleContinue({ articleId, children, challenge: Challenge, entryRewardTotal = 1, followUp, image, landingStyle, loadingLabel, popup, title, unavailableLabel = "No ad is available right now. Please try again." }: {
+export function RewardedArticleContinue({ articleId, alwaysShowEntry = false, children, challenge: Challenge, entryRewardTotal = 1, followUp, image, landingStyle, loadingLabel, popup, title, unavailableLabel = "No ad is available right now. Please try again." }: {
   articleId: string;
+  alwaysShowEntry?: boolean;
   children: ReactNode;
   challenge?: (props: { headingId: string; loadingLabel: string }) => ReactNode;
   entryRewardTotal?: 1 | 3;
@@ -36,7 +38,8 @@ export function RewardedArticleContinue({ articleId, children, challenge: Challe
 }) {
   const [completed, setCompleted] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
-  const [popupMode, setPopupMode] = useState<boolean | null>(null);
+  const [popupMode, setPopupMode] = useState<boolean | null>(alwaysShowEntry && popup ? true : null);
+  const [interactive, setInteractive] = useState(false);
   const [challengeStarted, setChallengeStarted] = useState(false);
   const [entryRewards, setEntryRewards] = useState(0);
   const [followUpStep, setFollowUpStep] = useState<FollowUpStep | null>(null);
@@ -62,13 +65,25 @@ export function RewardedArticleContinue({ articleId, children, challenge: Challe
   const popupNoteId = `${articleId}-popup-note`;
   const additionalEntryReward = entryRewardTotal > 1 && entryRewards > 0 && !completed;
   const remainingEntryRewards = entryRewardTotal - entryRewards;
+  const entrySubject = alwaysShowEntry ? "article" : "guide";
   const adNote = challengeStarted ? undefined
-    : entryRewardTotal > 1 ? (remainingEntryRewards === 1 ? "One short ad left to open the guide." : `${remainingEntryRewards} short ads to open the guide.`)
+    : entryRewardTotal > 1 ? (remainingEntryRewards === 1 ? `One short ad left to open the ${entrySubject}.` : `${remainingEntryRewards} short ads to open the ${entrySubject}.`)
       : followUpStep === "ready" ? "One short ad left to open the guide." : !inFollowUp ? popup?.adNote : undefined;
+  const entryTitle = remainingEntryRewards === 1
+    ? (alwaysShowEntry ? "1 more ad required to start" : "One More Ad To Go")
+    : (alwaysShowEntry ? "2 more ads required to start" : "Two More Ads To Go");
 
   useLayoutEffect(() => {
-    setPopupMode(Boolean(popup) && hasNursePopup(window.location.search, window.location.pathname));
-  }, [popup]);
+    setPopupMode(Boolean(popup) && (alwaysShowEntry || hasNursePopup(window.location.search, window.location.pathname)));
+    if (alwaysShowEntry) {
+      try {
+        setEntryRewards(readNurseEntryProgress(window.sessionStorage.getItem(nurseEntryProgressKey), nurseEntryScope(window.location.search)));
+      } catch {
+        // Opening progress still works in memory when storage is unavailable.
+      }
+    }
+    setInteractive(true);
+  }, [alwaysShowEntry, popup]);
 
   useLayoutEffect(() => {
     if (completed) window.scrollTo({ top: 0, behavior: "instant" });
@@ -83,13 +98,24 @@ export function RewardedArticleContinue({ articleId, children, challenge: Challe
   }, [additionalEntryReward, entryRewards]);
 
   function continueReading() {
-    if (busy || !popupActive || question) return;
+    if (busy || !interactive || !popupActive || question) return;
     setUnavailable(false);
     void runGate(() => {
       if (Challenge) setChallengeStarted(true);
       else if (flow && !inFollowUp) setFollowUpStep(0);
-      else if (entryRewards + 1 < entryRewardTotal) setEntryRewards(entryRewards + 1);
-      else setCompleted(true);
+      else {
+        const next = entryRewards + 1;
+        if (alwaysShowEntry) {
+          try {
+            if (next < entryRewardTotal) window.sessionStorage.setItem(nurseEntryProgressKey, `${next}:${nurseEntryScope(window.location.search)}`);
+            else window.sessionStorage.removeItem(nurseEntryProgressKey);
+          } catch {
+            // Storage is only for reloads, not for counting rewards on this page.
+          }
+        }
+        if (next < entryRewardTotal) setEntryRewards(next);
+        else setCompleted(true);
+      }
     }, {
       retryOnClose: false,
       scrollAfter: false,
@@ -116,12 +142,13 @@ export function RewardedArticleContinue({ articleId, children, challenge: Challe
           <ArticleRewardLanding headingId={popupTitleId} icon={mobilityLanding ? "/images/mobility-scooter-landing-icon.webp" : undefined}
             headingRef={additionalEntryReward ? entryHeading : undefined}
             wrapTitle={landingStyle === "nurse"}
-            title={additionalEntryReward ? (remainingEntryRewards === 1 ? "One More Ad To Go" : "Two More Ads To Go") : popup.title}
+            title={additionalEntryReward ? entryTitle : popup.title}
             intro={popup.intro} cta={additionalEntryReward ? (remainingEntryRewards === 1 ? "Watch Final Ad" : "Watch Ad") : popup.cta}
             entryProgress={additionalEntryReward ? {completed: entryRewards, total: entryRewardTotal, label: `Ads completed: ${entryRewards} of ${entryRewardTotal}`} : undefined}
             disclosure={adNote} disclosureId={popupNoteId}
             loadingLabel={loadingLabel} busy={busy} notice={unavailable ? unavailableLabel : undefined}
-            campaign={popupActive} resolved={popupMode !== null} onStart={continueReading} />
+            campaign={popupActive} resolved={interactive} onStart={continueReading} />
+          {alwaysShowEntry && <ArticleLandingGuide topic="nurse" />}
           {mobilityLanding && <ArticleLandingGuide topic="mobility-scooter" />}
           {beachLanding && <ArticleLandingGuide topic="beaches" />}
         </section>

@@ -6,18 +6,18 @@ import { galleryArticleTheme, getGalleryLocales, type GalleryManifest } from "@/
 import { getTranslations } from "@/lib/i18n";
 import { getGalleryPath } from "@/lib/seo";
 
-export function GalleryRoute({ gallery, slide }: { gallery: GalleryManifest; slide?: number }) {
+export function GalleryRoute({ gallery }: { gallery: GalleryManifest }) {
   const { locale, slug } = gallery;
   const path = getGalleryPath(slug, locale);
   const availableLocales = getGalleryLocales(slug);
   const campaign = campaignGalleryEntries.find(entry => entry.path === path);
   const localePaths = Object.fromEntries(availableLocales.map(item => [item, getGalleryPath(slug, item)]));
-  const usesDefaultTheme = campaign || gallery.gallery.flow === "rewarded-article" || gallery.gallery.flow === "slides";
+  const usesDefaultTheme = campaign || gallery.gallery.flow === "rewarded-article";
 
   return (
     <SiteShell
       availableLocales={availableLocales}
-      currentPath={slide !== undefined ? `${path}/slide/${slide}` : path}
+      currentPath={path}
       locale={locale}
       localePaths={localePaths}
       quizTheme={usesDefaultTheme ? undefined : galleryArticleTheme}
@@ -41,7 +41,7 @@ export function GalleryRoute({ gallery, slide }: { gallery: GalleryManifest; sli
             <p>{gallery.gallery.completeCopy}</p>
           </section>
         </CampaignGuideEntry>
-      ) : <GalleryTemplate gallery={gallery} slide={slide} />}
+      ) : <GalleryTemplate gallery={gallery} />}
     </SiteShell>
   );
 }
