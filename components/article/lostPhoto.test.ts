@@ -15,10 +15,10 @@ test("photo uses a rewarded guide with eight walkthroughs and official support l
   assert.equal(gallery.landing.cta, "");
   assert.equal(gallery.landing.followUpQuestions, undefined);
   assert.deepEqual(gallery.landing.rewardedPopup, {
-    title: "Bring Back Old Photos In One Click",
+    title: "See Your Old Photos",
     intro: "Get ready to see what you looked like.",
     cta: "See Now",
-    adNote: "Two short ads to open the photo recovery guide.",
+    adNote: "3 short ads to open the guide.",
   });
   assert.equal(gallery.gallery.flow, "rewarded-article");
   assert.equal(gallery.items.filter((item: {steps?: unknown[]}) => item.steps?.length).length, 8);

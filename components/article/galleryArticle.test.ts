@@ -344,10 +344,13 @@ test("rewarded articles retain their single-page campaign popup", () => {
   assert.doesNotMatch(template, /isAccessibleForFree: false/);
   assert.doesNotMatch(article, /use client|useState|hidden|inert/);
   assert.match(article, /<RewardedArticleContinue[\s\S]*item\.paragraphs\.map/);
-  assert.match(optIn, /useRewardedGate\(\{ attempts: 1, requireClose: true, onAdStarted: inFollowUp \? undefined : trackLandingAd \}\)/);
+  assert.match(optIn, /useRewardedGate\(\{ attempts: 1, requireClose: true, onAdStarted: trackLandingAd \}\)/);
   assert.match(optIn, /runGate\(\(\) => \{\s+if \(Challenge\) setChallengeStarted\(true\)/);
   assert.match(optIn, /inert=\{popupActive\} data-gallery-body/);
-  assert.match(article, /followUp=\{gallery\.slug === "photo" \? "photo" : undefined\}/);
+  assert.match(article, /const photo = gallery\.slug === "photo"/);
+  assert.match(article, /nurse \|\| photo \|\| gallery\.slug === "lifehacks" \? "nurse"/);
+  assert.match(article, /entryRewardTotal=\{beaches \|\| scooter \|\| nurse \|\| photo \? 3 : undefined\}/);
+  assert.doesNotMatch(optIn, /followUpStep|setFollowUpStep/);
   assert.equal(optIn.match(/runGate\(\(/g)?.length, 1);
   assert.match(optIn, /data-google-interstitial="false"/);
   assert.doesNotMatch(optIn, /mountQuizInterstitial|pushState|location\.reload/);

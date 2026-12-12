@@ -212,6 +212,7 @@ const server = http.createServer((request, response) => {
   const isQuizPayload = file.startsWith(path.join(root, "quiz-data") + path.sep);
   const mockNurseAds = nurseDemo && /^\/nurse\/?$/.test(pathname);
   const mockLifeHacksAds = lifeHacksDemo && /^\/lifehacks\/?$/.test(pathname);
+  const mockLostPhotoAds = lostPhotoDemo && /^\/photo\/?$/.test(pathname);
   const mockAds = status === 200 && (
     photoDemoPaths?.has(pathname.replace(/\/$/, "")) ||
     mockNurseAds ||
@@ -219,7 +220,7 @@ const server = http.createServer((request, response) => {
     mobilityScooterDemo && /^\/mobilityscooter\/?$/.test(pathname) ||
     dentalImplantsDemo && /^\/dentalimplants\/?$/.test(pathname) ||
     hearingAidsDemo && /^\/hearingaids\/?$/.test(pathname) ||
-    lostPhotoDemo && /^\/photo\/?$/.test(pathname) ||
+    mockLostPhotoAds ||
     intelligenceDemo && intelligenceDemoPaths.has(pathname.replace(/\/$/, "")) ||
     deathClockDemo && deathClockDemoPaths.has(pathname.replace(/\/$/, "")) ||
     mockQuizPaths.has(pathname.replace(/\/$/, "")) ||
@@ -256,7 +257,7 @@ const server = http.createServer((request, response) => {
     return;
   }
 
-  if (mockAds) response.end(fs.readFileSync(file, "utf8").replace("<head>", `<head>${demoScript(mockNurseAds || mockLifeHacksAds)}`));
+  if (mockAds) response.end(fs.readFileSync(file, "utf8").replace("<head>", `<head>${demoScript(mockNurseAds || mockLifeHacksAds || mockLostPhotoAds)}`));
   else fs.createReadStream(file).pipe(response);
 });
 

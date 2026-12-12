@@ -9,6 +9,7 @@ export function RewardedGalleryArticle({ gallery, loadingLabel }: { gallery: Gal
   const beaches = english && gallery.slug === "beaches";
   const scooter = english && gallery.slug === "mobilityscooter";
   const nurse = english && gallery.slug === "nurse";
+  const photo = gallery.slug === "photo";
   const contents = beaches ? [
     {id: "adult-only-beaches-04", label: "Beach clubs and cabanas"},
     {id: "adult-only-beaches-09", label: "Clothing-optional beaches and etiquette"},
@@ -24,10 +25,9 @@ export function RewardedGalleryArticle({ gallery, loadingLabel }: { gallery: Gal
       articleId={`${gallery.slug}-article`}
       loadingLabel={loadingLabel}
       popup={gallery.landing.rewardedPopup}
-      landingStyle={beaches ? "beaches" : nurse || gallery.slug === "lifehacks" ? "nurse" : gallery.slug === "mobilityscooter" ? "intelligence" : undefined}
+      landingStyle={beaches ? "beaches" : nurse || photo || gallery.slug === "lifehacks" ? "nurse" : gallery.slug === "mobilityscooter" ? "intelligence" : undefined}
       alwaysShowEntry={nurse}
-      entryRewardTotal={beaches || scooter || nurse ? 3 : undefined}
-      followUp={gallery.slug === "photo" ? "photo" : undefined}
+      entryRewardTotal={beaches || scooter || nurse || photo ? 3 : undefined}
       title={gallery.landing.title}
       image={intro.image && (
         <img

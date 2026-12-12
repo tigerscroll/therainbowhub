@@ -146,6 +146,7 @@ async function checkMobilityGuide() {
 try {
   await checkArticle("/nurse", "See Signs", true);
   await checkArticle("/nurse?utm_source=test&fbclid=test", "See Signs", true);
+  await checkArticle("/photo?utm_source=test&fbclid=test", "See Now");
   await checkArticle("/mobilityscooter?utm_source=test&fbclid=test", "Claim Now");
   await checkMobilityGuide();
   await checkArticle("/beaches?utm_source=test", "See Now");

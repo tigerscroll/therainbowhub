@@ -10,25 +10,12 @@ import { ArticleLandingGuide } from "./ArticleLandingGuide";
 import { ArticleRewardLanding } from "./ArticleRewardLanding";
 import styles from "./RewardedGalleryArticle.module.css";
 
-const followUpFlows = {
-  photo: {
-    questions: [
-      { title: "What Photos Do You Want To See?", choices: ["Deleted Photos", "Old Photos"] },
-      { title: "How Long Back?", choices: ["Recent", "Years Ago"] },
-    ],
-    readyTitle: "Your Content Is Ready",
-    cta: "See Options",
-  },
-} as const;
-type FollowUpStep = 0 | 1 | "ready";
-
-export function RewardedArticleContinue({ articleId, alwaysShowEntry = false, children, challenge: Challenge, entryRewardTotal = 1, followUp, image, landingStyle, loadingLabel, popup, title, unavailableLabel = "No ad is available right now. Please try again." }: {
+export function RewardedArticleContinue({ articleId, alwaysShowEntry = false, children, challenge: Challenge, entryRewardTotal = 1, image, landingStyle, loadingLabel, popup, title, unavailableLabel = "No ad is available right now. Please try again." }: {
   articleId: string;
   alwaysShowEntry?: boolean;
   children: ReactNode;
   challenge?: (props: { headingId: string; loadingLabel: string }) => ReactNode;
   entryRewardTotal?: 1 | 3;
-  followUp?: keyof typeof followUpFlows;
   image: ReactNode;
   landingStyle?: "intelligence" | "nurse" | "beaches";
   loadingLabel: string;
@@ -42,19 +29,14 @@ export function RewardedArticleContinue({ articleId, alwaysShowEntry = false, ch
   const [interactive, setInteractive] = useState(false);
   const [challengeStarted, setChallengeStarted] = useState(false);
   const [entryRewards, setEntryRewards] = useState(0);
-  const [followUpStep, setFollowUpStep] = useState<FollowUpStep | null>(null);
   const entryHeading = useRef<HTMLHeadingElement>(null);
-  const followUpHeading = useRef<HTMLHeadingElement>(null);
   const challengeStartTracked = useRef(false);
   const trackLandingAd = useCallback(() => {
     if ((Challenge || entryRewardTotal > 1) && challengeStartTracked.current) return;
     challengeStartTracked.current = true;
     trackRewardedQuizStart();
   }, [Challenge, entryRewardTotal]);
-  const flow = followUp ? followUpFlows[followUp] : undefined;
-  const inFollowUp = followUpStep !== null;
-  const question = followUpStep === 0 || followUpStep === 1 ? flow?.questions[followUpStep] : undefined;
-  const { busy, runGate } = useRewardedGate({ attempts: 1, requireClose: true, onAdStarted: inFollowUp ? undefined : trackLandingAd });
+  const { busy, runGate } = useRewardedGate({ attempts: 1, requireClose: true, onAdStarted: trackLandingAd });
   const popupActive = popupMode === true && !completed;
   const showEntry = popup && popupMode !== false && !completed;
   const quizLanding = landingStyle !== undefined;
@@ -68,10 +50,10 @@ export function RewardedArticleContinue({ articleId, alwaysShowEntry = false, ch
   const entrySubject = alwaysShowEntry ? "article" : "guide";
   const adNote = challengeStarted ? undefined
     : entryRewardTotal > 1 ? (remainingEntryRewards === 1 ? `One short ad left to open the ${entrySubject}.` : `${remainingEntryRewards} short ads to open the ${entrySubject}.`)
-      : followUpStep === "ready" ? "One short ad left to open the guide." : !inFollowUp ? popup?.adNote : undefined;
+      : popup?.adNote;
   const entryTitle = remainingEntryRewards === 1
-    ? (alwaysShowEntry ? "1 more ad required to start" : "One More Ad To Go")
-    : (alwaysShowEntry ? "2 more ads required to start" : "Two More Ads To Go");
+    ? (landingStyle === "nurse" ? "1 more ad required to start" : "One More Ad To Go")
+    : (landingStyle === "nurse" ? "2 more ads required to start" : "Two More Ads To Go");
 
   useLayoutEffect(() => {
     setPopupMode(Boolean(popup) && (alwaysShowEntry || hasNursePopup(window.location.search, window.location.pathname)));
@@ -90,19 +72,14 @@ export function RewardedArticleContinue({ articleId, alwaysShowEntry = false, ch
   }, [completed]);
 
   useLayoutEffect(() => {
-    if (followUpStep !== null) followUpHeading.current?.focus();
-  }, [followUpStep]);
-
-  useLayoutEffect(() => {
     if (additionalEntryReward) entryHeading.current?.focus({preventScroll: true});
   }, [additionalEntryReward, entryRewards]);
 
   function continueReading() {
-    if (busy || !interactive || !popupActive || question) return;
+    if (busy || !interactive || !popupActive) return;
     setUnavailable(false);
     void runGate(() => {
       if (Challenge) setChallengeStarted(true);
-      else if (flow && !inFollowUp) setFollowUpStep(0);
       else {
         const next = entryRewards + 1;
         if (alwaysShowEntry) {
@@ -160,39 +137,25 @@ export function RewardedArticleContinue({ articleId, alwaysShowEntry = false, ch
           role="dialog"
           aria-modal="true"
           aria-labelledby={popupTitleId}
-          aria-describedby={adNote ? (inFollowUp ? popupNoteId : `${popupIntroId} ${popupNoteId}`) : undefined}
+          aria-describedby={adNote ? `${popupIntroId} ${popupNoteId}` : undefined}
         >
           {challengeStarted && Challenge ? (
             Challenge({ headingId: popupTitleId, loadingLabel })
-          ) : <div aria-busy={busy} className={styles.popup} data-article-popup-card data-article-follow-up={followUpStep ?? undefined}
-            data-google-interstitial="false" onClick={inFollowUp ? undefined : handlePopupCardClick}>
-            {inFollowUp ? (
-              <h2 id={popupTitleId} ref={followUpHeading} tabIndex={-1}>{question?.title ?? flow?.readyTitle}</h2>
-            ) : (
-              <>
-                <h2 id={popupTitleId}>{popup.title}</h2>
-                <p id={popupIntroId}>{popup.intro}</p>
-              </>
-            )}
-            {question ? (
-              <div className={styles.followUpChoices}>
-                {question.choices.map(choice => (
-                  <button type="button" key={choice} onClick={() => setFollowUpStep(followUpStep === 0 ? 1 : "ready")}>{choice}</button>
-                ))}
-              </div>
-            ) : (
-              <button aria-describedby={adNote ? popupNoteId : undefined} className={styles.continue} data-google-interstitial="false"
-                disabled={busy} onClick={continueReading} type="button">
-                {busy ? loadingLabel : (
-                  <span className={styles.popupActionLabel}>
-                    {followUpStep === "ready" ? flow?.cta : popup.cta}
-                    <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M5 12h14m-7-7 7 7-7 7" />
-                    </svg>
-                  </span>
-                )}
-              </button>
-            )}
+          ) : <div aria-busy={busy} className={styles.popup} data-article-popup-card
+            data-google-interstitial="false" onClick={handlePopupCardClick}>
+            <h2 id={popupTitleId}>{popup.title}</h2>
+            <p id={popupIntroId}>{popup.intro}</p>
+            <button aria-describedby={adNote ? popupNoteId : undefined} className={styles.continue} data-google-interstitial="false"
+              disabled={busy} onClick={continueReading} type="button">
+              {busy ? loadingLabel : (
+                <span className={styles.popupActionLabel}>
+                  {popup.cta}
+                  <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12h14m-7-7 7 7-7 7" />
+                  </svg>
+                </span>
+              )}
+            </button>
             {unavailable && <p role="status">{unavailableLabel}</p>}
           </div>}
           {adNote && <p className={styles.popupNote} id={popupNoteId}>{adNote}</p>}

@@ -8,10 +8,9 @@ assert(["mobilityscooter", "dentalimplants", "hearingaids", "photo", "lifehacks"
 const gallery = JSON.parse(fs.readFileSync(`data/galleries/${slug}.json`, "utf8"));
 const path = "/" + slug;
 const mobilityLanding = slug === "mobilityscooter";
-const quizLanding = mobilityLanding || slug === "lifehacks";
+const quizLanding = mobilityLanding || slug === "lifehacks" || slug === "photo";
 const entryRole = quizLanding ? "region" : "dialog";
-const followUp = slug === "photo" ? { first: "What Photos Do You Want To See?", next: "How Long Back?", readyTitle: "Your Content Is Ready", cta: "See Options", mobile: ["Deleted Photos", "Recent"], desktop: ["Old Photos", "Years Ago"] }
-  : undefined;
+const multiAdEntry = mobilityLanding || slug === "photo";
 const needsUtm = true;
 const sectionCount = gallery.items.length;
 const sourceCount = gallery.gallery.sources?.visible ? gallery.gallery.sources.links.length : 0;
@@ -107,7 +106,7 @@ async function run(width, result, directQuery = "?utm_source=google") {
       : page.getByRole(entryRole);
     const card = dialog.locator("[data-article-popup-card]");
     const button = dialog.getByRole("button", { name: gallery.landing.rewardedPopup.cta, exact: true });
-    const note = dialog.getByText(gallery.landing.rewardedPopup.adNote, { exact: true });
+    const note = dialog.getByText(multiAdEntry ? "3 short ads to open the guide." : gallery.landing.rewardedPopup.adNote, { exact: true });
     const quizStarts = () => page.evaluate(() => window.metaEvents.filter(([, name]) => name === "QuizStart"));
     const assertArticleLocked = async () => {
       assert.equal(await body.getAttribute("inert"), "", "readers cannot interact with article content before the reward");
@@ -264,44 +263,40 @@ async function run(width, result, directQuery = "?utm_source=google") {
         await page.evaluate(() => window.nurseGrant());
         await assertArticleLocked();
         if (!quizLanding) assert.equal(await overflow(), "hidden", "a grant alone does not release the lock while the ad is open");
-        if (followUp) assert.equal(await dialog.getByRole("heading", { name: followUp.first }).count(), 0);
+        if (multiAdEntry) assert.equal(await page.locator("[data-article-entry-progress]").count(), 0);
       }
       await page.evaluate(() => window.nurseClose());
       if (completeFirstAd) {
-        if (followUp) {
-          const choices = width <= 390 ? followUp.mobile : followUp.desktop;
-          await dialog.getByRole("heading", { name: followUp.first }).waitFor();
-          await dialog.getByRole("button", { name: choices[0], exact: true }).click();
-          await dialog.getByRole("heading", { name: followUp.next }).waitFor();
-          await dialog.getByRole("button", { name: choices[1], exact: true }).click();
-          await dialog.getByRole("heading", { name: followUp.readyTitle, exact: true }).waitFor();
-          await assertArticleLocked();
-          assert.equal(await note.count(), 0, "the initial ad disclosure has been replaced");
-          await dialog.getByText("One short ad left to open the guide.", { exact: true }).waitFor();
-          assert.equal(await page.evaluate(() => window.nurseAds.slots.length), 1, "the second ad is not preloaded");
-          const reveal = dialog.getByRole("button", { name: followUp.cta, exact: true });
-          await reveal.click();
-          await page.waitForFunction(() => window.nurseAds.slots.length === 2);
-          await page.evaluate(() => window.nurseReady());
-          await page.waitForFunction(() => window.nurseAds.shown === 2);
-          if (result !== "second-dismissed") await page.evaluate(() => window.nurseGrant());
-          await assertArticleLocked();
-          await page.evaluate(() => window.nurseClose());
-          if (result === "second-dismissed") {
+        if (multiAdEntry) {
+          for (const [completed, label] of [[1, "Watch Ad"], [2, "Watch Final Ad"]]) {
+            const step = page.locator(`[data-article-entry-progress="${completed}"]`);
+            const reveal = step.getByRole("button", {name: label, exact: true});
             await reveal.waitFor();
             await assertArticleLocked();
-            assert.equal(await page.evaluate(() => window.nurseAds.slots.length), 2, "dismissing the second ad does not automatically retry");
-            assert.deepEqual(await quizStarts(), event);
-            assert.deepEqual(errors, []);
-            console.log(`${path} ${width}px: dismissed second ad does not unlock the article`);
-            return;
+            assert.equal(await page.evaluate(() => window.nurseAds.slots.length), completed, "ads are not preloaded");
+            assert.equal(await step.getByRole("button").count(), 1, "the progress screen has no answer options");
+            await reveal.click();
+            await page.waitForFunction(count => window.nurseAds.slots.length === count, completed + 1);
+            await page.evaluate(() => window.nurseReady());
+            await page.waitForFunction(count => window.nurseAds.shown === count, completed + 1);
+            if (result !== "second-dismissed") await page.evaluate(() => window.nurseGrant());
+            await assertArticleLocked();
+            assert.equal(await step.count(), 1, "the progress bar waits until close");
+            await page.evaluate(() => window.nurseClose());
+            if (result === "second-dismissed") {
+              await reveal.waitFor();
+              await assertArticleLocked();
+              assert.equal(await page.evaluate(() => window.nurseAds.slots.length), 2, "dismissing the second ad does not automatically retry");
+              assert.deepEqual(await quizStarts(), event);
+              assert.deepEqual(errors, []);
+              console.log(`${path} ${width}px: dismissed second ad does not advance the flow`);
+              return;
+            }
           }
         }
-        await dialog.waitFor({ state: "detached" });
+        await page.locator("[data-article-popup-card]").waitFor({ state: "detached" });
         assert.equal(await body.getAttribute("inert"), null);
-        if (followUp) {
-          assert.deepEqual(await body.locator("section > p").allTextContents(), gallery.items.map(item => item.paragraphs[0]), "different choices show the same complete article in the same order");
-        }
+        assert.deepEqual(await body.locator("section > p").allTextContents(), gallery.items.map(item => item.paragraphs[0]));
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
         assert.equal(await page.evaluate(() => scrollY), 0, "unlock leaves the page at the top, even with a deep link");
         assert.ok(await hero.getByRole("heading", {level: 1}).evaluate(el => {
@@ -325,7 +320,7 @@ async function run(width, result, directQuery = "?utm_source=google") {
       }
       assert.deepEqual(await quizStarts(), event, "only the first ad records QuizStart");
     }
-    assert.equal(await page.evaluate(() => window.nurseAds.slots.length), followUp && result === "completed" ? 2 : 1, "only explicit ad actions request a slot");
+    assert.equal(await page.evaluate(() => window.nurseAds.slots.length), multiAdEntry && result === "completed" ? 3 : 1, "only explicit ad actions request a slot");
     assert.equal(documents, 1);
     assert.equal(page.url(), url, "continued reading does not add pagination or change the URL");
     assert.deepEqual(errors, []);
@@ -337,7 +332,7 @@ async function run(width, result, directQuery = "?utm_source=google") {
 
 try {
   for (const [width, result] of [[390, "direct"], [390, "completed"], [1280, "completed"], [390, "dismissed"], [1280, "no-fill"], [320, "blocked"]]) await run(width, result);
-  if (followUp) await run(390, "second-dismissed");
+  if (multiAdEntry) await run(390, "second-dismissed");
   if (needsUtm) await run(390, "direct", "?fbclid=example");
 
   const firstPaint = await browser.newContext({ viewport: { width: 390, height: 844 } });
