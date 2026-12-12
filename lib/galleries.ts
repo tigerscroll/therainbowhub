@@ -198,7 +198,7 @@ function isGalleryManifest(value: unknown): value is GalleryManifest {
           && typeof step.title === "string" && step.title.trim().length > 0
           && typeof step.text === "string" && step.text.trim().length > 0)))
       && ((manifest.gallery!.flow !== "rewarded-article" && manifest.gallery!.flow !== "slides") || (
-        item.paragraphs.length === 1 && (item.image === undefined || (
+        (manifest.gallery!.flow !== "slides" || item.paragraphs.length === 1) && (item.image === undefined || (
           item.image.src.startsWith("/images/")
           && Number.isInteger(item.image.width) && Number(item.image.width) > 0
           && Number.isInteger(item.image.height) && Number(item.image.height) > 0

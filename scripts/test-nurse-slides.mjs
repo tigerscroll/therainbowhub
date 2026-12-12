@@ -177,7 +177,7 @@ async function run(width, noFill) {
       }
       assert.equal(await article.locator('a[href^="/nurse"]').count(), 0, "the checkpoint has no advance link");
       const noteId = slide === 1 ? "nurse-entry-note" : "nurse-ad-note";
-      assert.equal(await gate.locator(`#${noteId}`).innerText(), "Short ad first, then continue.");
+      assert.equal(await gate.locator(`#${noteId}`).innerText(), slide === 1 ? "3 short ads to open the gallery." : "Short ad first, then continue.");
       assert.equal(await offer.getAttribute("aria-describedby"), noteId);
       assert.equal(await offer.evaluate(node => node.closest('[data-google-interstitial]')?.getAttribute('data-google-interstitial')), "false");
       if (noFill && slide === 1) {
@@ -205,6 +205,15 @@ async function run(width, noFill) {
         assert.equal(await article.getAttribute("data-slide-gallery"), "1");
         await offer.click();
         await page.waitForFunction(n => window.nurseAds.visible === n, visibleBefore + 2);
+        const entry = page.locator("[data-article-entry-progress]");
+        await page.evaluate(() => window.closeNurseAd(true));
+        for (const [count, button] of [[1, "Watch Ad"], [2, "Watch Final Ad"]]) {
+          await entry.getByText(`Ads completed: ${count} of 3`, {exact: true}).waitFor();
+          assert.equal(await article.getAttribute("data-slide-gallery"), "1");
+          await entry.getByRole("button", {name: button, exact: true}).click();
+          await page.waitForFunction(n => window.nurseAds.visible === n, visibleBefore + 2 + count);
+          if (count === 1) await page.evaluate(() => window.closeNurseAd(true));
+        }
       }
       await Promise.all([page.waitForURL(href), page.evaluate(() => window.closeNurseAd(true))]);
     }
@@ -358,10 +367,9 @@ async function assertNoOverlappingRewards() {
       race.emit("rewardedSlotGranted", race.current);
     });
     assert.equal(page.url(), target.href, "a stale close or grant alone cannot advance the gallery");
-    await Promise.all([
-      page.waitForURL(url => url.pathname === "/nurse/slide/2"),
-      page.evaluate(() => window.nurseRace.emit("rewardedSlotClosed", window.nurseRace.current)),
-    ]);
+    await page.evaluate(() => window.nurseRace.emit("rewardedSlotClosed", window.nurseRace.current));
+    await page.locator("[data-article-entry-progress]").getByText("Ads completed: 1 of 3", {exact: true}).waitFor();
+    assert.equal(page.url(), target.href, "the first successful reward stays on the opening page");
     console.log("/nurse: manual fetch, double tap, overlapping overlay, refused cleanup, stale events and grant-before-close passed.");
   } finally { await page.close(); }
 }
@@ -387,12 +395,17 @@ async function assertNurseDemo(demoBase) {
     assert.ok(await offer.isEnabled(), "an early close keeps the landing and lets the visitor retry");
     await offer.click();
     await mock.getByRole("button", {name:"Complete demo ad"}).click();
+    const entry = page.locator("[data-article-entry-progress]");
+    for (const [count, button] of [[1, "Watch Ad"], [2, "Watch Final Ad"]]) {
+      await entry.getByText(`Ads completed: ${count} of 3`, {exact: true}).waitFor();
+      await entry.getByRole("button", {name:button, exact:true}).click();
+      await mock.getByRole("button", {name:"Complete demo ad"}).click();
+    }
     await page.locator('[data-slide-gallery="2"]').waitFor();
     const campaign = new URL("/nurse?utm_source=demo&fbclid=demo", demoBase);
     await page.goto(campaign.href);
     await offer.click();
     await mock.getByRole("button", {name:"Complete demo ad"}).click();
-    const entry = page.locator("[data-article-entry-progress]");
     await entry.getByRole("heading", {name:"2 more ads required to start", exact:true}).waitFor();
     assert.equal(await entry.getByRole("progressbar").getAttribute("value"), "1");
     assert.equal(await mock.count(), 0, "the next ad waits for its own button");
@@ -432,7 +445,7 @@ async function assertNurseDemo(demoBase) {
     await page.locator('[data-slide-gallery="51"]').waitFor();
     assert.equal(await mock.count(), 0);
     assert.equal(documents, 1);
-    console.log("/nurse demo: single-ad entry, three-ad campaign entry, reload recovery, and slide progression passed");
+    console.log("/nurse demo: three-ad direct and campaign entry, reload recovery, and slide progression passed");
   } finally { await page.close(); }
 }
 

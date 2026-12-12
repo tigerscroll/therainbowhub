@@ -206,12 +206,6 @@ export const streamingGuide = {
 // These galleries retain their original titles, article text and sitemap entries.
 export const campaignGalleryEntries: readonly CampaignGalleryEntry[] = [
   {
-    path: "/beaches",
-    ...adultEditorialPopupStyle,
-    popupTitle: "Adults Only Beaches",
-    campaignIntro: "An adults-only resort doesn’t always mean the beach is adults-only. Before you book, see what’s actually private, what a day pass might not include, and how to tell a quiet escape from a beach party.",
-  },
-  {
     path: "/paradise",
     popupTitle: "Adults Only Paradise",
     continueLabel: "See What Happens After Dark",

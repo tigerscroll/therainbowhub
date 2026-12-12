@@ -200,6 +200,14 @@ if (!fs.existsSync(outputRoot)) {
   for (const galleryRoute of activeGalleryRoutes) {
     if (!routeFile(galleryRoute)) addError(`Missing exported gallery route: ${galleryRoute}`);
   }
+  const englishBeaches = routeFile("/beaches");
+  if (englishBeaches) {
+    const html = fs.readFileSync(englishBeaches, "utf8");
+    if (!html.includes("data-rewarded-article-landing") || !html.includes("3 short ads to open the guide.")
+      || !html.includes("adult-only-beaches-47") || html.includes("beaches-player-shell")) {
+      addError("/beaches must export the full three-reward English article, not the standalone player.");
+    }
+  }
   const sitemap = fs.readFileSync(path.join(outputRoot, "sitemap.xml"), "utf8");
   const sitemapPaths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname);
   for (const route of sitemapPaths) {

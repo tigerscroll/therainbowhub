@@ -148,17 +148,6 @@ const guides = [
     screenshot: process.env.RETREATS_SCREENSHOT,
   },
   {
-    path: "/beaches",
-    popup: "Adults Only Beaches",
-    editorialBadge: "18+",
-    showStartArrow: true,
-    teaser: "An adults-only resort doesn’t always mean the beach is adults-only.",
-    actionColor: "rgb(162, 29, 44)",
-    section: "What Exactly Is An Adults-Only Beach?",
-    sectionCount: 48,
-    screenshot: process.env.BEACHES_SCREENSHOT,
-  },
-  {
     path: "/resorts",
     popup: "Adults Only Resorts",
     teaser: "Two adults-only resorts can look identical online.",

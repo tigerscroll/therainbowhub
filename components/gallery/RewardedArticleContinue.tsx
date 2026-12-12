@@ -28,7 +28,7 @@ export function RewardedArticleContinue({ articleId, children, challenge: Challe
   entryRewardTotal?: 1 | 3;
   followUp?: keyof typeof followUpFlows;
   image: ReactNode;
-  landingStyle?: "intelligence" | "nurse";
+  landingStyle?: "intelligence" | "nurse" | "beaches";
   loadingLabel: string;
   popup?: RewardedArticlePopup;
   title: string;
@@ -56,6 +56,7 @@ export function RewardedArticleContinue({ articleId, children, challenge: Challe
   const showEntry = popup && popupMode !== false && !completed;
   const quizLanding = landingStyle !== undefined;
   const mobilityLanding = landingStyle === "intelligence";
+  const beachLanding = landingStyle === "beaches";
   const popupTitleId = `${articleId}-popup-title`;
   const popupIntroId = `${articleId}-popup-intro`;
   const popupNoteId = `${articleId}-popup-note`;
@@ -122,6 +123,7 @@ export function RewardedArticleContinue({ articleId, children, challenge: Challe
             loadingLabel={loadingLabel} busy={busy} notice={unavailable ? unavailableLabel : undefined}
             campaign={popupActive} resolved={popupMode !== null} onStart={continueReading} />
           {mobilityLanding && <ArticleLandingGuide topic="mobility-scooter" />}
+          {beachLanding && <ArticleLandingGuide topic="beaches" />}
         </section>
       ) : (
         <div

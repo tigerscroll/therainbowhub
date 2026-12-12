@@ -1,13 +1,24 @@
 import styles from "@/components/quiz/IntelligenceExperience.module.css";
 
 const guides = {
+  beaches: {
+    title: "About the Adults-Only Beaches Guide",
+    sections: [
+      ["What the guide covers", "Find out how adults-only resort areas, beach clubs, public coves and clothing-optional beaches differ. Compare the atmosphere, entry rules, booking terms and likely costs before you choose."],
+      ["What to ask before booking", "Ask which part of the property has an age limit, what’s included with a room or day pass, and whether the shoreline is shared. Check the rules for your dates with the venue."],
+    ],
+    sources: [
+      ["Spain’s official tourism board: Maspalomas beach", "https://www.spain.info/en/beach/maspalomas/"],
+      ["RNLI: lifeguarded beaches and beach flags", "https://rnli.org/what-we-do/rnli-beach-lifeguards/about-rnli-beach-lifeguards/how-do-we-keep-beaches-safe"],
+    ],
+  },
   "mobility-scooter": {
     title: "About the Mobility Scooter Guide",
     sections: [
       ["What the guide covers",
         "The guide looks at ways to seek help with the cost of a mobility scooter in the UK, Australia, Canada and the US. It explains where to start, what questions to ask, and why the right route depends on where you live and how you’ll use the scooter."],
       ["How to use the guide",
-        "Select Claim Now to open the guide after the short ad. Start with the section for your country, then use the official links to confirm the next step. The button opens an information guide; it doesn’t submit an application."],
+        "Select Claim Now to open the guide after three short ads. Start with the section for your country, then use the official links to confirm the next step. The button opens an information guide; it doesn’t submit an application."],
       ["What “free” can mean",
         "Help with the cost isn’t always the same as owning a scooter at no cost. Ask whether the equipment would be yours or on loan or lease, and whether there are charges for delivery, maintenance or repairs. Availability and eligibility vary."],
       ["Before you apply",
@@ -24,7 +35,7 @@ const guides = {
       ["What the gallery covers",
         "The gallery describes changes hospice nurses and families may notice toward the end of life, including changes in alertness, appetite and breathing. It also looks at the small ways people can offer comfort and what they might want to ask the care team."],
       ["How to read it",
-        "Select See Signs to start after the short ad. Each slide has an image and a short explanation. Use Next Page to move through the gallery at your own pace. An ad notice appears at the checkpoints that require a short ad."],
+        "Select See Signs to begin the three-ad opening. Each slide has an image and a short explanation. Use Next Page to move through the gallery at your own pace. An ad notice appears at the later checkpoints that require a short ad."],
       ["What these signs can and can’t tell you",
         "Not everyone has the same changes, and there’s no reliable countdown. If you’re worried about a change in someone you care for or they seem uncomfortable, speak with their hospice or palliative care team. They can explain what it may mean for that person and what might help."],
     ],

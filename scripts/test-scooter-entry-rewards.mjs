@@ -1,8 +1,12 @@
 import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
 import {chromium, webkit} from "playwright-core";
 
 const base = process.env.ARTICLE_TEST_URL ?? "http://127.0.0.1:3220";
-const url = new URL("/mobilityscooter?utm&fbclid=demo", base);
+const beaches = process.argv.includes("--beaches");
+const article = JSON.parse(readFileSync(new URL(beaches ? "../data/galleries/adult-only-beaches.json" : "../data/galleries/mobilityscooter.json", import.meta.url), "utf8"));
+const url = new URL(`/${article.slug}${beaches ? "?utm" : "?utm&fbclid=demo"}`, base);
+const copy = article.landing.rewardedPopup;
 const browser = process.argv.includes("--webkit") ? await webkit.launch() : await chromium.launch({
   executablePath: process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
 });
@@ -50,11 +54,12 @@ try {
   const slots = () => page.evaluate(() => window.scooterRewardTest.slots.map(({path, format}) => [path, format]));
   await page.goto(url.href);
   await gallery.locator("[data-popup-ready]").waitFor();
-  const initial = popup.getByRole("button", {name: "Claim Now", exact: true});
-  assert.ok(await popup.getByRole("heading", {name: "Free Mobility Scooter", exact: true}).isVisible());
-  assert.ok(await popup.getByText("Learn how to apply for a free mobility scooter.", {exact: true}).isVisible());
+  const initial = popup.getByRole("button", {name: copy.cta, exact: true});
+  assert.ok(await popup.getByRole("heading", {name: copy.title, exact: true}).isVisible());
+  assert.ok(await popup.getByText(copy.intro, {exact: true}).isVisible());
   assert.ok(await popup.getByText("3 short ads to open the guide.", {exact: true}).isVisible());
-  assert.equal(await popup.locator("img").getAttribute("src"), "/images/mobility-scooter-landing-icon.webp");
+  if (beaches) assert.equal(await popup.locator("img").count(), 0, "the English beaches popup has no age badge");
+  else assert.equal(await popup.locator("img").getAttribute("src"), "/images/mobility-scooter-landing-icon.webp");
   assert.deepEqual(await slots(), []);
 
   await initial.click();
@@ -89,17 +94,26 @@ try {
   assert.ok(await popup.getByText("Ads completed: 2 of 3", {exact: true}).isVisible());
   await emit("rewardedSlotClosed");
   await popup.waitFor({state: "hidden"});
-  assert.ok(await gallery.getByRole("heading", {name: "Your Guide To A Free Mobility Scooter", exact: true}).isVisible());
+  assert.ok(await gallery.getByRole("heading", {name: article.landing.title, exact: true}).isVisible());
   assert.equal(await gallery.locator("[data-gallery-body]").getAttribute("inert"), null);
+  if (beaches) {
+    for (const item of article.items) {
+      const section = gallery.locator(`[id="${item.id}"]`);
+      assert.equal(await section.locator("h2").innerText(), item.title);
+      assert.deepEqual(await section.locator("p").allTextContents(), item.paragraphs);
+    }
+    assert.equal(await gallery.getByRole("navigation", {name: "In this guide"}).getByRole("link", {name: "Safety and booking checklist"}).getAttribute("href"), "#adult-only-beaches-43");
+    assert.equal(await page.locator("video, #beaches-entry-play").count(), 0);
+  }
   assert.deepEqual(await slots(), Array(5).fill(["/22677279144/rewarded", "REWARDED"]));
   assert.equal(page.url(), url.href);
 
-  await page.goto(new URL("/mobilityscooter?utm", base).href);
+  await page.goto(new URL(beaches ? "/beaches?fbclid=demo" : "/mobilityscooter?utm", base).href);
   await page.locator("[data-rewarded-gallery][data-popup-resolved]").waitFor();
-  assert.equal(await popup.count(), 0, "without fbclid the original article remains open");
+  assert.equal(await popup.count(), 0, "visits without the configured campaign parameters see the article directly");
   assert.deepEqual(await slots(), []);
   assert.deepEqual(errors, []);
-  console.log("Original scooter layout restored; all three rewards wait for opt-in, grant and close, with no interstitials.");
+  console.log(`/${article.slug}: all three rewards wait for opt-in, grant and close; full article opens without interstitials.`);
 } finally {
   await browser.close();
 }

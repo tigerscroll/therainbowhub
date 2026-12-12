@@ -3,7 +3,7 @@ import { localizedIntelligenceLocales } from "./intelligenceRoutes.ts";
 export const NURSE_POPUP_BOOT_ATTRIBUTE = "data-nurse-popup";
 
 const localePrefix = `(?:(?:${localizedIntelligenceLocales.join("|")})/)?`;
-const utmOnlyPath = new RegExp(`^/${localePrefix}intelligence/?$`);
+const utmOnlyPath = new RegExp(`^/(?:${localePrefix}intelligence|beaches)/?$`);
 const clickIdPopupPath = new RegExp(`^/(?:hearingaids|dentalimplants|mobilityscooter|photo|lifehacks|${localePrefix}years)/?$`);
 const utmKey = /^utm(?:_.+)?$/;
 

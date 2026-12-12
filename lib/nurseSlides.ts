@@ -3,12 +3,8 @@ export function isNurseRewardCheckpoint(slide: number, slideCount: number): bool
 }
 
 export const nurseEntryProgressKey = "nurse:reward-entry:v1";
+export const nurseEntryRewardTotal = 3;
 export type NurseEntryProgress = 0 | 1 | 2;
-
-export function hasNurseExtraEntry(search: string): boolean {
-  const params = new URLSearchParams(search);
-  return params.has("fbclid") && [...params.keys()].some(key => /^utm(?:_.+)?$/.test(key));
-}
 
 export function readNurseEntryProgress(saved: string | null, entry: string): NurseEntryProgress {
   if (saved === `1:${entry}`) return 1;

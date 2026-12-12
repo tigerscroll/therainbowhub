@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { getNurseSlideHref, hasNurseExtraEntry, isNurseRewardCheckpoint, readNurseEntryProgress, readNurseSlide } from "../../lib/nurseSlides.ts";
+import { getNurseSlideHref, isNurseRewardCheckpoint, nurseEntryRewardTotal, readNurseEntryProgress, readNurseSlide } from "../../lib/nurseSlides.ts";
 import { hasNursePopup, nursePopupBootstrapScript } from "../../lib/nursePopup.ts";
 import fs from "node:fs";
 import test from "node:test";
@@ -189,6 +189,13 @@ for (const [fileName, slug, title, itemCount] of additionalAdultTravelGalleries)
     assert.equal(gallery.landing.title, title);
     assert.equal(gallery.items.length, itemCount);
     assert.equal(gallery.landing.cta, slug === "wild-resorts" ? "Continue" : "Start");
+    if (slug === "beaches") {
+      assert.equal(gallery.gallery.flow, "rewarded-article");
+      assert.deepEqual(gallery.landing.rewardedPopup, {
+        title: "Adult Only Beaches", intro: "Everything that you need to know", cta: "See Now", adNote: "3 short ads to open the guide.",
+      });
+      assert.ok(gallery.items.every(item => item.paragraphs.length >= 2));
+    }
     if (slug === "wild-resorts") {
       assert.equal(gallery.landing.presentation, "overlay");
       assert.equal(gallery.landing.popupTitle, "Adults Only: These Resorts Get Wild After Dark");
@@ -305,11 +312,9 @@ test("nurse uses a disclosed rewarded Next action on the first and every fifth s
     "/nurse/slide/2?fbclid=abc&utm_source=test");
 });
 
-test("Nurse resumes extra entry rewards only for the same visit with both campaign keys", () => {
-  for (const query of ["?utm&fbclid", "?utm_source=meta&fbclid=demo"]) assert.ok(hasNurseExtraEntry(query));
-  for (const query of ["", "?utm_source=meta", "?fbclid=demo", "?fbclid=demo&other=utm", "?utm_source=fbclid"]) {
-    assert.equal(hasNurseExtraEntry(query), false);
-  }
+test("Nurse requires three entry rewards and restores partial progress only for the same URL", () => {
+  assert.equal(nurseEntryRewardTotal, 3);
+  assert.equal(readNurseEntryProgress("2:/nurse", "/nurse"), 2);
   const entry = getNurseSlideHref("/nurse", 1, "?utm_source=meta&fbclid=demo");
   assert.equal(readNurseEntryProgress(`1:${entry}`, entry), 1);
   assert.equal(readNurseEntryProgress(`2:${entry}`, entry), 2);
@@ -354,7 +359,7 @@ test("rewarded articles retain their single-page campaign popup", () => {
   assert.match(template, /if \(rewardedArticle\) return \([\s\S]*?<RewardedGalleryArticle/);
   assert.doesNotMatch(template, /isAccessibleForFree: false/);
   assert.doesNotMatch(article, /use client|useState|hidden|inert/);
-  assert.match(article, /<RewardedArticleContinue[\s\S]*rest\.map/);
+  assert.match(article, /<RewardedArticleContinue[\s\S]*item\.paragraphs\.map/);
   assert.match(optIn, /useRewardedGate\(\{ attempts: 1, requireClose: true, onAdStarted: inFollowUp \? undefined : trackLandingAd \}\)/);
   assert.match(optIn, /runGate\(\(\) => \{\s+if \(Challenge\) setChallengeStarted\(true\)/);
   assert.match(optIn, /inert=\{popupActive\} data-gallery-body/);

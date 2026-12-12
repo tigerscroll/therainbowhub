@@ -3,7 +3,7 @@
 import { useCallback, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import type { GalleryManifest } from "@/lib/galleries";
 import { intelligenceEntryCopy } from "@/lib/intelligenceGameCopy";
-import { getNurseSlideHref, hasNurseExtraEntry, isNurseRewardCheckpoint, nurseEntryProgressKey, readNurseEntryProgress, readNurseSlide, type NurseEntryProgress } from "@/lib/nurseSlides";
+import { getNurseSlideHref, isNurseRewardCheckpoint, nurseEntryProgressKey, nurseEntryRewardTotal, readNurseEntryProgress, readNurseSlide, type NurseEntryProgress } from "@/lib/nurseSlides";
 import { ArticleLandingGuide } from "./ArticleLandingGuide";
 import { ArticleRewardLanding } from "./ArticleRewardLanding";
 import { requestNurseReward } from "./nurseRewardedAd";
@@ -36,7 +36,7 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
       setQuery(url.search);
       setSlide(current);
       let completed: NurseEntryProgress = 0;
-      if (current === 1 && hasNurseExtraEntry(url.search)) {
+      if (current === 1 && gallery.slug === "nurse") {
         try {
           completed = readNurseEntryProgress(window.sessionStorage.getItem(nurseEntryProgressKey), getNurseSlideHref(path, 1, url.search));
         } catch {
@@ -56,7 +56,7 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
       adAttempt.current?.abort();
       adAttempt.current = null;
     };
-  }, [cancelReward, path, slideCount]);
+  }, [cancelReward, gallery.slug, path, slideCount]);
 
   useLayoutEffect(() => {
     if (!focusOnChange.current) return;
@@ -71,7 +71,6 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
   const nextImage = gallery.items[slide]?.image?.src;
   const isCheckpoint = gallery.slug === "nurse" && isNurseRewardCheckpoint(slide, slideCount);
   const isFirstSlide = isCheckpoint && slide === 1;
-  const extraEntry = isFirstSlide && hasNurseExtraEntry(query);
 
   function advance() {
     const search = window.location.search;
@@ -102,7 +101,7 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
     adAttempt.current = null;
     setBusy(false);
     if (result === "earned") {
-      if (extraEntry) {
+      if (isFirstSlide) {
         const entry = getNurseSlideHref(path, 1, query);
         const completed = entryCompleted === 0 ? 1 : entryCompleted === 1 ? 2 : 0;
         try {
@@ -133,7 +132,8 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
   const actionLabel = atEnd ? gallery.gallery.restartLabel : gallery.gallery.nextLabel;
   const nextHref = getNurseSlideHref(path, nextSlide, query);
   const entryCopy = intelligenceEntryCopy.en;
-  const followUp = extraEntry && entryCompleted > 0;
+  const followUp = entryCompleted > 0;
+  const remaining = nurseEntryRewardTotal - entryCompleted;
 
   if (isFirstSlide) return (
     <article aria-label={`Slide ${slide} of ${slideCount}`} data-slide-gallery={slide} data-nurse-reward={slide}>
@@ -144,8 +144,8 @@ export function SlideGallery({ gallery, path, initialSlide }: { gallery: Gallery
           title={followUp ? (entryCompleted === 1 ? entryCopy.two : entryCopy.one) : "What Nurses See Before Death"}
           intro="Nurses reveal exactly what happens before death." wrapTitle
           cta={followUp ? (entryCompleted === 1 ? entryCopy.watch : entryCopy.final) : "See Signs"}
-          entryProgress={followUp ? {completed: entryCompleted, total: 3, label: `Ads completed: ${entryCompleted} of 3`} : undefined}
-          disclosure="Short ad first, then continue." disclosureId="nurse-entry-note" loadingLabel="Loading…"
+          entryProgress={followUp ? {completed: entryCompleted, total: nurseEntryRewardTotal, label: `Ads completed: ${entryCompleted} of ${nurseEntryRewardTotal}`} : undefined}
+          disclosure={`${remaining} short ${remaining === 1 ? "ad" : "ads"} to open the gallery.`} disclosureId="nurse-entry-note" loadingLabel="Loading…"
           busy={busy} notice={adNotice} campaign resolved={interactive} onStart={watchAndContinue}
         />
       </section>
