@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="Try eight short reasoning puzzles and review your score and answers.">
+  <title>IQ Test | The Rainbow Hub</title>
+  <link rel="stylesheet" href="/quiz.css">
+  <script>
+    const campaignPattern = /^utm(?:_|$)/i;
+    const demoRewardKey = "rainbow-iq-demo:reward-until";
+    const demoQuery = new URLSearchParams(location.search);
+    const quizRoute = location.pathname.replace(/\/$/, "") === "/quiz-iq-test";
+    let rewardStillValid = false;
+    try { rewardStillValid = Number(sessionStorage.getItem(demoRewardKey)) > Date.now(); } catch {}
+    if (quizRoute) {
+      document.title = "IQ Test: Free Online Quiz | The Rainbow Hub";
+      document.documentElement.dataset.page = "quiz";
+    }
+    if (!quizRoute && !rewardStillValid && [...demoQuery.keys()].some(key => campaignPattern.test(key))) {
+      document.documentElement.dataset.guess = "";
+    }
+  </script>
+  <script src="/quiz.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="/rc/iq-test/" aria-label="The Rainbow Hub home">
+        <svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <path d="M3 25a15 15 0 0 1 30 0" stroke="#e63b55" stroke-width="4" stroke-linecap="round"/>
+          <path d="M8 25a10 10 0 0 1 20 0" stroke="#ed9d19" stroke-width="4" stroke-linecap="round"/>
+          <path d="M13 25a5 5 0 0 1 10 0" stroke="#2864e9" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+        <span>The Rainbow Hub</span>
+      </a>
+      <button class="menu" type="button" aria-label="Primary menu" aria-expanded="false" aria-controls="site-nav">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <nav id="site-nav" aria-label="Primary">
+        <a href="/rc/iq-test/">Home</a><a href="/quiz-iq-test/#quiz">Quiz</a><a href="/quiz-iq-test/#about">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="article-shell" id="content" tabindex="-1">
+    <article id="landing-page">
+      <h1>IQ Test</h1>
+      <div class="hero">
+        <p class="hero-badge">Free · No sign-up · About 4 minutes</p>
+        <div class="hero-card">
+          <div class="hero-symbols" aria-hidden="true"><span>I</span><span>Q</span><span>?</span></div>
+          <h2>8 questions. <em>One number.</em></h2>
+          <p>Try eight short puzzles and see how you do. It only takes a few minutes.</p>
+          <a class="hero-button" href="/quiz-iq-test/" data-quiz-entry>Start the IQ Test</a>
+          <p class="hero-note">Play here in your browser. No downloads or forms.</p>
+        </div>
+      </div>
+      <div class="landing-editorial">
+        <p>A good reasoning puzzle makes you pause just long enough to notice something you missed. This quiz brings together eight different ways of doing that, from finding the rule behind a pattern to spotting the catch in a sentence.</p>
+        <h2>Why take the test?</h2>
+        <ul>
+          <li>Play for free, with no account required.</li>
+          <li>See your score as soon as you finish.</li>
+          <li>Use any phone, tablet or computer.</li>
+          <li>Review the reasoning behind each answer.</li>
+        </ul>
+        <h2>How the test works</h2>
+        <p>Choose one answer per question. There’s no timer. The puzzles cover words, numbers, shapes and logic, and you can replay any time.</p>
+        <h2>What your score means</h2>
+        <p>The score tells you how many of these particular puzzles you solved. It isn’t a clinical IQ estimate, and it doesn’t predict what you can achieve.</p>
+        <div class="landing-end"><a class="hero-button" href="/quiz-iq-test/" data-quiz-entry>Start the Test Now</a></div>
+      </div>
+    </article>
+    <article id="quiz-page">
+      <h1>IQ Test: Free Online Quiz</h1>
+      <p class="subtitle">Try eight quick reasoning questions, then see your score and find out what each puzzle was testing.</p>
+      <p>Find out which kinds of puzzles come most naturally to you. You’ll work through patterns, analogies, logical clues and a visual grid. Set aside a few minutes and see how many you can solve.</p>
+      <p><strong>Some of the easiest-looking questions hide the biggest traps.</strong> An answer may seem right at first until you check one word, one step or one overlooked detail.</p>
+      <p>This short quiz is for entertainment and practice. It isn’t a formal IQ assessment, and the points you earn aren’t an IQ score. Think of it as a snapshot of how you approached eight problems, not a verdict on your intelligence.</p>
+      <p><strong>Answer one question at a time.</strong> There’s no timer and no penalty for taking a moment. Pick the best answer when you’re ready.</p>
+
+      <section class="quiz" id="quiz" aria-labelledby="question-title">
+        <div class="quiz-top"><span id="step">Question 1 of 8</span><span>IQ TEST</span></div>
+        <progress id="progress" max="8" value="1" aria-label="Quiz progress">1 of 8</progress>
+        <div id="question-screen">
+          <h2 id="question-title" tabindex="-1">1. Which item does not belong?</h2>
+          <div id="stimulus" hidden></div>
+          <div class="answers" id="answers"></div>
+        </div>
+        <div class="result" id="result" hidden>
+          <p class="score" id="score"></p>
+          <h2 id="result-title" tabindex="-1"></h2>
+          <p class="result-note" id="result-note"></p>
+          <button class="again" id="again" type="button">Take it again</button>
+        </div>
+      </section>
+
+      <section class="editorial" id="about" aria-labelledby="about-title">
+        <h2 id="about-title">What the questions were testing</h2>
+        <p>Each puzzle uses a different reasoning skill. Finish the quiz first if you want to try the questions without seeing the answers.</p>
+        <div id="review"></div>
+      </section>
+      <section class="editorial" aria-labelledby="faq-title">
+        <h2 id="faq-title">About your score</h2>
+        <h3>How are the points calculated?</h3>
+        <p>Each correct answer is worth six points, for a maximum of 48. Some near misses are worth one point, and a wrong answer never subtracts points.</p>
+        <h3>Does this tell me my IQ?</h3>
+        <p>No. These are IQ-style puzzles, but the score only reflects your performance on this quiz. Look at the kinds of questions you found easy or difficult to decide what you want to practise.</p>
+      </section>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <strong>The Rainbow Hub</strong>
+    <a href="/quiz-iq-test/#about">About this quiz</a>
+  </footer>
+
+  <dialog id="guess" class="guess" aria-label="IQ test opening questions">
+    <div class="guess-card">
+      <section data-stage="guess">
+        <div class="dots" aria-label="Step 1 of 2"><span></span><span></span></div>
+        <h2 tabindex="-1">Make a guess first</h2>
+        <p>Where do you think your score will land?</p>
+        <div class="guesses">
+          <button type="button" data-next="approach">Around average</button>
+          <button type="button" data-next="approach">Above average</button>
+          <button type="button" data-next="approach">No idea at all</button>
+        </div>
+      </section>
+      <section data-stage="approach" hidden>
+        <div class="dots dots-complete" aria-label="Step 2 of 2"><span></span><span></span></div>
+        <h2 tabindex="-1">One more thing</h2>
+        <p>How do you usually get to an answer?</p>
+        <div class="guesses">
+          <button type="button" data-next="loading">Fast, on instinct</button>
+          <button type="button" data-next="loading">Slowly, step by step</button>
+          <button type="button" data-next="loading">Depends on the problem</button>
+        </div>
+      </section>
+      <section data-stage="loading" hidden>
+        <div class="percent" data-percent>0%</div>
+        <progress max="100" value="0" aria-label="Preparing questions"></progress>
+        <p class="preparing" role="status">Picking your 8 questions</p>
+      </section>
+      <section data-stage="ready" hidden>
+        <h2 tabindex="-1">Time to find out</h2>
+        <p>Watch a short ad to <strong>see if you guessed right</strong>.</p>
+        <button class="start-test" type="button" data-next="ad">Start the Test <span aria-hidden="true">▶</span></button>
+        <small>Your test starts right after the ad</small>
+      </section>
+      <section data-stage="ad" hidden>
+        <h2 tabindex="-1">Ad preview</h2>
+        <p>This is a simulated ad. No live ad was requested.</p>
+        <div class="guesses">
+          <button type="button" data-next="complete">Complete demo ad</button>
+          <button type="button" data-next="ready">Close early</button>
+        </div>
+      </section>
+    </div>
+  </dialog>
+</body>
+</html>
