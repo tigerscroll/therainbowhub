@@ -5,7 +5,6 @@ import { FbclidHeaderVisibility } from "@/components/FbclidHeaderVisibility";
 import { campaignGuideBootScript, campaignGuideBootStyle } from "@/lib/campaignGuides";
 import type { SupportedLocale } from "@/lib/i18n";
 import { intelligenceResumeBootScript } from "@/lib/intelligenceSession";
-import { scooterEntryBootScript } from "@/lib/mobilityScooterEntry";
 import { localeLanguageTag } from "@/lib/localeConfig";
 import { nursePopupBootstrapScript } from "@/lib/nursePopup";
 import { siteConfig } from "@/lib/siteConfig";
@@ -26,7 +25,6 @@ export function RootDocument({ children, direction, head, locale }: RootDocument
         <script dangerouslySetInnerHTML={{ __html: campaignGuideBootScript }} />
         <script dangerouslySetInnerHTML={{ __html: nursePopupBootstrapScript }} />
         <script dangerouslySetInnerHTML={{ __html: intelligenceResumeBootScript }} />
-        <script dangerouslySetInnerHTML={{ __html: scooterEntryBootScript }} />
         <script
           id="google-analytics"
           dangerouslySetInnerHTML={{
