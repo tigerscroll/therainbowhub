@@ -37,9 +37,9 @@ function hasVisibleOverlay() {
  * a viewed slot only when real input reaches a quiz link again. An impression
  * or an overlay selector on its own is never evidence that an ad has closed.
  */
-type InterstitialOptions = { rearm?: "quiz-input" | "legacy" | "none"; onViewable?: () => void };
+type InterstitialOptions = { rearm?: "quiz-input" | "legacy" | "none"; onViewable?: () => void; refreshWhenManual?: boolean };
 
-export function mountQuizInterstitial(adUnitPath: string, { rearm = "legacy", onViewable }: InterstitialOptions = {}) {
+export function mountQuizInterstitial(adUnitPath: string, { rearm = "legacy", onViewable, refreshWhenManual = false }: InterstitialOptions = {}) {
   const usesLegacyRearm = rearm === "legacy";
   let disposed = false;
   let googletag: GoogleTag | undefined;
@@ -103,6 +103,9 @@ export function mountQuizInterstitial(adUnitPath: string, { rearm = "legacy", on
     pubads.addEventListener("impressionViewable", impressionListener);
 
     googletag.display(nextSlot);
+    if (refreshWhenManual && (googletag.getConfig?.("disableInitialLoad")?.disableInitialLoad ?? pubads.isInitialLoadDisabled?.())) {
+      pubads.refresh?.([nextSlot]);
+    }
   };
 
   const isRearmBlocked = () => document.visibilityState !== "visible" || hasVisibleOverlay();

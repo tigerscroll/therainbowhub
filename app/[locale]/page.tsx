@@ -3,11 +3,13 @@ import { notFound } from "next/navigation";
 
 import { HomePageContent } from "@/components/HomePageContent";
 import { GalleryRoute } from "@/components/article/GalleryRoute";
+import { MobilityScooterEntry } from "@/components/article/MobilityScooterEntry";
 import { QuizTemplate } from "@/components/QuizTemplate";
 import { SiteShell } from "@/components/SiteShell";
 import { getTopLevelContentRoutes } from "@/lib/contentCatalogue";
 import { getDefaultLocale, getTranslations, isSiteLocale } from "@/lib/i18n";
-import { getGalleryBySlug } from "@/lib/galleries";
+import { scooterLandingPath } from "@/lib/mobilityScooterEntry";
+import { getGalleryBySlug, getGalleryLocales } from "@/lib/galleries";
 import { getQuizBySlug } from "@/lib/quizzes";
 import { unlistedQuizSlugs } from "@/lib/quiz/publication.mjs";
 import { buildMetadata, galleryAlternates, getGalleryPath, getHomePath, getQuizPath, localizedHomeAlternates, quizAlternates } from "@/lib/seo";
@@ -48,7 +50,7 @@ export async function generateMetadata({ params }: SegmentPageProps): Promise<Me
       alternates: galleryAlternates(gallery.slug),
       description: gallery.metadata.description,
       path: getGalleryPath(gallery.slug),
-      title: gallery.metadata.title,
+      title: segment === "mobilityscooter" ? "Mobility Scooter Funding" : gallery.metadata.title,
     });
   }
 
@@ -89,6 +91,15 @@ export default async function SegmentPage({ params }: SegmentPageProps) {
   const translations = getTranslations(locale);
   const gallery = getGalleryBySlug(segment, locale);
 
+  if (gallery?.slug === "mobilityscooter") {
+    const locales = getGalleryLocales(gallery.slug);
+    const localePaths = Object.fromEntries(locales.map(item => [item, getGalleryPath(gallery.slug, item)]));
+    return (
+      <SiteShell availableLocales={locales} currentPath={scooterLandingPath} locale={locale} localePaths={localePaths} translations={translations}>
+        <MobilityScooterEntry />
+      </SiteShell>
+    );
+  }
   if (gallery) return <GalleryRoute gallery={gallery} />;
 
   const quiz = getQuizBySlug(segment, locale);

@@ -200,6 +200,7 @@ if (!fs.existsSync(outputRoot)) {
   for (const galleryRoute of activeGalleryRoutes) {
     if (!routeFile(galleryRoute)) addError(`Missing exported gallery route: ${galleryRoute}`);
   }
+  if (!routeFile("/mobilityscooter/guide")) addError("Missing the English mobility scooter funding guide.");
   const sitemap = fs.readFileSync(path.join(outputRoot, "sitemap.xml"), "utf8");
   const sitemapPaths = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => new URL(match[1]).pathname);
   for (const route of sitemapPaths) {
@@ -222,7 +223,8 @@ if (!fs.existsSync(outputRoot)) {
       if (!restored && routeFile(articleRoute)) addError(`Removed article page is still exported: ${articleRoute}`);
       const artifactRoot = path.join(outputRoot, articleRoute.replace(/^\//, ""));
       if (fs.existsSync(artifactRoot) && (!restored || fs.readdirSync(artifactRoot)
-        .some((file) => !/^__next\..+\.txt$/.test(file)))) {
+        .some((file) => !/^__next\..+\.txt$/.test(file)
+          && !(articleRoute === "/mobilityscooter" && ["guide", "guide.html", "guide.txt"].includes(file))))) {
         addError(`Removed article chapter or embed assets remain: ${articleRoute}`);
       }
       if (sitemapPaths.some((route) => (!restored && route === articleRoute) || route.startsWith(`${articleRoute}/`))) {
