@@ -13,6 +13,7 @@ export function RewardedGalleryArticle({ gallery, loadingLabel }: { gallery: Gal
       loadingLabel={loadingLabel}
       popup={gallery.landing.rewardedPopup}
       landingStyle={gallery.slug === "lifehacks" ? "nurse" : gallery.slug === "mobilityscooter" ? "intelligence" : undefined}
+      entryRewardTotal={gallery.slug === "mobilityscooter" && gallery.locale === "en" ? 3 : undefined}
       followUp={gallery.slug === "photo" ? "photo" : undefined}
       title={gallery.landing.title}
       image={intro.image && (

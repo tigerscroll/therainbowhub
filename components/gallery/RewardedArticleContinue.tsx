@@ -21,10 +21,11 @@ const followUpFlows = {
 } as const;
 type FollowUpStep = 0 | 1 | "ready";
 
-export function RewardedArticleContinue({ articleId, children, challenge: Challenge, followUp, image, landingStyle, loadingLabel, popup, title, unavailableLabel = "No ad is available right now. Please try again." }: {
+export function RewardedArticleContinue({ articleId, children, challenge: Challenge, entryRewardTotal = 1, followUp, image, landingStyle, loadingLabel, popup, title, unavailableLabel = "No ad is available right now. Please try again." }: {
   articleId: string;
   children: ReactNode;
   challenge?: (props: { headingId: string; loadingLabel: string }) => ReactNode;
+  entryRewardTotal?: 1 | 3;
   followUp?: keyof typeof followUpFlows;
   image: ReactNode;
   landingStyle?: "intelligence" | "nurse";
@@ -37,14 +38,16 @@ export function RewardedArticleContinue({ articleId, children, challenge: Challe
   const [unavailable, setUnavailable] = useState(false);
   const [popupMode, setPopupMode] = useState<boolean | null>(null);
   const [challengeStarted, setChallengeStarted] = useState(false);
+  const [entryRewards, setEntryRewards] = useState(0);
   const [followUpStep, setFollowUpStep] = useState<FollowUpStep | null>(null);
+  const entryHeading = useRef<HTMLHeadingElement>(null);
   const followUpHeading = useRef<HTMLHeadingElement>(null);
   const challengeStartTracked = useRef(false);
   const trackLandingAd = useCallback(() => {
-    if (Challenge && challengeStartTracked.current) return;
+    if ((Challenge || entryRewardTotal > 1) && challengeStartTracked.current) return;
     challengeStartTracked.current = true;
     trackRewardedQuizStart();
-  }, [Challenge]);
+  }, [Challenge, entryRewardTotal]);
   const flow = followUp ? followUpFlows[followUp] : undefined;
   const inFollowUp = followUpStep !== null;
   const question = followUpStep === 0 || followUpStep === 1 ? flow?.questions[followUpStep] : undefined;
@@ -56,7 +59,11 @@ export function RewardedArticleContinue({ articleId, children, challenge: Challe
   const popupTitleId = `${articleId}-popup-title`;
   const popupIntroId = `${articleId}-popup-intro`;
   const popupNoteId = `${articleId}-popup-note`;
-  const adNote = challengeStarted ? undefined : followUpStep === "ready" ? "One short ad left to open the guide." : !inFollowUp ? popup?.adNote : undefined;
+  const additionalEntryReward = entryRewardTotal > 1 && entryRewards > 0 && !completed;
+  const remainingEntryRewards = entryRewardTotal - entryRewards;
+  const adNote = challengeStarted ? undefined
+    : entryRewardTotal > 1 ? (remainingEntryRewards === 1 ? "One short ad left to open the guide." : `${remainingEntryRewards} short ads to open the guide.`)
+      : followUpStep === "ready" ? "One short ad left to open the guide." : !inFollowUp ? popup?.adNote : undefined;
 
   useLayoutEffect(() => {
     setPopupMode(Boolean(popup) && hasNursePopup(window.location.search, window.location.pathname));
@@ -70,12 +77,17 @@ export function RewardedArticleContinue({ articleId, children, challenge: Challe
     if (followUpStep !== null) followUpHeading.current?.focus();
   }, [followUpStep]);
 
+  useLayoutEffect(() => {
+    if (additionalEntryReward) entryHeading.current?.focus({preventScroll: true});
+  }, [additionalEntryReward, entryRewards]);
+
   function continueReading() {
     if (busy || !popupActive || question) return;
     setUnavailable(false);
     void runGate(() => {
       if (Challenge) setChallengeStarted(true);
       else if (flow && !inFollowUp) setFollowUpStep(0);
+      else if (entryRewards + 1 < entryRewardTotal) setEntryRewards(entryRewards + 1);
       else setCompleted(true);
     }, {
       retryOnClose: false,
@@ -101,8 +113,12 @@ export function RewardedArticleContinue({ articleId, children, challenge: Challe
       {showEntry && (quizLanding ? (
         <section className={styles.quizLander} data-popup-ready={popupMode === true || undefined} aria-labelledby={popupTitleId}>
           <ArticleRewardLanding headingId={popupTitleId} icon={mobilityLanding ? "/images/mobility-scooter-landing-icon.webp" : undefined}
+            headingRef={additionalEntryReward ? entryHeading : undefined}
             wrapTitle={landingStyle === "nurse"}
-            title={popup.title} intro={popup.intro} cta={popup.cta} disclosure={adNote} disclosureId={popupNoteId}
+            title={additionalEntryReward ? (remainingEntryRewards === 1 ? "One More Ad To Go" : "Two More Ads To Go") : popup.title}
+            intro={popup.intro} cta={additionalEntryReward ? (remainingEntryRewards === 1 ? "Watch Final Ad" : "Watch Ad") : popup.cta}
+            entryProgress={additionalEntryReward ? {completed: entryRewards, total: entryRewardTotal, label: `Ads completed: ${entryRewards} of ${entryRewardTotal}`} : undefined}
+            disclosure={adNote} disclosureId={popupNoteId}
             loadingLabel={loadingLabel} busy={busy} notice={unavailable ? unavailableLabel : undefined}
             campaign={popupActive} resolved={popupMode !== null} onStart={continueReading} />
           {mobilityLanding && <ArticleLandingGuide topic="mobility-scooter" />}
