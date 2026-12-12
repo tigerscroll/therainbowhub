@@ -4,15 +4,16 @@ import { chromium } from "playwright-core";
 
 const base = new URL(process.env.NURSE_TEST_URL ?? "http://localhost:3198");
 const slug = process.env.REWARDED_ARTICLE_TEST_SLUG ?? "photo";
-assert(["mobilityscooter", "dentalimplants", "hearingaids", "photo", "lifehacks"].includes(slug));
+assert(["mobilityscooter", "dentalimplants", "hearingaids", "photo", "cat", "lifehacks"].includes(slug));
 const gallery = JSON.parse(fs.readFileSync(`data/galleries/${slug}.json`, "utf8"));
 const path = "/" + slug;
 const mobilityLanding = slug === "mobilityscooter";
-const quizLanding = mobilityLanding || slug === "lifehacks" || slug === "photo";
+const quizLanding = mobilityLanding || slug === "lifehacks" || slug === "photo" || slug === "cat";
 const entryRole = quizLanding ? "region" : "dialog";
-const multiAdEntry = mobilityLanding || slug === "photo";
+const multiAdEntry = mobilityLanding || slug === "photo" || slug === "cat";
 const needsUtm = true;
 const sectionCount = gallery.items.length;
+const paragraphs = gallery.items.flatMap(item => item.paragraphs);
 const sourceCount = gallery.gallery.sources?.visible ? gallery.gallery.sources.links.length : 0;
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
@@ -78,7 +79,7 @@ async function run(width, result, directQuery = "?utm_source=google") {
       assert.equal(await page.getByRole("dialog").count(), 0);
       if (quizLanding) assert.equal(await page.getByRole("region", {name: gallery.landing.rewardedPopup.title, exact:true}).count(), 0);
       assert.equal(await page.locator("[data-rewarded-gallery] button").count(), 0);
-      assert.equal(await body.locator("section > p").count(), sectionCount);
+      assert.equal(await body.locator("section > p").count(), paragraphs.length);
       assert.equal(await body.locator("section a").count(), sourceCount);
       if (stepSections.length) {
         const contents = body.getByRole("navigation", { name: "In this guide" });
@@ -164,6 +165,11 @@ async function run(width, result, directQuery = "?utm_source=google") {
     } else if (quizLanding) {
       assert.equal(await card.locator("img").count(), 0, "the Nurse-style lander has no icon");
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "the lander fits the viewport");
+      if (slug === "cat") {
+        const firstAid = dialog.getByRole("region", {name: "First Aid for a Cat Bite"});
+        assert.ok((await firstAid.boundingBox()).y >= page.viewportSize().height - 1, "first aid is below the landing screen");
+        assert.equal(await firstAid.getByRole("link", {name: /^NHS:/}).getAttribute("href"), "https://www.nhs.uk/conditions/animal-and-human-bites/");
+      }
     } else {
       assert.equal(await button.locator("svg").getAttribute("stroke-width"), "3");
       assert.ok(await button.evaluate(el => {
@@ -179,7 +185,7 @@ async function run(width, result, directQuery = "?utm_source=google") {
     if (gallery.items[0].image) assert.equal(await image.getAttribute("src"), gallery.items[0].image.src);
     else assert.equal(await image.count(), 0);
     assert.equal(await hero.locator("button, p").count(), 0, "no CTA or ad note is rendered over the hero");
-    assert.equal(await body.locator("section > p").count(), sectionCount);
+    assert.equal(await body.locator("section > p").count(), paragraphs.length);
     assert.equal(await body.locator("section img[loading=lazy]").count(), gallery.items.slice(1).filter(item => item.image).length);
     assert.equal(await body.locator("section > h2").nth(sectionCount - 1).textContent(), gallery.items.at(-1).title);
     assert.equal(await body.locator("section > p").first().textContent(), gallery.items[0].paragraphs[0]);
@@ -296,7 +302,7 @@ async function run(width, result, directQuery = "?utm_source=google") {
         }
         await page.locator("[data-article-popup-card]").waitFor({ state: "detached" });
         assert.equal(await body.getAttribute("inert"), null);
-        assert.deepEqual(await body.locator("section > p").allTextContents(), gallery.items.map(item => item.paragraphs[0]));
+        assert.deepEqual(await body.locator("section > p").allTextContents(), paragraphs);
         await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
         assert.equal(await page.evaluate(() => scrollY), 0, "unlock leaves the page at the top, even with a deep link");
         assert.ok(await hero.getByRole("heading", {level: 1}).evaluate(el => {
@@ -362,7 +368,7 @@ try {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto(new URL(path, base).toString());
-  assert.equal(await page.locator("[data-gallery-body] section > p").count(), sectionCount, "all paragraphs are rendered in static HTML");
+  assert.equal(await page.locator("[data-gallery-body] section > p").count(), paragraphs.length, "all paragraphs are rendered in static HTML");
   assert.equal(await page.locator("[data-gallery-body]").isVisible(), true, "a direct visit can read the article even without JavaScript");
   assert.equal(await page.locator("[data-rewarded-gallery]").getByRole("button").count(), 0, "no CTA is visible on a direct visit");
   await page.locator("[data-gallery-body] h2").last().scrollIntoViewIfNeeded();

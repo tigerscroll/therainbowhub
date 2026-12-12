@@ -2,159 +2,248 @@
   "version": 1,
   "slug": "cat",
   "locale": "en",
-  "publishedAt": "2026-10-27",
+  "publishedAt": "2026-12-12",
   "metadata": {
-    "title": "Understanding Cat Affection: How Your Pet Shows Love",
-    "description": "From sudden bites to slow blinks, learn how to read your cat's body language, recognise affection and respect their requests for space."
+    "title": "The Real Reason Why A Cat Bites You",
+    "description": "Find out why cats bite during petting or play, how to spot fear or pain, what changes can prevent repeat bites, and when to get medical or veterinary help."
   },
   "landing": {
     "eyebrow": "",
-    "presentation": "overlay",
-    "popupTitle": "Have You Ever Been Bitten By A Cat?",
-    "title": "Understanding Cat Affection: How Your Pet Shows Love",
+    "title": "The Real Reason Why A Cat Bites You",
     "intro": "",
-    "cta": "Continue",
-    "ctaOptions": ["Yes", "No"],
-    "adNote": "One short ad, then a few quick questions.",
-    "followUpQuestions": {
-      "questionCount": 2,
-      "requiredQuestionIds": ["cat-owner", "loves-cats"],
-      "title": "A Few Quick Questions",
-      "instruction": "Choose the answer that suits you best.",
-      "progressLabel": "Question {current} of {total}",
-      "readyTitle": "Your Article Is Ready",
-      "readyCopy": "Continue to discover how cats show affection.",
-      "cta": "Continue",
-      "adNote": "Watch one short ad to read the article.",
-      "requireReward": true,
-      "unlockArticle": true,
-      "unavailableCopy": "An ad isn't available right now. Tap Continue to try again.",
-      "questions": [
-        {
-          "id": "cat-owner",
-          "prompt": "Do you own a cat?",
-          "choices": [
-            {"id": "yes", "label": "Yes"},
-            {"id": "no", "label": "No"}
-          ]
-        },
-        {
-          "id": "loves-cats",
-          "prompt": "Do you love cats?",
-          "choices": [
-            {"id": "yes", "label": "Yes"},
-            {"id": "no", "label": "No"}
-          ]
-        }
-      ]
+    "cta": "",
+    "adNote": "",
+    "rewardedPopup": {
+      "title": "Why Your Cat Really Bites You",
+      "intro": "Your cat may be trying to tell you something.",
+      "cta": "See Why",
+      "adNote": "3 short ads to open the guide."
     }
   },
   "gallery": {
-    "flow": "article",
-    "continueLabel": "Continue Reading",
+    "flow": "rewarded-article",
     "cardEyebrow": "",
     "cardFooter": "",
-    "introduction": [
-      "One moment your cat is leaning into your hand. The next, teeth appear. Was that affection, an invitation to play, or a request to stop? A single gesture rarely tells the whole story.",
-      "Cats communicate through small changes in posture, touch and sound. Looking at the whole interaction can help you notice the quieter signs of trust—and understand when your pet would rather have some space."
-    ],
-    "nextLabel": "Continue",
-    "finishLabel": "Finish Reading",
-    "completeEyebrow": "A Closer Connection",
-    "completeTitle": "Learn Your Cat's Own Language",
-    "completeCopy": "Notice the context, respect their boundaries and let affection happen on their terms.",
-    "restartLabel": "Read Again",
+    "introduction": [],
+    "nextLabel": "",
+    "finishLabel": "",
+    "completeEyebrow": "",
+    "completeTitle": "",
+    "completeCopy": "",
+    "restartLabel": "",
     "sources": {
-      "title": "Further Reading and Sources",
+      "title": "Expert guidance and further reading",
+      "visible": true,
       "links": [
-        {"title": "Cats Protection: Cat Body Language", "url": "https://www.cats.org.uk/help-and-advice/cat-behaviour/cat-body-language"},
-        {"title": "Cats Protection: How to Tell If Your Cat Is Happy", "url": "https://www.cats.org.uk/cats-blog/how-to-tell-if-your-cat-is-happy"},
-        {"title": "Blue Cross: How to Tell If Your Cat Loves You", "url": "https://www.bluecross.org.uk/advice/cat/behaviour-and-training/how-to-tell-if-your-cat-loves-you"},
-        {"title": "Cornell Feline Health Center: Feline Aggression", "url": "https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/feline-behavior-problems-aggression"},
-        {"title": "VCA Animal Hospitals: Petting Aggression", "url": "https://vcahospitals.com/sheeler-road/know-your-pet/cat-behavior-problems---aggression---petting-aggression"},
-        {"title": "NHS: Animal and Human Bites", "url": "https://www.nhs.uk/conditions/animal-and-human-bites/"}
+        {
+          "title": "Cornell Feline Health Center: feline aggression and its triggers",
+          "url": "https://www.vet.cornell.edu/departments-centers-and-institutes/cornell-feline-health-center/health-information/feline-health-topics/feline-behavior-problems-aggression"
+        },
+        {
+          "title": "Cats Protection: why cats bite",
+          "url": "https://www.cats.org.uk/cats-blog/why-does-my-cat-bite-me"
+        },
+        {
+          "title": "Cats Protection: how to pet a cat",
+          "url": "https://www.cats.org.uk/cats-blog/how-to-pet-a-cat"
+        },
+        {
+          "title": "Cats Protection: reading cat body language",
+          "url": "https://www.cats.org.uk/help-and-advice/cat-behaviour/cat-body-language"
+        },
+        {
+          "title": "Feline Veterinary Medical Association: recognising tension between cats",
+          "url": "https://catvets.com/news/intercat-tension-guidelines/"
+        },
+        {
+          "title": "NHS: animal bites, first aid and when to get help",
+          "url": "https://www.nhs.uk/conditions/animal-and-human-bites/"
+        },
+        {
+          "title": "CDC: what to do if a cat bites or scratches you",
+          "url": "https://www.cdc.gov/healthy-pets/about/cats.html"
+        }
       ]
     }
   },
   "items": [
     {
-      "id": "cat-01", "number": 1,
-      "title": "That Bite Is Not Automatically a Love Bite",
+      "id": "cat-start",
+      "number": 1,
+      "title": "Look at What Happened Just Before the Bite",
       "paragraphs": [
-        "A bite during stroking can mean that contact has become uncomfortable. Some cats enjoy a little attention but reach their limit quickly. Play, fear or pain can also be involved, so the bite alone cannot tell you what your cat feels.",
-        "Look for what happened just before it: a flicking tail, tense body, ears turning back or an attempt to move away. Stop touching, allow space and avoid punishment. A relaxed moment can change, and continuing to stroke is not a useful way to test the message."
+        "Your cat climbs onto your lap, leans into your hand, and then suddenly bites. An hour later the same cat ambushes your feet from under the sofa. Both incidents involve teeth, but they probably have different explanations. In the first, touch may have stopped feeling good. In the second, the movement of your feet may have set off a chase.",
+        "There isn’t one universal meaning behind a cat bite. Start with three questions: What changed just before it happened? Could the cat move away? Has this ever happened in the same situation before? The answers are more useful than calling it a love bite, bad behaviour or a grudge. If the bite broke skin, deal with the wound first; the first-aid advice is below."
       ]
     },
     {
-      "id": "cat-02", "number": 2,
-      "title": "The Slow Blink: A Quiet Sign of Comfort",
+      "id": "cat-first-aid",
+      "number": 2,
+      "title": "If a Cat Bite Breaks the Skin",
       "paragraphs": [
-        "Soft eyes and a slow closing of the eyelids, paired with relaxed posture, can be part of calm social communication. It is a quieter signal than running over for a cuddle, but still worth noticing.",
-        "Try softening your gaze and slowly blinking back rather than staring. Your cat does not need to copy you for the moment to count as a pleasant interaction. Let them look away or leave."
+        "A cat’s teeth can leave small punctures that are easy to underestimate. A bite can become infected even if the mark doesn’t look especially dramatic. This is a human health issue, separate from figuring out why the cat bit."
+      ],
+      "steps": [
+        {
+          "title": "Clean it promptly.",
+          "text": "Wash the bite with soap and running water, then cover it with a clean dressing. If it’s bleeding, use a clean cloth or dressing to apply pressure."
+        },
+        {
+          "title": "Get prompt medical advice.",
+          "text": "This is particularly important for a puncture or a bite to the hand, foot, head or face, or if you have a weakened immune system. Get urgent help if the wound becomes increasingly painful, warm or swollen, starts leaking fluid, or you develop a fever or feel unwell."
+        },
+        {
+          "title": "Know when it’s an emergency.",
+          "text": "Go to an emergency department for a large or deep wound or bleeding you can’t stop."
+        },
+        {
+          "title": "Mention the cat and your vaccinations.",
+          "text": "Tell the clinician if the cat was stray, seemed ill or you don’t know its rabies vaccination status. Contact a healthcare provider promptly if rabies exposure is possible; don’t wait for symptoms. A clinician can assess whether you need tetanus protection, antibiotics or rabies treatment."
+        }
       ]
     },
     {
-      "id": "cat-03", "number": 3,
-      "title": "Head Bumps and Cheek Rubs Make You Familiar",
+      "id": "cat-petting",
+      "number": 3,
+      "title": "Why a Cat Bites While You’re Petting It",
       "paragraphs": [
-        "When a cat presses their forehead or cheek against you, touch and scent work together. Cats have scent glands around the head, and friendly rubbing helps create a familiar shared scent.",
-        "A gentle head bump can be a social greeting, not just a demand for food. Notice whether your cat stays loose and chooses to repeat the contact. Let them guide the interaction instead of holding them in place."
+        "A cat can ask for attention and still only want a little of it. Think about exactly when the bite occurred. Did it follow several strokes in a row, a move from the cheeks to the lower back, or an attempt to lift the cat? How much touch a cat tolerates can vary by body area, its mood and what else is going on around it.",
+        "The warning can be surprisingly small: the tail tip starts to move, the ears rotate sideways, the body stiffens or the cat turns to watch your hand. Some cats shift away before they ever hiss. If you notice a change, stop rather than offering one more stroke to see what happens. If a normally relaxed cat suddenly objects to being touched in a particular spot, consider pain and speak to a vet."
+      ],
+      "steps": [
+        {
+          "title": "Let the cat approach.",
+          "text": "Sit nearby with your hands still. Let the cat decide whether to come close and leave a way out."
+        },
+        {
+          "title": "Keep the first contact brief.",
+          "text": "If the cat seeks touch, try a gentle stroke or two around the cheek or head, if that’s an area they already enjoy."
+        },
+        {
+          "title": "Pause and see what the cat chooses.",
+          "text": "If they lean in again with a relaxed body, you can offer another short touch. If they stay still, turn away or leave, end the interaction. Sitting beside you doesn’t have to mean being petted."
+        }
       ]
     },
     {
-      "id": "cat-04", "number": 4,
-      "title": "Kneading Can Be a Comfortable Throwback",
+      "id": "cat-body-language",
+      "number": 4,
+      "title": "The Warning Signs Most People Miss",
       "paragraphs": [
-        "The rhythmic pushing of paws against a blanket or lap starts in kittenhood, when kittens knead during feeding. In adult cats, it can accompany a settled, contented state.",
-        "If claws make the moment uncomfortable, put a soft blanket between you and the paws or give your cat another comfortable surface. There is no need to punish a behaviour associated with feeling secure."
+        "Watch for a change from that cat’s normal posture. A cat that goes from loose and settled to rigid and still is telling you something, even if it hasn’t made a sound. Add the clues together: a tightening body, backward ears, a whipping tail and a head turning quickly toward your fingers are more meaningful together than any one signal alone.",
+        "Some signals are easy to misread. Big pupils can come from low light or excitement as well as fear. A purr doesn’t cancel out a stiff posture. A rolled-over cat can be comfortable near you without wanting its stomach touched. Look for where the cat is trying to go: moving its head away, shifting weight or stepping off your lap may be the clearest message you get."
       ]
     },
     {
-      "id": "cat-05", "number": 5,
-      "title": "Choosing to Sleep Near You Can Show Trust",
+      "id": "cat-play",
+      "number": 5,
+      "title": "Why Cats Attack Moving Feet or Hands",
       "paragraphs": [
-        "Sleeping leaves a cat less ready to react. Choosing your lap, the end of the bed or a nearby resting spot can suggest that your presence feels safe enough to relax around.",
-        "Not every trusting cat wants to sleep on a person. Warmth, comfort and individual preference also influence the choice. A cat resting nearby can enjoy your company without wanting constant touch."
+        "If the cat watches from behind a chair, crouches, and then springs at a passing ankle, the sequence resembles hunting play. Feet under blankets and hands darting over the sofa can be particularly tempting. The fact that a kitten meant to play doesn’t make the bite harmless, and a game that is fun at eight weeks can become painful with an adult cat.",
+        "Think ahead to predictable ambush times. If it tends to happen when you get home or walk past a particular doorway, schedule play before that moment. Avoid waving your hands or feet as a way to start or continue the game. Short sessions with a toy at a distance give the cat another target without teaching it to look for skin."
+      ],
+      "steps": [
+        {
+          "title": "Use an appropriate toy.",
+          "text": "Move a wand toy away from your body and give the cat chances to stalk, chase and catch it. Put toys with loose strings away when you’re not supervising."
+        },
+        {
+          "title": "End contact calmly if teeth touch skin.",
+          "text": "Don’t turn your hands into a wrestling partner. Give the cat space and restart play with a toy later, when things are calm."
+        },
+        {
+          "title": "Change the routine before the next ambush.",
+          "text": "If moving feet are the trigger, set up a separate play area and offer the game before people walk through the usual ambush spot."
+        }
       ]
     },
     {
-      "id": "cat-06", "number": 6,
-      "title": "A Tail-Up Greeting Is Worth Noticing",
+      "id": "cat-fear",
+      "number": 6,
+      "title": "Fear Bites Are Often About Getting More Space",
       "paragraphs": [
-        "A cat approaching with an upright tail and a gently curved tip may be offering a friendly greeting. Read it alongside an easy posture and relaxed face, rather than treating tail position as a complete translation.",
-        "Let the cat approach. A greeting does not commit them to being picked up, and a tail that starts lashing during contact can mean the mood has changed."
+        "Imagine a visitor reaching into a hiding place to pull out a cat that has just heard the doorbell. The cat has already chosen distance. If a hand follows and blocks the way out, the cat may bite when retreat isn’t possible. This can also happen during restraint, when an unfamiliar person leans over the cat, or when a child follows it from room to room.",
+        "Keep visitors from reaching under furniture or trying to pick up a cat that won’t approach. Give the cat a quiet area with a bed or hiding spot, and let it come out when it wants to. If handling is necessary for medication, grooming or transport and you can’t do it safely, ask your vet for a plan instead of repeatedly pinning the cat down."
       ]
     },
     {
-      "id": "cat-07", "number": 7,
-      "title": "Showing a Belly Is Not a Belly-Rub Invitation",
+      "id": "cat-redirected",
+      "number": 7,
+      "title": "Why You Got Bitten When the Cat Was Angry at Something Else",
       "paragraphs": [
-        "Rolling onto the back in a relaxed interaction can indicate comfort and trust. But exposing a vulnerable area is not the same as inviting you to touch it.",
-        "Many cats would rather keep hands away from their stomach. Enjoy the relaxed greeting without reaching in. Trust is easier to maintain when your cat can show comfort without having their boundaries tested."
+        "A cat stares out the window at a neighbourhood cat, tail lashing. You touch its shoulder and it whips around. The trigger may be outside, even though the bite lands on you. Loud noises or conflict between cats indoors can cause a similar reaction. This is sometimes called redirected aggression.",
+        "Don’t pick up an agitated cat to remove it from the situation. Keep children and other pets away, allow space for it to settle and block the view or reduce the noise if you can do so safely. Avoid reaching between fighting cats. Once things are calm, look for patterns such as the same outdoor visitor appearing at the same time. If reactions repeat or are hard to manage safely, involve your vet."
       ]
     },
     {
-      "id": "cat-08", "number": 8,
-      "title": "Purring Needs Context Too",
+      "id": "cat-pain",
+      "number": 8,
+      "title": "Sudden Biting Can Be a Sign That Something Hurts",
       "paragraphs": [
-        "A purr beside you, with a loose body and soft eyes, may fit a contented moment. But cats can also purr when stressed or in pain, so the sound is not proof that everything is fine.",
-        "Look at the rest of the picture. A tense, withdrawn cat needs a different response from one calmly choosing contact. New or worrying changes deserve attention even if the cat is still purring."
+        "A cat that has always been happy to be lifted but now bites when you support its back legs is showing a change worth investigating. So is a cat that guards its mouth, avoids jumps it used to make, or starts hiding more. Arthritis, dental trouble and injury are examples of problems that can make touch or movement uncomfortable. Only a vet can establish what’s causing the change.",
+        "Do not press on a sore-looking area to reproduce the bite. Write down what movement or touch seemed to trigger it, when the change began, and whether eating, grooming, jumping or litter-box habits have changed. Arrange a veterinary check for new, persistent or severe biting, especially when there are other changes. Let the clinic know about the bite risk when you book so it can plan how to handle your cat."
       ]
     },
     {
-      "id": "cat-09", "number": 9,
-      "title": "The Best Affection Leaves Room for ‘Enough’",
+      "id": "cat-home",
+      "number": 9,
+      "title": "What to Change in a Home With Several Cats",
       "paragraphs": [
-        "Keep contact brief and give your cat a chance to choose whether to continue. Avoid uninvited handling, restraint or trying to force a cuddle when they want to move away.",
-        "Stop at signs of irritation rather than waiting for a bite. Calm, predictable interactions make it easier to respect an individual cat's limits. Hands and feet should not become toys during rough play."
+        "Tension isn’t always a fight. One cat may sit in a narrow hallway where another has to pass to eat or reach the litter box. The cat that keeps backing away may spend much of the day avoiding trouble, and human contact at the wrong moment may be unwelcome.",
+        "Look at how each cat moves through the home, not just whether they sometimes sleep in the same room. Several resting spots, feeding areas and litter boxes in separate locations make it harder for one cat to guard everything. A perch or route around a narrow space can help a cat avoid a confrontation. If animals are fighting or hurting each other, speak to a vet or qualified feline behaviour professional before attempting a reintroduction."
       ]
     },
     {
-      "id": "cat-10", "number": 10,
-      "title": "Know When to Ask for Help",
+      "id": "cat-children",
+      "number": 10,
+      "title": "Simple Rules for Children and Guests",
       "paragraphs": [
-        "Sudden biting, new sensitivity to touch or a clear change in normal behaviour can have a medical cause. Speak to a veterinarian instead of assuming your cat has become unfriendly. This article offers general information, not an assessment of your pet.",
-        "If a bite breaks your skin, wash it with soap and warm water and seek medical advice promptly, especially for a bite to the hand or any signs of infection. A large or deep wound, or bleeding that will not stop, needs urgent medical care."
+        "Teach children to let the cat walk away, leave sleeping and eating cats alone, and tell an adult immediately if there’s a bite or scratch. A child may not notice when the ears shift or the tail begins to twitch, so an adult needs to supervise interactions. If a cat has a history of biting, separate them when you cannot supervise.",
+        "Give visitors a specific instruction: ‘Let her come to you, and don’t pick her up.’ That works better than saying the cat can be temperamental and leaving people to guess. A cat’s hiding spot shouldn’t become a place where people reach in after it."
+      ]
+    },
+    {
+      "id": "cat-respond",
+      "number": 11,
+      "title": "What to Do in the Moment",
+      "paragraphs": [
+        "Stop the interaction and put space between you and the cat. Don’t grab, chase, shout at or punish it. If it’s still tense, wait until it has settled before trying to touch it again. Don’t use your hands to break up a cat fight, and don’t assume an unfamiliar cat needs to be caught by you to report an incident. If a person has been bitten, take care of their wound before working out what triggered the bite.",
+        "Afterward, write down what you saw rather than what you assume your cat intended. ‘She turned her head toward my hand on the fourth stroke’ gives you a clue. ‘She was being mean’ doesn’t. A short note can be useful if you need to explain a pattern to your vet or a behaviour professional."
+      ]
+    },
+    {
+      "id": "cat-plan",
+      "number": 12,
+      "title": "A Practical Plan to Prevent Repeat Bites",
+      "paragraphs": [
+        "Start with one predictable situation and change it before anyone gets bitten again. For a cat that nips during stroking, the goal is not to increase the number of strokes it will tolerate. The goal is to notice when it’s ready to stop. For a cat that rushes ankles, the goal is to offer a better outlet before the chase starts."
+      ],
+      "steps": [
+        {
+          "title": "Write down the pattern.",
+          "text": "Record the time and place, who was nearby, what happened just before, and whether the cat could leave. Don’t recreate a bite to fill in a gap."
+        },
+        {
+          "title": "Remove one trigger you can control.",
+          "text": "Keep hands out of play, stop trying to lift the cat, close the blind during an outdoor cat’s regular visit, or ask visitors not to approach its hiding place."
+        },
+        {
+          "title": "Give the cat an alternative.",
+          "text": "Provide toy-based play for chasing, short contact with breaks for petting, or a quiet escape route for fear. Keep predictable routines and check the pattern over time."
+        },
+        {
+          "title": "Ask for help when necessary.",
+          "text": "Get a veterinary assessment for sudden, severe or repeated biting. If a medical issue has been addressed or ruled out, ask the vet about referral to a suitably qualified feline behaviour professional."
+        }
+      ]
+    },
+    {
+      "id": "cat-bottom-line",
+      "number": 13,
+      "title": "What the Bite Does—and Doesn’t—Tell You",
+      "paragraphs": [
+        "A soft nip isn’t proof of affection, and a hard bite isn’t proof that your cat dislikes you. It may mean the cat was playing, hurt, frightened, overstimulated or reacting to something you hadn’t noticed. The key is to stop the interaction safely first and look for the trigger afterward.",
+        "The best change may be small: two strokes instead of ten, a toy instead of your hand, a route out of the room, or a veterinary appointment you hadn’t realised was needed. If you remember one thing, make it this: don’t wait for the bite if the cat is already telling you to stop."
       ]
     }
   ]

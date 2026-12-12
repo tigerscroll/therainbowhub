@@ -13,6 +13,7 @@ const mobilityScooterDemo = process.argv.includes("--mobilityscooter-demo");
 const dentalImplantsDemo = process.argv.includes("--dentalimplants-demo");
 const hearingAidsDemo = process.argv.includes("--hearingaids-demo");
 const lostPhotoDemo = process.argv.includes("--lost-photo-demo");
+const catDemo = process.argv.includes("--cat-demo");
 const intelligenceDemo = process.argv.includes("--intelligence-demo");
 const deathClockDemo = process.argv.includes("--years-demo");
 const intelligenceDemoPaths = new Set(intelligenceLocales.map(getIntelligencePath));
@@ -213,6 +214,7 @@ const server = http.createServer((request, response) => {
   const mockNurseAds = nurseDemo && /^\/nurse\/?$/.test(pathname);
   const mockLifeHacksAds = lifeHacksDemo && /^\/lifehacks\/?$/.test(pathname);
   const mockLostPhotoAds = lostPhotoDemo && /^\/photo\/?$/.test(pathname);
+  const mockCatAds = catDemo && /^\/cat\/?$/.test(pathname);
   const mockAds = status === 200 && (
     photoDemoPaths?.has(pathname.replace(/\/$/, "")) ||
     mockNurseAds ||
@@ -221,6 +223,7 @@ const server = http.createServer((request, response) => {
     dentalImplantsDemo && /^\/dentalimplants\/?$/.test(pathname) ||
     hearingAidsDemo && /^\/hearingaids\/?$/.test(pathname) ||
     mockLostPhotoAds ||
+    mockCatAds ||
     intelligenceDemo && intelligenceDemoPaths.has(pathname.replace(/\/$/, "")) ||
     deathClockDemo && deathClockDemoPaths.has(pathname.replace(/\/$/, "")) ||
     mockQuizPaths.has(pathname.replace(/\/$/, "")) ||
@@ -257,11 +260,11 @@ const server = http.createServer((request, response) => {
     return;
   }
 
-  if (mockAds) response.end(fs.readFileSync(file, "utf8").replace("<head>", `<head>${demoScript(mockNurseAds || mockLifeHacksAds || mockLostPhotoAds)}`));
+  if (mockAds) response.end(fs.readFileSync(file, "utf8").replace("<head>", `<head>${demoScript(mockNurseAds || mockLifeHacksAds || mockLostPhotoAds || mockCatAds)}`));
   else fs.createReadStream(file).pipe(response);
 });
 
-const defaultHost = nurseDemo || lifeHacksDemo || mobilityScooterDemo || dentalImplantsDemo || hearingAidsDemo || lostPhotoDemo || intelligenceDemo || deathClockDemo || photoDemo || mockQuizPaths.size || dentalDemo || mobilityDemo || retiredDemo || retreatsDemo || beachesDemo || resortsDemo || jobsDemo || paradiseDemo || makeMoneyDemo || governmentHelpDemo || fullyFundedDemo || eventsDemo || prostateDemo || tvDemo || datingDemo || escapesDemo || cruisesDemo || safariDemo || streamingDemo ? "127.0.0.1" : "0.0.0.0";
+const defaultHost = nurseDemo || lifeHacksDemo || mobilityScooterDemo || dentalImplantsDemo || hearingAidsDemo || lostPhotoDemo || catDemo || intelligenceDemo || deathClockDemo || photoDemo || mockQuizPaths.size || dentalDemo || mobilityDemo || retiredDemo || retreatsDemo || beachesDemo || resortsDemo || jobsDemo || paradiseDemo || makeMoneyDemo || governmentHelpDemo || fullyFundedDemo || eventsDemo || prostateDemo || tvDemo || datingDemo || escapesDemo || cruisesDemo || safariDemo || streamingDemo ? "127.0.0.1" : "0.0.0.0";
 const host = process.argv.find(arg => arg.startsWith("--host="))?.slice("--host=".length) || defaultHost;
 server.listen(port, host, () => {
   console.log(`Static export ready at http://${host}:${port}`);

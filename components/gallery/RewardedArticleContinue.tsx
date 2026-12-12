@@ -6,17 +6,17 @@ import type { RewardedArticlePopup } from "@/lib/galleries";
 import { nurseEntryProgressKey, nurseEntryScope, readNurseEntryProgress } from "@/lib/nurseEntry";
 import { hasNursePopup } from "@/lib/nursePopup";
 import { trackRewardedQuizStart } from "@/lib/tracking";
-import { ArticleLandingGuide } from "./ArticleLandingGuide";
 import { ArticleRewardLanding } from "./ArticleRewardLanding";
 import styles from "./RewardedGalleryArticle.module.css";
 
-export function RewardedArticleContinue({ articleId, alwaysShowEntry = false, children, challenge: Challenge, entryRewardTotal = 1, image, landingStyle, loadingLabel, popup, title, unavailableLabel = "No ad is available right now. Please try again." }: {
+export function RewardedArticleContinue({ articleId, alwaysShowEntry = false, children, challenge: Challenge, entryRewardTotal = 1, image, landingGuide, landingStyle, loadingLabel, popup, title, unavailableLabel = "No ad is available right now. Please try again." }: {
   articleId: string;
   alwaysShowEntry?: boolean;
   children: ReactNode;
   challenge?: (props: { headingId: string; loadingLabel: string }) => ReactNode;
   entryRewardTotal?: 1 | 3;
   image: ReactNode;
+  landingGuide?: ReactNode;
   landingStyle?: "intelligence" | "nurse" | "beaches";
   loadingLabel: string;
   popup?: RewardedArticlePopup;
@@ -41,7 +41,6 @@ export function RewardedArticleContinue({ articleId, alwaysShowEntry = false, ch
   const showEntry = popup && popupMode !== false && !completed;
   const quizLanding = landingStyle !== undefined;
   const mobilityLanding = landingStyle === "intelligence";
-  const beachLanding = landingStyle === "beaches";
   const popupTitleId = `${articleId}-popup-title`;
   const popupIntroId = `${articleId}-popup-intro`;
   const popupNoteId = `${articleId}-popup-note`;
@@ -125,9 +124,7 @@ export function RewardedArticleContinue({ articleId, alwaysShowEntry = false, ch
             disclosure={adNote} disclosureId={popupNoteId}
             loadingLabel={loadingLabel} busy={busy} notice={unavailable ? unavailableLabel : undefined}
             campaign={popupActive} resolved={interactive} onStart={continueReading} />
-          {alwaysShowEntry && <ArticleLandingGuide topic="nurse" />}
-          {mobilityLanding && <ArticleLandingGuide topic="mobility-scooter" />}
-          {beachLanding && <ArticleLandingGuide topic="beaches" />}
+          {landingGuide}
         </section>
       ) : (
         <div

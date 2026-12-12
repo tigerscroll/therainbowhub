@@ -263,9 +263,9 @@ test("nurse is one rewarded article with its original brief intro, sections, and
   assert.equal(gallery.landing.cta, "");
   assert.equal(gallery.landing.intro, "");
   assert.equal(gallery.landing.presentation, undefined);
-  assert.equal(gallery.landing.rewardedPopup.title, "What Nurses See Before Death");
-  assert.equal(gallery.landing.rewardedPopup.intro, "Nurses reveal exactly what happens before death.");
-  assert.equal(gallery.landing.rewardedPopup.cta, "See Signs");
+  assert.equal(gallery.landing.rewardedPopup.title, "What Nurses Notice Just Before Death");
+  assert.equal(gallery.landing.rewardedPopup.intro, "The subtle signs many families never notice.");
+  assert.equal(gallery.landing.rewardedPopup.cta, "See the Signs");
   assert.equal(gallery.landing.adNote, "");
   assert.equal(gallery.gallery.nextLabel, "");
   assert.equal(gallery.landing.title, gallery.metadata.title, "the landing page and metadata share the article title");
@@ -348,8 +348,8 @@ test("rewarded articles retain their single-page campaign popup", () => {
   assert.match(optIn, /runGate\(\(\) => \{\s+if \(Challenge\) setChallengeStarted\(true\)/);
   assert.match(optIn, /inert=\{popupActive\} data-gallery-body/);
   assert.match(article, /const photo = gallery\.slug === "photo"/);
-  assert.match(article, /nurse \|\| photo \|\| gallery\.slug === "lifehacks" \? "nurse"/);
-  assert.match(article, /entryRewardTotal=\{beaches \|\| scooter \|\| nurse \|\| photo \? 3 : undefined\}/);
+  assert.match(article, /nurse \|\| photo \|\| cat \|\| gallery\.slug === "lifehacks" \? "nurse"/);
+  assert.match(article, /entryRewardTotal=\{beaches \|\| scooter \|\| nurse \|\| photo \|\| cat \? 3 : undefined\}/);
   assert.doesNotMatch(optIn, /followUpStep|setFollowUpStep/);
   assert.equal(optIn.match(/runGate\(\(/g)?.length, 1);
   assert.match(optIn, /data-google-interstitial="false"/);

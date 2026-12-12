@@ -1,4 +1,5 @@
 import type { GalleryManifest } from "@/lib/galleries";
+import { ArticleLandingGuide } from "./ArticleLandingGuide";
 import { RewardedArticleContinue } from "./RewardedArticleContinue";
 import styles from "./RewardedGalleryArticle.module.css";
 
@@ -10,6 +11,8 @@ export function RewardedGalleryArticle({ gallery, loadingLabel }: { gallery: Gal
   const scooter = english && gallery.slug === "mobilityscooter";
   const nurse = english && gallery.slug === "nurse";
   const photo = gallery.slug === "photo";
+  const cat = gallery.slug === "cat";
+  const landingGuideTopic = nurse ? "nurse" : beaches ? "beaches" : scooter ? "mobility-scooter" : cat ? "cat" : undefined;
   const contents = beaches ? [
     {id: "adult-only-beaches-04", label: "Beach clubs and cabanas"},
     {id: "adult-only-beaches-09", label: "Clothing-optional beaches and etiquette"},
@@ -25,9 +28,10 @@ export function RewardedGalleryArticle({ gallery, loadingLabel }: { gallery: Gal
       articleId={`${gallery.slug}-article`}
       loadingLabel={loadingLabel}
       popup={gallery.landing.rewardedPopup}
-      landingStyle={beaches ? "beaches" : nurse || photo || gallery.slug === "lifehacks" ? "nurse" : gallery.slug === "mobilityscooter" ? "intelligence" : undefined}
+      landingStyle={beaches ? "beaches" : nurse || photo || cat || gallery.slug === "lifehacks" ? "nurse" : gallery.slug === "mobilityscooter" ? "intelligence" : undefined}
       alwaysShowEntry={nurse}
-      entryRewardTotal={beaches || scooter || nurse || photo ? 3 : undefined}
+      entryRewardTotal={beaches || scooter || nurse || photo || cat ? 3 : undefined}
+      landingGuide={landingGuideTopic && <ArticleLandingGuide topic={landingGuideTopic} />}
       title={gallery.landing.title}
       image={intro.image && (
         <img

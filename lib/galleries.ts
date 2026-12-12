@@ -25,7 +25,7 @@ import dentalImplants from "@/data/galleries/dentalimplants.json";
 import hearingAids from "@/data/galleries/hearingaids.json";
 import lostPhotos from "@/data/galleries/photo.json";
 import lifeHacks from "@/data/galleries/lifehacks.json";
-import catAffection from "@/data/galleries/cat.json";
+import catBites from "@/data/galleries/cat.json";
 import memoryTest from "@/data/galleries/memory-test.json";
 import mobilityScooter from "@/data/galleries/mobilityscooter.json";
 import mobilityScooterDe from "@/data/galleries/mobilityscooter.de.json";
@@ -230,7 +230,7 @@ const galleryManifests = [
   hearingAids,
   lostPhotos,
   lifeHacks,
-  catAffection,
+  catBites,
   memoryTest,
   mobilityScooter,
   mobilityScooterDe,

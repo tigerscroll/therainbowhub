@@ -4,7 +4,7 @@ export const NURSE_POPUP_BOOT_ATTRIBUTE = "data-nurse-popup";
 
 const localePrefix = `(?:(?:${localizedIntelligenceLocales.join("|")})/)?`;
 const utmOnlyPath = new RegExp(`^/(?:${localePrefix}intelligence|beaches)/?$`);
-const clickIdPopupPath = new RegExp(`^/(?:hearingaids|dentalimplants|mobilityscooter|photo|lifehacks|${localePrefix}years)/?$`);
+const clickIdPopupPath = new RegExp(`^/(?:hearingaids|dentalimplants|mobilityscooter|photo|cat|lifehacks|${localePrefix}years)/?$`);
 const utmKey = /^utm(?:_.+)?$/;
 
 export function hasNursePopup(search: string, pathname: string): boolean {

@@ -1,6 +1,16 @@
 import styles from "@/components/quiz/IntelligenceExperience.module.css";
 
 const guides = {
+  cat: {
+    title: "First Aid for a Cat Bite",
+    sections: [
+      ["If the bite broke the skin", "Wash it promptly with soap and running water. Get medical advice promptly, especially for a puncture or a bite to the hand or face. For a large or deep wound or bleeding you can’t stop, seek emergency care. You don’t need to watch an ad to use the first-aid links below."],
+    ],
+    sources: [
+      ["NHS: Animal bite first aid and when to get help", "https://www.nhs.uk/conditions/animal-and-human-bites/"],
+      ["CDC: What to do if a cat bites or scratches you", "https://www.cdc.gov/healthy-pets/about/cats.html"],
+    ],
+  },
   beaches: {
     title: "About the Adults-Only Beaches Guide",
     sections: [
@@ -35,7 +45,7 @@ const guides = {
       ["What the article covers",
         "The article describes changes hospice nurses and families may notice toward the end of life, including changes in alertness, appetite and breathing. It also looks at the small ways people can offer comfort and what they might want to ask the care team."],
       ["How to read it",
-        "Select See Signs to begin the three-ad opening. After that, you can scroll through the full article without any more ad checkpoints."],
+        "Select See the Signs to begin the three-ad opening. After that, you can scroll through the full article without any more ad checkpoints."],
       ["What these signs can and can’t tell you",
         "Not everyone has the same changes, and there’s no reliable countdown. If you’re worried about a change in someone you care for or they seem uncomfortable, speak with their hospice or palliative care team. They can explain what it may mean for that person and what might help."],
     ],
