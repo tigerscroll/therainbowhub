@@ -180,6 +180,26 @@
 
 .answers { display: grid; gap: clamp(.7rem, 1.9svh, 1rem); }
 
+.frame[data-intelligence-experience]:has([data-intelligence-question]) {
+  --question-gutter: clamp(.5rem, 2.5vw, 1.125rem);
+  padding: max(.5rem, env(safe-area-inset-top)) var(--question-gutter) max(.65rem, env(safe-area-inset-bottom));
+}
+.quiz[data-intelligence-question] { padding-block: .25rem 0; }
+.quiz[data-intelligence-question] .stem { min-block-size: 0; margin-block: .65rem; gap: .4rem; }
+.quiz[data-intelligence-question] .stem h2 { font-size: clamp(1.15rem, 4.6vw, 1.55rem); }
+.quiz[data-intelligence-question] .stimulus { padding: .3rem; font-size: clamp(1.05rem, 4.5vw, 1.45rem); }
+.quiz[data-intelligence-question] .answers { gap: .35rem; }
+.quiz[data-intelligence-question] .answer { min-block-size: 44px; padding: .42rem 1.45rem; font-size: clamp(.92rem, 3.5vw, 1rem); }
+.questionAd {
+  display: flex;
+  justify-content: center;
+  margin-inline: calc(-1 * var(--question-gutter));
+}
+.questionAd :global(.quiz-engine__display) { margin-block-end: .55rem; inline-size: min(100%, 336px); }
+.questionAd :global(.quiz-engine__display-slot) { inline-size: 100%; min-block-size: 280px; text-align: center; }
+.questionAd :global(.quiz-engine__display[data-empty]) { display: none; }
+@media (max-width: 335px) { .questionAd { display: none; } }
+
 .answer {
   display: grid;
   place-items: center;

@@ -13,7 +13,7 @@ export function getLocalizedIntelligenceCareer(locale: Locale) {
   const translation = translations[locale];
   return {
     copy: {...intelligenceEditions[locale].copy, ...translation.copy},
-    questions: getCareerIntelligenceQuestions(translation),
+    questions: getCareerIntelligenceQuestions(translation, intelligenceEditions[locale], locale),
     result: translation.result,
   };
 }

@@ -7,12 +7,13 @@ import { intelligenceText, type IntelligenceCopy } from "@/lib/intelligenceCopy"
 import { intelligenceGameCopy } from "@/lib/intelligenceGameCopy";
 import { CORRECT_PUZZLE_CHOICE_ID, type PuzzleChoiceId } from "@/lib/intelligenceRounds";
 import type { IntelligenceLocale } from "@/lib/intelligenceRoutes";
-import { intelligencePageMarker, intelligenceSessionKey, intelligenceStepParam, readIntelligenceProgress, type IntelligenceProgressState } from "@/lib/intelligenceSession";
+import { intelligenceHistoryKey, intelligencePageMarker, intelligenceSessionKey, intelligenceStepParam, readIntelligenceProgress, type IntelligenceProgressState } from "@/lib/intelligenceSession";
 import type { IntelligenceQuestion } from "@/lib/intelligenceShortQuiz";
 import { hasNursePopup } from "@/lib/nursePopup";
 import { trackRewardedQuizStart } from "@/lib/tracking";
 import { IntelligenceProgress } from "./IntelligenceProgress";
 import { PressFeedbackButton } from "./PressFeedbackButton";
+import { QuestionDisplayAd } from "./QuestionDisplayAd";
 import { QuizResultPreparation, useQuizResultPreparation } from "./QuizResultPreparation";
 import { useDelayedAnswer } from "./useDelayedAnswer";
 import styles from "./IntelligenceExperience.module.css";
@@ -27,11 +28,12 @@ function progressUrlScope(url: URL) {
   return `${url.pathname}?${query}`;
 }
 
-function writeProgressMarker(url: URL, marker: string | null) {
-  if (url.searchParams.get(intelligenceStepParam) === marker) return;
+type SavedProgress = {key: string; progress: IntelligenceProgressState};
+
+function writeProgressMarker(url: URL, marker: string | null, saved: SavedProgress) {
   if (marker === null) url.searchParams.delete(intelligenceStepParam);
   else url.searchParams.set(intelligenceStepParam, marker);
-  window.history.replaceState(null, "", url.href);
+  window.history.replaceState({...window.history.state, [intelligenceHistoryKey]: marker ? saved : null}, "", url.href);
 }
 
 function puzzleText(text: string, locale: IntelligenceLocale) {
@@ -53,12 +55,13 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   const [progress, setProgress] = useState<IntelligenceProgressState>(initialProgress);
   const { step, answers } = progress;
   const [notice, setNotice] = useState("");
+  const [canShowQuestionAd, setCanShowQuestionAd] = useState(false);
   const { stage: calculationStage, ready: reviewReady, reset: resetPreparation } = useQuizResultPreparation(step === "prepare");
   const [record, setRecord] = useState<{score: number; improved: boolean} | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const startButton = useRef<HTMLButtonElement>(null);
   const trackedStart = useRef(false);
-  const pendingMarker = useRef<{scope: string; marker: string | null} | null>(null);
+  const pendingMarker = useRef<{scope: string; marker: string | null; saved: SavedProgress} | null>(null);
   const onAdStarted = useCallback(() => {
     if (step !== "landing" || trackedStart.current) return;
     trackedStart.current = true;
@@ -95,13 +98,17 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     try {
       const marker = params.get(intelligenceStepParam);
       const key = intelligenceSessionKey(locale);
-      const restored = readIntelligenceProgress(window.sessionStorage.getItem(key), marker, totalQuestions, isCampaign && params.has("fbclid"));
+      const history = window.history.state?.[intelligenceHistoryKey] as SavedProgress | undefined;
+      let saved = history?.key === key ? JSON.stringify(history.progress) : null;
+      if (!saved) saved = window.sessionStorage.getItem(key);
+      const restored = readIntelligenceProgress(saved, marker, totalQuestions, isCampaign && params.has("fbclid"));
       if (restored) {
         setProgress(restored);
+        setCanShowQuestionAd(true);
         const restoredMarker = intelligencePageMarker(restored);
         if (restoredMarker !== marker) {
+          writeProgressMarker(new URL(window.location.href), restoredMarker, {key, progress: restored});
           window.sessionStorage.setItem(key, JSON.stringify(restored));
-          writeProgressMarker(new URL(window.location.href), restoredMarker);
         }
       }
     } catch {
@@ -118,7 +125,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     // A real navigation must not inherit progress from the previous quiz URL.
     if (progressUrlScope(url) !== pending.scope) return;
     try {
-      writeProgressMarker(url, pending.marker);
+      writeProgressMarker(url, pending.marker, pending.saved);
     } catch {
       // The active quiz can still continue without history access.
     }
@@ -150,7 +157,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   useEffect(() => {
     if (step !== "result") return;
     try {
-      const key = `intelligence:personal-best:career:v1:${locale}`;
+      const key = `intelligence:personal-best:career:${totalQuestions}:${locale}`;
       const value = window.localStorage.getItem(key);
       const previous = value !== null && /^\d{1,3}$/.test(value) && Number(value) <= totalQuestions ? Number(value) : null;
       if (previous === null || total > previous) window.localStorage.setItem(key, String(total));
@@ -160,22 +167,27 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     }
   }, [locale, step, total, totalQuestions]);
 
-  function showStep(next: IntelligenceProgressState) {
+  function showStep(next: IntelligenceProgressState, reload = false) {
+    const marker = intelligencePageMarker(next);
+    const key = intelligenceSessionKey(locale);
+    const saved = {key, progress: next};
+    try {
+      if (marker === null) window.sessionStorage.removeItem(key);
+      else window.sessionStorage.setItem(key, JSON.stringify(next));
+    } catch { /* History state can retain progress even if storage is unavailable. */ }
     try {
       const destination = new URL(window.location.href);
-      const marker = intelligencePageMarker(next);
-      if (marker === null) {
-        window.sessionStorage.removeItem(intelligenceSessionKey(locale));
-      } else {
-        window.sessionStorage.setItem(intelligenceSessionKey(locale), JSON.stringify(next));
-      }
       // A reward can advance the quiz before GPT removes its temporary entry.
       // Write the marker to the quiz URL, not the entry about to be discarded.
       if (destination.hash === "#goog_rewarded") {
-        pendingMarker.current = {scope: progressUrlScope(destination), marker};
+        pendingMarker.current = {scope: progressUrlScope(destination), marker, saved};
       } else {
         pendingMarker.current = null;
-        writeProgressMarker(destination, marker);
+        writeProgressMarker(destination, marker, saved);
+        if (reload) {
+          window.location.reload();
+          return;
+        }
       }
     } catch {
       // Keep advancing in memory if session storage or history is unavailable.
@@ -187,7 +199,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     if (step !== "question" || busy) return;
     select(choice, () => {
       const nextAnswers = [...answers, choice];
-      showStep({answers: nextAnswers, step: nextAnswers.length === totalQuestions ? "prepare" : "question"});
+      showStep({answers: nextAnswers, step: nextAnswers.length === totalQuestions ? "prepare" : "question"}, true);
     });
   }
 
@@ -195,8 +207,11 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     if (step !== "landing" || busy || campaign === null) return;
     setNotice("");
     const complete = () => showStep({answers: [], step: "question"});
-    if (!campaign) return complete();
-    void passRewardGate(complete, {unlockOnGrant: true});
+    if (!campaign) {
+      setCanShowQuestionAd(true);
+      return complete();
+    }
+    void passRewardGate(complete, {unlockOnGrant: true, onRewardClosed: () => setCanShowQuestionAd(true)});
   }
 
   function startFromLanding(event: MouseEvent<HTMLElement>) {
@@ -217,6 +232,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     setRecord(null);
     setNotice("");
     trackedStart.current = false;
+    setCanShowQuestionAd(false);
     window.requestAnimationFrame(() => {
       window.scrollTo({top: 0, behavior: "instant"});
       startButton.current?.focus({preventScroll: true});
@@ -261,6 +277,9 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
             <h2 id={headingId} ref={heading} tabIndex={-1}>{puzzleText(presentation.question, locale)}</h2>
             {presentation.display && <p className={styles.stimulus} dir="ltr">{presentation.display}</p>}
           </div>
+          {canShowQuestionAd && !busy && <div className={styles.questionAd}>
+            <QuestionDisplayAd contentKey={`intelligence-${question + 1}`} placement="intelligence-question" largeRectangleOnly requestWithInitialLoadDisabled />
+          </div>}
           <div className={`${styles.answers} ${styles.neutralAnswers}`} key={question} aria-busy={selectedAnswer !== null}>
             {choiceOptions.map(choice => (
               <PressFeedbackButton className={styles.answer} type="button" key={choice.id}

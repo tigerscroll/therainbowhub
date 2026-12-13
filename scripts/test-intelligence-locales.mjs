@@ -77,7 +77,9 @@ try {
       assert.deepEqual(await questionScreen.getByRole("button").allTextContents(), item.choices.map(choice => choice.label));
       const chosen = item.choices.find(choice => choice.id === (missed.has(index) ? "a3" : "a1"));
       await questionScreen.getByRole("button", {name:chosen.label, exact:true}).evaluate(button => button.click());
+      const navigation = page.waitForResponse(response => response.request().isNavigationRequest() && response.request().resourceType() === "document");
       await page.clock.fastForward(520);
+      await navigation;
     }
     await page.waitForURL(routeAt("prepare"));
     await experience.getByRole("heading", {name:ui.calculating, exact:true}).waitFor();
@@ -87,21 +89,21 @@ try {
     await page.waitForURL(routeAt("results"));
     await experience.getByRole("heading", {name:intelligenceText(copy.score, {score, total}), exact:true}).waitFor();
     assert.equal(await experience.locator("[data-intelligence-job-match]").textContent(), intelligenceText(result.jobMatch, {job: result.areas.numerical.job}));
-    assert.ok((await experience.locator("[data-intelligence-skill-breakdown]").textContent()).includes(`${result.areas.numerical.label}: 4/4`));
+    assert.ok((await experience.locator("[data-intelligence-skill-breakdown]").textContent()).includes(`${result.areas.numerical.label}: 25/25`));
     if (locale === "ar") {
       assert.equal(await experience.locator("h2 bdi[dir=ltr]").textContent(), `${score} / ${total}`);
     }
     const review = experience.getByRole("list", {name:copy.quickReview, exact:true}).getByRole("listitem");
-    assert.equal(await review.count(), 16);
+    assert.equal(await review.count(), total);
     for (const [index, item] of questions.entries()) {
       const row = review.nth(index);
       assert.equal(await row.getAttribute("data-correct"), String(!missed.has(index)));
       const correct = item.choices.find(choice => choice.id === "a1").label;
       assert.equal(await row.locator(":scope > strong").textContent(), item.prompt);
       assert.equal(await row.locator("p").nth(1).textContent(), `${copy.correctAnswer} ${correct}`);
-      assert.equal(await row.locator("p").nth(2).textContent(), `${result.why} ${item.explanation}`);
+      if (item.explanation) assert.equal(await row.locator("p").nth(2).textContent(), `${result.why} ${item.explanation}`);
     }
-    assert.equal(documentRequests, 1, "the campaign quiz stays in the original document");
+    assert.equal(documentRequests, total + 1, "each answer reloads the document; results add no navigation");
 
     await page.goto(new URL(path, base).href);
     await page.locator("[data-popup-resolved]").waitFor();
@@ -114,7 +116,7 @@ try {
     assert.equal(await page.locator("[data-intelligence-question] button").count(), 3);
     assert.deepEqual(errors, []);
     await page.close();
-    console.log(`${locale}: 16 questions, job result and answer review, unchanged popup, single start reward and locale metadata passed`);
+    console.log(`${locale}: 100 full-page questions, job result and answer review, unchanged popup, single start reward and locale metadata passed`);
   }));
 } finally {
   await browser.close();

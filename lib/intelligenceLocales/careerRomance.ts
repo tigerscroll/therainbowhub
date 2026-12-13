@@ -3,7 +3,7 @@ import type { CareerTranslation } from "../intelligenceCareer.ts";
 export const fr = {
   copy: {
     title: "Quel métier correspond à votre façon de penser ?",
-    description: "Résolvez 16 énigmes de type QI pour découvrir vos points forts en raisonnement et explorer des métiers qui les mobilisent.",
+    description: "Résolvez 100 énigmes de type QI pour découvrir vos points forts en raisonnement et explorer des métiers qui les mobilisent.",
     resultsReady: "Votre score, vos pistes de métiers et le corrigé sont prêts.",
     quickDisclaimer: "Ce jeu de raisonnement n’est ni un test de QI, ni un bilan d’orientation, ni un outil de recrutement.",
   },
@@ -44,10 +44,10 @@ export const fr = {
   guide: {
     title: "À propos du quiz de raisonnement et d’orientation",
     sections: [
-      ["Comment jouer", "Choisissez une réponse parmi trois pour chacune des 16 énigmes de type QI. Il n’y a qu’une bonne réponse, aucun bonus de vitesse et rien à retenir d’une question à l’autre."],
+      ["Comment jouer", "Choisissez une réponse parmi trois pour chacune des 100 énigmes de type QI. Il n’y a qu’une bonne réponse, aucun bonus de vitesse et rien à retenir d’une question à l’autre."],
       ["Les quatre domaines", "Quatre questions par domaine : nombres et régularités, déduction logique, raisonnement spatial et séquentiel, et raisonnement verbal. Vous devrez par exemple suivre une rotation ou comparer le sens exact de deux phrases."],
-      ["Comment le jeu suggère des métiers", "Chaque bonne réponse compte pour le total sur 16 et pour le résultat du domaine sur 4. Votre meilleur domaine suggère une piste : analyse de données, test de logiciels, coordination des opérations ou rédaction technique. Une égalité donne plusieurs pistes. Sans point fort net, le jeu ne force pas de résultat."],
-      ["Que faire du résultat ?", "Le bilan détaille les quatre scores et explique les 16 réponses. Essayez une tâche concrète qui vous attire : résumer un tableau, tester un formulaire, organiser une série d’étapes ou clarifier des consignes."],
+      ["Comment le jeu suggère des métiers", "Chaque bonne réponse compte pour le total sur 100 et pour le résultat du domaine sur 25. Votre meilleur domaine suggère une piste : analyse de données, test de logiciels, coordination des opérations ou rédaction technique. Une égalité donne plusieurs pistes. Sans point fort net, le jeu ne force pas de résultat."],
+      ["Que faire du résultat ?", "Le bilan détaille les quatre scores et présente les réponses aux 100 questions. Essayez une tâche concrète qui vous attire : résumer un tableau, tester un formulaire, organiser une série d’étapes ou clarifier des consignes."],
       ["Est-ce un test de QI ?", "Non. Ce score vaut uniquement pour ce jeu. Il ne mesure ni votre QI ni votre aptitude professionnelle et ne remplace pas un bilan d’orientation. Les métiers proposés sont des idées à explorer."],
     ],
   },
@@ -56,7 +56,7 @@ export const fr = {
 export const es = {
   copy: {
     title: "¿Qué trabajo encaja con tu forma de pensar?",
-    description: "Resuelve 16 acertijos al estilo de los tests de CI para descubrir tus fortalezas de razonamiento y explorar trabajos que las aprovechan.",
+    description: "Resuelve 100 acertijos al estilo de los tests de CI para descubrir tus fortalezas de razonamiento y explorar trabajos que las aprovechan.",
     resultsReady: "Ya puedes ver tu puntuación, las sugerencias de trabajo y la revisión de respuestas.",
     quickDisclaimer: "Este es un juego de razonamiento, no una prueba de CI, una evaluación profesional ni una recomendación de contratación.",
   },
@@ -97,10 +97,10 @@ export const es = {
   guide: {
     title: "Sobre el test de razonamiento y orientación profesional",
     sections: [
-      ["Cómo jugar", "Elige una de las tres respuestas de cada uno de los 16 acertijos al estilo de los tests de CI. Solo hay una opción correcta. La rapidez no da puntos y no necesitas recordar preguntas anteriores."],
+      ["Cómo jugar", "Elige una de las tres respuestas de cada uno de los 100 acertijos al estilo de los tests de CI. Solo hay una opción correcta. La rapidez no da puntos y no necesitas recordar preguntas anteriores."],
       ["Qué ponen a prueba las preguntas", "Hay cuatro preguntas de cada tipo: números y patrones, deducción lógica, razonamiento espacial y secuencial, y razonamiento verbal. Podrías tener que seguir una rotación o distinguir entre lo que puede ser cierto y lo que debe serlo."],
-      ["Cómo se sugieren los trabajos", "Cada acierto cuenta para tu total sobre 16 y para tu puntuación de área sobre 4. Tu punto fuerte sugiere una opción entre análisis de datos, pruebas de software, coordinación de operaciones y redacción técnica. Si hay empate, verás varias ideas; si ninguna área destaca, no se fuerza una sugerencia."],
-      ["Cómo aprovechar tu resultado", "El resultado incluye cuatro puntuaciones y una explicación por cada una de las 16 preguntas. Prueba una tarea del trabajo que te llame la atención: resume una tabla, prueba un formulario, pon unos pasos en orden o aclara unas instrucciones."],
+      ["Cómo se sugieren los trabajos", "Cada acierto cuenta para tu total sobre 100 y para tu puntuación de área sobre 25. Tu punto fuerte sugiere una opción entre análisis de datos, pruebas de software, coordinación de operaciones y redacción técnica. Si hay empate, verás varias ideas; si ninguna área destaca, no se fuerza una sugerencia."],
+      ["Cómo aprovechar tu resultado", "El resultado incluye cuatro puntuaciones y una revisión de las 100 preguntas. Prueba una tarea del trabajo que te llame la atención: resume una tabla, prueba un formulario, pon unos pasos en orden o aclara unas instrucciones."],
       ["¿Es una prueba de CI?", "No. La puntuación solo refleja cómo te fue en este juego. No mide el CI, no evalúa tu aptitud para un puesto y no indica qué trabajo puedes o no puedes hacer."],
     ],
   },
@@ -109,7 +109,7 @@ export const es = {
 export const pt = {
   copy: {
     title: "Que profissão combina com a sua forma de pensar?",
-    description: "Resolva 16 desafios no estilo dos testes de QI, descubra os seus pontos fortes de raciocínio e conheça profissões que usam essas habilidades.",
+    description: "Resolva 100 desafios no estilo dos testes de QI, descubra os seus pontos fortes de raciocínio e conheça profissões que usam essas habilidades.",
     resultsReady: "A pontuação, as sugestões de profissões e a revisão das respostas já estão disponíveis.",
     quickDisclaimer: "Este é um jogo de raciocínio, não um teste de QI, uma avaliação profissional ou uma recomendação de contratação.",
   },
@@ -150,10 +150,10 @@ export const pt = {
   guide: {
     title: "Sobre o teste de raciocínio e orientação profissional",
     sections: [
-      ["Como jogar", "Escolha uma das três respostas para cada um dos 16 desafios no estilo dos testes de QI. Cada pergunta tem uma resposta certa. Não há pontos por rapidez e não é preciso lembrar o que apareceu numa pergunta anterior."],
+      ["Como jogar", "Escolha uma das três respostas para cada um dos 100 desafios no estilo dos testes de QI. Cada pergunta tem uma resposta certa. Não há pontos por rapidez e não é preciso lembrar o que apareceu numa pergunta anterior."],
       ["O que as perguntas avaliam", "São quatro desafios por área: números e padrões, dedução lógica, raciocínio espacial e sequencial e raciocínio verbal. Por exemplo, pode ser preciso acompanhar uma rotação ou perceber se duas frases dizem exatamente a mesma coisa."],
-      ["Como surgem as sugestões de profissões", "Cada acerto conta para a pontuação total, de 0 a 16, e para a pontuação da área, de 0 a 4. A área com mais acertos pode sugerir análise de dados, testes de software, coordenação de operações ou redação técnica. Um empate dá várias opções; se nenhuma área se destacar, não há sugestão forçada."],
-      ["Como aproveitar o resultado", "O resultado mostra a pontuação por área e explica as 16 respostas. Experimente uma atividade do seu interesse: resumir uma tabela, testar um formulário, colocar etapas em ordem ou tornar instruções mais claras."],
+      ["Como surgem as sugestões de profissões", "Cada acerto conta para a pontuação total, de 0 a 100, e para a pontuação da área, de 0 a 25. A área com mais acertos pode sugerir análise de dados, testes de software, coordenação de operações ou redação técnica. Um empate dá várias opções; se nenhuma área se destacar, não há sugestão forçada."],
+      ["Como aproveitar o resultado", "O resultado mostra a pontuação por área e permite rever as 100 respostas. Experimente uma atividade do seu interesse: resumir uma tabela, testar um formulário, colocar etapas em ordem ou tornar instruções mais claras."],
       ["É um teste de QI?", "Não. A pontuação vale apenas para este jogo. Não mede o QI, não avalia a aptidão para um emprego e não determina que profissão alguém pode exercer."],
     ],
   },

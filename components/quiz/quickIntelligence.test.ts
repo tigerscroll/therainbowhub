@@ -44,6 +44,8 @@ test("the quiz restores matching progress and honors rewards earned in the old c
   assert.equal(readIntelligenceProgress('{"step":"question","answers":["invalid"]}', "questions", total), null);
   assert.equal(readIntelligenceProgress(JSON.stringify({...complete, step:"checkpoint", round:0}), "r1-complete", total), null);
   assert.equal(readIntelligenceProgress(null, "results", total), null);
+  const previousEditionAnswers = Array(16).fill("a1");
+  assert.deepEqual(readIntelligenceProgress(JSON.stringify({step:"result", answers:previousEditionAnswers}), "results", 100), {step:"question", answers:previousEditionAnswers});
   for (const step of ["entry-two", "entry-one"] as const) {
     const entry = {step, answers: []};
     assert.equal(readIntelligenceProgress(JSON.stringify(entry), step, total), null);

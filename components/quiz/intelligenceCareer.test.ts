@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { careerAreas, careerIntelligenceCopy, careerIntelligenceQuestions, matchIntelligenceCareers } from "../../lib/intelligenceCareer.ts";
+import { careerAreas, careerIntelligenceCopy, careerIntelligenceQuestions, matchIntelligenceCareers, originalCareerQuestionCount } from "../../lib/intelligenceCareer.ts";
 import { intelligenceSessionKey } from "../../lib/intelligenceSession.ts";
 import { CORRECT_PUZZLE_CHOICE_ID } from "../../lib/intelligenceRounds.ts";
 import { getLocalizedIntelligenceCareer, getLocalizedIntelligenceGuide } from "../../lib/intelligenceLocales/career.ts";
@@ -12,26 +12,26 @@ test("the English career quiz has evenly represented skills and three distinct o
   assert.equal(careerIntelligenceCopy.title, "What Job Suits Your Intelligence");
   assert.equal(careerIntelligenceCopy.popupTitle, "Are You Ready To Begin?");
   assert.equal(careerIntelligenceCopy.intro, "Most adults cannot pass this.");
-  assert.match(careerIntelligenceCopy.description, /16 IQ-style puzzles/);
-  assert.equal(careerIntelligenceQuestions.length, 16);
-  assert.equal(new Set(careerIntelligenceQuestions.map(item => item.prompt)).size, 16);
+  assert.match(careerIntelligenceCopy.description, /100 IQ-style puzzles/);
+  assert.equal(careerIntelligenceQuestions.length, 100);
+  assert.equal(new Set(careerIntelligenceQuestions.map(item => item.prompt)).size, 100);
   const correctPositions = [0, 0, 0];
-  for (const item of careerIntelligenceQuestions) {
+  for (const [index, item] of careerIntelligenceQuestions.entries()) {
     assert.equal(new Set(item.choices.map(choice => choice.label)).size, 3);
     assert.equal(item.choices.filter(choice => choice.id === CORRECT_PUZZLE_CHOICE_ID).length, 1);
     correctPositions[item.choices.findIndex(choice => choice.id === CORRECT_PUZZLE_CHOICE_ID)]++;
-    assert.ok(item.explanation);
+    if (index < originalCareerQuestionCount) assert.ok(item.explanation);
   }
-  assert.deepEqual(correctPositions, [6, 5, 5]);
-  for (const area of Object.keys(careerAreas)) assert.equal(careerIntelligenceQuestions.filter(item => item.area === area).length, 4);
+  assert.deepEqual(correctPositions, [34, 33, 33]);
+  for (const area of Object.keys(careerAreas)) assert.equal(careerIntelligenceQuestions.filter(item => item.area === area).length, 25);
 });
 
 test("the same overall score can produce a different match based on which puzzles were solved", () => {
   for (const [area, profile] of Object.entries(careerAreas)) {
     const result = matchIntelligenceCareers(careerIntelligenceQuestions.map(item => item.area === area));
     assert.equal(result.title, `Job to explore: ${profile.job}`);
-    assert.equal(result.breakdown.find(item => item.job === profile.job)?.score, 4);
-    assert.equal(result.breakdown.reduce((sum, item) => sum + item.score, 0), 4);
+    assert.equal(result.breakdown.find(item => item.job === profile.job)?.score, 25);
+    assert.equal(result.breakdown.reduce((sum, item) => sum + item.score, 0), 25);
   }
 });
 
@@ -39,14 +39,14 @@ test("ties give multiple roles, low scores don't force a match, and the English 
   const twoWay = matchIntelligenceCareers(careerIntelligenceQuestions.map(item => item.area === "verbal" || item.area === "logical"));
   assert.match(twoWay.detail, /software QA tester/i);
   assert.match(twoWay.detail, /technical writer/i);
-  assert.match(matchIntelligenceCareers(Array(16).fill(true)).title, /well-rounded/);
-  assert.match(matchIntelligenceCareers(Array(16).fill(false)).detail, /didn’t show a clear strength/);
+  assert.match(matchIntelligenceCareers(Array(100).fill(true)).title, /well-rounded/);
+  assert.match(matchIntelligenceCareers(Array(100).fill(false)).detail, /didn’t show a clear strength/);
   assert.equal(intelligenceSessionKey("en"), "intelligence:career:v1:en");
   assert.equal(intelligenceSessionKey("fr"), "intelligence:career:v1:fr");
 });
 
 for (const locale of localizedIntelligenceLocales) {
-  test(`${locale} changes its public title, keeps its popup, and uses the same 16 puzzles and four job matches`, () => {
+  test(`${locale} changes its public title, keeps its popup, and uses the same 100 puzzles and four job matches`, () => {
     const {copy, questions, result} = getLocalizedIntelligenceCareer(locale);
     const original = intelligenceEditions[locale].copy;
     for (const key of Object.keys(original) as (keyof typeof original)[]) {
@@ -55,8 +55,9 @@ for (const locale of localizedIntelligenceLocales) {
     assert.notEqual(copy.title, original.title);
     assert.notEqual(copy.title, careerIntelligenceCopy.title);
     assert.notEqual(copy.title, getLocalizedIntelligenceGuide(locale).title);
-    assert.equal(questions.length, 16);
-    assert.equal(new Set(questions.map(item => item.prompt)).size, 16);
+    assert.match(copy.description, /100/);
+    assert.equal(questions.length, 100);
+    assert.equal(new Set(questions.map(item => item.prompt)).size, 100);
     assert.equal(getLocalizedIntelligenceGuide(locale).sections.length, 5);
     for (const [index, item] of questions.entries()) {
       const source = careerIntelligenceQuestions[index];
@@ -64,13 +65,13 @@ for (const locale of localizedIntelligenceLocales) {
       assert.equal(item.presentation.display, source.presentation.display);
       assert.deepEqual(item.choices.map(choice => choice.id), source.choices.map(choice => choice.id));
       assert.equal(new Set(item.choices.map(choice => choice.label)).size, 3);
-      assert.ok(item.explanation && item.explanation !== source.explanation);
+      if (index < originalCareerQuestionCount) assert.ok(item.explanation && item.explanation !== source.explanation);
     }
     for (const [area, profile] of Object.entries(result.areas)) {
       const match = matchIntelligenceCareers(questions.map(item => item.area === area), result, locale);
       assert.equal(match.title, intelligenceText(result.jobMatch, {job: profile.job}));
       assert.ok(match.detail.includes(profile.detail));
-      assert.equal(match.breakdown.find(item => item.job === profile.job)?.score, 4);
+      assert.equal(match.breakdown.find(item => item.job === profile.job)?.score, 25);
     }
     const tie = matchIntelligenceCareers(questions.map(item => item.area === "verbal" || item.area === "logical"), result, locale);
     assert.equal(tie.title, result.tiedTitle);

@@ -1,11 +1,12 @@
-import { englishIntelligenceCopy, intelligenceText, type IntelligenceCopy } from "./intelligenceCopy.ts";
+import { englishIntelligenceCopy, englishIntelligenceEdition, intelligenceText, type IntelligenceCopy, type IntelligenceEdition } from "./intelligenceCopy.ts";
 import type { IntelligenceLocale } from "./intelligenceRoutes.ts";
 import { puzzleChoices } from "./intelligenceRounds.ts";
 import type { IntelligenceQuestion } from "./intelligenceShortQuiz.ts";
+import { intelligenceThirdChoices } from "./intelligenceThirdChoices.ts";
 
 export const careerIntelligenceCopy = {
   ...englishIntelligenceCopy,
-  description: "Try 16 IQ-style puzzles to discover your strongest reasoning skills and explore jobs that use them.",
+  description: "Try 100 IQ-style puzzles to discover your strongest reasoning skills and explore jobs that use them.",
   resultsReady: "Your reasoning score, job suggestions and answer review are ready.",
   quickDisclaimer: "This is an informal reasoning quiz, not an IQ test, career assessment or hiring recommendation.",
 } satisfies IntelligenceCopy;
@@ -157,11 +158,29 @@ const puzzles: readonly CareerPuzzle[] = [
   },
 ];
 
-export function getCareerIntelligenceQuestions(translation?: CareerTranslation) {
+export const originalCareerQuestionCount = puzzles.length;
+
+function fromRound(round: number, positions: number[]) {
+  return positions.map(question => ({ round, question }));
+}
+
+// Add 21 from each skill area using the existing localized question bank.
+// Keep the original 16, in order, so saved answers still score correctly.
+const supplemental = {
+  numerical: [...fromRound(0, [0, 1, 2, 3, 4, 5, 6]), ...fromRound(2, [0, 1, 2, 3, 4, 6, 7]), ...fromRound(8, [0, 1, 2, 3, 4, 5, 6])],
+  logical: [...fromRound(1, [0, 1, 2, 3, 4, 5, 6, 7, 9]), ...fromRound(3, [0, 1, 2, 4, 5, 6, 7, 8, 9]), ...fromRound(6, [3, 6, 9])],
+  spatial: [...fromRound(4, [1, 2, 3, 4, 5, 6, 7, 8, 9]), ...fromRound(7, [0, 1, 2, 3, 5, 6, 7, 8]), ...fromRound(6, [0, 1, 4, 7])],
+  verbal: [...fromRound(5, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]), ...fromRound(9, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]), ...fromRound(3, [3])],
+} satisfies Record<Area, { round: number; question: number }[]>;
+const areas = Object.keys(careerAreas) as Area[];
+const supplementalPlan = supplemental.numerical.flatMap((_, i) => areas.map(area => ({ area, ...supplemental[area][i] })));
+const careerPlan = [...puzzles, ...supplementalPlan];
+
+export function getCareerIntelligenceQuestions(translation?: CareerTranslation, edition: IntelligenceEdition = englishIntelligenceEdition, locale: IntelligenceLocale = "en") {
   if (translation && translation.questions.length !== puzzles.length) {
     throw new Error("An Intelligence career translation must include every puzzle.");
   }
-  return puzzles.map((puzzle, index) => {
+  const opening = puzzles.map((puzzle, index) => {
     const [question, correct, distractor1, distractor2, explanation] = translation?.questions[index] ??
       [puzzle.question, puzzle.correct, ...puzzle.distractors, puzzle.explanation];
     const {area, display} = puzzle;
@@ -173,15 +192,26 @@ export function getCareerIntelligenceQuestions(translation?: CareerTranslation) 
       choices: puzzleChoices([question, correct, distractor1], 0, index, distractor2),
       explanation,
     };
-  }) satisfies readonly IntelligenceQuestion[];
+  });
+  return [...opening, ...supplementalPlan.map(({ area, round, question }, index) => {
+    const puzzle = edition.rounds[round].questions[question];
+    return {
+      area,
+      category: (translation?.result.areas ?? careerAreas)[area].label,
+      prompt: puzzle[0],
+      presentation: { question: puzzle[0], display: undefined },
+      choices: puzzleChoices(puzzle, 0, opening.length + index, intelligenceThirdChoices[locale][round][question]),
+      explanation: undefined,
+    };
+  })] satisfies readonly IntelligenceQuestion[];
 }
 export const careerIntelligenceQuestions = getCareerIntelligenceQuestions();
 
 export function matchIntelligenceCareers(hits: readonly boolean[], copy = englishCareerResultCopy, locale: IntelligenceLocale = "en") {
-  const breakdown = (Object.keys(careerAreas) as Area[]).map(area => {
+  const breakdown = areas.map(area => {
     let score = 0;
     let total = 0;
-    puzzles.forEach((puzzle, index) => {
+    careerPlan.forEach((puzzle, index) => {
       if (puzzle.area !== area) return;
       total++;
       if (hits[index]) score++;
@@ -189,7 +219,7 @@ export function matchIntelligenceCareers(hits: readonly boolean[], copy = englis
     return {...copy.areas[area], score, total};
   });
   const high = Math.max(...breakdown.map(item => item.score));
-  const matches = high >= 2 ? breakdown.filter(item => item.score === high) : [];
+  const matches = high >= Math.ceil(breakdown[0].total * .5) ? breakdown.filter(item => item.score === high) : [];
   if (matches.length === 1) {
     const [match] = matches;
     return {

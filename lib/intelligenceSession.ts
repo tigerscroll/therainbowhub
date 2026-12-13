@@ -7,6 +7,7 @@ export type IntelligenceProgressState = {
 };
 
 export const intelligenceStepParam = "iqStep";
+export const intelligenceHistoryKey = "intelligenceProgress";
 export const intelligenceSessionKey = (locale: IntelligenceLocale) => `intelligence:career:v1:${locale}`;
 
 export function intelligencePageMarker(progress: IntelligenceProgressState): string | null {
@@ -27,6 +28,9 @@ export function readIntelligenceProgress(saved: string | null, marker: string | 
     if (state.step === "question") {
       if (state.answers.length >= total) return null;
     } else if (state.step === "prepare" || state.step === "result") {
+      if (total === 100 && state.answers.length === 16 && marker === (state.step === "prepare" ? "prepare" : "results")) {
+        return {step: "question", answers: state.answers};
+      }
       if (state.answers.length !== total) return null;
     } else {
       return null;
@@ -40,4 +44,4 @@ export function readIntelligenceProgress(saved: string | null, marker: string | 
 
 const sessionKeys = Object.fromEntries(intelligenceLocales.map(locale => [getIntelligencePath(locale), intelligenceSessionKey(locale)]));
 // Avoid painting the prerendered landing screen for visitors resuming a saved question.
-export const intelligenceResumeBootScript = `(function(){try{var key=${JSON.stringify(sessionKeys)}[location.pathname.replace(/\\/$/,"")];if(key&&new URLSearchParams(location.search).has("${intelligenceStepParam}")&&sessionStorage.getItem(key))document.documentElement.setAttribute("data-intelligence-resuming","");}catch(_){}})()`;
+export const intelligenceResumeBootScript = `(function(){try{var key=${JSON.stringify(sessionKeys)}[location.pathname.replace(/\\/$/,"")];if(!key||!new URLSearchParams(location.search).has("${intelligenceStepParam}"))return;var saved=typeof history!=="undefined"&&history.state&&history.state.${intelligenceHistoryKey};if((saved&&saved.key===key)||sessionStorage.getItem(key))document.documentElement.setAttribute("data-intelligence-resuming","");}catch(_){}})()`;
