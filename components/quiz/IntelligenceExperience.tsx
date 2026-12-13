@@ -19,6 +19,8 @@ import { QuizResultPreparation, useQuizResultPreparation } from "./QuizResultPre
 import { useDelayedAnswer } from "./useDelayedAnswer";
 import styles from "./IntelligenceExperience.module.css";
 
+const FIRST_INTERSTITIAL_QUESTION = 3;
+
 function initialProgress(): IntelligenceProgressState {
   return { step: "landing", answers: [] };
 }
@@ -84,7 +86,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   const totalQuestions = questions.length;
   const question = Math.min(answers.length, totalQuestions - 1);
   const { presentation, choices: choiceOptions } = questions[question];
-  const interstitialActive = canShowInterstitial && !busy && step === "question";
+  const interstitialActive = canShowInterstitial && !busy && step === "question" && question + 1 >= FIRST_INTERSTITIAL_QUESTION;
   const nextQuestionHref = interstitialActive && question + 1 < totalQuestions ? new URL(window.location.href) : null;
   if (nextQuestionHref) {
     nextQuestionHref.hash = "";
