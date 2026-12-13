@@ -11,6 +11,7 @@ export function createDisplayAd(
   initialContent: string,
   onEmpty: (empty: boolean) => void,
   eligibleSizes = DISPLAY_AD_SIZES,
+  requestWithInitialLoadDisabled = false,
 ) {
   let disposed = false;
   let slot: GptSlot | null = null;
@@ -36,6 +37,9 @@ export function createDisplayAd(
     pubads.addEventListener("slotRenderEnded", listener);
     requestedContent = content;
     tag.display(element.id);
+    if (requestWithInitialLoadDisabled && (tag.getConfig?.("disableInitialLoad")?.disableInitialLoad ?? pubads.isInitialLoadDisabled?.())) {
+      pubads.refresh?.([slot]);
+    }
   }, () => onEmpty(true));
 
   return {

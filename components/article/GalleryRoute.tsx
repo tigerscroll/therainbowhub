@@ -12,7 +12,7 @@ export function GalleryRoute({ gallery }: { gallery: GalleryManifest }) {
   const availableLocales = getGalleryLocales(slug);
   const campaign = campaignGalleryEntries.find(entry => entry.path === path);
   const localePaths = Object.fromEntries(availableLocales.map(item => [item, getGalleryPath(slug, item)]));
-  const usesDefaultTheme = campaign || gallery.gallery.flow === "rewarded-article";
+  const usesDefaultTheme = campaign || gallery.gallery.flow === "rewarded-article" || gallery.gallery.flow === "display-article";
 
   return (
     <SiteShell

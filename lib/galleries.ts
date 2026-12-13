@@ -108,7 +108,7 @@ export type GalleryManifest = {
     completeTitle: string;
     continueLabel?: string;
     finishLabel: string;
-    flow?: "article" | "gallery" | "rewarded-article";
+    flow?: "article" | "display-article" | "gallery" | "rewarded-article";
     introduction: string[];
     nextLabel: string;
     restartLabel: string;
@@ -124,6 +124,7 @@ export type GalleryManifest = {
 function isGalleryManifest(value: unknown): value is GalleryManifest {
   if (!value || typeof value !== "object") return false;
   const manifest = value as Partial<GalleryManifest>;
+  const usesInlineImages = manifest.gallery?.flow === "rewarded-article" || manifest.gallery?.flow === "display-article";
   return manifest.version === 1
     && typeof manifest.locale === "string"
     && isSupportedLocale(manifest.locale)
@@ -172,7 +173,7 @@ function isGalleryManifest(value: unknown): value is GalleryManifest {
         && /^https:\/\//.test(link.url))
     ))
     && (manifest.gallery.continueLabel === undefined || typeof manifest.gallery.continueLabel === "string")
-    && (manifest.gallery.flow === undefined || manifest.gallery.flow === "article" || manifest.gallery.flow === "gallery" || manifest.gallery.flow === "rewarded-article")
+    && (manifest.gallery.flow === undefined || manifest.gallery.flow === "article" || manifest.gallery.flow === "display-article" || manifest.gallery.flow === "gallery" || manifest.gallery.flow === "rewarded-article")
     && Array.isArray(manifest.gallery.introduction)
     && manifest.gallery.introduction.every(item => typeof item === "string")
     && Array.isArray(manifest.items)
@@ -195,7 +196,7 @@ function isGalleryManifest(value: unknown): value is GalleryManifest {
         && item.steps.every(step => step
           && typeof step.title === "string" && step.title.trim().length > 0
           && typeof step.text === "string" && step.text.trim().length > 0)))
-      && (manifest.gallery!.flow !== "rewarded-article" || item.image === undefined || (
+      && (!usesInlineImages || item.image === undefined || (
           item.image.src.startsWith("/images/")
           && Number.isInteger(item.image.width) && Number(item.image.width) > 0
           && Number.isInteger(item.image.height) && Number(item.image.height) > 0

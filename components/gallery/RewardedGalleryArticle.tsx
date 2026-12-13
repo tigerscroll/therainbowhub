@@ -9,10 +9,9 @@ export function RewardedGalleryArticle({ gallery, loadingLabel }: { gallery: Gal
   const english = gallery.locale === "en";
   const beaches = english && gallery.slug === "beaches";
   const scooter = english && gallery.slug === "mobilityscooter";
-  const nurse = english && gallery.slug === "nurse";
   const photo = gallery.slug === "photo";
   const cat = gallery.slug === "cat";
-  const landingGuideTopic = nurse ? "nurse" : beaches ? "beaches" : scooter ? "mobility-scooter" : cat ? "cat" : undefined;
+  const landingGuideTopic = beaches ? "beaches" : scooter ? "mobility-scooter" : cat ? "cat" : undefined;
   const contents = beaches ? [
     {id: "adult-only-beaches-04", label: "Beach clubs and cabanas"},
     {id: "adult-only-beaches-09", label: "Clothing-optional beaches and etiquette"},
@@ -28,9 +27,8 @@ export function RewardedGalleryArticle({ gallery, loadingLabel }: { gallery: Gal
       articleId={`${gallery.slug}-article`}
       loadingLabel={loadingLabel}
       popup={gallery.landing.rewardedPopup}
-      landingStyle={beaches ? "beaches" : nurse || photo || cat || gallery.slug === "lifehacks" ? "nurse" : gallery.slug === "mobilityscooter" ? "intelligence" : undefined}
-      alwaysShowEntry={nurse}
-      entryRewardTotal={beaches || scooter || nurse || photo || cat ? 3 : undefined}
+      landingStyle={beaches ? "beaches" : photo || cat || gallery.slug === "lifehacks" ? "nurse" : gallery.slug === "mobilityscooter" ? "intelligence" : undefined}
+      entryRewardTotal={beaches || scooter || photo || cat ? 3 : undefined}
       landingGuide={landingGuideTopic && <ArticleLandingGuide topic={landingGuideTopic} />}
       title={gallery.landing.title}
       image={intro.image && (
@@ -47,7 +45,7 @@ export function RewardedGalleryArticle({ gallery, loadingLabel }: { gallery: Gal
     >
         {beaches && gallery.gallery.introduction.map((paragraph, index) => <p key={index} className={styles.copy}>{paragraph}</p>)}
         {!beaches && <section className={styles.section} id={intro.id}>
-          {(!nurse || intro.title !== gallery.landing.title) && <h2 className={styles.heading}>{intro.title}</h2>}
+          <h2 className={styles.heading}>{intro.title}</h2>
           {intro.paragraphs.map((paragraph, index) => <p key={index} className={styles.copy}>{paragraph}</p>)}
         </section>}
         {contents.length > 0 && (

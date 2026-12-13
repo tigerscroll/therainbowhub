@@ -3,7 +3,7 @@ import test from "node:test";
 import { createDisplayAd, DISPLAY_AD_SIZES, LARGE_RECTANGLE } from "./displayAds.ts";
 import type { GoogleTag, GptEvent } from "./gpt.ts";
 
-function fixture(width = 390, deferred = false, sizes = DISPLAY_AD_SIZES) {
+function fixture(width = 390, deferred = false, sizes = DISPLAY_AD_SIZES, initialLoadDisabled = false, requestWithInitialLoadDisabled = false) {
   const calls: unknown[][] = [];
   const commands: Array<() => void> = [];
   const listeners = new Map<string, (event: GptEvent) => void>();
@@ -20,13 +20,14 @@ function fixture(width = 390, deferred = false, sizes = DISPLAY_AD_SIZES) {
     cmd: {push(cb) { if (deferred) commands.push(cb); else cb(); }},
     defineSlot(path, sizes, id) { calls.push(["define", path, sizes, id]); return slot; },
     pubads: () => pubads,
+    getConfig: () => ({ disableInitialLoad: initialLoadDisabled }),
     enableServices() {},
     display(id) { calls.push(["display", id]); },
     destroySlots(slots) { calls.push(["destroy", slots]); },
   };
   const element = {id: "display-test", clientWidth: width, isConnected: true} as HTMLElement;
   const empty: boolean[] = [];
-  const ad = createDisplayAd(tag, element, "/22677279144/display", "q1", value => empty.push(value), sizes);
+  const ad = createDisplayAd(tag, element, "/22677279144/display", "q1", value => empty.push(value), sizes, requestWithInitialLoadDisabled);
   const flush = () => { while (commands.length) commands.shift()!(); };
   return {ad, calls, empty, element, listeners, slot, flush};
 }
@@ -51,6 +52,15 @@ test("Years Left 2 uses the single 336×280 size without a smaller fallback", ()
   const narrow = fixture(335, false, [LARGE_RECTANGLE]);
   assert.deepEqual(narrow.calls, []);
   assert.deepEqual(narrow.empty, [true]);
+});
+
+test("manual initial load requests the registered article slot only once", () => {
+  const f = fixture(320, false, [[336, 280], [300, 600], [320, 100]], true, true);
+  assert.deepEqual(f.calls[0], ["define", "/22677279144/display", [[300, 600], [320, 100]], "display-test"]);
+  assert.deepEqual(f.calls.slice(-2), [["display", "display-test"], ["refresh", [f.slot]]]);
+  for (const [manual, optIn] of [[false, true], [true, false]]) {
+    assert(!fixture(320, false, DISPLAY_AD_SIZES, manual, optIn).calls.some(call => call[0] === "refresh"));
+  }
 });
 
 test("one refresh per new question, never on answer-selection renders", () => {

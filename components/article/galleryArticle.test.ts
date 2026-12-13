@@ -255,17 +255,15 @@ for (const [locale, popupTitle, cta, continueLabel] of [
   assert.notEqual(localized.gallery.introduction[0], english.gallery.introduction[0]);
 });
 
-test("nurse is one rewarded article with its original brief intro, sections, and images", () => {
+test("nurse is an ungated display article with its original brief intro, sections, and images", () => {
   const gallery = JSON.parse(fs.readFileSync("data/galleries/hospice-nurses.json", "utf8"));
   assert.equal(gallery.slug, "nurse");
   assert.equal(gallery.landing.title, "Things That Hospice Nurses Notice Before Death");
-  assert.equal(gallery.gallery.flow, "rewarded-article");
+  assert.equal(gallery.gallery.flow, "display-article");
   assert.equal(gallery.landing.cta, "");
   assert.equal(gallery.landing.intro, "");
   assert.equal(gallery.landing.presentation, undefined);
-  assert.equal(gallery.landing.rewardedPopup.title, "What Nurses Notice Just Before Death");
-  assert.equal(gallery.landing.rewardedPopup.intro, "The subtle signs many families never notice.");
-  assert.equal(gallery.landing.rewardedPopup.cta, "See the Signs");
+  assert.equal(gallery.landing.rewardedPopup, undefined);
   assert.equal(gallery.landing.adNote, "");
   assert.equal(gallery.gallery.nextLabel, "");
   assert.equal(gallery.landing.title, gallery.metadata.title, "the landing page and metadata share the article title");
@@ -285,6 +283,14 @@ test("nurse is one rewarded article with its original brief intro, sections, and
   }
   assert.equal(gallery.items[0].paragraphs[0], "What changes families may notice, and what can bring comfort.");
   assert.ok(gallery.gallery.sources.links.some(link => link.url.startsWith("https://www.nhs.uk/")));
+  const template = fs.readFileSync("components/GalleryTemplate.tsx", "utf8");
+  const article = fs.readFileSync("components/gallery/DisplayGalleryArticle.tsx", "utf8");
+  const display = fs.readFileSync("components/gallery/LazyArticleDisplayAd.tsx", "utf8");
+  assert.match(template, /if \(displayArticle\) return \([\s\S]*?<DisplayGalleryArticle/);
+  assert.doesNotMatch(article, /use client|RewardedArticleContinue|inert/);
+  assert.match(display, /new IntersectionObserver/);
+  assert.match(display, /\[300, 600\]/);
+  assert.match(display, /siteConfig\.displayAdUnitPath/);
 });
 
 test("strict rewarded entry does not advance on an early close", () => {
@@ -348,8 +354,8 @@ test("rewarded articles retain their single-page campaign popup", () => {
   assert.match(optIn, /runGate\(\(\) => \{\s+if \(Challenge\) setChallengeStarted\(true\)/);
   assert.match(optIn, /inert=\{popupActive\} data-gallery-body/);
   assert.match(article, /const photo = gallery\.slug === "photo"/);
-  assert.match(article, /nurse \|\| photo \|\| cat \|\| gallery\.slug === "lifehacks" \? "nurse"/);
-  assert.match(article, /entryRewardTotal=\{beaches \|\| scooter \|\| nurse \|\| photo \|\| cat \? 3 : undefined\}/);
+  assert.match(article, /photo \|\| cat \|\| gallery\.slug === "lifehacks" \? "nurse"/);
+  assert.match(article, /entryRewardTotal=\{beaches \|\| scooter \|\| photo \|\| cat \? 3 : undefined\}/);
   assert.doesNotMatch(optIn, /followUpStep|setFollowUpStep/);
   assert.equal(optIn.match(/runGate\(\(/g)?.length, 1);
   assert.match(optIn, /data-google-interstitial="false"/);
