@@ -190,15 +190,8 @@
 .quiz[data-intelligence-question] .stimulus { padding: .3rem; font-size: clamp(1.05rem, 4.5vw, 1.45rem); }
 .quiz[data-intelligence-question] .answers { gap: .35rem; }
 .quiz[data-intelligence-question] .answer { min-block-size: 44px; padding: .42rem 1.45rem; font-size: clamp(.92rem, 3.5vw, 1rem); }
-.questionAd {
-  display: flex;
-  justify-content: center;
-  margin-inline: calc(-1 * var(--question-gutter));
-}
-.questionAd :global(.quiz-engine__display) { margin-block-end: .55rem; inline-size: min(100%, 336px); }
-.questionAd :global(.quiz-engine__display-slot) { inline-size: 100%; min-block-size: 280px; text-align: center; }
-.questionAd :global(.quiz-engine__display[data-empty]) { display: none; }
-@media (max-width: 335px) { .questionAd { display: none; } }
+.quiz[data-intelligence-question] a.answer { text-decoration: none; touch-action: manipulation; }
+.quiz[data-intelligence-question] a.answer:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
 
 .answer {
   display: grid;

@@ -3,12 +3,13 @@ import test, { type TestContext } from "node:test";
 import { INTERSTITIAL_REARM_MS, mountQuizInterstitial } from "./interstitialAds.ts";
 import type { GoogleTag, GptEvent, GptSlot, PubAds } from "./gpt.ts";
 
-function fixture(context: TestContext) {
+function fixture(context: TestContext, disableInitialLoad = false) {
   const queued: Array<() => void> = [];
   const definitions: unknown[][] = [];
   const configs: unknown[] = [];
   const displayed: GptSlot[] = [];
   const destroyed: GptSlot[][] = [];
+  const refreshed: GptSlot[][] = [];
   const eventListeners = new Map<string, Set<(event: Event) => void>>();
   const documentListeners = new Map<string, Set<(event: Event) => void>>();
   const gptListeners = new Map<string, Set<(event: GptEvent) => void>>();
@@ -33,6 +34,7 @@ function fixture(context: TestContext) {
       gptListeners.set(name, listeners);
     },
     removeEventListener(name, listener) { gptListeners.get(name)?.delete(listener); },
+    refresh(slots) { refreshed.push(slots); },
   };
   const tag: GoogleTag = {
     cmd: queued,
@@ -44,6 +46,7 @@ function fixture(context: TestContext) {
       return slot;
     },
     pubads: () => pubads,
+    getConfig: () => ({ disableInitialLoad }),
     pubadsReady: true,
     display(value) { displayed.push(value as GptSlot); },
     destroySlots(slots) { destroyed.push(slots); },
@@ -79,7 +82,7 @@ function fixture(context: TestContext) {
   context.after(() => { Date.now = originalNow; });
 
   return {
-    queued, definitions, configs, displayed, destroyed, eventListeners, documentListeners, gptListeners, timers, slots, fakeDocument,
+    queued, definitions, configs, displayed, destroyed, refreshed, eventListeners, documentListeners, gptListeners, timers, slots, fakeDocument,
     setNow: (time: number) => { now = time; },
     flush: () => queued.splice(0).forEach(command => command()),
     view: (slot: GptSlot) => { for (const listener of gptListeners.get("impressionViewable") ?? []) listener({ slot }); },
@@ -157,4 +160,21 @@ test("a Years Left impression never resets the slot by itself or on passive SPA 
   assert.equal(env.timers.size, 0);
   cleanup();
   assert.deepEqual(env.destroyed, [[env.slots[0]]], "the only teardown is when the quiz unmounts");
+});
+
+test("Intelligence fetches each fresh /display interstitial slot once with initial loading disabled", async context => {
+  const env = fixture(context, true);
+  const path = "/22677279144/display";
+  const cleanup = mountQuizInterstitial(path, { requestWithInitialLoadDisabled: true });
+  await Promise.resolve();
+  env.flush();
+  assert.deepEqual(env.definitions, [[path, "INTERSTITIAL"]]);
+  assert.deepEqual(env.refreshed, [[env.slots[0]]]);
+  env.view(env.slots[0]);
+  env.setNow(INTERSTITIAL_REARM_MS);
+  for (const timer of [...env.timers.values()]) timer();
+  env.flush();
+  assert.deepEqual(env.refreshed, [[env.slots[0]], [env.slots[1]]]);
+  assert.deepEqual(env.destroyed, [[env.slots[0]]]);
+  cleanup();
 });

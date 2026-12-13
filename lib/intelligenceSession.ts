@@ -7,6 +7,7 @@ export type IntelligenceProgressState = {
 };
 
 export const intelligenceStepParam = "iqStep";
+export const intelligenceQuestionParam = "iqQuestion";
 export const intelligenceHistoryKey = "intelligenceProgress";
 export const intelligenceSessionKey = (locale: IntelligenceLocale) => `intelligence:career:v1:${locale}`;
 

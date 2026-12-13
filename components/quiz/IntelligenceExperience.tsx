@@ -2,18 +2,20 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { useStrictRewardedCheckpoint } from "@/components/experience/useStrictRewardedCheckpoint";
+import { signalSpaNavigation } from "@/components/experience/spaNavigation";
 import { matchIntelligenceCareers, type CareerResultCopy } from "@/lib/intelligenceCareer";
 import { intelligenceText, type IntelligenceCopy } from "@/lib/intelligenceCopy";
 import { intelligenceGameCopy } from "@/lib/intelligenceGameCopy";
 import { CORRECT_PUZZLE_CHOICE_ID, type PuzzleChoiceId } from "@/lib/intelligenceRounds";
 import type { IntelligenceLocale } from "@/lib/intelligenceRoutes";
-import { intelligenceHistoryKey, intelligencePageMarker, intelligenceSessionKey, intelligenceStepParam, readIntelligenceProgress, type IntelligenceProgressState } from "@/lib/intelligenceSession";
+import { intelligenceHistoryKey, intelligencePageMarker, intelligenceQuestionParam, intelligenceSessionKey, intelligenceStepParam, readIntelligenceProgress, type IntelligenceProgressState } from "@/lib/intelligenceSession";
 import type { IntelligenceQuestion } from "@/lib/intelligenceShortQuiz";
 import { hasNursePopup } from "@/lib/nursePopup";
+import { siteConfig } from "@/lib/siteConfig";
 import { trackRewardedQuizStart } from "@/lib/tracking";
 import { IntelligenceProgress } from "./IntelligenceProgress";
 import { PressFeedbackButton } from "./PressFeedbackButton";
-import { QuestionDisplayAd } from "./QuestionDisplayAd";
+import { mountQuizInterstitial } from "./interstitialAds";
 import { QuizResultPreparation, useQuizResultPreparation } from "./QuizResultPreparation";
 import { useDelayedAnswer } from "./useDelayedAnswer";
 import styles from "./IntelligenceExperience.module.css";
@@ -25,14 +27,21 @@ function initialProgress(): IntelligenceProgressState {
 function progressUrlScope(url: URL) {
   const query = new URLSearchParams(url.search);
   query.delete(intelligenceStepParam);
+  query.delete(intelligenceQuestionParam);
   return `${url.pathname}?${query}`;
 }
 
 type SavedProgress = {key: string; progress: IntelligenceProgressState};
 
+function isAdHistoryEntry(url: URL) {
+  return url.hash === "#goog_rewarded" || url.hash === "#google_vignette";
+}
+
 function writeProgressMarker(url: URL, marker: string | null, saved: SavedProgress) {
   if (marker === null) url.searchParams.delete(intelligenceStepParam);
   else url.searchParams.set(intelligenceStepParam, marker);
+  if (marker === "questions" && saved.progress.answers.length > 0) url.searchParams.set(intelligenceQuestionParam, String(saved.progress.answers.length + 1));
+  else url.searchParams.delete(intelligenceQuestionParam);
   window.history.replaceState({...window.history.state, [intelligenceHistoryKey]: marker ? saved : null}, "", url.href);
 }
 
@@ -55,7 +64,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   const [progress, setProgress] = useState<IntelligenceProgressState>(initialProgress);
   const { step, answers } = progress;
   const [notice, setNotice] = useState("");
-  const [canShowQuestionAd, setCanShowQuestionAd] = useState(false);
+  const [canShowInterstitial, setCanShowInterstitial] = useState(false);
   const { stage: calculationStage, ready: reviewReady, reset: resetPreparation } = useQuizResultPreparation(step === "prepare");
   const [record, setRecord] = useState<{score: number; improved: boolean} | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -76,6 +85,17 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   const totalQuestions = questions.length;
   const question = Math.min(answers.length, totalQuestions - 1);
   const { presentation, choices: choiceOptions } = questions[question];
+  const interstitialActive = canShowInterstitial && !busy && step === "question";
+  const nextQuestionHref = interstitialActive && question + 1 < totalQuestions ? new URL(window.location.href) : null;
+  if (nextQuestionHref) {
+    nextQuestionHref.hash = "";
+    nextQuestionHref.searchParams.set(intelligenceStepParam, "questions");
+    nextQuestionHref.searchParams.set(intelligenceQuestionParam, String(question + 2));
+  }
+  useEffect(() => {
+    if (!interstitialActive) return;
+    return mountQuizInterstitial(siteConfig.displayAdUnitPath, {requestWithInitialLoadDisabled: true});
+  }, [interstitialActive]);
   const hits = step === "result" ? answers.map(choice => choice === CORRECT_PUZZLE_CHOICE_ID) : [];
   const total = hits.filter(Boolean).length;
   const careerResult = step === "result" ? matchIntelligenceCareers(hits, career, locale) : null;
@@ -104,7 +124,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
       const restored = readIntelligenceProgress(saved, marker, totalQuestions, isCampaign && params.has("fbclid"));
       if (restored) {
         setProgress(restored);
-        setCanShowQuestionAd(true);
+        setCanShowInterstitial(true);
         const restoredMarker = intelligencePageMarker(restored);
         if (restoredMarker !== marker) {
           writeProgressMarker(new URL(window.location.href), restoredMarker, {key, progress: restored});
@@ -120,7 +140,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     const pending = pendingMarker.current;
     if (!pending) return;
     const url = new URL(window.location.href);
-    if (url.hash === "#goog_rewarded") return;
+    if (isAdHistoryEntry(url)) return;
     pendingMarker.current = null;
     // A real navigation must not inherit progress from the previous quiz URL.
     if (progressUrlScope(url) !== pending.scope) return;
@@ -167,7 +187,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     }
   }, [locale, step, total, totalQuestions]);
 
-  function showStep(next: IntelligenceProgressState, reload = false) {
+  function showStep(next: IntelligenceProgressState) {
     const marker = intelligencePageMarker(next);
     const key = intelligenceSessionKey(locale);
     const saved = {key, progress: next};
@@ -177,17 +197,12 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     } catch { /* History state can retain progress even if storage is unavailable. */ }
     try {
       const destination = new URL(window.location.href);
-      // A reward can advance the quiz before GPT removes its temporary entry.
-      // Write the marker to the quiz URL, not the entry about to be discarded.
-      if (destination.hash === "#goog_rewarded") {
+      // Let GPT remove its temporary entry on close before saving the quiz URL.
+      if (isAdHistoryEntry(destination)) {
         pendingMarker.current = {scope: progressUrlScope(destination), marker, saved};
       } else {
         pendingMarker.current = null;
         writeProgressMarker(destination, marker, saved);
-        if (reload) {
-          window.location.reload();
-          return;
-        }
       }
     } catch {
       // Keep advancing in memory if session storage or history is unavailable.
@@ -199,7 +214,8 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     if (step !== "question" || busy) return;
     select(choice, () => {
       const nextAnswers = [...answers, choice];
-      showStep({answers: nextAnswers, step: nextAnswers.length === totalQuestions ? "prepare" : "question"}, true);
+      showStep({answers: nextAnswers, step: nextAnswers.length === totalQuestions ? "prepare" : "question"});
+      if (nextQuestionHref) signalSpaNavigation();
     });
   }
 
@@ -208,10 +224,10 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     setNotice("");
     const complete = () => showStep({answers: [], step: "question"});
     if (!campaign) {
-      setCanShowQuestionAd(true);
+      setCanShowInterstitial(true);
       return complete();
     }
-    void passRewardGate(complete, {unlockOnGrant: true, onRewardClosed: () => setCanShowQuestionAd(true)});
+    void passRewardGate(complete, {unlockOnGrant: true, onRewardClosed: () => setCanShowInterstitial(true)});
   }
 
   function startFromLanding(event: MouseEvent<HTMLElement>) {
@@ -232,7 +248,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     setRecord(null);
     setNotice("");
     trackedStart.current = false;
-    setCanShowQuestionAd(false);
+    setCanShowInterstitial(false);
     window.requestAnimationFrame(() => {
       window.scrollTo({top: 0, behavior: "instant"});
       startButton.current?.focus({preventScroll: true});
@@ -245,7 +261,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   return (
     <section className={styles.frame} data-intelligence-experience
       data-campaign={campaign || undefined} data-popup-resolved={campaign !== null || undefined}
-      aria-labelledby={headingId} data-google-interstitial="false" onClick={startFromLanding}
+      aria-labelledby={headingId} data-google-interstitial={interstitialActive ? undefined : "false"} onClick={startFromLanding}
       onKeyDown={event => {
         if (step !== "question" || busy || selectedAnswer !== null || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
         if (!/^[123]$/.test(event.key)) return;
@@ -277,14 +293,19 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
             <h2 id={headingId} ref={heading} tabIndex={-1}>{puzzleText(presentation.question, locale)}</h2>
             {presentation.display && <p className={styles.stimulus} dir="ltr">{presentation.display}</p>}
           </div>
-          {canShowQuestionAd && !busy && <div className={styles.questionAd}>
-            <QuestionDisplayAd contentKey={`intelligence-${question + 1}`} placement="intelligence-question" largeRectangleOnly requestWithInitialLoadDisabled />
-          </div>}
           <div className={`${styles.answers} ${styles.neutralAnswers}`} key={question} aria-busy={selectedAnswer !== null}>
-            {choiceOptions.map(choice => (
+            {choiceOptions.map(choice => nextQuestionHref ? (
+              <PressFeedbackButton className={styles.answer} key={choice.id} href={nextQuestionHref.href}
+                data-google-interstitial={selectedAnswer === null ? "true" : "false"} aria-pressed={selectedAnswer === choice.id}
+                selected={selectedAnswer === choice.id} disabled={selectedAnswer !== null} onClick={event => {
+                  event.preventDefault();
+                  if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) answer(choice.id);
+                }}>{puzzleText(choice.label, locale)}</PressFeedbackButton>
+            ) : (
               <PressFeedbackButton className={styles.answer} type="button" key={choice.id}
                 selected={selectedAnswer === choice.id} aria-pressed={selectedAnswer === choice.id}
-                disabled={busy || selectedAnswer !== null} onClick={() => answer(choice.id)}>{puzzleText(choice.label, locale)}</PressFeedbackButton>
+                data-google-interstitial="false" disabled={busy || selectedAnswer !== null}
+                onClick={() => answer(choice.id)}>{puzzleText(choice.label, locale)}</PressFeedbackButton>
             ))}
           </div>
         </div>

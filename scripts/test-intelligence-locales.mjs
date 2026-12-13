@@ -77,9 +77,7 @@ try {
       assert.deepEqual(await questionScreen.getByRole("button").allTextContents(), item.choices.map(choice => choice.label));
       const chosen = item.choices.find(choice => choice.id === (missed.has(index) ? "a3" : "a1"));
       await questionScreen.getByRole("button", {name:chosen.label, exact:true}).evaluate(button => button.click());
-      const navigation = page.waitForResponse(response => response.request().isNavigationRequest() && response.request().resourceType() === "document");
       await page.clock.fastForward(520);
-      await navigation;
     }
     await page.waitForURL(routeAt("prepare"));
     await experience.getByRole("heading", {name:ui.calculating, exact:true}).waitFor();
@@ -103,7 +101,7 @@ try {
       assert.equal(await row.locator("p").nth(1).textContent(), `${copy.correctAnswer} ${correct}`);
       if (item.explanation) assert.equal(await row.locator("p").nth(2).textContent(), `${result.why} ${item.explanation}`);
     }
-    assert.equal(documentRequests, total + 1, "each answer reloads the document; results add no navigation");
+    assert.equal(documentRequests, 1, "answers and results stay on the original document");
 
     await page.goto(new URL(path, base).href);
     await page.locator("[data-popup-resolved]").waitFor();
@@ -113,10 +111,10 @@ try {
     assert.equal(await page.getByText(copy.adNote, {exact: true}).count(), 0);
     await page.getByRole("button", {name: landing.start, exact: true}).click();
     await page.getByText(intelligenceText(copy.question, {number: 1, total}), {exact: true}).waitFor();
-    assert.equal(await page.locator("[data-intelligence-question] button").count(), 3);
+    assert.equal(await page.locator("[data-intelligence-question]").getByRole("button").count(), 3);
     assert.deepEqual(errors, []);
     await page.close();
-    console.log(`${locale}: 100 full-page questions, job result and answer review, unchanged popup, single start reward and locale metadata passed`);
+    console.log(`${locale}: 100 in-place questions, job result and answer review, unchanged popup, single start reward and locale metadata passed`);
   }));
 } finally {
   await browser.close();
