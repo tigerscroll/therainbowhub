@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { useStrictRewardedCheckpoint } from "@/components/experience/useStrictRewardedCheckpoint";
-import { signalSpaNavigation } from "@/components/experience/spaNavigation";
 import { matchIntelligenceCareers, type CareerResultCopy } from "@/lib/intelligenceCareer";
 import { intelligenceText, type IntelligenceCopy } from "@/lib/intelligenceCopy";
 import { intelligenceGameCopy } from "@/lib/intelligenceGameCopy";
@@ -94,7 +93,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   }
   useEffect(() => {
     if (!interstitialActive) return;
-    return mountQuizInterstitial(siteConfig.displayAdUnitPath, {requestWithInitialLoadDisabled: true});
+    return mountQuizInterstitial(siteConfig.displayAdUnitPath, {rearm: "quiz-input", requestWithInitialLoadDisabled: true});
   }, [interstitialActive]);
   const hits = step === "result" ? answers.map(choice => choice === CORRECT_PUZZLE_CHOICE_ID) : [];
   const total = hits.filter(Boolean).length;
@@ -215,7 +214,6 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     select(choice, () => {
       const nextAnswers = [...answers, choice];
       showStep({answers: nextAnswers, step: nextAnswers.length === totalQuestions ? "prepare" : "question"});
-      if (nextQuestionHref) signalSpaNavigation();
     });
   }
 

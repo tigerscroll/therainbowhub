@@ -4,7 +4,7 @@ import { queueGptAd } from "./gptStartup.mjs";
 export const INTERSTITIAL_REARM_MS = 60_000;
 const SPA_NAVIGATION_EVENT = "rainbowhub:spa-navigation";
 const BLOCKED_RECHECK_MS = 1_000;
-const QUIZ_LINK_SELECTOR = ".quiz-engine__flow-container a[data-google-interstitial='true']";
+const QUIZ_LINK_SELECTOR = ":is(.quiz-engine__flow-container, [data-intelligence-question]) a[data-google-interstitial='true']";
 const QUIZ_INPUT_EVENTS = ["pointerdown", "keydown", "click"] as const;
 
 const OVERLAY_SELECTOR = [
@@ -145,10 +145,11 @@ export function mountQuizInterstitial(adUnitPath: string, { rearm = "legacy", on
 
   const onQuizInput = (event: KeyboardEvent | MouseEvent | PointerEvent) => {
     if (viewableAt === null || !event.isTrusted || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (event instanceof KeyboardEvent ? event.key !== "Enter" || event.repeat : event.button !== 0) return;
+    if (event instanceof KeyboardEvent ? (event.key !== "Enter" && event.key !== " ") || event.repeat : event.button !== 0) return;
     if (event.type === "pointerdown" && !(event as PointerEvent).isPrimary) return;
     const link = event.target instanceof Element ? event.target.closest(QUIZ_LINK_SELECTOR) : null;
     if (!link || link.getAttribute("aria-disabled") === "true" || isRearmBlocked()) return;
+    if (event instanceof KeyboardEvent && event.key === " " && link.getAttribute("role") !== "button") return;
 
     // An overlay could leave an underlying answer focused. For Enter or an
     // assistive click, also confirm no foreground element covers the link.

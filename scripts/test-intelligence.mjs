@@ -241,14 +241,11 @@ try {
       overlay.showModal();
       window.intelligenceAdTest.emit("impressionViewable", {slot:window.intelligenceAdTest.interstitials[0]});
     });
-    await page.clock.fastForward(60_050);
+    const viewedAt = await page.evaluate(() => Date.now());
+    await page.locator("#test-gpt-interstitial").click();
     assert.equal(await page.evaluate(() => window.intelligenceAdTest.interstitials.length), 1, "never replaces a slot while its ad overlay is open");
     await page.evaluate(() => { const overlay = document.getElementById("test-gpt-interstitial"); overlay.close(); overlay.remove(); });
-    await page.clock.fastForward(1_050);
-    await page.waitForFunction(() => window.intelligenceAdTest.interstitials.length === 2);
-    assert.deepEqual(await page.evaluate(() => window.intelligenceAdTest.retiredInterstitials), ["interstitial-1"]);
-    assert.equal(await page.evaluate(() => window.intelligenceAdTest.interstitials.at(-1).id), "interstitial-2");
-    assert.equal(documentRequests, 1, "re-arming never reloads the document");
+    assert.equal(await page.evaluate(() => window.intelligenceAdTest.interstitials.length), 1, "an idle close does not request another slot");
     for (const [index, item] of questions.entries()) {
       await questionScreen.getByText(questionText(index + 1), {exact:true}).waitFor();
       const questionHeading = questionScreen.getByRole("heading", {name:item.presentation.question, exact:true});
@@ -277,6 +274,10 @@ try {
       await page.clock.fastForward(520);
       if (index === 0) {
         await page.waitForURL(url => url.searchParams.get("iqQuestion") === "2");
+        assert.deepEqual(await page.evaluate(() => window.intelligenceAdTest.retiredInterstitials), ["interstitial-1"]);
+        assert.equal(await page.evaluate(() => window.intelligenceAdTest.interstitials.at(-1).id), "interstitial-2");
+        assert(await page.evaluate(() => Date.now()) - viewedAt < 60_000, "the next eligible answer does not wait a minute");
+        assert.equal(documentRequests, 1, "re-arming never reloads the document");
         assert.deepEqual(await page.evaluate(() => window.intelligenceAdTest.navigationLinks.at(-1)), [page.url(), "interstitial-2"],
           "native SPA answer navigation stays eligible on the fresh interstitial slot");
       }
