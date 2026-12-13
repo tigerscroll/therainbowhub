@@ -3,7 +3,7 @@ import { chromium, devices, webkit } from "playwright-core";
 import { intelligenceTest } from "../lib/intelligenceTest.ts";
 import { intelligenceText } from "../lib/intelligenceCopy.ts";
 import { careerIntelligenceCopy as enCopy, careerIntelligenceQuestions as questions } from "../lib/intelligenceCareer.ts";
-import { intelligenceEntryCopy, intelligenceGameCopy } from "../lib/intelligenceGameCopy.ts";
+import { intelligenceGameCopy } from "../lib/intelligenceGameCopy.ts";
 import { intelligenceSessionKey } from "../lib/intelligenceSession.ts";
 
 // Use the local preview with --intelligence-demo. No live ad traffic.
@@ -119,7 +119,9 @@ try {
     assert.equal(await experience.getByText(enCopy.intro, { exact: true }).count(), 1);
     if (!touch) await page.mouse.click(2, 2);
     const mockRequests = () => page.evaluate(() => window.intelligenceAdTest.requests);
-    const signal = name => page.evaluate(event => window.intelligenceAdTest.emit(event), name);
+    const signal = (name, detail) => page.evaluate(([event, args]) => window.intelligenceAdTest.emit(event, args), [name, detail]);
+    await page.waitForFunction(() => window.intelligenceAdTest.requests === 1);
+    assert.equal(await page.evaluate(() => window.intelligenceAdTest.shows), 0, "the preloaded ad does not display before opt-in");
     const landingHeading = experience.getByRole("heading", {name: enCopy.popupTitle, exact: true});
     const titleFits = await landingHeading.evaluate(heading => {
       const range = document.createRange();
@@ -134,7 +136,7 @@ try {
     await assertAdNoteAtBottom(start, adNote);
     assert.equal(await experience.getByText(/tap anywhere/i).count(), 0, "the tap hint is not displayed");
     if (touch) await adNote.tap();
-    assert.equal(await mockRequests(), 0, "desktop clicks outside the card and mobile disclosure taps do not request an ad");
+    assert.equal(await page.evaluate(() => window.intelligenceAdTest.shows), 0, "out-of-scope taps don’t show the preloaded ad");
     if (touch && !iphone) {
       const input = await page.context().newCDPSession(page);
       await input.send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [{x: 8, y: height - 85}]});
@@ -155,100 +157,57 @@ try {
         window.requestAnimationFrame(tick);
       }));
       await page.evaluate(() => window.scrollTo({top: 0, behavior: "instant"}));
-      assert.equal(await mockRequests(), 0, "swiping the landing scrolls without starting an ad");
+      assert.equal(await page.evaluate(() => window.intelligenceAdTest.shows), 0, "swiping the landing doesn’t show the ad");
       await input.detach();
     }
     assert.equal(starts.length, 0);
 
-    await page.evaluate(() => { window.intelligenceAdTest.noFill = true; });
-    if (touch) await page.touchscreen.tap(2, 2);
-    else await landingHeading.click();
-    await experience.getByRole("status").filter({hasText: "No ad is available"}).waitFor();
-    assert.equal(await mockRequests(), 1, "a touch tap outside the card or a desktop title click requests one ad");
-    assert.ok(await landingHeading.isVisible());
-    await page.evaluate(() => { window.intelligenceAdTest.noFill = false; });
     const card = experience.locator("[data-intelligence-landing]");
     assert.deepEqual(await card.evaluate(node => {
       const css = getComputedStyle(node);
       return [css.getPropertyValue("user-select") || css.getPropertyValue("-webkit-user-select"), css.getPropertyValue("-webkit-tap-highlight-color")];
     }), ["none", "rgba(0, 0, 0, 0)"]);
+    assert.match(await start.evaluate(el => getComputedStyle(el).animationName), /startTestPulse/);
     const position = { x: 24, y: 18 };
-    const ctaStyle = el => {
-      const css = getComputedStyle(el);
-      return [el.offsetWidth, css.minBlockSize, css.fontSize, css.borderRadius, css.animationName];
-    };
-    const landingCtaStyle = (await start.evaluate(ctaStyle)).slice(0, 4);
     if (touch) await card.tap({position});
     else await card.click({position});
     await loading.waitFor();
-    assert.equal(await mockRequests(), 2, "blank space inside the landing card requests one ad");
+    await page.waitForFunction(() => window.intelligenceAdTest.shows === 1);
+    assert.equal(await mockRequests(), 1, "the first tap displays the preloaded slot");
     await signal("rewardedSlotClosed");
     await start.waitFor();
     assert.ok(await landingHeading.isVisible(), "closing early does not start the test");
 
+    await page.evaluate(() => { window.intelligenceAdTest.noFill = true; });
+    if (touch) await page.touchscreen.tap(2, 2);
+    else await landingHeading.click();
+    await experience.getByRole("status").filter({hasText: "No ad is available"}).waitFor();
+    assert.equal(await mockRequests(), 2, "a touch tap outside the card or a desktop title click can retry");
+    assert.ok(await landingHeading.isVisible());
+    await page.evaluate(() => { window.intelligenceAdTest.noFill = false; });
+
     if (touch) await start.tap();
     else await start.press("Enter");
     await loading.waitFor();
-    await signal("rewardedSlotGranted");
-    assert.ok(await landingHeading.isVisible(), "grant alone does not start the test before close");
-    await signal("rewardedSlotClosed");
+    await page.waitForFunction(() => window.intelligenceAdTest.shows === 2);
     const routeAt = marker => {
       const url = new URL(campaignUrl);
       if (marker) url.searchParams.set("iqStep", marker);
       return url.href;
     };
     const questionScreen = experience.locator("[data-intelligence-question]");
-    const entryCopy = intelligenceEntryCopy.en;
-    const entryDialog = experience.locator("[data-intelligence-entry]");
-    const nextAd = entryDialog.getByRole("button", {name: entryCopy.watch, exact: true});
-    await page.waitForURL(routeAt("entry-two"));
-    await entryDialog.getByRole("heading", {name: entryCopy.two, exact: true}).waitFor();
-    const entryCtaStyle = await nextAd.evaluate(ctaStyle);
-    assert.deepEqual(entryCtaStyle.slice(0, 4), landingCtaStyle, "entry keeps the landing button geometry");
-    assert.match(entryCtaStyle[4], /startTestPulse/);
-    assert.ok(await entryDialog.getByText("🧠", {exact: true}).isVisible());
-    const adProgress = entryDialog.getByRole("progressbar");
-    assert.equal(await adProgress.getAttribute("value"), "1");
-    assert.equal(await adProgress.getAttribute("max"), "3");
-    assert.match(await entryDialog.locator("[data-progress-fill]").evaluate(el => getComputedStyle(el).animationName), /entryProgressReveal/);
-    assert.equal(await questionScreen.count(), 0, "the first ad is not enough to start");
-    assert.equal(await mockRequests(), 3, "no additional ad is requested until the next button is chosen");
-    await page.evaluate(() => window.scrollTo({top: 0, behavior: "instant"}));
-    await assertAdNoteAtBottom(nextAd, experience.getByText(enCopy.adNote, {exact: true}));
-    if (touch) await page.touchscreen.tap(2, 2);
-    else await page.mouse.click(2, 2);
-    assert.equal(await mockRequests(), 3, "the additional ads have their own opt-in buttons");
-    await nextAd.click();
-    await loading.waitFor();
-    await signal("rewardedSlotClosed");
-    await experience.getByText(enCopy.adClosed, {exact: true}).waitFor();
-    assert.ok(await entryDialog.getByRole("heading", {name: entryCopy.two, exact: true}).isVisible());
-    await nextAd.click();
-    await loading.waitFor();
-    await signal("rewardedSlotGranted");
-    assert.ok(await entryDialog.getByRole("heading", {name: entryCopy.two, exact: true}).isVisible());
-    await signal("rewardedSlotClosed");
-    await page.waitForURL(routeAt("entry-one"));
-    await entryDialog.getByRole("heading", {name: entryCopy.one, exact: true}).waitFor();
-    assert.equal(await adProgress.getAttribute("value"), "2");
-    assert.equal(await questionScreen.count(), 0, "the second completed ad is not enough to start");
-    await entryDialog.getByRole("button", {name: entryCopy.final, exact: true}).click();
-    await loading.waitFor();
     const destroyedBeforeGrant = await page.evaluate(() => window.intelligenceAdTest.destroyed);
     await signal("rewardedSlotGranted");
-    await entryDialog.getByText("Ads completed: 3 of 3", {exact: true}).waitFor();
-    assert.equal(await adProgress.getAttribute("value"), "3");
-    await page.clock.fastForward(400);
     await page.waitForURL(routeAt("questions"));
     await questionScreen.getByText(questionText(1), {exact:true}).waitFor();
-    assert.equal(await page.evaluate(() => window.intelligenceAdTest.destroyed), destroyedBeforeGrant, "the final ad overlay stays active on grant");
+    assert.equal(await page.evaluate(() => window.intelligenceAdTest.destroyed), destroyedBeforeGrant, "the ad overlay stays active on grant");
     assert.equal(await questionScreen.getByRole("button", {disabled:true}).count(), 3, "the prepared question does not take input while the ad is active");
     await signal("rewardedSlotGranted");
     await signal("rewardedSlotClosed");
     await questionScreen.getByRole("button", {disabled:false}).first().waitFor();
     assert.equal(await page.evaluate(() => window.intelligenceAdTest.destroyed), destroyedBeforeGrant + 1, "only close cleans up the ad slot");
     const requestsBeforeQuestions = await mockRequests();
-    assert.equal(requestsBeforeQuestions, 6, "there are three successful ad gates plus the scripted retry attempts");
+    assert.equal(requestsBeforeQuestions, 3, "one completed reward and two user-initiated retries");
     for (const [index, item] of questions.entries()) {
       await questionScreen.getByText(questionText(index + 1), {exact:true}).waitFor();
       const questionHeading = questionScreen.getByRole("heading", {name:item.presentation.question, exact:true});
@@ -285,17 +244,9 @@ try {
     await watch.waitFor();
     await assertTopAligned(prepare, "the result reveal opens at the top");
     await assertGuideBelowFold(page);
-    await assertAdNoteAtBottom(watch, experience.getByText(enCopy.adNote, {exact:true}));
-    await page.evaluate(() => { window.intelligenceAdTest.noFill = true; });
+    assert.equal(await experience.locator("[data-ad-disclosure]").count(), 0, "no ad disclosure on results");
     await watch.click();
-    await experience.getByRole("status").filter({hasText:"No ad is available"}).waitFor();
-    assert.equal(page.url(), routeAt("prepare"));
-    await page.evaluate(() => { window.intelligenceAdTest.noFill = false; });
-    await watch.evaluate(button => button.click());
-    await loading.waitFor();
-    await signal("rewardedSlotGranted");
-    assert.equal(await experience.locator("[data-intelligence-results]").count(), 0, "a grant alone does not reveal the answers");
-    await signal("rewardedSlotClosed");
+    assert.equal(await mockRequests(), requestsBeforeQuestions, "the results button requests no ad");
     await page.waitForURL(routeAt("results"));
     await experience.getByRole("heading", {name:intelligenceText(enCopy.score, {score: total - missed.size, total}), exact:true}).waitFor();
     assert.equal(await experience.locator("[data-intelligence-job-match]").innerText(), "Job to explore: Data analyst");
@@ -349,31 +300,35 @@ try {
     await page.evaluate(key => sessionStorage.setItem(key, JSON.stringify({step: "entry-two", answers: []})), intelligenceSessionKey("en"));
     await page.goto(new URL(quest + "?utm_source=demo&iqStep=entry-two", base).href);
     await start.waitFor();
-    assert.equal(await entryDialog.count(), 0, "an old entry marker doesn't show extra ads without fbclid");
+    await page.waitForFunction(() => window.intelligenceAdTest.requests === 1);
+    assert.equal(await page.evaluate(() => window.intelligenceAdTest.shows), 0, "UTM-only preload is not shown until Start");
     await start.click();
     await loading.waitFor();
+    await page.waitForFunction(() => window.intelligenceAdTest.shows === 1);
     await signal("rewardedSlotGranted");
     await questionScreen.getByText(questionText(1), {exact: true}).waitFor();
     await signal("rewardedSlotClosed");
     await questionScreen.getByRole("button", {disabled:false}).first().waitFor();
-    assert.equal(await mockRequests(), 1, "UTM alone starts after one ad");
-    for (const [index, item] of questions.entries()) {
+    assert.equal(await mockRequests(), 1, "UTM alone starts after the preloaded ad");
+    for (const item of questions) {
       await questionScreen.getByRole("heading", {name: item.presentation.question, exact: true}).waitFor();
       await questionScreen.getByRole("button").first().evaluate(button => button.click());
       await page.clock.fastForward(520);
-      assert.equal(await entryDialog.count(), 0, `no extra entry after question ${index + 1}`);
     }
     await prepare.getByRole("heading", {name: intelligenceGameCopy.en.calculating, exact: true}).waitFor();
     await page.clock.fastForward(4250);
     await watch.click();
-    await loading.waitFor();
-    await signal("rewardedSlotGranted");
-    await signal("rewardedSlotClosed");
     await experience.locator("[data-intelligence-results]").waitFor();
-    assert.equal(await mockRequests(), 2, "UTM alone requests exactly one start ad and one results ad");
+    assert.equal(await mockRequests(), 1, "UTM alone runs exactly one start ad and no results ad");
+
+    await page.evaluate(key => sessionStorage.setItem(key, JSON.stringify({step: "entry-two", answers: []})), intelligenceSessionKey("en"));
+    await page.goto(new URL(quest + "?utm_source=demo&fbclid=demo&iqStep=entry-two", base).href);
+    await page.waitForURL(routeAt("questions"));
+    await questionScreen.getByText(questionText(1), {exact: true}).waitFor();
+    assert.equal(await mockRequests(), 0, "visitors who already earned one reward resume directly");
     assert.deepEqual(errors, []);
     await page.close();
-    console.log(quest + " " + width + "px: 16 puzzles, job match, answer explanations, entry progress, and ad gates passed.");
+    console.log(quest + " " + width + "px: 16 puzzles, job match, answer explanations, preloaded start ad, and ad-free results passed.");
   }
 
   const firstPaint = await browser.newPage({ viewport: {width: 390, height: 200} });

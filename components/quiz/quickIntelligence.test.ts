@@ -29,7 +29,7 @@ test("the ten-question quiz uses one standalone question from each topic in ever
   }
 });
 
-test("the quiz restores only a matching ad-entry, question, preparation or review state", () => {
+test("the quiz restores matching progress and honors rewards earned in the old campaign flow", () => {
   const total = 10;
   const state = {step: "question", answers: ["a2"]} as const;
   const raw = JSON.stringify(state);
@@ -46,10 +46,10 @@ test("the quiz restores only a matching ad-entry, question, preparation or revie
   assert.equal(readIntelligenceProgress(null, "results", total), null);
   for (const step of ["entry-two", "entry-one"] as const) {
     const entry = {step, answers: []};
-    assert.equal(intelligencePageMarker(entry), step);
-    assert.deepEqual(readIntelligenceProgress(JSON.stringify(entry), step, total), entry);
-    assert.equal(readIntelligenceProgress(JSON.stringify(entry), "questions", total), null);
-    assert.equal(readIntelligenceProgress(JSON.stringify({step, answers: ["a1"]}), step, total), null);
+    assert.equal(readIntelligenceProgress(JSON.stringify(entry), step, total), null);
+    assert.deepEqual(readIntelligenceProgress(JSON.stringify(entry), step, total, true), {step: "question", answers: []});
+    assert.equal(readIntelligenceProgress(JSON.stringify(entry), "questions", total, true), null);
+    assert.equal(readIntelligenceProgress(JSON.stringify({step, answers: ["a1"]}), step, total, true), null);
   }
   const flags: string[] = [];
   runInNewContext(intelligenceResumeBootScript, {

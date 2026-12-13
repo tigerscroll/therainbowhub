@@ -45,7 +45,7 @@ export function useRewardedGate({ attempts, preload = false, onAdStarted, requir
   const active = useRef(false);
   const controller = useRef<AbortController | null>(null);
   const generation = useRef(0);
-  const prepared = useRef<{controller: AbortController; activate: (time: number) => void; outcome: Promise<RewardedResult>} | null>(null);
+  const prepared = useRef<{controller: AbortController; activate: (time: number, onGranted?: () => void) => void; outcome: Promise<RewardedResult>} | null>(null);
 
   const cancelGate = useCallback(() => {
     generation.current += 1;
@@ -66,16 +66,21 @@ export function useRewardedGate({ attempts, preload = false, onAdStarted, requir
   useEffect(() => {
     if (!preload || active.current || prepared.current) return;
     const requestController = new AbortController();
-    let activate!: (time: number) => void;
-    const consent = new Promise<number>(resolve => {activate = resolve;});
-    requestController.signal.addEventListener("abort", () => activate(Date.now()), {once: true});
+    let allowDisplay!: (time: number) => void;
+    let onGranted: (() => void) | undefined;
+    const consent = new Promise<number>(resolve => {allowDisplay = resolve;});
+    requestController.signal.addEventListener("abort", () => allowDisplay(Date.now()), {once: true});
     const cached = {
       controller: requestController,
-      activate,
+      activate(time: number, onReward?: () => void) {
+        onGranted = onReward;
+        allowDisplay(time);
+      },
       outcome: requestRewardedAd({
         adUnitPath: siteConfig.rewardedAdUnitPath,
         attempts: 1,
         onAdStarted,
+        onAdGranted: () => onGranted?.(),
         requireClose,
         signal: requestController.signal,
         retryOnClose: false,
@@ -96,26 +101,25 @@ export function useRewardedGate({ attempts, preload = false, onAdStarted, requir
   ) => {
     if (active.current) return;
     const requestGeneration = ++generation.current;
-    // The grant callback is attached at request time, so it needs a fresh slot.
-    const cached = onAdGranted ? null : prepared.current;
-    if (onAdGranted) prepared.current?.controller.abort();
+    const cached = prepared.current;
     prepared.current = null;
     const requestController = cached?.controller ?? new AbortController();
     const visibleAt = Date.now() + Math.max(0, minimumVisibleDelayMs);
+    const onGranted = onAdGranted ? () => {
+      if (generation.current === requestGeneration && !requestController.signal.aborted) onAdGranted();
+    } : undefined;
     controller.current = requestController;
     active.current = true;
     setBusy(true);
 
     try {
-      cached?.activate(visibleAt);
+      cached?.activate(visibleAt, onGranted);
       let outcome = cached ? await cached.outcome : "unavailable";
       if (!cached || outcome === "unavailable") outcome = await requestRewardedAd({
         adUnitPath: siteConfig.rewardedAdUnitPath,
         attempts,
         onAdStarted,
-        onAdGranted: onAdGranted ? () => {
-          if (generation.current === requestGeneration && !requestController.signal.aborted) onAdGranted();
-        } : undefined,
+        onAdGranted: onGranted,
         requireClose,
         retryOnClose,
         signal: requestController.signal,

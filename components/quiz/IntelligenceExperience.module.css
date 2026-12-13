@@ -84,16 +84,8 @@
 }
 .landing h1.wrappedLandingTitle:lang(en) { white-space: normal; }
 .landing .entryHeading:lang(en) { white-space: normal; }
-.landing:is([data-intelligence-entry], [data-article-entry-progress]) { cursor: auto; }
+.landing[data-article-entry-progress] { cursor: auto; }
 .entryProgress { margin-block: 1rem 1.5rem; }
-@media (prefers-reduced-motion: no-preference) {
-  [data-intelligence-entry="2"] .entryProgress [data-progress-fill] {
-    animation: entryProgressReveal 240ms ease-out;
-  }
-}
-@keyframes entryProgressReveal {
-  from { inline-size: 0; }
-}
 
 .publicTitle:lang(en) {
   display: block;

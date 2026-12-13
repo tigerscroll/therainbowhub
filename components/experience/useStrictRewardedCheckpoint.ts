@@ -4,13 +4,15 @@ import { useCallback, useRef } from "react";
 import { useRewardedGate } from "./useRewardedGate";
 
 export function useStrictRewardedCheckpoint({
+  preload = false,
   onAdStarted,
   onIncomplete,
 }: {
+  preload?: boolean;
   onAdStarted?: () => void;
   onIncomplete: (result: "closed" | "unavailable") => void;
 }) {
-  const { busy, cancelGate: cancel, runGate } = useRewardedGate({ attempts: 1, requireClose: true, onAdStarted });
+  const { busy, cancelGate: cancel, runGate } = useRewardedGate({ attempts: 1, requireClose: true, onAdStarted, preload });
   const pendingReward = useRef<symbol | null>(null);
 
   const cancelGate = useCallback(() => {

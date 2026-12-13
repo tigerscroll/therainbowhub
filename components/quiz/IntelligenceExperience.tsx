@@ -4,10 +4,10 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEv
 import { useStrictRewardedCheckpoint } from "@/components/experience/useStrictRewardedCheckpoint";
 import { matchIntelligenceCareers, type CareerResultCopy } from "@/lib/intelligenceCareer";
 import { intelligenceText, type IntelligenceCopy } from "@/lib/intelligenceCopy";
-import { intelligenceEntryCopy, intelligenceGameCopy } from "@/lib/intelligenceGameCopy";
+import { intelligenceGameCopy } from "@/lib/intelligenceGameCopy";
 import { CORRECT_PUZZLE_CHOICE_ID, type PuzzleChoiceId } from "@/lib/intelligenceRounds";
 import type { IntelligenceLocale } from "@/lib/intelligenceRoutes";
-import { intelligencePageMarker, intelligenceSessionKey, intelligenceStepParam, isIntelligenceEntryStep, readIntelligenceProgress, type IntelligenceProgressState } from "@/lib/intelligenceSession";
+import { intelligencePageMarker, intelligenceSessionKey, intelligenceStepParam, readIntelligenceProgress, type IntelligenceProgressState } from "@/lib/intelligenceSession";
 import type { IntelligenceQuestion } from "@/lib/intelligenceShortQuiz";
 import { hasNursePopup } from "@/lib/nursePopup";
 import { trackRewardedQuizStart } from "@/lib/tracking";
@@ -49,17 +49,9 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   career: CareerResultCopy;
 }) {
   const ui = intelligenceGameCopy[locale];
-  const entry = intelligenceEntryCopy[locale];
-  const [traffic, setTraffic] = useState<"direct" | "campaign" | "extra" | null>(null);
-  const campaign = traffic === null ? null : traffic !== "direct";
-  const extraEntry = traffic === "extra";
+  const [campaign, setCampaign] = useState<boolean | null>(null);
   const [progress, setProgress] = useState<IntelligenceProgressState>(initialProgress);
   const { step, answers } = progress;
-  const [entryFinishing, setEntryFinishing] = useState(false);
-  const inEntry = isIntelligenceEntryStep(step) || entryFinishing;
-  const lastEntryAd = step === "entry-one";
-  const entryCount = entryFinishing ? 3 : lastEntryAd ? 2 : 1;
-  const entryProgress = intelligenceText(entry.progress, {count: entryCount, total: 3});
   const [notice, setNotice] = useState("");
   const { stage: calculationStage, ready: reviewReady, reset: resetPreparation } = useQuizResultPreparation(step === "prepare");
   const [record, setRecord] = useState<{score: number; improved: boolean} | null>(null);
@@ -73,6 +65,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     trackRewardedQuizStart();
   }, [step]);
   const { busy, passRewardGate } = useStrictRewardedCheckpoint({
+    preload: campaign === true && step === "landing",
     onAdStarted,
     onIncomplete: result => setNotice(result === "unavailable" ? copy.adUnavailable : copy.adClosed),
   });
@@ -90,7 +83,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     streak = hit ? streak + 1 : 0;
     bestStreak = Math.max(bestStreak, streak);
   }
-  const showsAdNote = campaign !== false && (step === "landing" || isIntelligenceEntryStep(step) || (step === "prepare" && reviewReady));
+  const showsAdNote = campaign !== false && step === "landing";
   const headingId = "intelligence-heading";
   const noteId = "intelligence-reward-note";
   const adNote = showsAdNote ? <p className={styles.adNote} id={noteId} data-ad-disclosure>{copy.adNote}</p> : null;
@@ -98,12 +91,19 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   useLayoutEffect(() => {
     const isCampaign = hasNursePopup(window.location.search, window.location.pathname);
     const params = new URLSearchParams(window.location.search);
-    const hasExtraEntry = isCampaign && params.has("fbclid");
-    setTraffic(hasExtraEntry ? "extra" : isCampaign ? "campaign" : "direct");
+    setCampaign(isCampaign);
     try {
       const marker = params.get(intelligenceStepParam);
-      const restored = readIntelligenceProgress(window.sessionStorage.getItem(intelligenceSessionKey(locale)), marker, totalQuestions);
-      if (restored && (hasExtraEntry || !isIntelligenceEntryStep(restored.step))) setProgress(restored);
+      const key = intelligenceSessionKey(locale);
+      const restored = readIntelligenceProgress(window.sessionStorage.getItem(key), marker, totalQuestions, isCampaign && params.has("fbclid"));
+      if (restored) {
+        setProgress(restored);
+        const restoredMarker = intelligencePageMarker(restored);
+        if (restoredMarker !== marker) {
+          window.sessionStorage.setItem(key, JSON.stringify(restored));
+          writeProgressMarker(new URL(window.location.href), restoredMarker);
+        }
+      }
     } catch {
       // Storage can be unavailable; the quiz still runs in memory.
     }
@@ -145,13 +145,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     // The browser can restore the old scroll position after a same-document transition.
     const frame = window.requestAnimationFrame(scrollToTop);
     return () => window.cancelAnimationFrame(frame);
-  }, [step, question, reviewReady, entryFinishing, busy]);
-
-  useEffect(() => {
-    if (!entryFinishing) return;
-    const timer = window.setTimeout(() => setEntryFinishing(false), 360);
-    return () => window.clearTimeout(timer);
-  }, [entryFinishing]);
+  }, [step, question, reviewReady, busy]);
 
   useEffect(() => {
     if (step !== "result") return;
@@ -190,35 +184,19 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   }
 
   function answer(choice: PuzzleChoiceId) {
-    if (step !== "question" || entryFinishing || busy) return;
+    if (step !== "question" || busy) return;
     select(choice, () => {
       const nextAnswers = [...answers, choice];
       showStep({answers: nextAnswers, step: nextAnswers.length === totalQuestions ? "prepare" : "question"});
     });
   }
 
-  function continueCampaign(complete: () => void, unlockOnGrant = false) {
-    if (busy || campaign === null) return;
-    setNotice("");
-    if (!campaign) return complete();
-    void passRewardGate(complete, {unlockOnGrant});
-  }
-
   function start() {
-    if (step === "landing") continueCampaign(() => showStep({answers: [], step: extraEntry ? "entry-two" : "question"}), !extraEntry);
-  }
-
-  function continueEntry() {
-    if (!isIntelligenceEntryStep(step) || !extraEntry) return;
-    continueCampaign(() => {
-      if (step === "entry-two") {
-        showStep({answers: [], step: "entry-one"});
-      } else {
-        // Persist the unlocked quiz immediately, but show the completed bar before swapping screens.
-        setEntryFinishing(true);
-        showStep({answers: [], step: "question"});
-      }
-    }, lastEntryAd);
+    if (step !== "landing" || busy || campaign === null) return;
+    setNotice("");
+    const complete = () => showStep({answers: [], step: "question"});
+    if (!campaign) return complete();
+    void passRewardGate(complete, {unlockOnGrant: true});
   }
 
   function startFromLanding(event: MouseEvent<HTMLElement>) {
@@ -230,7 +208,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   }
 
   function seeResults() {
-    if (step === "prepare" && reviewReady) continueCampaign(() => showStep({answers, step: "result"}));
+    if (step === "prepare" && reviewReady) showStep({answers, step: "result"});
   }
 
   function replay() {
@@ -253,7 +231,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
       data-campaign={campaign || undefined} data-popup-resolved={campaign !== null || undefined}
       aria-labelledby={headingId} data-google-interstitial="false" onClick={startFromLanding}
       onKeyDown={event => {
-        if (step !== "question" || entryFinishing || selectedAnswer !== null || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (step !== "question" || busy || selectedAnswer !== null || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
         if (!/^[123]$/.test(event.key)) return;
         const choice = choiceOptions[Number(event.key) - 1];
         if (choice) {
@@ -261,27 +239,18 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
           answer(choice.id);
         }
       }}>
-      {step === "landing" || inEntry ? (
-        <div className={styles.landing} data-intelligence-landing={!inEntry || undefined}
-          data-intelligence-entry={inEntry ? 3 - entryCount : undefined}>
+      {step === "landing" ? (
+        <div className={styles.landing} data-intelligence-landing>
           <span className={styles.brain} aria-hidden="true">🧠</span>
-          {inEntry ? <>
-            <h2 className={styles.entryHeading} id={headingId} ref={heading} tabIndex={-1}>
-              {entryFinishing ? entry.ready : lastEntryAd ? entry.one : entry.two}
-            </h2>
-            <IntelligenceProgress className={styles.entryProgress} label={entryProgress} text={entryProgress}
-              question={entryCount} total={3} />
-          </> : <>
-            <h1 id={headingId}>
-              <span className={styles.publicTitle}>{copy.title}</span>
-              <span className={styles.popupTitle}>{copy.popupTitle}</span>
-            </h1>
-            <p className={styles.intro}>{copy.intro}</p>
-          </>}
-          <button ref={inEntry ? undefined : startButton} type="button" className={styles.primary} disabled={busy || entryFinishing}
-            aria-describedby={showsAdNote ? noteId : undefined} onClick={inEntry ? continueEntry : start}>
-            {busy || entryFinishing ? loadingLabel : inEntry ? (lastEntryAd ? entry.final : entry.watch) : copy.start}
-            {!busy && !entryFinishing && <span aria-hidden="true" className={styles.arrow}>{locale === "ar" ? "←" : "→"}</span>}
+          <h1 id={headingId}>
+            <span className={styles.publicTitle}>{copy.title}</span>
+            <span className={styles.popupTitle}>{copy.popupTitle}</span>
+          </h1>
+          <p className={styles.intro}>{copy.intro}</p>
+          <button ref={startButton} type="button" className={styles.primary} disabled={busy}
+            aria-describedby={showsAdNote ? noteId : undefined} onClick={start}>
+            {busy ? loadingLabel : copy.start}
+            {!busy && <span aria-hidden="true" className={styles.arrow}>{locale === "ar" ? "←" : "→"}</span>}
           </button>
         </div>
       ) : step === "question" ? (
@@ -305,7 +274,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
           <QuizResultPreparation stage={calculationStage} phases={[ui.calculationGather, ui.calculationCheck, ui.calculationPrepare]}
             headingId={headingId} headingRef={heading} calculating={ui.calculating} complete={copy.complete}
             nudge={ui.calculationNudge} icon="🧠" readyNote={copy.resultsReady} buttonLabel={copy.finalResults}
-            loadingLabel={loadingLabel} busy={busy} adNoteId={showsAdNote ? noteId : undefined}
+            loadingLabel={loadingLabel} busy={false}
             arrow={locale === "ar" ? "←" : "→"} onContinue={seeResults} />
         </div>
       ) : (

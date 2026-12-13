@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { intelligenceText } from "../lib/intelligenceCopy.ts";
-import { intelligenceEntryCopy, intelligenceGameCopy } from "../lib/intelligenceGameCopy.ts";
+import { intelligenceGameCopy } from "../lib/intelligenceGameCopy.ts";
 import { intelligenceEditions } from "../lib/intelligenceLocales/index.ts";
 import { getLocalizedIntelligenceCareer } from "../lib/intelligenceLocales/career.ts";
 import { getIntelligencePath, localizedIntelligenceLocales } from "../lib/intelligenceRoutes.ts";
@@ -65,16 +65,7 @@ try {
       await navigated;
     }
 
-    const entry = intelligenceEntryCopy[locale];
-    const gate = experience.locator("[data-intelligence-entry]");
-    await reward(landing.start, "entry-two");
-    await gate.getByRole("heading", {name: entry.two, exact: true}).waitFor();
-    assert.ok(await gate.getByText(intelligenceText(entry.progress, {count: 1, total: 3}), {exact: true}).isVisible());
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${locale}: entry prompt fits the viewport`);
-    await reward(entry.watch, "entry-one");
-    await gate.getByRole("heading", {name: entry.one, exact: true}).waitFor();
-    assert.ok(await gate.getByText(intelligenceText(entry.progress, {count: 2, total: 3}), {exact: true}).isVisible());
-    await reward(entry.final, "questions");
+    await reward(landing.start, "questions");
     const questionScreen = experience.locator("[data-intelligence-question]");
     for (const [index, item] of questions.entries()) {
       await questionScreen.getByText(intelligenceText(copy.question, {number:index + 1, total}), {exact:true}).waitFor();
@@ -91,7 +82,9 @@ try {
     await page.waitForURL(routeAt("prepare"));
     await experience.getByRole("heading", {name:ui.calculating, exact:true}).waitFor();
     await page.clock.fastForward(4250);
-    await reward(copy.finalResults, "results");
+    assert.equal(await experience.locator("[data-ad-disclosure]").count(), 0);
+    await experience.getByRole("button", {name: copy.finalResults, exact: true}).click();
+    await page.waitForURL(routeAt("results"));
     await experience.getByRole("heading", {name:intelligenceText(copy.score, {score, total}), exact:true}).waitFor();
     assert.equal(await experience.locator("[data-intelligence-job-match]").textContent(), intelligenceText(result.jobMatch, {job: result.areas.numerical.job}));
     assert.ok((await experience.locator("[data-intelligence-skill-breakdown]").textContent()).includes(`${result.areas.numerical.label}: 4/4`));
@@ -121,7 +114,7 @@ try {
     assert.equal(await page.locator("[data-intelligence-question] button").count(), 3);
     assert.deepEqual(errors, []);
     await page.close();
-    console.log(`${locale}: 16 questions, job result and answer review, unchanged popup, reward gates and locale metadata passed`);
+    console.log(`${locale}: 16 questions, job result and answer review, unchanged popup, single start reward and locale metadata passed`);
   }));
 } finally {
   await browser.close();

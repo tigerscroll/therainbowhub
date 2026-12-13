@@ -105,25 +105,20 @@ async function checkArticle(path, startingCta, isNurse = false) {
   });
 }
 
-async function checkIntelligence(query, extra) {
+async function checkIntelligence(query, closeFirst) {
   await withPage("/intelligence?" + query, async (page, documents) => {
     await page.locator("[data-intelligence-experience][data-popup-resolved]").waitFor();
+    await page.waitForFunction(() => window.adTest.requested === 1);
+    assert.equal(new URL(page.url()).hash, "", "preload does not display the ad");
     await showAd(page, "Start Test");
-    if (extra) {
-      await completeAd(page);
-      await page.locator('[data-intelligence-entry="2"]').waitFor();
-      await showAd(page, "Watch Ad");
-      await completeAd(page);
-      await page.locator('[data-intelligence-entry="1"]').waitFor();
-      await showAd(page, "Watch Final Ad");
-    }
-    // The final grant advances the quiz while the ad is still open.
+    // The grant advances the quiz while the ad is still open.
     await page.evaluate(() => window.adTest.grant());
     await page.locator("[data-intelligence-question]").waitFor();
     assert.equal(new URL(page.url()).hash, "#goog_rewarded");
-    await completeAd(page, {granted: false, closeFirst: extra});
+    await completeAd(page, {granted: false, closeFirst});
     await page.waitForURL(url => url.hash === "" && url.searchParams.get("iqStep") === "questions");
     assert.equal(documents(), 1);
+    assert.equal(await page.evaluate(() => window.adTest.requested), 1);
     for (const [name, value] of new URLSearchParams(query)) assert.equal(new URL(page.url()).searchParams.get(name), value);
     await page.reload();
     await page.locator("[data-intelligence-question]").waitFor();

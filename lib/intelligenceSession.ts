@@ -2,39 +2,37 @@ import type { PuzzleChoiceId } from "./intelligenceRounds.ts";
 import { intelligenceLocales, getIntelligencePath, type IntelligenceLocale } from "./intelligenceRoutes.ts";
 
 export type IntelligenceProgressState = {
-  step: "landing" | "entry-two" | "entry-one" | "question" | "prepare" | "result";
+  step: "landing" | "question" | "prepare" | "result";
   answers: PuzzleChoiceId[];
 };
 
 export const intelligenceStepParam = "iqStep";
 export const intelligenceSessionKey = (locale: IntelligenceLocale) => `intelligence:career:v1:${locale}`;
 
-export function isIntelligenceEntryStep(step: IntelligenceProgressState["step"]): step is "entry-two" | "entry-one" {
-  return step === "entry-two" || step === "entry-one";
-}
-
 export function intelligencePageMarker(progress: IntelligenceProgressState): string | null {
   if (progress.step === "landing") return null;
-  if (isIntelligenceEntryStep(progress.step)) return progress.step;
   if (progress.step === "result") return "results";
   return progress.step === "prepare" ? "prepare" : "questions";
 }
 
-export function readIntelligenceProgress(saved: string | null, marker: string | null, total: number): IntelligenceProgressState | null {
+export function readIntelligenceProgress(saved: string | null, marker: string | null, total: number, resumeLegacyEntry = false): IntelligenceProgressState | null {
   if (!saved || !marker) return null;
   try {
-    const state = JSON.parse(saved) as IntelligenceProgressState | null;
+    const state = JSON.parse(saved) as (Omit<IntelligenceProgressState, "step"> & {step: IntelligenceProgressState["step"] | "entry-two" | "entry-one"}) | null;
     if (!state || !Array.isArray(state.answers) || !state.answers.every(id => id === "a1" || id === "a2" || id === "a3")) return null;
-    if (isIntelligenceEntryStep(state.step)) {
-      if (state.answers.length) return null;
-    } else if (state.step === "question") {
+    if (state.step === "entry-two" || state.step === "entry-one") {
+      // These checkpoints were saved only after at least one ad reward was earned.
+      return resumeLegacyEntry && marker === state.step && !state.answers.length ? {step: "question", answers: []} : null;
+    }
+    if (state.step === "question") {
       if (state.answers.length >= total) return null;
     } else if (state.step === "prepare" || state.step === "result") {
       if (state.answers.length !== total) return null;
     } else {
       return null;
     }
-    return intelligencePageMarker(state) === marker ? state : null;
+    const progress: IntelligenceProgressState = {step: state.step, answers: state.answers};
+    return intelligencePageMarker(progress) === marker ? progress : null;
   } catch {
     return null;
   }

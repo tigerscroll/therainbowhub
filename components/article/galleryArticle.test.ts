@@ -291,7 +291,7 @@ test("strict rewarded entry does not advance on an early close", () => {
   const intelligence = fs.readFileSync("components/quiz/IntelligenceExperience.tsx", "utf8");
   const rewardedCheckpoint = fs.readFileSync("components/experience/useStrictRewardedCheckpoint.ts", "utf8");
   assert.match(intelligence, /useStrictRewardedCheckpoint/);
-  assert.match(rewardedCheckpoint, /useRewardedGate\(\{ attempts: 1, requireClose: true, onAdStarted \}\)/);
+  assert.match(rewardedCheckpoint, /useRewardedGate\(\{ attempts: 1, requireClose: true, onAdStarted, preload \}\)/);
   assert.match(rewardedCheckpoint, /retryOnClose: false/);
   assert.match(rewardedCheckpoint, /onUnavailable: \(\) => \{ unavailable = true; \}/);
 });
