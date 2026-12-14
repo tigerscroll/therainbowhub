@@ -1,17 +1,9 @@
-import { englishIntelligenceCopy, englishIntelligenceEdition, intelligenceText, type IntelligenceCopy, type IntelligenceEdition } from "./intelligenceCopy.ts";
+import { englishIntelligenceEdition, intelligenceText, type IntelligenceCopy, type IntelligenceEdition } from "./intelligenceCopy.ts";
 import type { IntelligenceLocale } from "./intelligenceRoutes.ts";
 import { puzzleChoices } from "./intelligenceRounds.ts";
 import type { IntelligenceQuestion } from "./intelligenceShortQuiz.ts";
 import { intelligenceThirdChoices } from "./intelligenceThirdChoices.ts";
 import { intelligenceStages } from "./intelligenceStages.ts";
-
-export const careerIntelligenceCopy = {
-  ...englishIntelligenceCopy,
-  description: "Try ten IQ-style puzzles and see which jobs use your strongest reasoning skills.",
-  adNote: "Watch a short ad to unlock your results.",
-  resultsReady: "Your reasoning score, job suggestions and answer review are ready.",
-  quickDisclaimer: "This is an informal reasoning quiz, not an IQ test, career assessment or hiring recommendation.",
-} satisfies IntelligenceCopy;
 
 export const careerAreas = {
   numerical: {
@@ -210,10 +202,6 @@ export function getCareerIntelligenceQuestions(translation?: CareerTranslation, 
 }
 export const careerIntelligenceQuestions = getCareerIntelligenceQuestions();
 export type CareerQuestion = (typeof careerIntelligenceQuestions)[number];
-
-// One puzzle per topic, in the same order as the progress header.
-export const quickCareerQuestions = [0, 19, 22, 37, 48, 57, 68, 79, 82, 93]
-  .map(index => careerIntelligenceQuestions[index]);
 
 export function matchIntelligenceCareers(hits: readonly boolean[], copy = englishCareerResultCopy, locale: IntelligenceLocale = "en", questions: readonly CareerQuestion[] = careerIntelligenceQuestions) {
   const breakdown = areas.map(area => {

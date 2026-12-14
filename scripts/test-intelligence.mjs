@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { chromium, devices, webkit } from "playwright-core";
 import { intelligenceTest } from "../lib/intelligenceTest.ts";
 import { intelligenceText } from "../lib/intelligenceCopy.ts";
-import { careerIntelligenceCopy as enCopy, quickCareerQuestions as questions } from "../lib/intelligenceCareer.ts";
+import { quickIntelligenceCopy as enCopy, quickIntelligenceQuestions as questions } from "../lib/quickIntelligence.ts";
 import { intelligenceSessionKey } from "../lib/intelligenceSession.ts";
 import { intelligenceStageCopy } from "../lib/intelligenceStages.ts";
 
@@ -127,7 +127,7 @@ try {
     assert.equal(await experience.evaluate(node => getComputedStyle(node).alignItems), "center");
     await assertFooterBelowFold(page);
     await assertGuideBelowFold(page);
-    assert.equal(await page.locator("[data-intelligence-guide] h2").textContent(), "About the Intelligence Test");
+    assert.equal(await page.locator("[data-intelligence-guide] h2").textContent(), "About the Quick Intelligence Test");
     const guideHeading = page.getByRole("heading", {name: "How to play", exact: true});
     await guideHeading.scrollIntoViewIfNeeded();
     assert.ok(await guideHeading.evaluate(node => window.scrollY > 0 && node.getBoundingClientRect().top < window.innerHeight));
@@ -212,6 +212,7 @@ try {
       assert.ok((await questionScreen.locator("[data-stage-title]").textContent()).includes(intelligenceStageCopy.en[index][0]));
       const questionHeading = questionScreen.getByRole("heading", {name:item.presentation.question, exact:true});
       await questionHeading.waitFor();
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `question ${index + 1} fits the viewport`);
       if (index === 0) {
         await assertPageScrollUnlocked(experience);
         await assertTopAligned(questionScreen, "questions remain top-aligned after Start");
@@ -280,6 +281,12 @@ try {
     const score = questions.length - [...missed].filter(i => i < questions.length).length;
     await results.getByRole("heading",{name:intelligenceText(enCopy.score,{score,total:10})}).waitFor();
     assert.equal(await results.locator("ol li").count(), 10);
+    assert.doesNotMatch(await results.innerText(), /\b(jobs?|career|hiring)\b/i);
+    assert.doesNotMatch(await page.locator("[data-intelligence-guide]").innerText(), /\b(jobs?|career|hiring)\b/i);
+    for (const [index, item] of questions.entries()) {
+      const review = await results.locator("ol li").nth(index).textContent();
+      assert.ok(review.includes(item.explanation));
+    }
     assert.equal(await mockRequests(),touch ? 4 : 2);
     assert.equal(await page.evaluate(() => window.intelligenceAdTest.interstitials.length),0);
     assert.equal(starts.length,1, "only the opening reward tracks QuizStart");
@@ -288,13 +295,13 @@ try {
     const quiz = page.locator("[data-intelligence-experience][data-popup-resolved]");
     await quiz.waitFor();
     assert.equal(await experience.count(), 0);
-    const publicTitle = quiz.getByRole("heading", {name: "What Job Suits Your Intelligence", exact: true});
+    const publicTitle = quiz.getByRole("heading", {name: "Quick Intelligence Test", exact: true});
     assert.ok(await publicTitle.isVisible());
     assert.ok(await publicTitle.evaluate(heading => {
       const text = document.createRange();
       text.selectNodeContents(heading.firstElementChild);
       return Array.from(text.getClientRects()).every(rect => rect.width <= heading.clientWidth + 1);
-    }), "the longer public title fits the landing card");
+    }), "the public title fits the landing card");
     assert.equal(await quiz.getByText(intelligenceTest.popup.adNote, {exact: true}).count(), 0);
     if (touch) {
       assert.equal(await quiz.getByText(/tap anywhere/i).count(), 0);

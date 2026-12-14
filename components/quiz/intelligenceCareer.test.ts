@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { careerAreas, quickCareerQuestions, careerIntelligenceCopy, careerIntelligenceQuestions, matchIntelligenceCareers, originalCareerQuestionCount } from "../../lib/intelligenceCareer.ts";
+import { careerAreas, careerIntelligenceQuestions, matchIntelligenceCareers, originalCareerQuestionCount } from "../../lib/intelligenceCareer.ts";
+import { quickIntelligenceCopy, quickIntelligenceQuestions } from "../../lib/quickIntelligence.ts";
 import { intelligenceSessionKey } from "../../lib/intelligenceSession.ts";
 import { CORRECT_PUZZLE_CHOICE_ID } from "../../lib/intelligenceRounds.ts";
 import { getLocalizedIntelligenceCareer, getLocalizedIntelligenceGuide } from "../../lib/intelligenceLocales/career.ts";
@@ -23,10 +24,6 @@ test("each language has ten themed rounds covering the question bank exactly onc
 });
 
 test("the English career quiz has evenly represented skills and three distinct options per puzzle", () => {
-  assert.equal(careerIntelligenceCopy.title, "What Job Suits Your Intelligence");
-  assert.equal(careerIntelligenceCopy.popupTitle, "Are You Ready To Begin?");
-  assert.equal(careerIntelligenceCopy.intro, "Most adults cannot pass this.");
-  assert.match(careerIntelligenceCopy.description, /ten IQ-style puzzles/);
   assert.equal(careerIntelligenceQuestions.length, 100);
   assert.equal(new Set(careerIntelligenceQuestions.map(item => item.prompt)).size, 100);
   const correctPositions = [0, 0, 0];
@@ -40,13 +37,18 @@ test("the English career quiz has evenly represented skills and three distinct o
   for (const area of Object.keys(careerAreas)) assert.equal(careerIntelligenceQuestions.filter(item => item.area === area).length, 25);
 });
 
-test("the short English test covers all ten topics and scores only the ten displayed questions", () => {
-  assert.equal(quickCareerQuestions.length, 10);
-  quickCareerQuestions.forEach((q,i) => assert.equal(Math.floor(careerIntelligenceQuestions.indexOf(q)/10),i));
-  const hits = quickCareerQuestions.map(item => item.area === "logical");
-  const match = matchIntelligenceCareers(hits, undefined, "en", quickCareerQuestions);
-  assert.equal(match.title, "Job to explore: Software QA tester");
-  assert.equal(match.breakdown.reduce((sum,item) => sum+item.total,0),10);
+test("Quick Intelligence Test has ten different puzzles with one explained answer each", () => {
+  assert.equal(quickIntelligenceCopy.title, "Quick Intelligence Test");
+  assert.doesNotMatch(JSON.stringify(quickIntelligenceCopy), /jobs?|career|hiring/i);
+  assert.equal(quickIntelligenceQuestions.length, questionsPerRound);
+  assert.equal(new Set(quickIntelligenceQuestions.map(q => q.prompt)).size, 10);
+  assert.equal(new Set(quickIntelligenceQuestions.map(q => q.category)).size, 10);
+  const answers = ["K7M-42P", "37", "12", "Bottom right", "Ana", "12 seconds", "Sol", "One head and one tail", "On the right", "4"];
+  for (const [index, q] of quickIntelligenceQuestions.entries()) {
+    assert.equal(new Set(q.choices.map(c => c.label)).size, 3);
+    assert.deepEqual(q.choices.filter(c => c.id === CORRECT_PUZZLE_CHOICE_ID).map(c => c.label), [answers[index]]);
+    assert.ok(q.explanation);
+  }
 });
 
 test("the same overall score can produce a different match based on which puzzles were solved", () => {
@@ -64,7 +66,7 @@ test("ties give multiple roles, low scores don't force a match, and the English 
   assert.match(twoWay.detail, /technical writer/i);
   assert.match(matchIntelligenceCareers(Array(100).fill(true)).title, /well-rounded/);
   assert.match(matchIntelligenceCareers(Array(100).fill(false)).detail, /didn’t show a clear strength/);
-  assert.equal(intelligenceSessionKey("en"), "intelligence:quick:v1:en");
+  assert.equal(intelligenceSessionKey("en"), "intelligence:quick:v2:en");
   assert.equal(intelligenceSessionKey("fr"), "intelligence:career:v2:fr");
 });
 
@@ -76,7 +78,7 @@ for (const locale of localizedIntelligenceLocales) {
       if (!["title", "description", "resultsReady", "quickDisclaimer"].includes(key)) assert.equal(copy[key], original[key]);
     }
     assert.notEqual(copy.title, original.title);
-    assert.notEqual(copy.title, careerIntelligenceCopy.title);
+    assert.notEqual(copy.title, quickIntelligenceCopy.title);
     assert.notEqual(copy.title, getLocalizedIntelligenceGuide(locale).title);
     assert.match(copy.description, /100/);
     assert.equal(questions.length, 100);

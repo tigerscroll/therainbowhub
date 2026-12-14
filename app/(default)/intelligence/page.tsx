@@ -2,14 +2,14 @@ import { IntelligenceExperience } from "@/components/quiz/IntelligenceExperience
 import { IntelligenceGuide } from "@/components/quiz/IntelligenceGuide";
 import { SiteShell } from "@/components/SiteShell";
 import { getDefaultLocale, getTranslations } from "@/lib/i18n";
-import { careerIntelligenceCopy, quickCareerQuestions, englishCareerResultCopy } from "@/lib/intelligenceCareer";
+import { quickIntelligenceCopy, quickIntelligenceQuestions } from "@/lib/quickIntelligence";
 import { intelligenceLocalePaths, intelligenceLocales } from "@/lib/intelligenceRoutes";
 import { intelligenceTest } from "@/lib/intelligenceTest";
 import { buildMetadata, intelligenceAlternates } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: careerIntelligenceCopy.title,
-  description: careerIntelligenceCopy.description,
+  title: quickIntelligenceCopy.title,
+  description: quickIntelligenceCopy.description,
   path: intelligenceTest.path,
   alternates: intelligenceAlternates("en"),
 });
@@ -20,8 +20,8 @@ export default function IntelligenceTestPage() {
 
   return (
     <SiteShell availableLocales={[...intelligenceLocales]} localePaths={intelligenceLocalePaths} currentPath={intelligenceTest.path} locale={locale} translations={translations}>
-      <IntelligenceExperience copy={careerIntelligenceCopy} questions={quickCareerQuestions}
-        loadingLabel={translations.ad.loading} locale="en" career={englishCareerResultCopy} />
+      <IntelligenceExperience copy={quickIntelligenceCopy} questions={quickIntelligenceQuestions}
+        loadingLabel={translations.ad.loading} locale="en" />
       <IntelligenceGuide locale="en" />
     </SiteShell>
   );

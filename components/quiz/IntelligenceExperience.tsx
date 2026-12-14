@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { useStrictRewardedCheckpoint } from "@/components/experience/useStrictRewardedCheckpoint";
 import { matchIntelligenceCareers, type CareerQuestion, type CareerResultCopy } from "@/lib/intelligenceCareer";
+import type { IntelligenceQuestion } from "@/lib/intelligenceShortQuiz";
 import { englishIntelligenceCopy, intelligenceText, type IntelligenceCopy } from "@/lib/intelligenceCopy";
 import { intelligenceGameCopy } from "@/lib/intelligenceGameCopy";
 import { intelligenceStages, intelligenceStageCopy } from "@/lib/intelligenceStages";
@@ -51,13 +52,15 @@ function puzzleText(text: string, locale: IntelligenceLocale) {
     .map((part, index) => index % 2 ? <bdi dir="ltr" key={index}>{part}</bdi> : part);
 }
 
-export function IntelligenceExperience({ copy, questions, loadingLabel, locale, career }: {
+type IntelligenceProps = {
   copy: IntelligenceCopy;
-  questions: readonly CareerQuestion[];
   loadingLabel: string;
-  locale: IntelligenceLocale;
-  career: CareerResultCopy;
-}) {
+} & (
+  | { locale: "en"; questions: readonly IntelligenceQuestion[]; career?: never }
+  | { locale: Exclude<IntelligenceLocale, "en">; questions: readonly CareerQuestion[]; career: CareerResultCopy }
+);
+
+export function IntelligenceExperience({ copy, questions, loadingLabel, locale, career }: IntelligenceProps) {
   const ui = intelligenceGameCopy[locale];
   const singleTest = locale === "en";
   const [campaign, setCampaign] = useState<boolean | null>(null);
@@ -113,7 +116,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   }, [singleTest, checkpointSlot]);
   const hits = step === "result" ? answers.map(choice => choice === CORRECT_PUZZLE_CHOICE_ID) : [];
   const total = hits.filter(Boolean).length;
-  const careerResult = step === "result" ? matchIntelligenceCareers(hits, career, locale, questions) : null;
+  const careerResult = step === "result" && career ? matchIntelligenceCareers(hits, career, locale, questions) : null;
   const mistakeCount = hits.length - total;
   let streak = 0;
   let bestStreak = 0;
@@ -192,7 +195,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   useEffect(() => {
     if (step !== "result") return;
     try {
-      const key = `intelligence:personal-best:career:${totalQuestions}:${locale}`;
+      const key = singleTest ? `${intelligenceSessionKey(locale)}:best` : `intelligence:personal-best:career:${totalQuestions}:${locale}`;
       const value = window.localStorage.getItem(key);
       const previous = value !== null && /^\d{1,3}$/.test(value) && Number(value) <= totalQuestions ? Number(value) : null;
       if (previous === null || total > previous) window.localStorage.setItem(key, String(total));
@@ -200,7 +203,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     } catch {
       // The quiz is fully usable with browser storage disabled.
     }
-  }, [locale, step, total, totalQuestions]);
+  }, [locale, singleTest, step, total, totalQuestions]);
 
   function showStep(next: IntelligenceProgressState) {
     const marker = intelligencePageMarker(next);
@@ -416,7 +419,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
                     <strong>{puzzleText(item.prompt, locale)}</strong>
                     <p>{copy.yourAnswer} {chosen && puzzleText(chosen.label, locale)}</p>
                     <p><strong>{copy.correctAnswer}</strong> {correct && puzzleText(correct.label, locale)}</p>
-                    {item.explanation && <p><strong>{career.why}</strong> {puzzleText(item.explanation, locale)}</p>}
+                    {item.explanation && <p><strong>{career?.why ?? "Why:"}</strong> {puzzleText(item.explanation, locale)}</p>}
                   </li>
                 );
               })}

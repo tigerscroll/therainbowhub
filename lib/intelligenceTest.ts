@@ -1,7 +1,7 @@
 export const intelligenceTest = {
   path: "/intelligence",
-  title: "What Job Suits Your Intelligence",
-  description: "Try ten questions on patterns, logic and mental maths. See your score and review all the answers at the end.",
+  title: "Quick Intelligence Test",
+  description: "Try ten quick puzzles on logic, patterns, spatial reasoning and more. See your score out of ten and how to solve each puzzle.",
   publishedAt: "2026-12-06",
   passScore: 6,
   popup: {
