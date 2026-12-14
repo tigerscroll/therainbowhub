@@ -320,24 +320,33 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
         </div>
       ) : nextRoundHref ? (
         <div className={styles.checkpoint} data-intelligence-checkpoint={completedRounds}>
-          <div className={`${styles.scoreHero} ${styles.checkpointHero}`}>
-            <p className={styles.checkpointRound}>{roundLabel(completedRounds)}</p>
-            <div className={styles.checkpointEmblem} aria-hidden="true">
-              <span className={styles.checkpointSpark}>✦</span>
-              <span className={styles.checkpointBadge}>{score === questionsPerRound ? "🏆" : intelligenceStages[finishedStage].icon}</span>
-              <span className={styles.checkpointSpark}>✦</span>
+          <div className={styles.checkpointHero}>
+            <p className={styles.checkpointRound}>
+              {roundLabel(completedRounds)} <span aria-hidden="true">·</span> <strong data-stage-title>{stageCopy[finishedStage][0]}</strong>
+            </p>
+            <div className={styles.scoreDial}>
+              <svg viewBox="0 0 120 120" aria-hidden="true">
+                {Array.from({length: questionsPerRound}, (_, i) => (
+                  <circle key={i} cx="60" cy="60" r="54" pathLength="100"
+                    strokeDasharray={`${100 / questionsPerRound - 2.8} 100`}
+                    transform={`rotate(${i * 360 / questionsPerRound - 90 + 5} 60 60)`}
+                    data-completed={i < score || undefined} style={{animationDelay: `${i * 60}ms`}} />
+                ))}
+              </svg>
+              <h2 id={headingId} ref={heading} tabIndex={-1} className={styles.checkpointScore}
+                aria-label={intelligenceText(copy.score, {score, total: questionsPerRound})}>
+                <bdi dir="ltr">{score}<span> / {questionsPerRound}</span></bdi>
+              </h2>
             </div>
-            <p className={styles.checkpointTitle} data-stage-title>{stageCopy[finishedStage][0]}</p>
-            <h2 id={headingId} ref={heading} tabIndex={-1} className={styles.checkpointScore}
-              aria-label={intelligenceText(copy.score, {score, total: questionsPerRound})}>
-              <bdi dir="ltr">{score}<span> / {questionsPerRound}</span></bdi>
-            </h2>
-            <div className={styles.checkpointMilestones} aria-hidden="true">
-              {Array.from({length: questionsPerRound}, (_, i) => (
-                <span key={i} data-completed={i < score || undefined} style={{animationDelay: `${i * 55}ms`}} />
-              ))}
-            </div>
-            <p className={styles.checkpointReaction}>{reaction}</p>
+            <p className={styles.checkpointReaction}>
+              {score === questionsPerRound ? <span aria-hidden="true">🏆</span> : (
+                <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="11" fill="#158453" />
+                  <path d="m7 12 3.5 3.5L17 9" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              )}
+              {reaction}
+            </p>
           </div>
           <div className={styles.checkpointNext} data-stage-preview>
             <span className={styles.nextIcon} aria-hidden="true">{intelligenceStages[completedRounds].icon}</span>
