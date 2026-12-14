@@ -44,7 +44,7 @@ export const de = {
   guide: {
     title: "Über das Quiz zu Denkstärken und Berufen",
     sections: [
-      ["So funktioniert das Quiz", "Wähle bei jeder der 100 Aufgaben im Stil eines IQ-Tests eine von drei Antworten. Nur eine ist richtig. Es gibt keine Zeitwertung, und die Aufgaben bauen nicht aufeinander auf."],
+      ["So funktioniert das Quiz", "Wähle bei jeder der 100 Aufgaben im Stil eines IQ-Tests eine von drei Antworten. Nur eine ist richtig. Es gibt keine Zeitwertung, und die Aufgaben bauen nicht aufeinander auf.", "Jede Runde hat 10 Fragen. Der Fortschrittsbalken beginnt in jeder Runde von vorn. Am Ende jeder Runde siehst du, wie viele der 10 Fragen du richtig beantwortet hast. Zwischen den Runden kann Werbung erscheinen. Wenn du über eine Kampagne kommst, siehst du zum Start und vor dem Gesamtergebnis je einen kurzen Werbespot."],
       ["Was die Aufgaben abdecken", "Je vier Fragen befassen sich mit Zahlen und Mustern, logischem Schlussfolgern, räumlichem Denken und Reihenfolgen oder sprachlichem Schlussfolgern. Du verfolgst zum Beispiel eine Drehung oder vergleichst, was zwei Aussagen wirklich bedeuten."],
       ["Wie die Berufsvorschläge entstehen", "Jede richtige Antwort zählt zur Gesamtpunktzahl von 100 und zur Bereichspunktzahl von 25. Der stärkste Bereich kann auf Datenanalyse, Softwaretests, die Koordination von Betriebsabläufen oder technische Redaktion hinweisen. Bei Gleichstand gibt es mehrere Vorschläge. Ohne klare Stärke wird kein Beruf erzwungen."],
       ["So nutzt du das Ergebnis", "Du siehst deine Punktzahl je Bereich und eine Übersicht über alle 100 Antworten. Probiere eine Tätigkeit aus, die dich interessiert: eine Tabelle auswerten, ein Formular testen, Arbeitsschritte planen oder eine unklare Anleitung verbessern."],
@@ -97,7 +97,7 @@ export const nl = {
   guide: {
     title: "Over deze quiz: denkvaardigheden en beroepen",
     sections: [
-      ["Zo speel je", "Kies bij elk van de 100 puzzels in de stijl van een IQ-test één van de drie antwoorden. Er is maar één juist antwoord. Snelheid levert geen punten op en je hoeft niets uit eerdere vragen te onthouden."],
+      ["Zo speel je", "Kies bij elk van de 100 puzzels in de stijl van een IQ-test één van de drie antwoorden. Er is maar één juist antwoord. Snelheid levert geen punten op en je hoeft niets uit eerdere vragen te onthouden.", "Elke ronde telt 10 vragen. De voortgangsbalk begint elke ronde opnieuw. Na elke ronde zie je hoeveel van de 10 vragen je goed had. Tussen rondes kan een advertentie verschijnen. Kom je via een campagne, dan bekijk je een korte advertentie om te starten en nog een om je eindresultaat te zien."],
       ["Wat komt aan bod?", "Er zijn vier vragen per onderdeel: getallen en patronen, logisch redeneren, ruimtelijk inzicht en volgordes, en verbaal redeneren. Volg bijvoorbeeld een draai in je hoofd of bepaal of twee zinnen echt hetzelfde betekenen."],
       ["Zo ontstaan de beroepssuggesties", "Elk goed antwoord telt mee voor je totaalscore op 100 en je score per onderdeel op 25. Je sterkste onderdeel wijst bijvoorbeeld richting data-analyse, softwaretesten, operationele coördinatie of technisch schrijven. Bij een gelijke score krijg je meerdere ideeën. Zonder duidelijk sterkste onderdeel forceren we geen suggestie."],
       ["Wat kun je met de uitslag?", "Je ziet de score per onderdeel en een overzicht van alle 100 antwoorden. Probeer een taak die je interessant vindt: vat een tabel samen, test een formulier, zet stappen in volgorde of maak onduidelijke instructies begrijpelijk."],
@@ -150,7 +150,7 @@ export const it = {
   guide: {
     title: "Informazioni sul quiz di ragionamento e orientamento",
     sections: [
-      ["Come si gioca", "Scegli una delle tre risposte per ciascuno dei 100 quesiti in stile test del QI. Una sola risposta è giusta. La velocità non dà punti e non devi ricordare le domande precedenti."],
+      ["Come si gioca", "Scegli una delle tre risposte per ciascuno dei 100 quesiti in stile test del QI. Una sola risposta è giusta. La velocità non dà punti e non devi ricordare le domande precedenti.", "Ogni round ha 10 domande. La barra di avanzamento riparte a ogni round e alla fine di ciascuno vedi il punteggio su 10. Tra un round e l’altro può apparire una pubblicità. Se arrivi da una campagna, guarda un breve annuncio per iniziare e un altro per vedere i risultati finali."],
       ["I quattro tipi di ragionamento", "Ci sono quattro quesiti per area: numeri e schemi, deduzione logica, ragionamento spaziale e sequenziale e ragionamento verbale. Per esempio, potresti seguire una rotazione o stabilire se due frasi significano davvero la stessa cosa."],
       ["Come vengono suggeriti i lavori", "Ogni risposta corretta vale un punto sul totale di 100 e sul massimo di 25 per area. L’area più forte può suggerire analisi dei dati, collaudo software, coordinamento delle operazioni o scrittura tecnica. In caso di parità vedrai più opzioni. Se nessuna area emerge, non ti verrà assegnato un lavoro."],
       ["Come usare il risultato", "Troverai i punteggi delle quattro aree e un riepilogo di tutte le 100 risposte. Prova un’attività che ti incuriosisce: riassumi una tabella, collauda un modulo, organizza una sequenza di attività o chiarisci delle istruzioni."],

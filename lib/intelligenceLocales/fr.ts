@@ -13,7 +13,7 @@ export const frIntelligence = {
     question: "Question {number} sur {total}",
     questionProgress: "Progression du test",
     categoryProgress: "Progression : {category}",
-    round: "Manche {number} sur {total} · {category}",
+    round: "Manche {number}",
     score: "Vous avez obtenu {score} sur {total}",
     upNext: "Prochaine manche : {category}.",
     resultsReady: "Votre score et les dix réponses sont prêts.",

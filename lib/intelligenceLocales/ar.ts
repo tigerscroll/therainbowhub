@@ -13,7 +13,7 @@ export const arIntelligence = {
     question: "السؤال {number} من {total}",
     questionProgress: "التقدّم في الاختبار",
     categoryProgress: "التقدّم في {category}",
-    round: "الجولة {number} من {total} · {category}",
+    round: "الجولة {number}",
     score: "نتيجتك {score} من {total}",
     upNext: "الجولة التالية: {category}.",
     resultsReady: "نتيجتك والإجابات العشر جاهزة للمراجعة.",

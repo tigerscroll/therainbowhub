@@ -3,6 +3,7 @@ import type { IntelligenceLocale } from "./intelligenceRoutes.ts";
 import { puzzleChoices } from "./intelligenceRounds.ts";
 import type { IntelligenceQuestion } from "./intelligenceShortQuiz.ts";
 import { intelligenceThirdChoices } from "./intelligenceThirdChoices.ts";
+import { intelligenceStages } from "./intelligenceStages.ts";
 
 export const careerIntelligenceCopy = {
   ...englishIntelligenceCopy,
@@ -165,7 +166,7 @@ function fromRound(round: number, positions: number[]) {
 }
 
 // Add 21 from each skill area using the existing localized question bank.
-// Keep the original 16, in order, so saved answers still score correctly.
+// Keep these indices stable: the stage plan refers to this bank by position.
 const supplemental = {
   numerical: [...fromRound(0, [0, 1, 2, 3, 4, 5, 6]), ...fromRound(2, [0, 1, 2, 3, 4, 6, 7]), ...fromRound(8, [0, 1, 2, 3, 4, 5, 6])],
   logical: [...fromRound(1, [0, 1, 2, 3, 4, 5, 6, 7, 9]), ...fromRound(3, [0, 1, 2, 4, 5, 6, 7, 8, 9]), ...fromRound(6, [3, 6, 9])],
@@ -174,7 +175,7 @@ const supplemental = {
 } satisfies Record<Area, { round: number; question: number }[]>;
 const areas = Object.keys(careerAreas) as Area[];
 const supplementalPlan = supplemental.numerical.flatMap((_, i) => areas.map(area => ({ area, ...supplemental[area][i] })));
-const careerPlan = [...puzzles, ...supplementalPlan];
+const questionOrder = intelligenceStages.flatMap(stage => stage.questions);
 
 export function getCareerIntelligenceQuestions(translation?: CareerTranslation, edition: IntelligenceEdition = englishIntelligenceEdition, locale: IntelligenceLocale = "en") {
   if (translation && translation.questions.length !== puzzles.length) {
@@ -193,7 +194,7 @@ export function getCareerIntelligenceQuestions(translation?: CareerTranslation, 
       explanation,
     };
   });
-  return [...opening, ...supplementalPlan.map(({ area, round, question }, index) => {
+  const bank = [...opening, ...supplementalPlan.map(({ area, round, question }, index) => {
     const puzzle = edition.rounds[round].questions[question];
     return {
       area,
@@ -204,6 +205,7 @@ export function getCareerIntelligenceQuestions(translation?: CareerTranslation, 
       explanation: undefined,
     };
   })] satisfies readonly IntelligenceQuestion[];
+  return questionOrder.map(index => bank[index]);
 }
 export const careerIntelligenceQuestions = getCareerIntelligenceQuestions();
 
@@ -211,7 +213,7 @@ export function matchIntelligenceCareers(hits: readonly boolean[], copy = englis
   const breakdown = areas.map(area => {
     let score = 0;
     let total = 0;
-    careerPlan.forEach((puzzle, index) => {
+    careerIntelligenceQuestions.forEach((puzzle, index) => {
       if (puzzle.area !== area) return;
       total++;
       if (hits[index]) score++;

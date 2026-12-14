@@ -13,7 +13,7 @@ export const deIntelligence = {
     question: "Frage {number} von {total}",
     questionProgress: "Testfortschritt",
     categoryProgress: "Fortschritt: {category}",
-    round: "Runde {number} von {total} · {category}",
+    round: "Runde {number}",
     score: "{score} von {total} Punkten",
     upNext: "Als Nächstes: {category}.",
     resultsReady: "Dein Ergebnis und alle zehn Antworten sind bereit.",

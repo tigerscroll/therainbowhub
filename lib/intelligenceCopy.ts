@@ -13,7 +13,7 @@ export const englishIntelligenceCopy = {
   question: "Question {number} of {total}",
   questionProgress: "Question progress",
   categoryProgress: "{category} progress",
-  round: "Round {number} of {total} · {category}",
+  round: "Round {number}",
   score: "You scored {score} out of {total}",
   upNext: "Up next: {category}.",
   resultsReady: "Your score and all ten answers are ready.",

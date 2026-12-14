@@ -13,7 +13,7 @@ export const itIntelligence = {
     question: "Domanda {number} di {total}",
     questionProgress: "Avanzamento del test",
     categoryProgress: "Avanzamento: {category}",
-    round: "Round {number} di {total} · {category}",
+    round: "Round {number}",
     score: "Hai ottenuto {score} punti su {total}",
     upNext: "A seguire: {category}.",
     resultsReady: "Il tuo punteggio e tutte le dieci risposte sono pronti.",

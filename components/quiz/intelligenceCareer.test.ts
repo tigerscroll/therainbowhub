@@ -7,6 +7,20 @@ import { getLocalizedIntelligenceCareer, getLocalizedIntelligenceGuide } from ".
 import { intelligenceEditions } from "../../lib/intelligenceLocales/index.ts";
 import { intelligenceText } from "../../lib/intelligenceCopy.ts";
 import { localizedIntelligenceLocales } from "../../lib/intelligenceRoutes.ts";
+import { intelligenceStages, intelligenceStageCopy } from "../../lib/intelligenceStages.ts";
+import { questionsPerRound } from "../../lib/intelligenceSession.ts";
+
+test("each language has ten themed rounds covering the question bank exactly once", () => {
+  assert.equal(intelligenceStages.length, 10);
+  const order = intelligenceStages.flatMap(stage => stage.questions);
+  assert.deepEqual(order.sort((a,b) => a-b), Array.from({length: 100}, (_, i) => i));
+  for (const stage of intelligenceStages) assert.equal(stage.questions.length, questionsPerRound);
+  for (const labels of Object.values(intelligenceStageCopy)) {
+    assert.equal(new Set(labels.map(([title]) => title)).size, 10);
+    assert.equal(labels.length, 10);
+    assert.ok(labels.every(([title, teaser]) => title && teaser));
+  }
+});
 
 test("the English career quiz has evenly represented skills and three distinct options per puzzle", () => {
   assert.equal(careerIntelligenceCopy.title, "What Job Suits Your Intelligence");
@@ -20,8 +34,8 @@ test("the English career quiz has evenly represented skills and three distinct o
     assert.equal(new Set(item.choices.map(choice => choice.label)).size, 3);
     assert.equal(item.choices.filter(choice => choice.id === CORRECT_PUZZLE_CHOICE_ID).length, 1);
     correctPositions[item.choices.findIndex(choice => choice.id === CORRECT_PUZZLE_CHOICE_ID)]++;
-    if (index < originalCareerQuestionCount) assert.ok(item.explanation);
   }
+  assert.equal(careerIntelligenceQuestions.filter(item => item.explanation).length, originalCareerQuestionCount);
   assert.deepEqual(correctPositions, [34, 33, 33]);
   for (const area of Object.keys(careerAreas)) assert.equal(careerIntelligenceQuestions.filter(item => item.area === area).length, 25);
 });
@@ -41,8 +55,8 @@ test("ties give multiple roles, low scores don't force a match, and the English 
   assert.match(twoWay.detail, /technical writer/i);
   assert.match(matchIntelligenceCareers(Array(100).fill(true)).title, /well-rounded/);
   assert.match(matchIntelligenceCareers(Array(100).fill(false)).detail, /didn’t show a clear strength/);
-  assert.equal(intelligenceSessionKey("en"), "intelligence:career:v1:en");
-  assert.equal(intelligenceSessionKey("fr"), "intelligence:career:v1:fr");
+  assert.equal(intelligenceSessionKey("en"), "intelligence:career:v2:en");
+  assert.equal(intelligenceSessionKey("fr"), "intelligence:career:v2:fr");
 });
 
 for (const locale of localizedIntelligenceLocales) {
@@ -65,7 +79,7 @@ for (const locale of localizedIntelligenceLocales) {
       assert.equal(item.presentation.display, source.presentation.display);
       assert.deepEqual(item.choices.map(choice => choice.id), source.choices.map(choice => choice.id));
       assert.equal(new Set(item.choices.map(choice => choice.label)).size, 3);
-      if (index < originalCareerQuestionCount) assert.ok(item.explanation && item.explanation !== source.explanation);
+      if (source.explanation) assert.ok(item.explanation && item.explanation !== source.explanation);
     }
     for (const [area, profile] of Object.entries(result.areas)) {
       const match = matchIntelligenceCareers(questions.map(item => item.area === area), result, locale);

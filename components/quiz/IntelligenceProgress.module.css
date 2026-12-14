@@ -4,6 +4,48 @@
   gap: 8px;
 }
 
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .4rem .75rem;
+  margin-block-end: .22rem;
+  text-align: start;
+}
+
+.topic {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  font-size: clamp(1.05rem, 4.65vw, 1.32rem);
+  font-weight: 780;
+  letter-spacing: -.025em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.topic:lang(ar) { letter-spacing: normal; }
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2.15rem;
+  aspect-ratio: 1;
+  line-height: 1;
+  font-size: 1.22rem;
+  background: #f1f5f9;
+  border-radius: .65rem;
+}
+.count {
+  flex: none;
+  color: #526070;
+  font-size: clamp(.75rem, 3.3vw, .875rem);
+  font-weight: 650;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.header ~ .track { block-size: .5rem; }
+
 .label {
   color: #51434a;
   font-size: .875rem;

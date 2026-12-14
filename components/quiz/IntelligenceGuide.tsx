@@ -7,7 +7,8 @@ const englishGuide: CareerGuide = {
     title: "About the Intelligence and Job Fit Quiz",
     sections: [
       ["How to play",
-        "Select Start Test and choose one of three answers for each of the 100 IQ-style questions. The next question appears in place. There’s no speed bonus, and you won’t need information from a previous question. Campaign visitors may see one rewarded ad at the start. There is no ad unlock for results.",
+        "Select Start Test and choose one of three answers for each question. Each round has 10 IQ-style puzzles. The progress bar resets each round, and you’ll see your score out of 10 before moving on. There’s no speed bonus.",
+        "An ad may appear between rounds. If you came from a campaign, watch a short ad to start and another to reveal your final results. Your answers stay saved if you need to retry.",
         "Take a moment to check what the question actually asks. A conclusion that could be true is different from one that must be true. On a rotation question, picture the starting position and work through each move in the order given."],
       ["What the questions cover",
         "There are 25 questions in each of four areas. Number and pattern reasoning uses sequences, proportions and probability. Logical deduction asks what follows from a rule and which evidence could prove it wrong.",

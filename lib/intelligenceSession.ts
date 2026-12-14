@@ -1,18 +1,22 @@
 import type { PuzzleChoiceId } from "./intelligenceRounds.ts";
 import { intelligenceLocales, getIntelligencePath, type IntelligenceLocale } from "./intelligenceRoutes.ts";
 
+export const questionsPerRound = 10;
+
 export type IntelligenceProgressState = {
-  step: "landing" | "question" | "prepare" | "result";
+  step: "landing" | "question" | "checkpoint" | "prepare" | "result";
   answers: PuzzleChoiceId[];
 };
 
 export const intelligenceStepParam = "iqStep";
 export const intelligenceQuestionParam = "iqQuestion";
 export const intelligenceHistoryKey = "intelligenceProgress";
-export const intelligenceSessionKey = (locale: IntelligenceLocale) => `intelligence:career:v1:${locale}`;
+// Answers are positional. A save from the old mixed order cannot score a themed run.
+export const intelligenceSessionKey = (locale: IntelligenceLocale) => `intelligence:career:v2:${locale}`;
 
 export function intelligencePageMarker(progress: IntelligenceProgressState): string | null {
   if (progress.step === "landing") return null;
+  if (progress.step === "checkpoint") return `r${progress.answers.length / questionsPerRound}-complete`;
   if (progress.step === "result") return "results";
   return progress.step === "prepare" ? "prepare" : "questions";
 }
@@ -26,7 +30,10 @@ export function readIntelligenceProgress(saved: string | null, marker: string | 
       // These checkpoints were saved only after at least one ad reward was earned.
       return resumeLegacyEntry && marker === state.step && !state.answers.length ? {step: "question", answers: []} : null;
     }
-    if (state.step === "question") {
+    if (state.step === "checkpoint") {
+      const count = state.answers.length;
+      if (!count || count >= total || count % questionsPerRound !== 0) return null;
+    } else if (state.step === "question") {
       if (state.answers.length >= total) return null;
     } else if (state.step === "prepare" || state.step === "result") {
       if (total === 100 && state.answers.length === 16 && marker === (state.step === "prepare" ? "prepare" : "results")) {

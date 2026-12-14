@@ -13,7 +13,7 @@ export const nlIntelligence = {
     question: "Vraag {number} van {total}",
     questionProgress: "Voortgang van de test",
     categoryProgress: "Voortgang: {category}",
-    round: "Ronde {number} van {total} · {category}",
+    round: "Ronde {number}",
     score: "Je scoorde {score} van de {total} punten",
     upNext: "Hierna: {category}.",
     resultsReady: "Je score en alle tien de antwoorden staan klaar.",

@@ -13,7 +13,7 @@ export const ptIntelligence = {
     question: "Pergunta {number} de {total}",
     questionProgress: "Progresso do teste",
     categoryProgress: "Progresso em {category}",
-    round: "Etapa {number} de {total} · {category}",
+    round: "Etapa {number}",
     score: "Pontuação: {score} de {total}",
     upNext: "A seguir: {category}.",
     resultsReady: "A sua pontuação e as dez respostas já estão disponíveis.",

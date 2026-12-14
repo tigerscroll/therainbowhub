@@ -13,7 +13,7 @@ export const esIntelligence = {
     question: "Pregunta {number} de {total}",
     questionProgress: "Progreso de la prueba",
     categoryProgress: "Progreso: {category}",
-    round: "Ronda {number} de {total} · {category}",
+    round: "Ronda {number}",
     score: "Obtuviste {score} de {total} puntos",
     upNext: "Siguiente ronda: {category}.",
     resultsReady: "Tu puntuación y las diez respuestas ya están listas.",

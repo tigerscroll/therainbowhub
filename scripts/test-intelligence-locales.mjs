@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { chromium } from "playwright-core";
 import { intelligenceText } from "../lib/intelligenceCopy.ts";
 import { intelligenceGameCopy } from "../lib/intelligenceGameCopy.ts";
+import { intelligenceStageCopy } from "../lib/intelligenceStages.ts";
 import { intelligenceEditions } from "../lib/intelligenceLocales/index.ts";
 import { getLocalizedIntelligenceCareer } from "../lib/intelligenceLocales/career.ts";
 import { getIntelligencePath, localizedIntelligenceLocales } from "../lib/intelligenceRoutes.ts";
@@ -16,7 +17,7 @@ try {
     const { copy: landing } = intelligenceEditions[locale];
     const { copy, questions, result } = getLocalizedIntelligenceCareer(locale);
     const total = questions.length;
-    const missed = new Set([1, 2, 3, 5, 6, 7]);
+    const missed = new Set([1, 2, 3, 5, 6, 7, 23, 37]);
     const score = total - missed.size;
     const ui = intelligenceGameCopy[locale];
     const width = ["it", "nl", "ar", "pt"].includes(locale) ? 320 : 390;
@@ -68,7 +69,14 @@ try {
     await reward(landing.start, "questions");
     const questionScreen = experience.locator("[data-intelligence-question]");
     for (const [index, item] of questions.entries()) {
-      await questionScreen.getByText(intelligenceText(copy.question, {number:index + 1, total}), {exact:true}).waitFor();
+      if (index && index % 10 === 0) {
+        const checkpoint = experience.locator(`[data-intelligence-checkpoint="${index / 10}"]`);
+        const preview = await checkpoint.locator("[data-stage-preview]").textContent();
+        for (const text of intelligenceStageCopy[locale][index / 10]) assert.ok(preview.includes(text));
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
+        await checkpoint.getByRole("link", {name:copy.nextRound, exact:true}).click();
+      }
+      await questionScreen.getByText(intelligenceText(copy.question, {number:index % 10 + 1, total:10}), {exact:true}).waitFor();
       await questionScreen.getByRole("heading", {name:item.presentation.question, exact:true}).waitFor();
       if (locale === "ar" && item.presentation.display) {
         assert.equal(await questionScreen.locator("p[dir=ltr]").textContent(), item.presentation.display);
@@ -82,9 +90,8 @@ try {
     await page.waitForURL(routeAt("prepare"));
     await experience.getByRole("heading", {name:ui.calculating, exact:true}).waitFor();
     await page.clock.fastForward(4250);
-    assert.equal(await experience.locator("[data-ad-disclosure]").count(), 0);
-    await experience.getByRole("button", {name: copy.finalResults, exact: true}).click();
-    await page.waitForURL(routeAt("results"));
+    assert.equal(await experience.locator("[data-ad-disclosure]").innerText(), copy.adNote);
+    await reward(copy.finalResults, "results");
     await experience.getByRole("heading", {name:intelligenceText(copy.score, {score, total}), exact:true}).waitFor();
     assert.equal(await experience.locator("[data-intelligence-job-match]").textContent(), intelligenceText(result.jobMatch, {job: result.areas.numerical.job}));
     assert.ok((await experience.locator("[data-intelligence-skill-breakdown]").textContent()).includes(`${result.areas.numerical.label}: 25/25`));
@@ -110,11 +117,11 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${locale}: public title fits the viewport`);
     assert.equal(await page.getByText(copy.adNote, {exact: true}).count(), 0);
     await page.getByRole("button", {name: landing.start, exact: true}).click();
-    await page.getByText(intelligenceText(copy.question, {number: 1, total}), {exact: true}).waitFor();
+    await page.getByText(intelligenceText(copy.question, {number: 1, total:10}), {exact: true}).waitFor();
     assert.equal(await page.locator("[data-intelligence-question]").getByRole("button").count(), 3);
     assert.deepEqual(errors, []);
     await page.close();
-    console.log(`${locale}: 100 in-place questions, job result and answer review, unchanged popup, single start reward and locale metadata passed`);
+    console.log(`${locale}: 100 in-place questions, job result and answer review, unchanged popup, 10 rounds, start and result rewards and locale metadata passed`);
   }));
 } finally {
   await browser.close();

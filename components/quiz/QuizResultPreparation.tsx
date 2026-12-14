@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type Ref } from "react";
+import { useEffect, useState, type ReactNode, type Ref } from "react";
 import styles from "./IntelligenceExperience.module.css";
 
 const phaseInterval = 1400;
@@ -31,19 +31,21 @@ type PreparationProps = {
   loadingLabel: string;
   busy: boolean;
   adNoteId?: string;
+  roundSummary?: ReactNode;
   arrow?: string;
   onContinue: () => void;
 };
 
 export function QuizResultPreparation({
   stage, phases, headingId, headingRef, calculating, complete, nudge, icon, readyNote,
-  buttonLabel, loadingLabel, busy, adNoteId, arrow = "→", onContinue,
+  buttonLabel, loadingLabel, busy, adNoteId, roundSummary, arrow = "→", onContinue,
 }: PreparationProps) {
   const ready = stage >= phases.length;
   const [sparks, setSparks] = useState(0);
 
   return <>
     <div className={styles.scoreHero}>
+      {roundSummary}
       {ready ? <span className={styles.celebration} aria-hidden="true">✓</span> : <span className={styles.resultSpinner} aria-hidden="true" />}
       <h2 className={styles.pendingHeading} id={headingId} ref={headingRef} tabIndex={-1}>{ready ? complete : calculating}</h2>
       {!ready && <>

@@ -5,6 +5,7 @@ import { intelligenceText } from "../lib/intelligenceCopy.ts";
 import { careerIntelligenceCopy as enCopy, careerIntelligenceQuestions as questions } from "../lib/intelligenceCareer.ts";
 import { intelligenceGameCopy } from "../lib/intelligenceGameCopy.ts";
 import { intelligenceSessionKey } from "../lib/intelligenceSession.ts";
+import { intelligenceStageCopy } from "../lib/intelligenceStages.ts";
 
 // Use the local preview with --intelligence-demo. No live ad traffic.
 const base = new URL(process.env.INTELLIGENCE_TEST_URL ?? "http://127.0.0.1:3207");
@@ -13,9 +14,9 @@ const browser = iphone ? await webkit.launch() : await chromium.launch({
   executablePath: process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
 });
 const quest = intelligenceTest.path;
-const missed = new Set([1, 2, 3, 5, 6, 7]);
+const missed = new Set([1, 2, 3, 5, 6, 7, 23, 37]);
 const total = questions.length;
-const questionText = number => intelligenceText(enCopy.question, {number, total});
+const questionText = number => intelligenceText(enCopy.question, {number:(number - 1) % 10 + 1, total:10});
 
 async function assertAdNoteAtBottom(button, notice) {
   assert.equal(await button.getAttribute("aria-describedby"), await notice.getAttribute("id"));
@@ -231,9 +232,9 @@ try {
     assert.equal(await page.evaluate(() => window.intelligenceAdTest.destroyed), destroyedBeforeGrant + 1, "only close cleans up the ad slot");
     const requestsBeforeQuestions = await mockRequests();
     assert.equal(requestsBeforeQuestions, 3, "one completed reward and two user-initiated retries");
-    let viewedAt;
     for (const [index, item] of questions.entries()) {
       await questionScreen.getByText(questionText(index + 1), {exact:true}).waitFor();
+      assert.ok((await questionScreen.locator("[data-stage-title]").textContent()).includes(intelligenceStageCopy.en[Math.floor(index / 10)][0]));
       const questionHeading = questionScreen.getByRole("heading", {name:item.presentation.question, exact:true});
       await questionHeading.waitFor();
       if (index === 0) {
@@ -248,30 +249,12 @@ try {
         assert(layout[2].bottom <= height, "the first question and all choices fit on screen");
         if (touch) assert(layout.every(button => button.width >= width * .9), "answers use almost the full mobile width");
       }
-      if (index < 2) {
-        assert.equal(await questionScreen.locator('a[data-google-interstitial="true"]').count(), 0);
-        assert.equal(await page.evaluate(() => window.intelligenceAdTest.interstitials.length), 0, "no interstitial is requested on either of the first two questions");
-      } else if (index === 2) {
-        await page.waitForFunction(() => window.intelligenceAdTest.interstitials.length === 1);
-        assert.equal(await questionScreen.locator('a[data-google-interstitial="true"]').count(), 3);
-        assert.deepEqual(await page.evaluate(() => window.intelligenceAdTest.interstitials.map(({path,format,id}) => [path,format,id])), [["/22677279144/display", "interstitial", "interstitial-1"]]);
-        viewedAt = await page.evaluate(() => {
-          const overlay = document.createElement("dialog");
-          overlay.id = "test-gpt-interstitial";
-          overlay.textContent = "Mock interstitial";
-          document.body.append(overlay);
-          overlay.showModal();
-          window.intelligenceAdTest.emit("impressionViewable", {slot:window.intelligenceAdTest.interstitials[0]});
-          return Date.now();
-        });
-        await page.locator("#test-gpt-interstitial").click();
-        assert.equal(await page.evaluate(() => window.intelligenceAdTest.interstitials.length), 1, "never replaces a slot while its ad overlay is open");
-        await page.evaluate(() => { const overlay = document.getElementById("test-gpt-interstitial"); overlay.close(); overlay.remove(); });
-        assert.equal(await page.evaluate(() => window.intelligenceAdTest.interstitials.length), 1, "an idle close does not request another slot");
-      }
-      if (index > 0) assert.equal(await mockRequests(), requestsBeforeQuestions, "changing questions never requests another rewarded ad");
-      assert.equal(await experience.locator("progress").getAttribute("value"), String(index + 1));
-      assert(Math.abs(await experience.locator("[data-progress-fill]").evaluate(fill => parseFloat(fill.style.inlineSize)) - 100 * (index + 1) / total) < .001);
+      assert.equal(await questionScreen.locator('a[data-google-interstitial="true"]').count(), 0);
+      assert.equal(await page.evaluate(() => window.intelligenceAdTest.interstitials.length), Math.floor(index / 10));
+      assert.equal(await mockRequests(), requestsBeforeQuestions);
+      assert.equal(await experience.locator("progress").getAttribute("value"), String(index % 10 + 1));
+      assert.equal(await experience.locator("progress").getAttribute("max"), "10");
+      assert.equal(await experience.locator("[data-progress-fill]").evaluate(fill => fill.style.inlineSize), `${10 * (index % 10 + 1)}%`);
       assert.deepEqual(await questionScreen.getByRole("button").allTextContents(), item.choices.map(choice => choice.label));
       assert.equal(await experience.getByText(enCopy.adNote, {exact:true}).count(), 0);
       assert.equal(await experience.locator("[data-intelligence-prepare], [data-intelligence-results]").count(), 0);
@@ -286,14 +269,26 @@ try {
         assert.equal(await selected.getAttribute("aria-pressed"), "true");
       }
       await page.clock.fastForward(520);
-      if (index === 2) {
-        await page.waitForURL(url => url.searchParams.get("iqQuestion") === "4");
-        assert.deepEqual(await page.evaluate(() => window.intelligenceAdTest.retiredInterstitials), ["interstitial-1"]);
-        assert.equal(await page.evaluate(() => window.intelligenceAdTest.interstitials.at(-1).id), "interstitial-2");
-        assert(await page.evaluate(() => Date.now()) - viewedAt < 60_000, "the next eligible answer does not wait a minute");
-        assert.equal(documentRequests, 1, "re-arming never reloads the document");
-        assert.deepEqual(await page.evaluate(() => window.intelligenceAdTest.navigationLinks.at(-1)), [page.url(), "interstitial-2"],
-          "native SPA answer navigation stays eligible on the fresh interstitial slot");
+      if ((index + 1) % 10 === 0 && index + 1 < total) {
+        const round = (index + 1) / 10;
+        await page.waitForURL(routeAt(`r${round}-complete`));
+        const checkpoint = experience.locator(`[data-intelligence-checkpoint="${round}"]`);
+        const roundScore = 10 - [...missed].filter(i => Math.floor(i / 10) === round - 1).length;
+        await checkpoint.getByRole("heading", {name:intelligenceText(enCopy.score, {score:roundScore, total:10})}).waitFor();
+        assert.equal(await checkpoint.locator("[data-stage-title]").textContent(), intelligenceStageCopy.en[round - 1][0]);
+        assert.equal(await checkpoint.locator("[data-completed]").count(), roundScore);
+        const preview = await checkpoint.locator("[data-stage-preview]").textContent();
+        for (const text of intelligenceStageCopy.en[round]) assert.ok(preview.includes(text));
+        await page.waitForFunction(n => window.intelligenceAdTest.interstitials.length === n, round);
+        const slot = await page.evaluate(() => window.intelligenceAdTest.interstitials.at(-1).id);
+        assert.equal(await page.evaluate(() => window.intelligenceAdTest.interstitials.at(-1).path), "/22677279144/display");
+        const next = checkpoint.getByRole("link", {name:enCopy.nextRound, exact:true});
+        assert.equal(await next.getAttribute("data-google-interstitial"), "true");
+        await (touch ? next.tap() : next.click());
+        await page.waitForURL(url => url.searchParams.get("iqQuestion") === String(index + 2));
+        assert.deepEqual(await page.evaluate(() => window.intelligenceAdTest.navigationLinks.at(-1)), [page.url(),slot]);
+        assert.equal(await page.evaluate(() => window.intelligenceAdTest.retiredInterstitials.length), round - 1, "do not destroy the active overlay at navigation");
+        assert.equal(documentRequests, 1);
       }
     }
     await page.waitForURL(routeAt("prepare"));
@@ -301,16 +296,24 @@ try {
     await prepare.getByRole("heading", {name:intelligenceGameCopy.en.calculating, exact:true}).waitFor();
     assert.equal(await mockRequests(), requestsBeforeQuestions, "preparation requests no rewarded ad");
     assert.equal(await page.evaluate(() => window.intelligenceAdTest.inline), 0);
-    await page.waitForFunction(() => window.intelligenceAdTest.retiredInterstitials.includes("interstitial-2"));
+    await page.waitForFunction(() => window.intelligenceAdTest.retiredInterstitials.length === 9);
     const watch = prepare.getByRole("button", {name:enCopy.finalResults, exact:true});
     assert.equal(await watch.count(), 0);
     await page.clock.fastForward(4250);
     await watch.waitFor();
     await assertTopAligned(prepare, "the result reveal opens at the top");
     await assertGuideBelowFold(page);
-    assert.equal(await experience.locator("[data-ad-disclosure]").count(), 0, "no ad disclosure on results");
+    await assertAdNoteAtBottom(watch, adNote);
     await watch.click();
-    assert.equal(await mockRequests(), requestsBeforeQuestions, "the results button requests no ad");
+    await page.waitForFunction(() => window.intelligenceAdTest.shows === 3);
+    await signal("rewardedSlotClosed");
+    await watch.waitFor();
+    assert.equal(await experience.locator("[data-intelligence-results]").count(), 0);
+    await watch.click();
+    await page.waitForFunction(() => window.intelligenceAdTest.shows === 4);
+    await signal("rewardedSlotGranted");
+    assert.equal(await experience.locator("[data-intelligence-results]").count(), 0);
+    await signal("rewardedSlotClosed");
     await page.waitForURL(routeAt("results"));
     await experience.getByRole("heading", {name:intelligenceText(enCopy.score, {score: total - missed.size, total}), exact:true}).waitFor();
     assert.equal(await experience.locator("[data-intelligence-job-match]").innerText(), "Job to explore: Data analyst");
@@ -386,7 +389,7 @@ try {
     assert.equal(await mockRequests(), 0, "visitors who already earned one reward resume directly");
     assert.deepEqual(errors, []);
     await page.close();
-    console.log(quest + " " + width + "px: 100 SPA questions, no interstitials on Q1–Q2, /display available from Q3, slot replacement after close without reloading.");
+    console.log(quest + " " + width + "px: ten rounds, nine interstitial opportunities, final reward and retry passed.");
   }
 
   const firstPaint = await browser.newPage({ viewport: {width: 390, height: 200} });
