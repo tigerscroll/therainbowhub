@@ -7,7 +7,7 @@ import { intelligenceStages } from "./intelligenceStages.ts";
 
 export const careerIntelligenceCopy = {
   ...englishIntelligenceCopy,
-  description: "Try 100 IQ-style puzzles to discover your strongest reasoning skills and explore jobs that use them.",
+  description: "Play seven IQ-style puzzles per round and beat your best Brain Age as the difficulty adapts to your answers.",
   resultsReady: "Your reasoning score, job suggestions and answer review are ready.",
   quickDisclaimer: "This is an informal reasoning quiz, not an IQ test, career assessment or hiring recommendation.",
 } satisfies IntelligenceCopy;

@@ -1,4 +1,5 @@
 import type { PuzzleChoiceId } from "./intelligenceRounds.ts";
+import { newRun, roundLength, validRun, type BrainRun } from "./intelligenceEndless.ts";
 import { intelligenceLocales, getIntelligencePath, type IntelligenceLocale } from "./intelligenceRoutes.ts";
 
 export const questionsPerRound = 10;
@@ -6,29 +7,37 @@ export const questionsPerRound = 10;
 export type IntelligenceProgressState = {
   step: "landing" | "question" | "checkpoint" | "prepare" | "result";
   answers: PuzzleChoiceId[];
+  run?: BrainRun;
 };
 
 export const intelligenceStepParam = "iqStep";
 export const intelligenceQuestionParam = "iqQuestion";
 export const intelligenceHistoryKey = "intelligenceProgress";
 // Answers are positional. A save from the old mixed order cannot score a themed run.
-export const intelligenceSessionKey = (locale: IntelligenceLocale) => `intelligence:career:v2:${locale}`;
+export const intelligenceSessionKey = (locale: IntelligenceLocale) => locale === "en" ? "intelligence:brain:v1:en" : `intelligence:career:v2:${locale}`;
 
 export function intelligencePageMarker(progress: IntelligenceProgressState): string | null {
   if (progress.step === "landing") return null;
-  if (progress.step === "checkpoint") return `r${progress.answers.length / questionsPerRound}-complete`;
+  if (progress.step === "checkpoint") return `r${progress.run?.round ?? progress.answers.length / questionsPerRound}-complete`;
   if (progress.step === "result") return "results";
   return progress.step === "prepare" ? "prepare" : "questions";
 }
 
-export function readIntelligenceProgress(saved: string | null, marker: string | null, total: number, resumeLegacyEntry = false): IntelligenceProgressState | null {
+export function readIntelligenceProgress(saved: string | null, marker: string | null, total: number, resumeLegacyEntry = false, endless = false): IntelligenceProgressState | null {
   if (!saved || !marker) return null;
   try {
     const state = JSON.parse(saved) as (Omit<IntelligenceProgressState, "step"> & {step: IntelligenceProgressState["step"] | "entry-two" | "entry-one"}) | null;
     if (!state || !Array.isArray(state.answers) || !state.answers.every(id => id === "a1" || id === "a2" || id === "a3")) return null;
     if (state.step === "entry-two" || state.step === "entry-one") {
       // These checkpoints were saved only after at least one ad reward was earned.
-      return resumeLegacyEntry && marker === state.step && !state.answers.length ? {step: "question", answers: []} : null;
+      return resumeLegacyEntry && marker === state.step && !state.answers.length ? {step: "question", answers: [], ...(endless ? {run: newRun(Date.now())} : {})} : null;
+    }
+    if (endless) {
+      if (!state.run || !validRun(state.run, state.step === "checkpoint")) return null;
+      if (state.step === "question" ? state.answers.length >= roundLength
+        : state.step !== "checkpoint" || state.answers.length !== roundLength) return null;
+      const progress = {step: state.step, answers: state.answers, run: state.run};
+      return intelligencePageMarker(progress) === marker ? progress : null;
     }
     if (state.step === "checkpoint") {
       const count = state.answers.length;

@@ -26,7 +26,7 @@ test("the English career quiz has evenly represented skills and three distinct o
   assert.equal(careerIntelligenceCopy.title, "What Job Suits Your Intelligence");
   assert.equal(careerIntelligenceCopy.popupTitle, "Are You Ready To Begin?");
   assert.equal(careerIntelligenceCopy.intro, "Most adults cannot pass this.");
-  assert.match(careerIntelligenceCopy.description, /100 IQ-style puzzles/);
+  assert.match(careerIntelligenceCopy.description, /seven IQ-style puzzles/);
   assert.equal(careerIntelligenceQuestions.length, 100);
   assert.equal(new Set(careerIntelligenceQuestions.map(item => item.prompt)).size, 100);
   const correctPositions = [0, 0, 0];
@@ -55,7 +55,7 @@ test("ties give multiple roles, low scores don't force a match, and the English 
   assert.match(twoWay.detail, /technical writer/i);
   assert.match(matchIntelligenceCareers(Array(100).fill(true)).title, /well-rounded/);
   assert.match(matchIntelligenceCareers(Array(100).fill(false)).detail, /didn’t show a clear strength/);
-  assert.equal(intelligenceSessionKey("en"), "intelligence:career:v2:en");
+  assert.equal(intelligenceSessionKey("en"), "intelligence:brain:v1:en");
   assert.equal(intelligenceSessionKey("fr"), "intelligence:career:v2:fr");
 });
 

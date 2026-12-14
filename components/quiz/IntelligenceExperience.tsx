@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { advanceRound, bestAgeKey, buildRound, difficultyNames, finishRound, isAge, newRun, nextLevel, roundLength, type BrainRun } from "@/lib/intelligenceEndless";
 import { useStrictRewardedCheckpoint } from "@/components/experience/useStrictRewardedCheckpoint";
 import { matchIntelligenceCareers, type CareerResultCopy } from "@/lib/intelligenceCareer";
 import { intelligenceText, type IntelligenceCopy } from "@/lib/intelligenceCopy";
@@ -19,6 +20,30 @@ import { mountQuizInterstitial } from "./interstitialAds";
 import { QuizResultPreparation, useQuizResultPreparation } from "./QuizResultPreparation";
 import { useDelayedAnswer } from "./useDelayedAnswer";
 import styles from "./IntelligenceExperience.module.css";
+
+function AgeReveal({run}: {run: BrainRun}) {
+  const target = run.age!;
+  const from = run.previous ?? 80;
+  const [value, setValue] = useState(from);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setValue(target);
+      return;
+    }
+    let frame: number;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, Math.max(0, (now - start) / 850));
+      setValue(Math.round(target + (from - target) * (1 - t) ** 3));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [from, target]);
+  return <span className={styles.ageReveal} aria-hidden="true">
+    Brain Age<b data-brain-age={target}>{value}</b>
+  </span>;
+}
 
 function initialProgress(): IntelligenceProgressState {
   return { step: "landing", answers: [] };
@@ -40,7 +65,8 @@ function isAdHistoryEntry(url: URL) {
 function writeProgressMarker(url: URL, marker: string | null, saved: SavedProgress) {
   if (marker === null) url.searchParams.delete(intelligenceStepParam);
   else url.searchParams.set(intelligenceStepParam, marker);
-  if (marker === "questions" && saved.progress.answers.length > 0) url.searchParams.set(intelligenceQuestionParam, String(saved.progress.answers.length + 1));
+  const position = (saved.progress.run ? (saved.progress.run.round - 1) * roundLength : 0) + saved.progress.answers.length;
+  if (marker === "questions" && position > 0) url.searchParams.set(intelligenceQuestionParam, String(position + 1));
   else url.searchParams.delete(intelligenceQuestionParam);
   window.history.replaceState({...window.history.state, [intelligenceHistoryKey]: marker ? saved : null}, "", url.href);
 }
@@ -62,7 +88,10 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   const ui = intelligenceGameCopy[locale];
   const [campaign, setCampaign] = useState<boolean | null>(null);
   const [progress, setProgress] = useState<IntelligenceProgressState>(initialProgress);
-  const { step, answers } = progress;
+  const { step, answers, run } = progress;
+  const endless = locale === "en";
+  const roundSize = endless ? roundLength : questionsPerRound;
+  const puzzles = useMemo(() => run ? buildRound(run, questions) : questions, [run, questions]);
   const [notice, setNotice] = useState("");
   const { stage: calculationStage, ready: reviewReady, reset: resetPreparation } = useQuizResultPreparation(step === "prepare");
   const [record, setRecord] = useState<{score: number; improved: boolean} | null>(null);
@@ -82,18 +111,19 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   });
   const { selected: selectedAnswer, select } = useDelayedAnswer();
   const totalQuestions = questions.length;
-  const question = Math.min(answers.length, totalQuestions - 1);
-  const { presentation, choices: choiceOptions } = questions[question];
-  const roundQuestion = question % questionsPerRound + 1;
+  const question = Math.min(answers.length, puzzles.length - 1);
+  const { presentation, choices: choiceOptions } = puzzles[question];
+  const roundQuestion = question % roundSize + 1;
   const roundCount = totalQuestions / questionsPerRound;
-  const completedRounds = Math.floor(answers.length / questionsPerRound);
+  const completedRounds = run ? run.round - (step === "checkpoint" ? 0 : 1) : Math.floor(answers.length / roundSize);
   const stageCopy = intelligenceStageCopy[locale];
-  const stageIndex = Math.floor(question / questionsPerRound);
-  const finishedStage = completedRounds - 1;
+  const stageIndex = run ? (run.round - 1) % stageCopy.length : Math.floor(question / roundSize);
+  const finishedStage = run ? stageIndex : completedRounds - 1;
+  const nextStage = completedRounds % stageCopy.length;
   const roundLabel = (number: number) => intelligenceText(copy.round, {number});
   const roundScore = (number: number) => answers.slice((number - 1) * questionsPerRound, number * questionsPerRound)
     .filter(id => id === CORRECT_PUZZLE_CHOICE_ID).length;
-  const score = completedRounds ? roundScore(completedRounds) : 0;
+  const score = run ? answers.filter(id => id === CORRECT_PUZZLE_CHOICE_ID).length : completedRounds ? roundScore(completedRounds) : 0;
   const reaction = score === questionsPerRound ? ui.perfectRound
     : completedRounds === roundCount / 2 ? ui.halfway
     : score >= 8 ? ui.sharpRound : ui.roundComplete;
@@ -101,7 +131,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   if (nextRoundHref) {
     nextRoundHref.hash = "";
     nextRoundHref.searchParams.set(intelligenceStepParam, "questions");
-    nextRoundHref.searchParams.set(intelligenceQuestionParam, String(answers.length + 1));
+    nextRoundHref.searchParams.set(intelligenceQuestionParam, String(completedRounds * roundSize + 1));
   }
   // Don't destroy an open GPT overlay as the next round renders beneath it.
   // Retire the slot after the first answer, before the next checkpoint.
@@ -136,7 +166,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
       const history = window.history.state?.[intelligenceHistoryKey] as SavedProgress | undefined;
       let saved = history?.key === key ? JSON.stringify(history.progress) : null;
       if (!saved) saved = window.sessionStorage.getItem(key);
-      const restored = readIntelligenceProgress(saved, marker, totalQuestions, isCampaign && params.has("fbclid"));
+      const restored = readIntelligenceProgress(saved, marker, totalQuestions, isCampaign && params.has("fbclid"), endless);
       if (restored) {
         setProgress(restored);
         const restoredMarker = intelligencePageMarker(restored);
@@ -148,7 +178,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     } catch {
       // Storage can be unavailable; the quiz still runs in memory.
     }
-  }, [locale, totalQuestions]);
+  }, [endless, locale, totalQuestions]);
 
   const syncPendingMarker = useCallback(() => {
     const pending = pendingMarker.current;
@@ -228,6 +258,18 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     if (step !== "question" || busy) return;
     select(choice, () => {
       const nextAnswers = [...answers, choice];
+      if (run) {
+        if (nextAnswers.length < roundLength) return showStep({answers: nextAnswers, step: "question", run});
+        const result = finishRound(run, nextAnswers);
+        try {
+          const saved = Number(window.localStorage.getItem(bestAgeKey));
+          if (isAge(saved) && saved <= result.best) {
+            result.best = saved;
+            result.improved = false;
+          } else window.localStorage.setItem(bestAgeKey, String(result.best));
+        } catch { /* Keep the in-memory record when storage is blocked. */ }
+        return showStep({answers: nextAnswers, step: "checkpoint", run: result});
+      }
       const nextStep = nextAnswers.length === totalQuestions ? "prepare"
         : nextAnswers.length % questionsPerRound === 0 ? "checkpoint" : "question";
       showStep({answers: nextAnswers, step: nextStep});
@@ -237,7 +279,15 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   function start() {
     if (step !== "landing" || busy || campaign === null) return;
     setNotice("");
-    const complete = () => showStep({answers: [], step: "question"});
+    const complete = () => {
+      if (!endless) return showStep({answers: [], step: "question"});
+      let best = null;
+      try {
+        const saved = Number(window.localStorage.getItem(bestAgeKey));
+        if (isAge(saved)) best = saved;
+      } catch { /* Private browsing may disable storage. */ }
+      showStep({answers: [], step: "question", run: newRun(Date.now(), best)});
+    };
     if (!campaign) return complete();
     void passRewardGate(complete, {unlockOnGrant: true});
   }
@@ -302,9 +352,9 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
         </div>
       ) : step === "question" ? (
         <div className={styles.quiz} data-intelligence-question>
-          <IntelligenceProgress label={copy.questionProgress} question={roundQuestion} total={questionsPerRound}
+          <IntelligenceProgress label={copy.questionProgress} question={roundQuestion} total={roundSize}
             topic={stageCopy[stageIndex][0]} icon={intelligenceStages[stageIndex].icon}
-            text={intelligenceText(copy.question, {number: roundQuestion, total: questionsPerRound})} />
+            text={intelligenceText(copy.question, {number: roundQuestion, total: roundSize})} />
           <div className={styles.stem}>
             <h2 id={headingId} ref={heading} tabIndex={-1}>{puzzleText(presentation.question, locale)}</h2>
             {presentation.display && <p className={styles.stimulus} dir="ltr">{presentation.display}</p>}
@@ -326,19 +376,22 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
             </p>
             <div className={styles.scoreDial}>
               <svg viewBox="0 0 120 120" aria-hidden="true">
-                {Array.from({length: questionsPerRound}, (_, i) => (
+                {Array.from({length: roundSize}, (_, i) => (
                   <circle key={i} cx="60" cy="60" r="54" pathLength="100"
-                    strokeDasharray={`${100 / questionsPerRound - 2.8} 100`}
-                    transform={`rotate(${i * 360 / questionsPerRound - 90 + 5} 60 60)`}
+                    strokeDasharray={`${100 / roundSize - 2.8} 100`}
+                    transform={`rotate(${i * 360 / roundSize - 90 + 5} 60 60)`}
                     data-completed={i < score || undefined} style={{animationDelay: `${i * 60}ms`}} />
                 ))}
               </svg>
               <h2 id={headingId} ref={heading} tabIndex={-1} className={styles.checkpointScore}
-                aria-label={intelligenceText(copy.score, {score, total: questionsPerRound})}>
-                <bdi dir="ltr">{score}<span> / {questionsPerRound}</span></bdi>
+                aria-label={run ? `Brain Age ${run.age}` : intelligenceText(copy.score, {score, total: roundSize})}>
+                {run ? <AgeReveal run={run} /> : <bdi dir="ltr">{score}<span> / {roundSize}</span></bdi>}
               </h2>
             </div>
-            <p className={styles.checkpointReaction}>
+            {run ? <div className={styles.ageStats}>
+              <strong>{score} / {roundSize} correct</strong>
+              <span data-brain-best={run.best}>{run.improved ? "🏆 New best" : "Personal best"}: {run.best}</span>
+            </div> : <p className={styles.checkpointReaction}>
               {score === questionsPerRound ? <span aria-hidden="true">🏆</span> : (
                 <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="12" cy="12" r="11" fill="#158453" />
@@ -346,21 +399,21 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
                 </svg>
               )}
               {reaction}
-            </p>
+            </p>}
           </div>
           <div className={styles.checkpointNext} data-stage-preview>
-            <span className={styles.nextIcon} aria-hidden="true">{intelligenceStages[completedRounds].icon}</span>
+            <span className={styles.nextIcon} aria-hidden="true">{intelligenceStages[nextStage].icon}</span>
             <div>
-              <p>{ui.nextTopic} · {roundLabel(completedRounds + 1)}</p>
-              <strong>{stageCopy[completedRounds][0]}</strong>
-              <p className={styles.teaser}>{stageCopy[completedRounds][1]}</p>
+              <p>{ui.nextTopic} · {roundLabel(completedRounds + 1)}{run && ` · ${difficultyNames[nextLevel(run.level, score) - 1]}`}</p>
+              <strong>{stageCopy[nextStage][0]}</strong>
+              <p className={styles.teaser}>{stageCopy[nextStage][1]}</p>
             </div>
           </div>
           <a className={styles.primary} href={nextRoundHref.href} data-next-round data-google-interstitial="true"
             onClick={event => {
               if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               event.preventDefault();
-              showStep({answers, step: "question"});
+              showStep(run ? {answers: [], step: "question", run: advanceRound(run, puzzles, score)} : {answers, step: "question"});
             }}>
             {copy.nextRound}<span aria-hidden="true" className={styles.arrow}>{locale === "ar" ? "←" : "→"}</span>
           </a>
