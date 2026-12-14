@@ -40,10 +40,14 @@
   text-align: center;
 }
 
-.landing {
-  container-type: inline-size;
+.landing, .checkpoint[data-intelligence-prepare]:lang(en) {
+  align-self: center;
   max-inline-size: 26.25rem;
   padding-block: 1.25rem clamp(1.25rem, 9svh, 5.75rem);
+}
+
+.landing {
+  container-type: inline-size;
   cursor: pointer;
   -webkit-user-select: none;
   user-select: none;
@@ -132,7 +136,8 @@
 }
 
 .primary:disabled { background: #636771; cursor: wait; box-shadow: 0 4px 0 #484b53; }
-.frame:is([data-intelligence-experience], [data-death-clock], [data-rewarded-article-landing]) .landing .primary {
+.frame:is([data-intelligence-experience], [data-death-clock], [data-rewarded-article-landing]) .landing .primary,
+.checkpoint[data-intelligence-prepare]:lang(en) .primary {
   min-block-size: 5.375rem;
   font-size: 1.55rem;
 }
@@ -325,24 +330,6 @@
   font-weight: 650;
   letter-spacing: -.015em;
   color: #526070;
-}
-.checkpointScore .ageReveal {
-  display: grid;
-  gap: .06em;
-  font-size: 10cqi;
-  line-height: 1.25;
-}
-.ageReveal b {
-  color: var(--ink);
-  font-size: 36cqi;
-  line-height: 1;
-  letter-spacing: -.055em;
-}
-.ageStats { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem 1rem; font-weight: 650; }
-.ageStats span { color: #107447; }
-@media (prefers-reduced-motion: no-preference) {
-  .ageReveal b { animation: checkpointPop .36s .7s ease-out; }
-  .ageStats span { animation: checkpointPop .32s .82s ease-out both; }
 }
 .checkpointReaction {
   display: flex;

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { careerAreas, careerIntelligenceCopy, careerIntelligenceQuestions, matchIntelligenceCareers, originalCareerQuestionCount } from "../../lib/intelligenceCareer.ts";
+import { careerAreas, quickCareerQuestions, careerIntelligenceCopy, careerIntelligenceQuestions, matchIntelligenceCareers, originalCareerQuestionCount } from "../../lib/intelligenceCareer.ts";
 import { intelligenceSessionKey } from "../../lib/intelligenceSession.ts";
 import { CORRECT_PUZZLE_CHOICE_ID } from "../../lib/intelligenceRounds.ts";
 import { getLocalizedIntelligenceCareer, getLocalizedIntelligenceGuide } from "../../lib/intelligenceLocales/career.ts";
@@ -26,7 +26,7 @@ test("the English career quiz has evenly represented skills and three distinct o
   assert.equal(careerIntelligenceCopy.title, "What Job Suits Your Intelligence");
   assert.equal(careerIntelligenceCopy.popupTitle, "Are You Ready To Begin?");
   assert.equal(careerIntelligenceCopy.intro, "Most adults cannot pass this.");
-  assert.match(careerIntelligenceCopy.description, /seven IQ-style puzzles/);
+  assert.match(careerIntelligenceCopy.description, /ten IQ-style puzzles/);
   assert.equal(careerIntelligenceQuestions.length, 100);
   assert.equal(new Set(careerIntelligenceQuestions.map(item => item.prompt)).size, 100);
   const correctPositions = [0, 0, 0];
@@ -38,6 +38,15 @@ test("the English career quiz has evenly represented skills and three distinct o
   assert.equal(careerIntelligenceQuestions.filter(item => item.explanation).length, originalCareerQuestionCount);
   assert.deepEqual(correctPositions, [34, 33, 33]);
   for (const area of Object.keys(careerAreas)) assert.equal(careerIntelligenceQuestions.filter(item => item.area === area).length, 25);
+});
+
+test("the short English test covers all ten topics and scores only the ten displayed questions", () => {
+  assert.equal(quickCareerQuestions.length, 10);
+  quickCareerQuestions.forEach((q,i) => assert.equal(Math.floor(careerIntelligenceQuestions.indexOf(q)/10),i));
+  const hits = quickCareerQuestions.map(item => item.area === "logical");
+  const match = matchIntelligenceCareers(hits, undefined, "en", quickCareerQuestions);
+  assert.equal(match.title, "Job to explore: Software QA tester");
+  assert.equal(match.breakdown.reduce((sum,item) => sum+item.total,0),10);
 });
 
 test("the same overall score can produce a different match based on which puzzles were solved", () => {
@@ -55,7 +64,7 @@ test("ties give multiple roles, low scores don't force a match, and the English 
   assert.match(twoWay.detail, /technical writer/i);
   assert.match(matchIntelligenceCareers(Array(100).fill(true)).title, /well-rounded/);
   assert.match(matchIntelligenceCareers(Array(100).fill(false)).detail, /didn’t show a clear strength/);
-  assert.equal(intelligenceSessionKey("en"), "intelligence:brain:v1:en");
+  assert.equal(intelligenceSessionKey("en"), "intelligence:quick:v1:en");
   assert.equal(intelligenceSessionKey("fr"), "intelligence:career:v2:fr");
 });
 

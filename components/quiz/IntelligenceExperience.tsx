@@ -1,16 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
-import { advanceRound, bestAgeKey, buildRound, difficultyNames, finishRound, isAge, newRun, nextLevel, roundLength, type BrainRun } from "@/lib/intelligenceEndless";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from "react";
 import { useStrictRewardedCheckpoint } from "@/components/experience/useStrictRewardedCheckpoint";
-import { matchIntelligenceCareers, type CareerResultCopy } from "@/lib/intelligenceCareer";
-import { intelligenceText, type IntelligenceCopy } from "@/lib/intelligenceCopy";
+import { matchIntelligenceCareers, type CareerQuestion, type CareerResultCopy } from "@/lib/intelligenceCareer";
+import { englishIntelligenceCopy, intelligenceText, type IntelligenceCopy } from "@/lib/intelligenceCopy";
 import { intelligenceGameCopy } from "@/lib/intelligenceGameCopy";
 import { intelligenceStages, intelligenceStageCopy } from "@/lib/intelligenceStages";
 import { CORRECT_PUZZLE_CHOICE_ID, type PuzzleChoiceId } from "@/lib/intelligenceRounds";
 import type { IntelligenceLocale } from "@/lib/intelligenceRoutes";
 import { intelligenceHistoryKey, intelligencePageMarker, intelligenceQuestionParam, intelligenceSessionKey, intelligenceStepParam, questionsPerRound, readIntelligenceProgress, type IntelligenceProgressState } from "@/lib/intelligenceSession";
-import type { IntelligenceQuestion } from "@/lib/intelligenceShortQuiz";
 import { hasNursePopup } from "@/lib/nursePopup";
 import { siteConfig } from "@/lib/siteConfig";
 import { trackRewardedQuizStart } from "@/lib/tracking";
@@ -20,30 +18,6 @@ import { mountQuizInterstitial } from "./interstitialAds";
 import { QuizResultPreparation, useQuizResultPreparation } from "./QuizResultPreparation";
 import { useDelayedAnswer } from "./useDelayedAnswer";
 import styles from "./IntelligenceExperience.module.css";
-
-function AgeReveal({run}: {run: BrainRun}) {
-  const target = run.age!;
-  const from = run.previous ?? 80;
-  const [value, setValue] = useState(from);
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setValue(target);
-      return;
-    }
-    let frame: number;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const t = Math.min(1, Math.max(0, (now - start) / 850));
-      setValue(Math.round(target + (from - target) * (1 - t) ** 3));
-      if (t < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [from, target]);
-  return <span className={styles.ageReveal} aria-hidden="true">
-    Brain Age<b data-brain-age={target}>{value}</b>
-  </span>;
-}
 
 function initialProgress(): IntelligenceProgressState {
   return { step: "landing", answers: [] };
@@ -65,8 +39,7 @@ function isAdHistoryEntry(url: URL) {
 function writeProgressMarker(url: URL, marker: string | null, saved: SavedProgress) {
   if (marker === null) url.searchParams.delete(intelligenceStepParam);
   else url.searchParams.set(intelligenceStepParam, marker);
-  const position = (saved.progress.run ? (saved.progress.run.round - 1) * roundLength : 0) + saved.progress.answers.length;
-  if (marker === "questions" && position > 0) url.searchParams.set(intelligenceQuestionParam, String(position + 1));
+  if (marker === "questions" && saved.progress.answers.length > 0) url.searchParams.set(intelligenceQuestionParam, String(saved.progress.answers.length + 1));
   else url.searchParams.delete(intelligenceQuestionParam);
   window.history.replaceState({...window.history.state, [intelligenceHistoryKey]: marker ? saved : null}, "", url.href);
 }
@@ -80,18 +53,16 @@ function puzzleText(text: string, locale: IntelligenceLocale) {
 
 export function IntelligenceExperience({ copy, questions, loadingLabel, locale, career }: {
   copy: IntelligenceCopy;
-  questions: readonly IntelligenceQuestion[];
+  questions: readonly CareerQuestion[];
   loadingLabel: string;
   locale: IntelligenceLocale;
   career: CareerResultCopy;
 }) {
   const ui = intelligenceGameCopy[locale];
+  const singleTest = locale === "en";
   const [campaign, setCampaign] = useState<boolean | null>(null);
   const [progress, setProgress] = useState<IntelligenceProgressState>(initialProgress);
-  const { step, answers, run } = progress;
-  const endless = locale === "en";
-  const roundSize = endless ? roundLength : questionsPerRound;
-  const puzzles = useMemo(() => run ? buildRound(run, questions) : questions, [run, questions]);
+  const { step, answers } = progress;
   const [notice, setNotice] = useState("");
   const { stage: calculationStage, ready: reviewReady, reset: resetPreparation } = useQuizResultPreparation(step === "prepare");
   const [record, setRecord] = useState<{score: number; improved: boolean} | null>(null);
@@ -111,19 +82,18 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   });
   const { selected: selectedAnswer, select } = useDelayedAnswer();
   const totalQuestions = questions.length;
-  const question = Math.min(answers.length, puzzles.length - 1);
-  const { presentation, choices: choiceOptions } = puzzles[question];
-  const roundQuestion = question % roundSize + 1;
+  const question = Math.min(answers.length, totalQuestions - 1);
+  const { presentation, choices: choiceOptions } = questions[question];
+  const roundQuestion = question % questionsPerRound + 1;
   const roundCount = totalQuestions / questionsPerRound;
-  const completedRounds = run ? run.round - (step === "checkpoint" ? 0 : 1) : Math.floor(answers.length / roundSize);
+  const completedRounds = Math.floor(answers.length / questionsPerRound);
   const stageCopy = intelligenceStageCopy[locale];
-  const stageIndex = run ? (run.round - 1) % stageCopy.length : Math.floor(question / roundSize);
-  const finishedStage = run ? stageIndex : completedRounds - 1;
-  const nextStage = completedRounds % stageCopy.length;
+  const stageIndex = singleTest ? question : Math.floor(question / questionsPerRound);
+  const finishedStage = completedRounds - 1;
   const roundLabel = (number: number) => intelligenceText(copy.round, {number});
   const roundScore = (number: number) => answers.slice((number - 1) * questionsPerRound, number * questionsPerRound)
     .filter(id => id === CORRECT_PUZZLE_CHOICE_ID).length;
-  const score = run ? answers.filter(id => id === CORRECT_PUZZLE_CHOICE_ID).length : completedRounds ? roundScore(completedRounds) : 0;
+  const score = completedRounds ? roundScore(completedRounds) : 0;
   const reaction = score === questionsPerRound ? ui.perfectRound
     : completedRounds === roundCount / 2 ? ui.halfway
     : score >= 8 ? ui.sharpRound : ui.roundComplete;
@@ -131,19 +101,19 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   if (nextRoundHref) {
     nextRoundHref.hash = "";
     nextRoundHref.searchParams.set(intelligenceStepParam, "questions");
-    nextRoundHref.searchParams.set(intelligenceQuestionParam, String(completedRounds * roundSize + 1));
+    nextRoundHref.searchParams.set(intelligenceQuestionParam, String(answers.length + 1));
   }
   // Don't destroy an open GPT overlay as the next round renders beneath it.
   // Retire the slot after the first answer, before the next checkpoint.
   const checkpointSlot = step === "checkpoint" || (step === "question" && roundQuestion === 1)
     ? completedRounds : 0;
   useEffect(() => {
-    if (!checkpointSlot) return;
+    if (singleTest || !checkpointSlot) return;
     return mountQuizInterstitial(siteConfig.displayAdUnitPath, {rearm: "none", requestWithInitialLoadDisabled: true});
-  }, [checkpointSlot]);
+  }, [singleTest, checkpointSlot]);
   const hits = step === "result" ? answers.map(choice => choice === CORRECT_PUZZLE_CHOICE_ID) : [];
   const total = hits.filter(Boolean).length;
-  const careerResult = step === "result" ? matchIntelligenceCareers(hits, career, locale) : null;
+  const careerResult = step === "result" ? matchIntelligenceCareers(hits, career, locale, questions) : null;
   const mistakeCount = hits.length - total;
   let streak = 0;
   let bestStreak = 0;
@@ -152,9 +122,10 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     bestStreak = Math.max(bestStreak, streak);
   }
   const showsAdNote = campaign !== false && (step === "landing" || (step === "prepare" && reviewReady));
+  const disclosure = singleTest && step === "landing" ? englishIntelligenceCopy.adNote : copy.adNote;
   const headingId = "intelligence-heading";
   const noteId = "intelligence-reward-note";
-  const adNote = showsAdNote ? <p className={styles.adNote} id={noteId} data-ad-disclosure>{copy.adNote}</p> : null;
+  const adNote = showsAdNote ? <p className={styles.adNote} id={noteId} data-ad-disclosure>{disclosure}</p> : null;
 
   useLayoutEffect(() => {
     const isCampaign = hasNursePopup(window.location.search, window.location.pathname);
@@ -166,7 +137,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
       const history = window.history.state?.[intelligenceHistoryKey] as SavedProgress | undefined;
       let saved = history?.key === key ? JSON.stringify(history.progress) : null;
       if (!saved) saved = window.sessionStorage.getItem(key);
-      const restored = readIntelligenceProgress(saved, marker, totalQuestions, isCampaign && params.has("fbclid"), endless);
+      const restored = readIntelligenceProgress(saved, marker, totalQuestions, isCampaign && params.has("fbclid"));
       if (restored) {
         setProgress(restored);
         const restoredMarker = intelligencePageMarker(restored);
@@ -178,7 +149,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     } catch {
       // Storage can be unavailable; the quiz still runs in memory.
     }
-  }, [endless, locale, totalQuestions]);
+  }, [locale, totalQuestions]);
 
   const syncPendingMarker = useCallback(() => {
     const pending = pendingMarker.current;
@@ -258,18 +229,6 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     if (step !== "question" || busy) return;
     select(choice, () => {
       const nextAnswers = [...answers, choice];
-      if (run) {
-        if (nextAnswers.length < roundLength) return showStep({answers: nextAnswers, step: "question", run});
-        const result = finishRound(run, nextAnswers);
-        try {
-          const saved = Number(window.localStorage.getItem(bestAgeKey));
-          if (isAge(saved) && saved <= result.best) {
-            result.best = saved;
-            result.improved = false;
-          } else window.localStorage.setItem(bestAgeKey, String(result.best));
-        } catch { /* Keep the in-memory record when storage is blocked. */ }
-        return showStep({answers: nextAnswers, step: "checkpoint", run: result});
-      }
       const nextStep = nextAnswers.length === totalQuestions ? "prepare"
         : nextAnswers.length % questionsPerRound === 0 ? "checkpoint" : "question";
       showStep({answers: nextAnswers, step: nextStep});
@@ -279,15 +238,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   function start() {
     if (step !== "landing" || busy || campaign === null) return;
     setNotice("");
-    const complete = () => {
-      if (!endless) return showStep({answers: [], step: "question"});
-      let best = null;
-      try {
-        const saved = Number(window.localStorage.getItem(bestAgeKey));
-        if (isAge(saved)) best = saved;
-      } catch { /* Private browsing may disable storage. */ }
-      showStep({answers: [], step: "question", run: newRun(Date.now(), best)});
-    };
+    const complete = () => showStep({answers: [], step: "question"});
     if (!campaign) return complete();
     void passRewardGate(complete, {unlockOnGrant: true});
   }
@@ -352,9 +303,9 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
         </div>
       ) : step === "question" ? (
         <div className={styles.quiz} data-intelligence-question>
-          <IntelligenceProgress label={copy.questionProgress} question={roundQuestion} total={roundSize}
+          <IntelligenceProgress label={copy.questionProgress} question={roundQuestion} total={questionsPerRound}
             topic={stageCopy[stageIndex][0]} icon={intelligenceStages[stageIndex].icon}
-            text={intelligenceText(copy.question, {number: roundQuestion, total: roundSize})} />
+            text={intelligenceText(copy.question, {number: roundQuestion, total: questionsPerRound})} />
           <div className={styles.stem}>
             <h2 id={headingId} ref={heading} tabIndex={-1}>{puzzleText(presentation.question, locale)}</h2>
             {presentation.display && <p className={styles.stimulus} dir="ltr">{presentation.display}</p>}
@@ -376,22 +327,19 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
             </p>
             <div className={styles.scoreDial}>
               <svg viewBox="0 0 120 120" aria-hidden="true">
-                {Array.from({length: roundSize}, (_, i) => (
+                {Array.from({length: questionsPerRound}, (_, i) => (
                   <circle key={i} cx="60" cy="60" r="54" pathLength="100"
-                    strokeDasharray={`${100 / roundSize - 2.8} 100`}
-                    transform={`rotate(${i * 360 / roundSize - 90 + 5} 60 60)`}
+                    strokeDasharray={`${100 / questionsPerRound - 2.8} 100`}
+                    transform={`rotate(${i * 360 / questionsPerRound - 90 + 5} 60 60)`}
                     data-completed={i < score || undefined} style={{animationDelay: `${i * 60}ms`}} />
                 ))}
               </svg>
               <h2 id={headingId} ref={heading} tabIndex={-1} className={styles.checkpointScore}
-                aria-label={run ? `Brain Age ${run.age}` : intelligenceText(copy.score, {score, total: roundSize})}>
-                {run ? <AgeReveal run={run} /> : <bdi dir="ltr">{score}<span> / {roundSize}</span></bdi>}
+                aria-label={intelligenceText(copy.score, {score, total: questionsPerRound})}>
+                <bdi dir="ltr">{score}<span> / {questionsPerRound}</span></bdi>
               </h2>
             </div>
-            {run ? <div className={styles.ageStats}>
-              <strong>{score} / {roundSize} correct</strong>
-              <span data-brain-best={run.best}>{run.improved ? "🏆 New best" : "Personal best"}: {run.best}</span>
-            </div> : <p className={styles.checkpointReaction}>
+            <p className={styles.checkpointReaction}>
               {score === questionsPerRound ? <span aria-hidden="true">🏆</span> : (
                 <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
                   <circle cx="12" cy="12" r="11" fill="#158453" />
@@ -399,21 +347,21 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
                 </svg>
               )}
               {reaction}
-            </p>}
+            </p>
           </div>
           <div className={styles.checkpointNext} data-stage-preview>
-            <span className={styles.nextIcon} aria-hidden="true">{intelligenceStages[nextStage].icon}</span>
+            <span className={styles.nextIcon} aria-hidden="true">{intelligenceStages[completedRounds].icon}</span>
             <div>
-              <p>{ui.nextTopic} · {roundLabel(completedRounds + 1)}{run && ` · ${difficultyNames[nextLevel(run.level, score) - 1]}`}</p>
-              <strong>{stageCopy[nextStage][0]}</strong>
-              <p className={styles.teaser}>{stageCopy[nextStage][1]}</p>
+              <p>{ui.nextTopic} · {roundLabel(completedRounds + 1)}</p>
+              <strong>{stageCopy[completedRounds][0]}</strong>
+              <p className={styles.teaser}>{stageCopy[completedRounds][1]}</p>
             </div>
           </div>
           <a className={styles.primary} href={nextRoundHref.href} data-next-round data-google-interstitial="true"
             onClick={event => {
               if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               event.preventDefault();
-              showStep(run ? {answers: [], step: "question", run: advanceRound(run, puzzles, score)} : {answers, step: "question"});
+              showStep({answers, step: "question"});
             }}>
             {copy.nextRound}<span aria-hidden="true" className={styles.arrow}>{locale === "ar" ? "←" : "→"}</span>
           </a>
@@ -424,7 +372,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
             headingId={headingId} headingRef={heading} calculating={ui.calculating} complete={copy.complete}
             nudge={ui.calculationNudge} icon="🧠" readyNote={copy.resultsReady} buttonLabel={copy.finalResults}
             loadingLabel={loadingLabel} busy={busy} adNoteId={showsAdNote ? noteId : undefined}
-            roundSummary={<p className={styles.kicker} data-stage-title>
+            roundSummary={!singleTest && <p className={styles.kicker} data-stage-title>
               {intelligenceStages[finishedStage].icon} {stageCopy[finishedStage][0]} · <bdi dir="ltr">{score} / {questionsPerRound}</bdi>
             </p>}
             arrow={locale === "ar" ? "←" : "→"} onContinue={seeResults} />
@@ -451,12 +399,12 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
             <div><dt>{ui.correctCount}</dt><dd>{total}</dd></div>
             <div><dt>{ui.incorrectCount}</dt><dd>{mistakeCount}</dd></div>
           </dl>
-          <details className={styles.breakdown}>
+          {!singleTest && <details className={styles.breakdown}>
             <summary>{ui.breakdown}</summary>
             <ol>{Array.from({length: roundCount}, (_, index) => (
               <li key={index}><span>{intelligenceStages[index].icon} {stageCopy[index][0]}</span><strong><bdi dir="ltr">{roundScore(index + 1)} / {questionsPerRound}</bdi></strong></li>
             ))}</ol>
-          </details>
+          </details>}
           <div className={styles.review}>
             <h3 id="intelligence-answer-review">{copy.quickReview}</h3>
             <ol aria-labelledby="intelligence-answer-review">

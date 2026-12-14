@@ -7,7 +7,8 @@ import { intelligenceStages } from "./intelligenceStages.ts";
 
 export const careerIntelligenceCopy = {
   ...englishIntelligenceCopy,
-  description: "Play seven IQ-style puzzles per round and beat your best Brain Age as the difficulty adapts to your answers.",
+  description: "Try ten IQ-style puzzles and see which jobs use your strongest reasoning skills.",
+  adNote: "Watch a short ad to unlock your results.",
   resultsReady: "Your reasoning score, job suggestions and answer review are ready.",
   quickDisclaimer: "This is an informal reasoning quiz, not an IQ test, career assessment or hiring recommendation.",
 } satisfies IntelligenceCopy;
@@ -208,20 +209,27 @@ export function getCareerIntelligenceQuestions(translation?: CareerTranslation, 
   return questionOrder.map(index => bank[index]);
 }
 export const careerIntelligenceQuestions = getCareerIntelligenceQuestions();
+export type CareerQuestion = (typeof careerIntelligenceQuestions)[number];
 
-export function matchIntelligenceCareers(hits: readonly boolean[], copy = englishCareerResultCopy, locale: IntelligenceLocale = "en") {
+// One puzzle per topic, in the same order as the progress header.
+export const quickCareerQuestions = [0, 19, 22, 37, 48, 57, 68, 79, 82, 93]
+  .map(index => careerIntelligenceQuestions[index]);
+
+export function matchIntelligenceCareers(hits: readonly boolean[], copy = englishCareerResultCopy, locale: IntelligenceLocale = "en", questions: readonly CareerQuestion[] = careerIntelligenceQuestions) {
   const breakdown = areas.map(area => {
     let score = 0;
     let total = 0;
-    careerIntelligenceQuestions.forEach((puzzle, index) => {
+    questions.forEach((puzzle, index) => {
       if (puzzle.area !== area) return;
       total++;
       if (hits[index]) score++;
     });
     return {...copy.areas[area], score, total};
   });
-  const high = Math.max(...breakdown.map(item => item.score));
-  const matches = high >= Math.ceil(breakdown[0].total * .5) ? breakdown.filter(item => item.score === high) : [];
+  // The short test has two or three puzzles per skill, so compare accuracy.
+  const accuracy = (item: typeof breakdown[number]) => item.total ? item.score / item.total : 0;
+  const high = Math.max(...breakdown.map(accuracy));
+  const matches = high >= .5 ? breakdown.filter(item => accuracy(item) === high) : [];
   if (matches.length === 1) {
     const [match] = matches;
     return {

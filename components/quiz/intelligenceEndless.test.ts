@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { careerIntelligenceQuestions as bank } from "../../lib/intelligenceCareer.ts";
 import { advanceRound, buildRound, finishRound, newRun, nextLevel, roundLength } from "../../lib/intelligenceEndless.ts";
-import { intelligencePageMarker, readIntelligenceProgress } from "../../lib/intelligenceSession.ts";
 import type { PuzzleChoiceId } from "../../lib/intelligenceRounds.ts";
 
 const picks = (score: number): PuzzleChoiceId[] => Array.from({length: 7}, (_, i) => i < score ? "a1" : "a3");
@@ -47,23 +46,11 @@ test("Brain Age improves on a strong round, retains best and respects level limi
   assert.equal(finishRound(newRun(2,18),picks(4)).best,18);
 });
 
-test("English resumes past 100 rounds with bounded state; no final reward or cross-language resume", () => {
+test("the puzzle generator keeps a bounded history across long runs", () => {
   let run = newRun(1234);
   for (let i=1; i<=150; i++) {
-    const questions = buildRound(run,bank);
     const score = i%8;
-    const answers = picks(score);
-    const finished = finishRound(run,answers);
-    const state = {step:"checkpoint" as const, answers, run:finished};
-    const marker = intelligencePageMarker(state);
-    assert.equal(marker,"r"+i+"-complete");
-    assert.deepEqual(readIntelligenceProgress(JSON.stringify(state),marker,100,false,true),state);
-    assert.equal(readIntelligenceProgress(JSON.stringify(state),marker,100),null);
-    assert.equal(readIntelligenceProgress(JSON.stringify({...state,answers:[]}),marker,100,false,true),null);
-    run = advanceRound(finished,questions,score);
+    run = advanceRound(finishRound(run,picks(score)),buildRound(run,bank),score);
     assert.ok(run.recent.length<=120*roundLength);
-    const progress = {step:"question",answers:answers.slice(0,3),run};
-    assert.deepEqual(readIntelligenceProgress(JSON.stringify(progress),"questions",100,false,true),progress);
   }
-  assert.equal(readIntelligenceProgress(JSON.stringify({step:"prepare",answers:picks(7),run}),"prepare",100,false,true),null);
 });

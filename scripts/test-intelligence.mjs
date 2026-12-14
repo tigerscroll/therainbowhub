@@ -2,8 +2,7 @@ import assert from "node:assert/strict";
 import { chromium, devices, webkit } from "playwright-core";
 import { intelligenceTest } from "../lib/intelligenceTest.ts";
 import { intelligenceText } from "../lib/intelligenceCopy.ts";
-import { careerIntelligenceCopy as enCopy, careerIntelligenceQuestions as questions } from "../lib/intelligenceCareer.ts";
-import { buildRound, bestAgeKey } from "../lib/intelligenceEndless.ts";
+import { careerIntelligenceCopy as enCopy, quickCareerQuestions as questions } from "../lib/intelligenceCareer.ts";
 import { intelligenceSessionKey } from "../lib/intelligenceSession.ts";
 import { intelligenceStageCopy } from "../lib/intelligenceStages.ts";
 
@@ -15,7 +14,7 @@ const browser = iphone ? await webkit.launch() : await chromium.launch({
 });
 const quest = intelligenceTest.path;
 const missed = new Set([1, 2, 3, 5, 6, 7, 23, 37]);
-const questionText = number => intelligenceText(enCopy.question, {number:(number - 1) % 7 + 1, total:7});
+const questionText = number => intelligenceText(enCopy.question, {number:(number - 1) % 10 + 1, total:10});
 
 async function assertAdNoteAtBottom(button, notice) {
   assert.equal(await button.getAttribute("aria-describedby"), await notice.getAttribute("id"));
@@ -128,7 +127,7 @@ try {
     assert.equal(await experience.evaluate(node => getComputedStyle(node).alignItems), "center");
     await assertFooterBelowFold(page);
     await assertGuideBelowFold(page);
-    assert.equal(await page.locator("[data-intelligence-guide] h2").textContent(), "About the Brain Age Challenge");
+    assert.equal(await page.locator("[data-intelligence-guide] h2").textContent(), "About the Intelligence Test");
     const guideHeading = page.getByRole("heading", {name: "How to play", exact: true});
     await guideHeading.scrollIntoViewIfNeeded();
     assert.ok(await guideHeading.evaluate(node => window.scrollY > 0 && node.getBoundingClientRect().top < window.innerHeight));
@@ -143,7 +142,7 @@ try {
     const mockRequests = () => page.evaluate(() => window.intelligenceAdTest.requests);
     const signal = (name, detail) => page.evaluate(([event, args]) => window.intelligenceAdTest.emit(event, args), [name, detail]);
     await page.waitForFunction(() => window.intelligenceAdTest.requests === 1);
-    assert.equal(await page.evaluate(() => window.intelligenceAdTest.shows), 0, "the preloaded ad does not display before opt-in");
+    assert.equal(await page.evaluate(() => window.intelligenceAdTest.shows), 0);
     const landingHeading = experience.getByRole("heading", {name: enCopy.popupTitle, exact: true});
     const titleFits = await landingHeading.evaluate(heading => {
       const range = document.createRange();
@@ -153,12 +152,7 @@ try {
     assert.ok(titleFits, "the original popup title fits on one line without overflowing");
     const start = experience.getByRole("button", {name: intelligenceTest.popup.cta});
     assert.equal(await start.evaluate(el => getComputedStyle(el).minBlockSize), "86px");
-    const loading = experience.getByRole("button", {name: /^loading/i});
-    const adNote = experience.getByText(intelligenceTest.popup.adNote, {exact: true});
-    await assertAdNoteAtBottom(start, adNote);
-    assert.equal(await experience.getByText(/tap anywhere/i).count(), 0, "the tap hint is not displayed");
-    if (touch) await adNote.tap();
-    assert.equal(await page.evaluate(() => window.intelligenceAdTest.shows), 0, "out-of-scope taps don’t show the preloaded ad");
+    await assertAdNoteAtBottom(start, experience.getByText(intelligenceTest.popup.adNote, {exact:true}));
     if (touch && !iphone) {
       const input = await page.context().newCDPSession(page);
       await input.send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [{x: 8, y: height - 85}]});
@@ -190,52 +184,32 @@ try {
       return [css.getPropertyValue("user-select") || css.getPropertyValue("-webkit-user-select"), css.getPropertyValue("-webkit-tap-highlight-color")];
     }), ["none", "rgba(0, 0, 0, 0)"]);
     assert.match(await start.evaluate(el => getComputedStyle(el).animationName), /startTestPulse/);
+    const landingBox = await card.boundingBox();
+    const checkCentred = async screen => {
+      const box = await screen.boundingBox();
+      assert.ok(Math.abs(box.x + box.width / 2 - width / 2) < 2);
+      assert.ok(Math.abs(box.y + box.height / 2 - (landingBox.y + landingBox.height / 2)) < 18);
+    };
     const position = { x: 24, y: 18 };
     if (touch) await card.tap({position});
     else await card.click({position});
-    await loading.waitFor();
-    await page.waitForFunction(() => window.intelligenceAdTest.shows === 1);
-    assert.equal(await mockRequests(), 1, "the first tap displays the preloaded slot");
-    await signal("rewardedSlotClosed");
-    await start.waitFor();
-    assert.ok(await landingHeading.isVisible(), "closing early does not start the test");
-
-    await page.evaluate(() => { window.intelligenceAdTest.noFill = true; });
-    if (touch) await page.touchscreen.tap(2, 2);
-    else await landingHeading.click();
-    await experience.getByRole("status").filter({hasText: "No ad is available"}).waitFor();
-    assert.equal(await mockRequests(), 2, "a touch tap outside the card or a desktop title click can retry");
-    assert.ok(await landingHeading.isVisible());
-    await page.evaluate(() => { window.intelligenceAdTest.noFill = false; });
-
-    if (touch) await start.tap();
-    else await start.press("Enter");
-    await loading.waitFor();
-    await page.waitForFunction(() => window.intelligenceAdTest.shows === 2);
     const routeAt = marker => {
       const url = new URL(campaignUrl);
       if (marker) url.searchParams.set("iqStep", marker);
       return url.href;
     };
     const questionScreen = experience.locator("[data-intelligence-question]");
-    const destroyedBeforeGrant = await page.evaluate(() => window.intelligenceAdTest.destroyed);
+    await page.waitForFunction(() => window.intelligenceAdTest.shows === 1);
+    assert.equal(await questionScreen.count(), 0);
     await signal("rewardedSlotGranted");
     await page.waitForURL(routeAt("questions"));
-    await questionScreen.getByText(questionText(1), {exact:true}).waitFor();
-    assert.equal(await page.evaluate(() => window.intelligenceAdTest.destroyed), destroyedBeforeGrant, "the ad overlay stays active on grant");
-    assert.equal(await page.evaluate(() => window.intelligenceAdTest.interstitials.length), 0, "grant alone does not request an interstitial slot");
-    assert.equal(await questionScreen.getByRole("button", {disabled:true}).count(), 3, "the prepared question does not take input while the ad is active");
-    await signal("rewardedSlotGranted");
+    await questionScreen.getByRole("button", {disabled:true}).first().waitFor();
+    assert.equal(await questionScreen.getByRole("button", {disabled:true}).count(), 3);
     await signal("rewardedSlotClosed");
     await questionScreen.getByRole("button", {disabled:false}).first().waitFor();
-    assert.equal(await page.evaluate(() => window.intelligenceAdTest.destroyed), destroyedBeforeGrant + 1, "only close cleans up the ad slot");
-    const requestsBeforeQuestions = await mockRequests();
-    assert.equal(requestsBeforeQuestions, 3, "one completed reward and two user-initiated retries");
-    for (let index = 0; index < 77; index++) {
-      const run = await page.evaluate(key => JSON.parse(sessionStorage.getItem(key)).run, intelligenceSessionKey("en"));
-      const item = buildRound(run, questions)[index % 7];
+    for (const [index, item] of questions.entries()) {
       await questionScreen.getByText(questionText(index + 1), {exact:true}).waitFor();
-      assert.ok((await questionScreen.locator("[data-stage-title]").textContent()).includes(intelligenceStageCopy.en[Math.floor(index / 7) % 10][0]));
+      assert.ok((await questionScreen.locator("[data-stage-title]").textContent()).includes(intelligenceStageCopy.en[index][0]));
       const questionHeading = questionScreen.getByRole("heading", {name:item.presentation.question, exact:true});
       await questionHeading.waitFor();
       if (index === 0) {
@@ -251,11 +225,11 @@ try {
         if (touch) assert(layout.every(button => button.width >= width * .9), "answers use almost the full mobile width");
       }
       assert.equal(await questionScreen.locator('a[data-google-interstitial="true"]').count(), 0);
-      assert.equal(await page.evaluate(() => window.intelligenceAdTest.interstitials.length), Math.floor(index / 7));
-      assert.equal(await mockRequests(), requestsBeforeQuestions);
-      assert.equal(await experience.locator("progress").getAttribute("value"), String(index % 7 + 1));
-      assert.equal(await experience.locator("progress").getAttribute("max"), "7");
-      assert.ok(Math.abs(await experience.locator("[data-progress-fill]").evaluate(fill => parseFloat(fill.style.inlineSize)) - (index % 7 + 1) / 7 * 100) < .001);
+      assert.equal(await page.evaluate(() => window.intelligenceAdTest.interstitials.length), 0);
+      assert.equal(await mockRequests(), 1);
+      assert.equal(await experience.locator("progress").getAttribute("value"), String(index + 1));
+      assert.equal(await experience.locator("progress").getAttribute("max"), "10");
+      assert.ok(Math.abs(await experience.locator("[data-progress-fill]").evaluate(fill => parseFloat(fill.style.inlineSize)) - (index + 1) * 10) < .001);
       assert.deepEqual(await questionScreen.getByRole("button").allTextContents(), item.choices.map(choice => choice.label));
       assert.equal(await experience.getByText(enCopy.adNote, {exact:true}).count(), 0);
       assert.equal(await experience.locator("[data-intelligence-prepare], [data-intelligence-results]").count(), 0);
@@ -270,41 +244,46 @@ try {
         assert.equal(await selected.getAttribute("aria-pressed"), "true");
       }
       await page.clock.fastForward(520);
-      if ((index + 1) % 7 === 0) {
-        const round = (index + 1) / 7;
-        await page.waitForURL(routeAt(`r${round}-complete`));
-        const checkpoint = experience.locator(`[data-intelligence-checkpoint="${round}"]`);
-        const roundScore = 7 - [...missed].filter(i => Math.floor(i / 7) === round - 1).length;
-        await checkpoint.getByText(roundScore+" / 7 correct", {exact:true}).waitFor();
-        const age = checkpoint.locator("[data-brain-age]");
-        await page.clock.fastForward(1100);
-        await page.waitForFunction(() => {
-          const age = document.querySelector("[data-brain-age]");
-          return age && age.textContent === age.dataset.brainAge;
-        });
-        const best = await page.evaluate(key => Number(localStorage.getItem(key)), bestAgeKey);
-        assert.ok(best >= 18 && best <= Number(await age.innerText()));
-        assert.equal(await checkpoint.locator("[data-brain-best]").getAttribute("data-brain-best"), String(best));
-        assert.equal(await checkpoint.locator("details").count(), 0);
-        assert.equal(await checkpoint.locator("[data-stage-title]").textContent(), intelligenceStageCopy.en[(round - 1)%10][0]);
-        assert.equal(await checkpoint.locator("[data-completed]").count(), roundScore);
-        const preview = await checkpoint.locator("[data-stage-preview]").textContent();
-        for (const text of intelligenceStageCopy.en[round%10]) assert.ok(preview.includes(text));
-        await page.waitForFunction(n => window.intelligenceAdTest.interstitials.length === n, round);
-        const slot = await page.evaluate(() => window.intelligenceAdTest.interstitials.at(-1).id);
-        assert.equal(await page.evaluate(() => window.intelligenceAdTest.interstitials.at(-1).path), "/22677279144/display");
-        const next = checkpoint.getByRole("link", {name:enCopy.nextRound, exact:true});
-        assert.equal(await next.getAttribute("data-google-interstitial"), "true");
-        await (touch ? next.tap() : next.click());
-        await page.waitForURL(url => url.searchParams.get("iqQuestion") === String(index + 2));
-        assert.deepEqual(await page.evaluate(() => window.intelligenceAdTest.navigationLinks.at(-1)), [page.url(),slot]);
-        assert.equal(await page.evaluate(() => window.intelligenceAdTest.retiredInterstitials.length), round - 1, "do not destroy the active overlay at navigation");
-        assert.equal(documentRequests, 1);
-      }
     }
-    assert.equal(await mockRequests(), requestsBeforeQuestions, "no reward at checkpoints or after round ten");
-    assert.equal(starts.length, 1);
-    assert.equal(await page.evaluate(() => window.intelligenceAdTest.inline), 0);
+    await page.waitForURL(routeAt("prepare"));
+    const prepare = experience.locator("[data-intelligence-prepare]");
+    await prepare.waitFor();
+    await checkCentred(prepare);
+    await page.clock.fastForward(4300);
+    const unlock = prepare.getByRole("button", {name:enCopy.finalResults,exact:true});
+    await unlock.waitFor();
+    await checkCentred(prepare);
+    assert.equal(await unlock.evaluate(el => getComputedStyle(el).minBlockSize), "86px");
+    const results = experience.locator("[data-intelligence-results]");
+    assert.equal(await mockRequests(), 1);
+    assert.equal(await results.count(), 0);
+    assert.equal(await prepare.locator("[data-stage-title]").count(),0);
+    await assertAdNoteAtBottom(unlock, experience.getByText(enCopy.adNote,{exact:true}));
+    if (touch) {
+      await unlock.tap();
+      await page.waitForFunction(() => window.intelligenceAdTest.shows === 2);
+      await signal("rewardedSlotClosed");
+      await unlock.waitFor();
+      assert.equal(await results.count(), 0);
+      await page.evaluate(() => { window.intelligenceAdTest.noFill = true; });
+      await unlock.tap();
+      await experience.getByRole("status").filter({hasText: "No ad is available"}).waitFor();
+      assert.equal(await results.count(), 0);
+      await page.evaluate(() => { window.intelligenceAdTest.noFill = false; });
+    }
+    await unlock.click();
+    await page.waitForFunction(n => window.intelligenceAdTest.shows === n, touch ? 3 : 2);
+    await signal("rewardedSlotGranted");
+    assert.equal(await results.count(), 0);
+    await signal("rewardedSlotClosed");
+    await page.waitForURL(routeAt("results"));
+    const score = questions.length - [...missed].filter(i => i < questions.length).length;
+    await results.getByRole("heading",{name:intelligenceText(enCopy.score,{score,total:10})}).waitFor();
+    assert.equal(await results.locator("ol li").count(), 10);
+    assert.equal(await mockRequests(),touch ? 4 : 2);
+    assert.equal(await page.evaluate(() => window.intelligenceAdTest.interstitials.length),0);
+    assert.equal(starts.length,1, "only the opening reward tracks QuizStart");
+    assert.equal(documentRequests,1);
     await page.goto(new URL(quest + "?fbclid=demo", base).href);
     const quiz = page.locator("[data-intelligence-experience][data-popup-resolved]");
     await quiz.waitFor();
@@ -335,21 +314,17 @@ try {
 
     await page.evaluate(key => sessionStorage.setItem(key, JSON.stringify({step: "entry-two", answers: []})), intelligenceSessionKey("en"));
     await page.goto(new URL(quest + "?utm_source=demo&iqStep=entry-two", base).href);
-    await start.waitFor();
-    await page.waitForFunction(() => window.intelligenceAdTest.requests === 1);
-    assert.equal(await page.evaluate(() => window.intelligenceAdTest.shows), 0, "UTM-only preload is not shown until Start");
     await start.click();
-    await loading.waitFor();
     await page.waitForFunction(() => window.intelligenceAdTest.shows === 1);
-    await signal("rewardedSlotGranted");
-    await questionScreen.getByText(questionText(1), {exact: true}).waitFor();
     await signal("rewardedSlotClosed");
-    await questionScreen.getByRole("button", {disabled:false}).first().waitFor();
-    assert.equal(await mockRequests(), 1, "UTM alone starts after the preloaded ad");
-    await questionScreen.getByRole("button").first().evaluate(button => button.click());
-    await page.clock.fastForward(520);
-    await questionScreen.getByText(questionText(2), {exact: true}).waitFor();
-    assert.equal(await mockRequests(), 1, "UTM alone does not request another rewarded ad after answering");
+    await start.waitFor();
+    assert.equal(await questionScreen.count(), 0, "early close does not unlock the quiz");
+    await start.click();
+    await page.waitForFunction(() => window.intelligenceAdTest.shows === 2);
+    await signal("rewardedSlotGranted");
+    await signal("rewardedSlotClosed");
+    await questionScreen.getByText(questionText(1), {exact: true}).waitFor();
+    assert.equal(await mockRequests(),2);
 
     await page.evaluate(key => sessionStorage.setItem(key, JSON.stringify({step: "entry-two", answers: []})), intelligenceSessionKey("en"));
     await page.goto(new URL(quest + "?utm_source=demo&fbclid=demo&iqStep=entry-two", base).href);
@@ -358,7 +333,7 @@ try {
     assert.equal(await mockRequests(), 0, "visitors who already earned one reward resume directly");
     assert.deepEqual(errors, []);
     await page.close();
-    console.log(quest + " " + width + "px: eleven seven-question rounds, Brain Age, start reward only and eleven interstitial opportunities passed.");
+    console.log(quest + " " + width + "px: opening reward, ten questions, final reward and no interstitials passed.");
   }
 
   const firstPaint = await browser.newPage({ viewport: {width: 390, height: 200} });
