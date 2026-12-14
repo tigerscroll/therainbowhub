@@ -52,7 +52,7 @@ export function IqScoreCard({answers, final = false, best}: {
       <div className={css.details}>
         <span>Best {Math.max(peak, best ?? 0)}</span>
         {showSkill ? <span>Top skill: {iqStages[strongest][1]}</span> :
-          streak >= 2 ? <span>🔥 {streak}-stage streak</span> : null}
+          streak >= 2 ? <span>🔥 {streak}-round streak</span> : null}
       </div>
     </div>
   );

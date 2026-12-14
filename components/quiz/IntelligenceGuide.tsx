@@ -7,11 +7,11 @@ const englishGuide: CareerGuide = {
   title: "About the Quick Intelligence Test",
   sections: [
     ["How to play",
-      "Select Start Test to begin. There are 20 stages with five questions each. Pick one of three answers. In the memory stages, study the sequence before revealing the question. There’s no time limit.",
-      "An ad may appear when you start or move between stages. If a short ad is needed for the final score, you’ll see a prompt at the end."],
+      "Select Start Test to begin. There are 10 rounds with seven questions each. Pick one of three answers. In the memory round, study the sequence before revealing the question. There’s no time limit.",
+      "An ad may appear when you start or move between rounds. If a short ad is needed for the final score, you’ll see a prompt at the end."],
     ["How scoring works",
-      "Your game score starts at 100 and updates after each stage. It reflects your accuracy so far, with more weight on later stages. Four or five correct answers count as a stage win. Keep winning to build a streak.",
-      "Every five stages, look for your strongest topic. At the end you can review all your answers, with an explanation for each puzzle."],
+      "Your game score starts at 100 and updates after each round. It reflects your accuracy so far, with more weight on later rounds. Five or more correct answers count as a round win. Keep winning to build a streak.",
+      "Every five rounds, look for your strongest topic. At the end you can review all your answers, with an explanation for each puzzle."],
   ],
 };
 

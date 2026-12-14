@@ -12,7 +12,7 @@ export const intelligenceStepParam = "iqStep";
 export const intelligenceQuestionParam = "iqQuestion";
 export const intelligenceHistoryKey = "intelligenceProgress";
 // Answers are positional. A save from the old mixed order cannot score a themed run.
-export const intelligenceSessionKey = (locale: IntelligenceLocale) => locale === "en" ? "intelligence:stages:v1:en" : `intelligence:career:v2:${locale}`;
+export const intelligenceSessionKey = (locale: IntelligenceLocale) => locale === "en" ? "intelligence:stages:v2:en" : `intelligence:career:v2:${locale}`;
 
 export function intelligencePageMarker(progress: IntelligenceProgressState, size = questionsPerRound): string | null {
   if (progress.step === "landing") return null;

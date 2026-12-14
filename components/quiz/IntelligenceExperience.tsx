@@ -97,7 +97,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   const completedRounds = Math.floor(answers.length / questionsPerRound);
   const stageCopy = intelligenceStageCopy[locale];
   const stageIndex = Math.floor(question / questionsPerRound);
-  const studying = iqTest && (stageIndex === 3 || stageIndex === 17);
+  const studying = iqTest && stageIndex === 3;
   const topic = (index: number) => iqTest ? iqStages[index][1] : stageCopy[index][0];
   const icon = (index: number) => iqTest ? iqStages[index][0] : intelligenceStages[index].icon;
   const finishedStage = completedRounds - 1;
@@ -374,7 +374,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
       ) : step === "checkpoint" && nextRoundHref ? (
         <div className={styles.checkpoint} data-intelligence-checkpoint={completedRounds}>
           {iqTest ? <>
-            <h2 id={headingId} ref={heading} tabIndex={-1} className={styles.stageHeading}>Stage {completedRounds} complete!</h2>
+            <h2 id={headingId} ref={heading} tabIndex={-1} className={styles.stageHeading}>Round {completedRounds} complete!</h2>
             <p className={styles.stageResult}>{topic(finishedStage)} · {score} / {questionsPerRound} correct</p>
             <IqScoreCard answers={answers} best={record?.score} />
           </> : <div className={styles.checkpointHero}>
@@ -424,7 +424,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
             headingId={headingId} headingRef={heading} calculating={ui.calculating} complete={iqTest ? "Your score is ready" : copy.complete}
             nudge={ui.calculationNudge} icon="🧠" readyNote={copy.resultsReady} buttonLabel={iqTest ? "See My IQ" : copy.finalResults}
             loadingLabel={loadingLabel} busy={busy} adNoteId={showsAdNote ? noteId : undefined}
-            roundSummary={iqTest ? <p className={styles.kicker}>Stage {completedRounds} · {score} / {questionsPerRound} correct</p> : <p className={styles.kicker} data-stage-title>
+            roundSummary={iqTest ? <p className={styles.kicker}>Round {completedRounds} · {score} / {questionsPerRound} correct</p> : <p className={styles.kicker} data-stage-title>
               {intelligenceStages[finishedStage].icon} {stageCopy[finishedStage][0]} · <bdi dir="ltr">{score} / {questionsPerRound}</bdi>
             </p>}
             arrow={locale === "ar" ? "←" : "→"} onContinue={seeResults} />
@@ -457,7 +457,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
             <div><dt>{ui.incorrectCount}</dt><dd>{mistakeCount}</dd></div>
           </dl>
           <details className={styles.breakdown}>
-            <summary>{iqTest ? "Stage Breakdown" : ui.breakdown}</summary>
+            <summary>{ui.breakdown}</summary>
             <ol>{Array.from({length: roundCount}, (_, index) => (
               <li key={index}><span>{icon(index)} {topic(index)}</span><strong><bdi dir="ltr">{roundScore(index + 1)} / {questionsPerRound}</bdi></strong></li>
             ))}</ol>

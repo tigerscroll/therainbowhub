@@ -158,11 +158,11 @@ try {
     await go(start);
     const answers = [];
     for (const [index, item] of questions.entries()) {
-      const stage = Math.floor(index / 5);
-      const number = index % 5 + 1;
-      await questionScreen.getByText("Question " + number + " of 5", {exact:true}).waitFor();
+      const stage = Math.floor(index / 7);
+      const number = index % 7 + 1;
+      await questionScreen.getByText("Question " + number + " of 7", {exact:true}).waitFor();
       assert.ok((await questionScreen.locator("[data-stage-title]").textContent()).includes(iqStages[stage][1]));
-      if (stage === 3 || stage === 17) {
+      if (stage === 3) {
         assert.equal(await questionScreen.getByRole("button").count(), 1);
         await questionScreen.getByRole("button", {name:"Reveal Question"}).evaluate(button => button.click());
         await questionScreen.getByRole("heading", {name:item.presentation.question, exact:true}).waitFor();
@@ -172,7 +172,7 @@ try {
       const choices = questionScreen.getByRole("button");
       assert.deepEqual(await choices.allTextContents(), item.choices.map(choice => choice.label));
       assert.equal(await questionScreen.locator("progress").getAttribute("value"), String(number));
-      assert.equal(await questionScreen.locator("progress").getAttribute("max"), "5");
+      assert.equal(await questionScreen.locator("progress").getAttribute("max"), "7");
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth));
       if (!index) await assertTopAligned(questionScreen, "questions remain top-aligned");
       const answer = missed.has(index) ? "a3" : "a1";
@@ -180,7 +180,7 @@ try {
       const button = choices.nth(item.choices.findIndex(c => c.id === answer));
       if (!index && touch) await button.tap(); else await button.evaluate(el => el.click());
       await page.clock.fastForward(550);
-      if (number !== 5 || index === 99) continue;
+      if (number !== 7 || index === 69) continue;
       await checkpoint.waitFor();
       assert.equal(await checkpoint.getAttribute("data-intelligence-checkpoint"), String(stage + 1));
       assert.equal(await checkpoint.locator("[data-iq-score]").getAttribute("data-iq-score"), String(iqSummary(answers).value));
@@ -214,11 +214,11 @@ try {
     await result.waitFor();
     assert.equal(await result.locator("[data-iq-score]").getAttribute("data-iq-score"),String(iqSummary(answers).value));
     assert.match(await result.innerText(), /For entertainment only/);
-    assert.equal(await result.locator("ol[aria-labelledby] li").count(),100);
+    assert.equal(await result.locator("ol[aria-labelledby] li").count(),70);
     assert.equal(starts.length, 0);
     assert.deepEqual(errors, []);
     await page.close();
-    console.log(quest + " " + width + "px: 20 stages, 100 answers, interstitial links, final reward and review passed.");
+    console.log(quest + " " + width + "px: 10 rounds, 70 answers, interstitial links, final reward and review passed.");
   }
 
   const firstPaint = await browser.newPage({ viewport: {width: 390, height: 200} });
