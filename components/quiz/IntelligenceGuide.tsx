@@ -7,13 +7,11 @@ const englishGuide: CareerGuide = {
   title: "About the Quick Intelligence Test",
   sections: [
     ["How to play",
-      "Select Start Test. If you see an ad notice, finish the short ad to start. Choose one of three answers for each of the ten questions. The green bar tracks your progress. There’s no time limit.",
-      "After the last question, select See Results. If a short ad is required, you’ll see a notice there. Finish the ad and close it to reveal your score."],
-    ["What the questions cover",
-      "You’ll compare codes, spot a number pattern, solve a symbol puzzle and mentally rotate a card. Then you’ll work through a mystery, a timing puzzle, a race, a coin toss, a cup shuffle and a final maths challenge."],
-    ["How to read your results",
-      "You get one point for each correct answer. Your scorecard shows your total out of ten, your best streak and your personal best on this device. Review each answer to see the reasoning behind it.",
-      "This is a puzzle game. Your score is not an IQ score."],
+      "Select Start Test to begin. There are 20 stages with five questions each. Pick one of three answers. In the memory stages, study the sequence before revealing the question. There’s no time limit.",
+      "An ad may appear when you start or move between stages. If a short ad is needed for the final score, you’ll see a prompt at the end."],
+    ["How scoring works",
+      "Your game score starts at 100 and updates after each stage. It reflects your accuracy so far, with more weight on later stages. Four or five correct answers count as a stage win. Keep winning to build a streak.",
+      "Every five stages, look for your strongest topic. At the end you can review all your answers, with an explanation for each puzzle."],
   ],
 };
 

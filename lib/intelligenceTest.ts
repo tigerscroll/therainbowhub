@@ -1,7 +1,7 @@
 export const intelligenceTest = {
   path: "/intelligence",
   title: "Quick Intelligence Test",
-  description: "Try ten quick puzzles on logic, patterns, spatial reasoning and more. See your score out of ten and how to solve each puzzle.",
+  description: "Take on 20 stages of five puzzles, from visual memory to logical reasoning. Track your game IQ score and review the answers at the end.",
   publishedAt: "2026-12-06",
   passScore: 6,
   popup: {

@@ -4,15 +4,18 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState, type MouseEv
 import { useStrictRewardedCheckpoint } from "@/components/experience/useStrictRewardedCheckpoint";
 import { matchIntelligenceCareers, type CareerQuestion, type CareerResultCopy } from "@/lib/intelligenceCareer";
 import type { IntelligenceQuestion } from "@/lib/intelligenceShortQuiz";
-import { englishIntelligenceCopy, intelligenceText, type IntelligenceCopy } from "@/lib/intelligenceCopy";
+import { intelligenceText, type IntelligenceCopy } from "@/lib/intelligenceCopy";
 import { intelligenceGameCopy } from "@/lib/intelligenceGameCopy";
 import { intelligenceStages, intelligenceStageCopy } from "@/lib/intelligenceStages";
 import { CORRECT_PUZZLE_CHOICE_ID, type PuzzleChoiceId } from "@/lib/intelligenceRounds";
 import type { IntelligenceLocale } from "@/lib/intelligenceRoutes";
-import { intelligenceHistoryKey, intelligencePageMarker, intelligenceQuestionParam, intelligenceSessionKey, intelligenceStepParam, questionsPerRound, readIntelligenceProgress, type IntelligenceProgressState } from "@/lib/intelligenceSession";
+import { intelligenceHistoryKey, intelligencePageMarker, intelligenceQuestionParam, intelligenceSessionKey, intelligenceStepParam, questionsPerRound as translatedStageSize, readIntelligenceProgress, type IntelligenceProgressState } from "@/lib/intelligenceSession";
 import { hasNursePopup } from "@/lib/nursePopup";
 import { siteConfig } from "@/lib/siteConfig";
-import { trackRewardedQuizStart } from "@/lib/tracking";
+import { iqStageSize, iqSummary } from "@/lib/iqScore";
+import { iqStages } from "@/lib/quickIntelligence";
+import { IqScoreCard } from "./IqScoreCard";
+import { trackInterstitialQuizStart, trackRewardedQuizStart } from "@/lib/tracking";
 import { IntelligenceProgress } from "./IntelligenceProgress";
 import { PressFeedbackButton } from "./PressFeedbackButton";
 import { mountQuizInterstitial } from "./interstitialAds";
@@ -62,7 +65,9 @@ type IntelligenceProps = {
 
 export function IntelligenceExperience({ copy, questions, loadingLabel, locale, career }: IntelligenceProps) {
   const ui = intelligenceGameCopy[locale];
-  const singleTest = locale === "en";
+  const iqTest = locale === "en";
+  const questionsPerRound = iqTest ? iqStageSize : translatedStageSize;
+  const [studyDone, setStudyDone] = useState(false);
   const [campaign, setCampaign] = useState<boolean | null>(null);
   const [progress, setProgress] = useState<IntelligenceProgressState>(initialProgress);
   const { step, answers } = progress;
@@ -70,7 +75,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   const { stage: calculationStage, ready: reviewReady, reset: resetPreparation } = useQuizResultPreparation(step === "prepare");
   const [record, setRecord] = useState<{score: number; improved: boolean} | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const startButton = useRef<HTMLButtonElement>(null);
+  const startButton = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
   const trackedStart = useRef(false);
   const pendingMarker = useRef<{scope: string; marker: string | null; saved: SavedProgress} | null>(null);
   const onAdStarted = useCallback(() => {
@@ -79,7 +84,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     trackRewardedQuizStart();
   }, [step]);
   const { busy, passRewardGate } = useStrictRewardedCheckpoint({
-    preload: campaign === true && step === "landing",
+    preload: !iqTest && campaign === true && step === "landing",
     onAdStarted,
     onIncomplete: result => setNotice(result === "unavailable" ? copy.adUnavailable : copy.adClosed),
   });
@@ -91,7 +96,10 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   const roundCount = totalQuestions / questionsPerRound;
   const completedRounds = Math.floor(answers.length / questionsPerRound);
   const stageCopy = intelligenceStageCopy[locale];
-  const stageIndex = singleTest ? question : Math.floor(question / questionsPerRound);
+  const stageIndex = Math.floor(question / questionsPerRound);
+  const studying = iqTest && (stageIndex === 3 || stageIndex === 17);
+  const topic = (index: number) => iqTest ? iqStages[index][1] : stageCopy[index][0];
+  const icon = (index: number) => iqTest ? iqStages[index][0] : intelligenceStages[index].icon;
   const finishedStage = completedRounds - 1;
   const roundLabel = (number: number) => intelligenceText(copy.round, {number});
   const roundScore = (number: number) => answers.slice((number - 1) * questionsPerRound, number * questionsPerRound)
@@ -100,20 +108,25 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   const reaction = score === questionsPerRound ? ui.perfectRound
     : completedRounds === roundCount / 2 ? ui.halfway
     : score >= 8 ? ui.sharpRound : ui.roundComplete;
-  const nextRoundHref = step === "checkpoint" ? new URL(window.location.href) : null;
+  // Native links give GPT a real navigation opportunity. No slot is mounted
+  // on an English question, on preparation or alongside the final reward.
+  const entry = iqTest && step === "landing";
+  const navigation = entry || step === "checkpoint";
+  const nextRoundHref = navigation && campaign !== null ? new URL(window.location.href) : null;
   if (nextRoundHref) {
     nextRoundHref.hash = "";
-    nextRoundHref.searchParams.set(intelligenceStepParam, "questions");
+    nextRoundHref.searchParams.set(intelligenceStepParam, iqTest ? "begin" : "questions");
     nextRoundHref.searchParams.set(intelligenceQuestionParam, String(answers.length + 1));
   }
-  // Don't destroy an open GPT overlay as the next round renders beneath it.
-  // Retire the slot after the first answer, before the next checkpoint.
-  const checkpointSlot = step === "checkpoint" || (step === "question" && roundQuestion === 1)
-    ? completedRounds : 0;
+  const checkpointSlot = iqTest ? (navigation && campaign !== null ? completedRounds + 1 : 0)
+    : step === "checkpoint" || (step === "question" && roundQuestion === 1) ? completedRounds : 0;
   useEffect(() => {
-    if (singleTest || !checkpointSlot) return;
-    return mountQuizInterstitial(siteConfig.displayAdUnitPath, {rearm: "none", requestWithInitialLoadDisabled: true});
-  }, [singleTest, checkpointSlot]);
+    if (!checkpointSlot) return;
+    return mountQuizInterstitial(siteConfig.displayAdUnitPath, {
+      rearm: "none", requestWithInitialLoadDisabled: true,
+      onViewable: entry ? trackInterstitialQuizStart : undefined,
+    });
+  }, [checkpointSlot, entry]);
   const hits = step === "result" ? answers.map(choice => choice === CORRECT_PUZZLE_CHOICE_ID) : [];
   const total = hits.filter(Boolean).length;
   const careerResult = step === "result" && career ? matchIntelligenceCareers(hits, career, locale, questions) : null;
@@ -124,11 +137,10 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     streak = hit ? streak + 1 : 0;
     bestStreak = Math.max(bestStreak, streak);
   }
-  const showsAdNote = campaign !== false && (step === "landing" || (step === "prepare" && reviewReady));
-  const disclosure = singleTest && step === "landing" ? englishIntelligenceCopy.adNote : copy.adNote;
+  const showsAdNote = campaign !== false && ((!iqTest && step === "landing") || (step === "prepare" && reviewReady));
   const headingId = "intelligence-heading";
   const noteId = "intelligence-reward-note";
-  const adNote = showsAdNote ? <p className={styles.adNote} id={noteId} data-ad-disclosure>{disclosure}</p> : null;
+  const adNote = showsAdNote ? <p className={styles.adNote} id={noteId} data-ad-disclosure>{copy.adNote}</p> : null;
 
   useLayoutEffect(() => {
     const isCampaign = hasNursePopup(window.location.search, window.location.pathname);
@@ -140,10 +152,15 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
       const history = window.history.state?.[intelligenceHistoryKey] as SavedProgress | undefined;
       let saved = history?.key === key ? JSON.stringify(history.progress) : null;
       if (!saved) saved = window.sessionStorage.getItem(key);
-      const restored = readIntelligenceProgress(saved, marker, totalQuestions, isCampaign && params.has("fbclid"));
+      let restored = readIntelligenceProgress(saved, marker, totalQuestions, !iqTest && isCampaign && params.has("fbclid"), questionsPerRound);
+      if (iqTest && marker === "begin") {
+        const count = Number(params.get(intelligenceQuestionParam)) - 1;
+        const previous = readIntelligenceProgress(saved, `r${count / questionsPerRound}-complete`, totalQuestions, false, questionsPerRound);
+        if (count === 0 || previous) restored = {step: "question", answers: previous?.answers ?? []};
+      }
       if (restored) {
         setProgress(restored);
-        const restoredMarker = intelligencePageMarker(restored);
+        const restoredMarker = intelligencePageMarker(restored, questionsPerRound);
         if (restoredMarker !== marker) {
           writeProgressMarker(new URL(window.location.href), restoredMarker, {key, progress: restored});
           window.sessionStorage.setItem(key, JSON.stringify(restored));
@@ -152,7 +169,7 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     } catch {
       // Storage can be unavailable; the quiz still runs in memory.
     }
-  }, [locale, totalQuestions]);
+  }, [iqTest, locale, questionsPerRound, totalQuestions]);
 
   const syncPendingMarker = useCallback(() => {
     const pending = pendingMarker.current;
@@ -190,23 +207,24 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     // The browser can restore the old scroll position after a same-document transition.
     const frame = window.requestAnimationFrame(scrollToTop);
     return () => window.cancelAnimationFrame(frame);
-  }, [step, question, reviewReady, busy]);
+  }, [step, question, studyDone, reviewReady, busy]);
 
   useEffect(() => {
-    if (step !== "result") return;
+    if (step !== "result" && !(iqTest && step === "checkpoint")) return;
+    const current = iqTest ? iqSummary(answers).best : total;
     try {
-      const key = singleTest ? `${intelligenceSessionKey(locale)}:best` : `intelligence:personal-best:career:${totalQuestions}:${locale}`;
+      const key = iqTest ? `${intelligenceSessionKey(locale)}:best` : `intelligence:personal-best:career:${totalQuestions}:${locale}`;
       const value = window.localStorage.getItem(key);
-      const previous = value !== null && /^\d{1,3}$/.test(value) && Number(value) <= totalQuestions ? Number(value) : null;
-      if (previous === null || total > previous) window.localStorage.setItem(key, String(total));
-      setRecord({score: Math.max(previous ?? 0, total), improved: previous !== null && total > previous});
+      const previous = value !== null && /^\d{1,3}$/.test(value) && Number(value) <= (iqTest ? 170 : totalQuestions) ? Number(value) : null;
+      if (previous === null || current > previous) window.localStorage.setItem(key, String(current));
+      setRecord({score: Math.max(previous ?? 0, current), improved: previous !== null && current > previous});
     } catch {
       // The quiz is fully usable with browser storage disabled.
     }
-  }, [locale, singleTest, step, total, totalQuestions]);
+  }, [answers, locale, iqTest, step, total, totalQuestions]);
 
   function showStep(next: IntelligenceProgressState) {
-    const marker = intelligencePageMarker(next);
+    const marker = intelligencePageMarker(next, questionsPerRound);
     const key = intelligenceSessionKey(locale);
     const saved = {key, progress: next};
     try {
@@ -229,13 +247,26 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
   }
 
   function answer(choice: PuzzleChoiceId) {
-    if (step !== "question" || busy) return;
+    if (step !== "question" || busy || (studying && !studyDone)) return;
     select(choice, () => {
+      setStudyDone(false);
       const nextAnswers = [...answers, choice];
       const nextStep = nextAnswers.length === totalQuestions ? "prepare"
         : nextAnswers.length % questionsPerRound === 0 ? "checkpoint" : "question";
       showStep({answers: nextAnswers, step: nextStep});
     });
+  }
+
+  function navigateStage(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (iqTest && nextRoundHref) {
+      try {
+        window.sessionStorage.setItem(intelligenceSessionKey(locale), JSON.stringify(progress));
+        return;
+      } catch { /* Without session storage, keep playing in this document. */ }
+    }
+    event.preventDefault();
+    showStep({answers, step: "question"});
   }
 
   function start() {
@@ -251,7 +282,9 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     if (event.target.closest("button, a, input, select, textarea, summary, [data-ad-disclosure]")) return;
     const touchScreen = window.matchMedia("(hover: none) and (pointer: coarse)").matches;
     if (!touchScreen && !event.target.closest("[data-intelligence-landing]")) return;
-    if (window.getSelection()?.isCollapsed !== false) start();
+    if (window.getSelection()?.isCollapsed === false) return;
+    if (iqTest) startButton.current?.click();
+    else start();
   }
 
   function seeResults() {
@@ -274,13 +307,15 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
     });
   }
 
+  const Review = iqTest ? "details" : "div";
+  const ReviewTitle = iqTest ? "summary" : "h3";
   const rank = total === totalQuestions ? ["🏆", ui.flawless] : total >= totalQuestions * .85 ? ["⚡", ui.sharp]
     : total >= totalQuestions * .65 ? ["🎯", ui.rhythm] : ["🙌", ui.finished];
 
   return (
     <section className={styles.frame} data-intelligence-experience
       data-campaign={campaign || undefined} data-popup-resolved={campaign !== null || undefined}
-      aria-labelledby={headingId} data-google-interstitial={step === "checkpoint" ? undefined : "false"} onClick={startFromLanding}
+      aria-labelledby={headingId} data-google-interstitial={navigation ? undefined : "false"} onClick={startFromLanding}
       onKeyDown={event => {
         if (step !== "question" || busy || selectedAnswer !== null || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
         if (!/^[123]$/.test(event.key)) return;
@@ -298,20 +333,33 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
             <span className={styles.popupTitle}>{copy.popupTitle}</span>
           </h1>
           <p className={styles.intro}>{copy.intro}</p>
-          <button ref={startButton} type="button" className={styles.primary} disabled={busy}
+          {iqTest ? (
+            <a ref={node => { startButton.current = node; }} className={styles.primary}
+              href={nextRoundHref?.href ?? "?iqStep=begin&iqQuestion=1"} data-google-interstitial="true"
+              onClick={navigateStage}>
+              {copy.start}<span aria-hidden="true" className={styles.arrow}>→</span>
+            </a>
+          ) : <button ref={node => { startButton.current = node; }} type="button" className={styles.primary} disabled={busy}
             aria-describedby={showsAdNote ? noteId : undefined} onClick={start}>
             {busy ? loadingLabel : copy.start}
             {!busy && <span aria-hidden="true" className={styles.arrow}>{locale === "ar" ? "←" : "→"}</span>}
-          </button>
+          </button>}
         </div>
       ) : step === "question" ? (
         <div className={styles.quiz} data-intelligence-question>
           <IntelligenceProgress label={copy.questionProgress} question={roundQuestion} total={questionsPerRound}
-            topic={stageCopy[stageIndex][0]} icon={intelligenceStages[stageIndex].icon}
+            topic={topic(stageIndex)} icon={icon(stageIndex)}
             text={intelligenceText(copy.question, {number: roundQuestion, total: questionsPerRound})} />
+          {studying && !studyDone ? <>
+            <div className={styles.stem}>
+              <h2 id={headingId} ref={heading} tabIndex={-1}>Remember this sequence</h2>
+              <p className={styles.stimulus}>{presentation.display}</p>
+            </div>
+            <button className={styles.primary} type="button" onClick={() => setStudyDone(true)}>Reveal Question</button>
+          </> : <>
           <div className={styles.stem}>
             <h2 id={headingId} ref={heading} tabIndex={-1}>{puzzleText(presentation.question, locale)}</h2>
-            {presentation.display && <p className={styles.stimulus} dir="ltr">{presentation.display}</p>}
+            {!studying && presentation.display && <p className={styles.stimulus} dir="ltr">{presentation.display}</p>}
           </div>
           <div className={`${styles.answers} ${styles.neutralAnswers}`} key={question} aria-busy={selectedAnswer !== null}>
             {choiceOptions.map(choice => (
@@ -321,10 +369,15 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
                 onClick={() => answer(choice.id)}>{puzzleText(choice.label, locale)}</PressFeedbackButton>
             ))}
           </div>
+          </>}
         </div>
-      ) : nextRoundHref ? (
+      ) : step === "checkpoint" && nextRoundHref ? (
         <div className={styles.checkpoint} data-intelligence-checkpoint={completedRounds}>
-          <div className={styles.checkpointHero}>
+          {iqTest ? <>
+            <h2 id={headingId} ref={heading} tabIndex={-1} className={styles.stageHeading}>Stage {completedRounds} complete!</h2>
+            <p className={styles.stageResult}>{topic(finishedStage)} · {score} / {questionsPerRound} correct</p>
+            <IqScoreCard answers={answers} best={record?.score} />
+          </> : <div className={styles.checkpointHero}>
             <p className={styles.checkpointRound}>
               {roundLabel(completedRounds)} <span aria-hidden="true">·</span> <strong data-stage-title>{stageCopy[finishedStage][0]}</strong>
             </p>
@@ -351,38 +404,39 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
               )}
               {reaction}
             </p>
-          </div>
+          </div>}
           <div className={styles.checkpointNext} data-stage-preview>
-            <span className={styles.nextIcon} aria-hidden="true">{intelligenceStages[completedRounds].icon}</span>
+            <span className={styles.nextIcon} aria-hidden="true">{icon(completedRounds)}</span>
             <div>
-              <p>{ui.nextTopic} · {roundLabel(completedRounds + 1)}</p>
-              <strong>{stageCopy[completedRounds][0]}</strong>
-              <p className={styles.teaser}>{stageCopy[completedRounds][1]}</p>
+              <p>{ui.nextTopic}{!iqTest && ` · ${roundLabel(completedRounds + 1)}`}</p>
+              <strong>{topic(completedRounds)}</strong>
+              <p className={styles.teaser}>{iqTest ? iqStages[completedRounds][2] : stageCopy[completedRounds][1]}</p>
             </div>
           </div>
           <a className={styles.primary} href={nextRoundHref.href} data-next-round data-google-interstitial="true"
-            onClick={event => {
-              if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-              event.preventDefault();
-              showStep({answers, step: "question"});
-            }}>
-            {copy.nextRound}<span aria-hidden="true" className={styles.arrow}>{locale === "ar" ? "←" : "→"}</span>
+            onClick={navigateStage}>
+            {iqTest ? "Continue" : copy.nextRound}<span aria-hidden="true" className={styles.arrow}>{locale === "ar" ? "←" : "→"}</span>
           </a>
         </div>
       ) : step === "prepare" ? (
         <div className={styles.checkpoint} data-intelligence-prepare={reviewReady ? "ready" : "calculating"}>
           <QuizResultPreparation stage={calculationStage} phases={[ui.calculationGather, ui.calculationCheck, ui.calculationPrepare]}
-            headingId={headingId} headingRef={heading} calculating={ui.calculating} complete={copy.complete}
-            nudge={ui.calculationNudge} icon="🧠" readyNote={copy.resultsReady} buttonLabel={copy.finalResults}
+            headingId={headingId} headingRef={heading} calculating={ui.calculating} complete={iqTest ? "Your score is ready" : copy.complete}
+            nudge={ui.calculationNudge} icon="🧠" readyNote={copy.resultsReady} buttonLabel={iqTest ? "See My IQ" : copy.finalResults}
             loadingLabel={loadingLabel} busy={busy} adNoteId={showsAdNote ? noteId : undefined}
-            roundSummary={!singleTest && <p className={styles.kicker} data-stage-title>
+            roundSummary={iqTest ? <p className={styles.kicker}>Stage {completedRounds} · {score} / {questionsPerRound} correct</p> : <p className={styles.kicker} data-stage-title>
               {intelligenceStages[finishedStage].icon} {stageCopy[finishedStage][0]} · <bdi dir="ltr">{score} / {questionsPerRound}</bdi>
             </p>}
             arrow={locale === "ar" ? "←" : "→"} onContinue={seeResults} />
         </div>
       ) : (
         <div className={styles.results} data-intelligence-results>
-          <div className={styles.scoreHero}>
+          {iqTest ? <>
+            <h2 id={headingId} ref={heading} tabIndex={-1} className={styles.stageHeading}>Test complete!</h2>
+            <p className={styles.stageResult}>{total} / {totalQuestions} correct</p>
+            <IqScoreCard final answers={answers} best={record?.score} />
+            <p className={styles.disclaimer}>For entertainment only. This game score is not a clinical IQ assessment.</p>
+          </> : <div className={styles.scoreHero}>
             <span className={styles.celebration} aria-hidden="true">{rank[0]}</span>
             <p className={styles.kicker}>{intelligenceText(ui.everything, {total: totalQuestions})}</p>
             <h2 id={headingId} ref={heading} tabIndex={-1} aria-label={intelligenceText(copy.score, {score: total, total: totalQuestions})}>
@@ -396,20 +450,20 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
               </p>
             </>}
             {record && <p className={styles.record}>{record.improved ? ui.newRecord : intelligenceText(ui.record, {score: record.score, total: totalQuestions})}</p>}
-          </div>
+          </div>}
           <dl className={styles.stats}>
             <div><dt>{ui.bestStreak}</dt><dd>{bestStreak}</dd></div>
             <div><dt>{ui.correctCount}</dt><dd>{total}</dd></div>
             <div><dt>{ui.incorrectCount}</dt><dd>{mistakeCount}</dd></div>
           </dl>
-          {!singleTest && <details className={styles.breakdown}>
-            <summary>{ui.breakdown}</summary>
+          <details className={styles.breakdown}>
+            <summary>{iqTest ? "Stage Breakdown" : ui.breakdown}</summary>
             <ol>{Array.from({length: roundCount}, (_, index) => (
-              <li key={index}><span>{intelligenceStages[index].icon} {stageCopy[index][0]}</span><strong><bdi dir="ltr">{roundScore(index + 1)} / {questionsPerRound}</bdi></strong></li>
+              <li key={index}><span>{icon(index)} {topic(index)}</span><strong><bdi dir="ltr">{roundScore(index + 1)} / {questionsPerRound}</bdi></strong></li>
             ))}</ol>
-          </details>}
-          <div className={styles.review}>
-            <h3 id="intelligence-answer-review">{copy.quickReview}</h3>
+          </details>
+          <Review className={styles.review}>
+            <ReviewTitle id="intelligence-answer-review">{copy.quickReview}</ReviewTitle>
             <ol aria-labelledby="intelligence-answer-review">
               {questions.map((item, index) => {
                 const chosen = item.choices.find(choice => choice.id === answers[index]);
@@ -424,9 +478,9 @@ export function IntelligenceExperience({ copy, questions, loadingLabel, locale, 
                 );
               })}
             </ol>
-          </div>
+          </Review>
           <button type="button" className={styles.primary} onClick={replay}>{ui.replay}</button>
-          <p className={styles.disclaimer}>{copy.quickDisclaimer}</p>
+          {!iqTest && <p className={styles.disclaimer}>{copy.quickDisclaimer}</p>}
         </div>
       )}
       {(notice || adNote) && <div className={styles.screenMessages}>

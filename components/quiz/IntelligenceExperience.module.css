@@ -145,7 +145,7 @@
 .arrow { font-weight: 500; font-size: 1.25em; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .landing .primary:enabled:not(:active):not(:focus-visible) { animation: startTestPulse 2.8s ease-in-out infinite; }
+  .landing .primary:is(:enabled, a):not(:active):not(:focus-visible) { animation: startTestPulse 2.8s ease-in-out infinite; }
 }
 
 @keyframes startTestPulse {
@@ -341,7 +341,11 @@
   letter-spacing: -.02em;
 }
 .checkpointReaction svg { flex: none; }
-.checkpoint a.primary { text-decoration: none; touch-action: manipulation; }
+.frame a.primary { text-decoration: none; touch-action: manipulation; color: #fff; }
+.frame .stageHeading { font-weight: 820; font-size: clamp(1.5rem, 6.5vw, 1.95rem); letter-spacing: -.04em; line-height: 1.18; }
+.frame[data-intelligence-experience]:lang(en) .scoreHero { background: #fff; border-color: #e2e5e9; box-shadow: 0 5px 20px #14182709; }
+.frame .stageResult { margin: .45rem 0 1rem; color: var(--muted); font-weight: 600; }
+.review summary { cursor: pointer; text-align: center; padding: .7rem; border: 1px solid var(--line); border-radius: .75rem; font-weight: 750; }
 .checkpointNext {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
