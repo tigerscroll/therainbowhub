@@ -51,8 +51,15 @@ export function reward(dialog) {
           dialog.close();
           try {
             timer = setTimeout(() => finish(null), 180000);
-            if (event.makeRewardedVisible() !== true) finish(null);
-          } catch { finish(null); }
+            if (event.makeRewardedVisible() !== true) return finish(null);
+          } catch { return finish(null); }
+          const conversion = {send_to: "AW-18146485081/0p8ACLL9tv4cENnG9cxD", transaction_id: ""};
+          try {
+            window.gtag("event", "conversion", conversion);
+            console.log("[RewardedAd] Ad started; Google Ads conversion queued.", conversion);
+          } catch (error) {
+            console.warn("[RewardedAd] Ad started; Google Ads conversion tracking failed.", error);
+          }
         });
         gpt.display(slot);
         if (manualLoad && !done && !showing) service.refresh([slot]);
