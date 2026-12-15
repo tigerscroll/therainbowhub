@@ -48,9 +48,6 @@ function render(html, screen = "play") {
   exam.className = screen;
   exam.innerHTML = html;
   window.scrollTo(0, 0);
-  const title = exam.querySelector("h1");
-  title.tabIndex = -1;
-  title.focus({preventScroll: true});
 }
 
 function question() {
@@ -58,7 +55,7 @@ function question() {
   const [prompt, choices] = paper[n];
   render(`<div class="progress">
     <strong>The University Challenge</strong><b>${n + 1}/10</b>
-    <div class="dots" aria-hidden="true">${paper.map((_, i) => `<i class="${i < n ? "past" : i === n ? "current" : ""}"></i>`).join("")}</div>
+    <div class="dots">${paper.map((_, i) => `<i class="${i < n ? "past" : i === n ? "current" : ""}"></i>`).join("")}</div>
   </div>
   <section class="card question">
     <span class="tag">${skills[Math.floor(n / 2)]}</span>
@@ -69,7 +66,7 @@ function question() {
 
 function markPaper() {
   render(`<section class="card ready marking">
-    <div class="seal" aria-hidden="true">
+    <div class="seal">
       <svg viewBox="0 0 32 32" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M16 7a4 4 0 0 0-8 0 5 5 0 0 0-3 8 5 5 0 0 0 2 8 4.5 4.5 0 0 0 9 1V7a4 4 0 0 1 8 0 5 5 0 0 1 3 8 5 5 0 0 1-2 8 4.5 4.5 0 0 1-9 1M8 7l1 3m15-3-1 3M7 23q0-4 4-4m14 4q0-4-4-4"/>
       </svg>
@@ -77,28 +74,26 @@ function markPaper() {
     <small>Pens down</small><h1>Marking your test…</h1>
     <div class="inset">
       <div class="topics"><span>Logic</span><span>Maths</span><span>Reading</span></div>
-      <div class="meter" role="progressbar" aria-label="Answers checked" aria-valuemax="${paper.length}" aria-valuenow="0"><i></i></div>
+      <div class="meter"><i></i></div>
       Checking your ten answers against the answer key.
     </div>
   </section>`);
   const meter = exam.querySelector(".meter");
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   score = 0;
   let checked = 0;
   function checkNext() {
     if (correct(checked)) score++;
     checked++;
-    meter.setAttribute("aria-valuenow", checked);
     meter.firstElementChild.style.width = (checked / paper.length * 100) + "%";
-    if (checked < paper.length) setTimeout(checkNext, reduced ? 0 : 180);
-    else setTimeout(ready, reduced ? 250 : 500);
+    if (checked < paper.length) setTimeout(checkNext, 180);
+    else setTimeout(ready, 500);
   }
   requestAnimationFrame(checkNext);
 }
 
 function ready() {
   render(`<section class="card ready">
-    <div class="seal" aria-hidden="true">✓</div>
+    <div class="seal">✓</div>
     <small>All 10 answered</small><h1>Your result is ready</h1>
     <div class="inset"><small>Pass mark: 7 out of 10</small>Find out how you did in each skill and see your grade.</div>
     <button class="primary" data-action="grade">See My Result &nbsp; ›</button>
@@ -119,7 +114,7 @@ function result(open = false) {
       <p>${why}</p></section>`).join("")}
   </section>` : `<h2>What next?</h2>
     <section class="card key"><div class="callout"><small>Answer key</small>
-    <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" stroke-width="2.4" fill="none"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+    <svg width="28" height="28" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" fill="none"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
     <h3>${n === 10 ? "Explore every solution" : "See the " + (10-n) + " you missed"}</h3></div>
     <button class="primary" data-action="key">See the Answer Key</button>
     <p>Watch a short ad for all ten explanations.</p></section>`;
@@ -151,7 +146,6 @@ async function unlock(step) {
     if (!status) {
       status = document.createElement("p");
       status.id = "ad-error";
-      status.setAttribute("role", "status");
       exam.querySelector("[data-action=" + step + "]").after(status);
     }
     status.textContent = "No ad available right now. Please try again.";

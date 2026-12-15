@@ -6,17 +6,15 @@ a{color:inherit}
 button{cursor:pointer;touch-action:manipulation;font:inherit}
 button{color:inherit;background:var(--cream);border:2px solid var(--navy);font-weight:750}
 h1,h2,h3,p{margin:0}
-h1:focus{outline:0}
+button,a,dialog{-webkit-tap-highlight-color:transparent;outline:none}
 .landing{min-height:100dvh;display:grid;place-items:center;text-align:center;padding:30px 16px}
 .landing~#about{margin-top:24px}
 .landing .cover{width:min(100%,420px);margin:0;padding:clamp(28px,7vw,36px) clamp(18px,5vw,28px) 22px}
 .cover h1{font:900 clamp(32px,9.8vw,44px)/1.06 FrauncesCover,var(--serif);letter-spacing:-.035em;text-wrap:balance}
 .cover .start{margin-top:24px;font-size:20px}
 .cover #note{margin-top:16px;font-size:13px}
-@media(prefers-reduced-motion:no-preference){
-.start:not(:active):not(:focus-visible){animation:pulse 2.8s ease-in-out infinite}
+.start:not(:active){animation:pulse 2.8s ease-in-out infinite}
 .loader{animation:spin .8s linear infinite}
-}
 @keyframes pulse{0%,52%,100%{transform:scale(1)}24%{transform:scale(1.025)}}
 @keyframes spin{to{transform:rotate(1turn)}}
 #about,footer{max-width:680px;padding:32px 20px;margin:auto;color:#50545d;line-height:1.7}
@@ -59,13 +57,11 @@ button:enabled:active,.primary:active{transform:translate(2px,2px);box-shadow:no
 .topics span:nth-child(2)::before,.topics span:nth-child(2)::after{content:"";background:var(--pink);width:5px;height:5px;border-radius:50%}
 .meter{margin:14px 0 12px;background:var(--cream);border:2px solid var(--navy);border-radius:12px;overflow:hidden}
 .meter i{display:block;height:10px;width:0;border-radius:10px;background:linear-gradient(90deg,#43b77c,var(--gold),#ff6969)}
-@media(prefers-reduced-motion:no-preference){
-  .meter i{transition:width .2s linear}
-  .marking .seal::after{animation:blink .8s ease-in-out infinite alternate}
-  .topics span{animation:highlight .65s ease-out}
-  .topics span:nth-child(2){animation-delay:.65s}
-  .topics span:last-child{animation-delay:1.3s}
-}
+.meter i{transition:width .2s linear}
+.marking .seal::after{animation:blink .8s ease-in-out infinite alternate}
+.topics span{animation:highlight .65s ease-out}
+.topics span:nth-child(2){animation-delay:.65s}
+.topics span:last-child{animation-delay:1.3s}
 @keyframes blink{to{opacity:.2}}
 @keyframes highlight{0%,85%{color:var(--blue)}}
 .inset{background:#f0e8d9;padding:18px;border:2px solid var(--navy);border-radius:18px;font-weight:700}
