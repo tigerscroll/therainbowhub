@@ -90,7 +90,7 @@ if (!fs.existsSync(outputRoot)) {
       const html = fs.readFileSync(file, "utf8");
       if (route === "/harvard") {
         if (!html.includes('data-action="start"') || html.includes("/_next/") ||
-            !html.includes('href="/harvard/style.css"') || !html.includes('src="/harvard/exam.js"')) {
+            !html.includes('href="/harvard/style.css"') || !/src="\/harvard\/exam\.js(?:\?v=\d+)?"/.test(html)) {
           addError("/harvard must export the standalone exam with its Start button and assets.");
         }
         for (const asset of ["style.css", "exam.js", "reward.js", "fonts/fraunces-latin-wght-normal.woff2"]) {

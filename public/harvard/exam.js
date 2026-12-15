@@ -1,5 +1,4 @@
 "use strict";
-const liveAds = ["therainbowhub.com", "www.therainbowhub.com"].includes(location.hostname);
 
 const skills = ["Deduction", "Quantitative reasoning", "Critical reading", "Data analysis", "Decision making"];
 // Each pair tests one skill. The answer index starts at zero.
@@ -138,29 +137,14 @@ function result(open = false) {
 async function unlock(step) {
   pending = true;
   const message = modal.querySelector("h2");
-  const form = modal.querySelector("form");
   document.querySelector("#ad-error")?.remove();
   message.textContent = {start:"Preparing your test…",grade:"Marking your paper…",key:"Opening the answer key…"}[step];
-  modal.returnValue = "";
-  form.hidden = true;
   modal.showModal();
-  let earned = false;
   try {
-    if (!liveAds) {
-      message.textContent = "Demo ad";
-      form.hidden = false;
-      form.querySelector("button").focus();
-      await new Promise(resolve => modal.addEventListener("close", resolve, {once:true}));
-      earned = modal.returnValue === "grant";
-    } else {
-      const {reward} = await import("./reward.js");
-      if (modal.open) earned = await reward(modal);
-    }
-    if (earned) {
-      modal.close();
-      if (step === "start") question();
-      else result(step === "key");
-    }
+    const {reward} = await import("./reward.js?v=2");
+    if (!modal.open || !await reward(modal)) return;
+    if (step === "start") question();
+    else result(step === "key");
   } catch {
     modal.close();
     let status = document.querySelector("#ad-error");

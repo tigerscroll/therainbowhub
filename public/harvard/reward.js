@@ -53,10 +53,14 @@ export function reward(dialog) {
             timer = setTimeout(() => finish(null), 180000);
             if (event.makeRewardedVisible() !== true) return finish(null);
           } catch { return finish(null); }
-          const conversion = {send_to: "AW-18146485081/0p8ACLL9tv4cENnG9cxD", transaction_id: ""};
+          const sendTo = "AW-18146485081/0p8ACLL9tv4cENnG9cxD";
           try {
-            window.gtag("event", "conversion", conversion);
-            console.log("[RewardedAd] Ad started; Google Ads conversion queued.", conversion);
+            window.gtag("event", "conversion", {
+              send_to: sendTo,
+              transaction_id: "",
+              event_callback: () => console.log("[RewardedAd] Google Ads conversion callback fired.", sendTo)
+            });
+            console.log("[RewardedAd] Ad started; Google Ads conversion queued.", sendTo);
           } catch (error) {
             console.warn("[RewardedAd] Ad started; Google Ads conversion tracking failed.", error);
           }
