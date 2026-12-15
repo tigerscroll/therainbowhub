@@ -4,36 +4,36 @@ const liveAds = ["therainbowhub.com", "www.therainbowhub.com"].includes(location
 const skills = ["Deduction", "Quantitative reasoning", "Critical reading", "Data analysis", "Decision making"];
 // Each pair tests one skill. The answer index starts at zero.
 const paper = [
-  ["Every paper sent for review has an abstract. This paper has an abstract. What follows?",
-    ["It was sent for review", "It passed review", "It may or may not have been sent", "It was never sent"], 2,
-    "An abstract is required for review. A writer can also prepare one before submitting anything."],
-  ["Exactly one of three files is missing. Ana says “It’s A.” Ben says “It’s not B.” Only one is right. Which file is missing?",
-    ["File A", "File B", "File C", "There is not enough information"], 2,
-    "If A is missing, both are right. If B is missing, both are wrong. Only C makes Ben right and Ana wrong."],
-  ["A grant is cut by 25%. Approximately what increase would restore its original value?",
+  ["Maya finished ahead of Leo but behind Sam. Jo finished behind Leo. Who came second?",
+    ["Sam", "Leo", "Maya", "Jo"], 2,
+    "Sam finished before Maya, who finished before Leo. Jo came after Leo. That puts Maya second."],
+  ["A key is in one of three boxes: A, B or C. Ana says it’s in box A. Ben says it’s not in box B. Only one of them is right. Where’s the key?",
+    ["Box A", "Box B", "Box C", "There isn’t enough information"], 2,
+    "Box A would make both statements true. Box B would make both false. Only box C makes one statement true and the other false."],
+  ["A shop cuts a price by 25%. Roughly how much must it raise the new price to get back to the original?",
     ["25%", "33.33%", "50%", "75%"], 1,
-    "A grant of 100 falls to 75. Restoring 25 means adding one third of 75."],
-  ["One printer takes 6 hours to print a set of notes. Another takes 3 hours. If they split the work efficiently, how long do they need?",
-    ["1½ hours", "3 hours", "4½ hours", "2 hours"], 3,
-    "In an hour they can print one sixth plus one third of the set. That is half the job per hour."],
-  ["A report says, “The trial found no convincing evidence of a benefit.” Which summary is most accurate?",
-    ["The benefit remains unproven", "The treatment never works", "The treatment caused harm", "The trial proved there was no effect"], 0,
-    "The authors describe the limits of their evidence. They have not ruled out every possible benefit."],
-  ["“The library should stay open later because its seats are full at closing time.” Which fact most weakens that argument?",
-    ["The building has three floors", "Most readers arrive after lunch", "The library owns more books this year", "Most seated visitors are waiting for the bus that leaves at closing"], 3,
-    "Full seats do not necessarily mean demand for more study time. The bus schedule offers another reason the room fills up."],
-  ["Seminar A passed 18 of 20 students. Seminar B passed 72 of 90. What percentage passed overall?",
-    ["80%", "About 82%", "85%", "90%"], 1,
-    "Combine the counts before dividing: 90 of 110 passed, or about 81.8%. A simple average gives the smaller seminar too much weight."],
-  ["A journal doubled its submissions but accepted 50% more papers. Its original acceptance rate was 20%. What is it now?",
-    ["15%", "10%", "25%", "30%"], 0,
-    "Start with 20 accepted out of 100. The new figures are 30 out of 200, which is 15%."],
-  ["Four talks run in a row. Law is directly before Art. Maths is after Art. History cannot be first. Which talk must be first?",
-    ["History", "Art", "Law", "Maths"], 2,
-    "Art needs Law before it, and Maths needs Art. Since History cannot lead, Law has to open."],
-  ["You have 10 hours. Projects A, B and C take 6, 5 and 4 hours and earn 11, 10 and 8 points respectively. Which choice earns the most within budget?",
-    ["A and B", "A and C", "B and C", "A alone"], 1,
-    "A and B take 11 hours. A and C fit exactly and earn 19 points, one more than B and C."]
+    "Imagine the price drops from 100 to 75. Getting back to 100 takes an increase of 25. That’s one third of 75, or about 33.33%."],
+  ["A clock loses 5 minutes every hour. You set it correctly at noon. What will it show at 6 pm that day?",
+    ["5:55 pm", "6:30 pm", "5:25 pm", "5:30 pm"], 3,
+    "Six hours pass between noon and 6 pm. The clock loses 6 × 5 minutes, so it shows 5:30 pm."],
+  ["A sign reads “Free entry for children under 12 when accompanied by an adult.” Who definitely qualifies?",
+    ["An 11-year-old with an adult", "A 12-year-old with an adult", "A 10-year-old visiting alone", "A 13-year-old with a parent"], 0,
+    "Both conditions must be met. The child must be younger than 12 and have an adult with them."],
+  ["A café sells twice as many cold drinks after changing its menu. What makes it hardest to credit the menu alone?",
+    ["The chairs stayed the same", "The café sells coffee too", "The new menu has larger print", "A heatwave began the same day"], 3,
+    "Hot weather could also explain why more people wanted cold drinks. The sales figures alone can’t separate the two effects."],
+  ["A team wins 9 of its first 10 games and 6 of its next 10. What percentage of all 20 games did it win?",
+    ["60%", "75%", "80%", "90%"], 1,
+    "The team won 15 of 20 games. That’s three quarters, or 75%."],
+  ["Which bus route has the highest share of on-time trips?",
+    ["Route A: 18 out of 20", "Route B: 42 out of 50", "Route C: 8 out of 10", "Route D: 87 out of 100"], 0,
+    "Route A is on time 90% of the time. The other routes manage 84%, 80% and 87%. The highest count isn’t always the best rate."],
+  ["You need to catch a 9:00 train. The walk takes 18 minutes and you want to arrive at least 10 minutes early. When’s the latest you can leave?",
+    ["8:42", "8:28", "8:32", "8:40"], 2,
+    "You need to be at the station by 8:50. Count back 18 minutes and you get 8:32."],
+  ["You need 23 seats. Each small table seats 4 and each large one seats 6. Which option gives everyone a seat with the fewest tables?",
+    ["3 large and 1 small", "4 large", "6 small", "2 large and 2 small"], 1,
+    "Four large tables seat 24. Six small tables also seat 24 but use two extra tables. The other options seat only 22 or 20."]
 ];
 
 const exam = document.querySelector("#exam");
@@ -58,7 +58,7 @@ function question() {
   const n = answers.length;
   const [prompt, choices] = paper[n];
   render(`<div class="progress">
-    <strong>The Harvard Challenge</strong><b>${n + 1}/10</b>
+    <strong>The University Challenge</strong><b>${n + 1}/10</b>
     <div class="dots" aria-hidden="true">${paper.map((_, i) => `<i class="${i < n ? "past" : i === n ? "current" : ""}"></i>`).join("")}</div>
   </div>
   <section class="card question">
