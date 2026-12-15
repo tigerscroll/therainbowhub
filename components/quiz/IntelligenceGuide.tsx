@@ -7,11 +7,10 @@ const englishGuide: CareerGuide = {
   title: "About the Quick Intelligence Test",
   sections: [
     ["How to play",
-      "Select Start Test to begin. There are 10 rounds with seven questions each. Pick one of three answers. In the memory round, study the sequence before revealing the question. There’s no time limit.",
-      "An ad may appear when you start or move between rounds. If a short ad is needed for the final score, you’ll see a prompt at the end."],
+      "Select Start Test and watch a short ad to begin. Choose one of three answers for each of seven questions. Take your time: there’s no timer.",
+      "You’ll spot small differences, work out number patterns and follow clues. If a short ad is needed to see your results, you’ll see a notice before you choose to watch it."],
     ["How scoring works",
-      "Your game score starts at 100 and updates after each round. It reflects your accuracy so far, with more weight on later rounds. Five or more correct answers count as a round win. Keep winning to build a streak.",
-      "Every five rounds, look for your strongest topic. At the end you can review all your answers, with an explanation for each puzzle."],
+      "Each correct answer counts equally. Your results show how many of the seven puzzles you solved, your game score and your best score on this device. Open the answer review to see the reasoning behind each solution."],
   ],
 };
 

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { chromium, devices, webkit } from "playwright-core";
 import { intelligenceTest } from "../lib/intelligenceTest.ts";
 import { iqSummary } from "../lib/iqScore.ts";
-import { iqStages, quickIntelligenceCopy as enCopy, quickIntelligenceQuestions as questions } from "../lib/quickIntelligence.ts";
+import { quickIntelligenceCopy as enCopy, quickIntelligenceQuestions as questions } from "../lib/quickIntelligence.ts";
 
 // Use the local preview with --intelligence-demo. No live ad traffic.
 const base = new URL(process.env.INTELLIGENCE_TEST_URL ?? "http://127.0.0.1:3207");
@@ -11,7 +11,7 @@ const browser = iphone ? await webkit.launch() : await chromium.launch({
   executablePath: process.env.CHROME_PATH ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
 });
 const quest = intelligenceTest.path;
-const missed = new Set([1, 2, 3, 5, 6, 7, 23, 37]);
+const missed = new Set([1, 5]);
 
 async function assertAdNoteAtBottom(button, notice) {
   assert.equal(await button.getAttribute("aria-describedby"), await notice.getAttribute("id"));
@@ -20,7 +20,7 @@ async function assertAdNoteAtBottom(button, notice) {
   const buttonBox = await button.boundingBox();
   assert.ok(box.y > buttonBox.y + buttonBox.height, "the disclosure follows the button");
   assert.ok(Math.abs(notice.page().viewportSize().height - box.y - box.height) <= 16, "the ad notice sits at the bottom of the screen");
-  assert.equal(await notice.evaluate(node => getComputedStyle(node).fontSize), "12px");
+  assert.ok(await notice.evaluate(node => parseFloat(getComputedStyle(node).fontSize) >= 12));
 }
 
 async function assertPageScrollUnlocked(experience) {
@@ -118,7 +118,7 @@ try {
     await page.goto(campaignUrl.href);
     const experience = page.locator("[data-intelligence-experience][data-campaign]");
     await experience.waitFor();
-    assert.equal(await experience.getByRole("heading").innerText(), enCopy.popupTitle);
+    assert.equal(await experience.locator("h1").textContent(), enCopy.title);
     assert.ok((await page.title()).includes(enCopy.title));
     assert.equal(await page.locator('meta[name="description"]').getAttribute("content"), enCopy.description);
     await assertPageScrollUnlocked(experience);
@@ -135,39 +135,34 @@ try {
       const css = getComputedStyle(node);
       return [css.backgroundColor, css.backdropFilter];
     }), ["rgb(255, 255, 255)", "none"]);
-    assert.equal(await experience.getByText(enCopy.intro, { exact: true }).count(), 1);
-    const start = experience.getByRole("link", {name: intelligenceTest.popup.cta});
+    assert.equal(await experience.getByText(enCopy.intro, {exact: true}).count(), 0);
+    const start = experience.getByRole("button", {name: intelligenceTest.popup.cta});
     assert.equal(await start.evaluate(el => getComputedStyle(el).minBlockSize), "86px");
-    assert.equal(await experience.locator("[data-ad-disclosure]").count(), 0);
+    const box = await start.boundingBox();
+    assert.ok(Math.abs(box.x + box.width / 2 - width / 2) < 2);
+    assert.ok(Math.abs(box.y + box.height / 2 - height / 2) < 8);
+    await assertAdNoteAtBottom(start, experience.getByText("Watch a short ad to start the test.", {exact:true}));
     const slots = () => page.evaluate(() => window.intelligenceAdTest.slots.length);
     const signal = name => page.evaluate(event => window.intelligenceAdTest.emit(event), name);
     const questionScreen = experience.locator("[data-intelligence-question]");
-    const checkpoint = experience.locator("[data-intelligence-checkpoint]");
-    const go = async link => {
-      await page.waitForFunction(() => window.intelligenceAdTest.interstitials.length === 1);
-      assert.equal(await slots(), 0);
-      assert.equal(await link.getAttribute("data-google-interstitial"), "true");
-      assert.equal(await page.evaluate(() => window.intelligenceAdTest.interstitials[0].path), "/22677279144/display");
-      const before = documentRequests;
-      if (touch) await link.tap(); else await link.click();
-      await questionScreen.waitFor();
-      assert.equal(documentRequests, before + 1);
-      assert.equal(await page.evaluate(() => window.intelligenceAdTest.interstitials.length), 0);
-      assert.equal(await slots(), 0);
-    };
-    await go(start);
+    const initialRequests = documentRequests;
+    assert.equal(await slots(), 0);
+    if (touch) await start.tap(); else await start.click();
+    await page.waitForFunction(() => window.intelligenceAdTest.shows === 1);
+    await signal("rewardedSlotClosed");
+    await experience.getByText(enCopy.adClosed).waitFor();
+    assert.equal(await questionScreen.count(), 0);
+    await start.click();
+    await page.waitForFunction(() => window.intelligenceAdTest.shows === 2);
+    await signal("rewardedSlotGranted");
+    assert.equal(await questionScreen.count(), 0);
+    await signal("rewardedSlotClosed");
+    await questionScreen.waitFor();
+    assert.equal(questions.length, 7);
     const answers = [];
     for (const [index, item] of questions.entries()) {
-      const stage = Math.floor(index / 7);
       const number = index % 7 + 1;
       await questionScreen.getByText("Question " + number + " of 7", {exact:true}).waitFor();
-      assert.ok((await questionScreen.locator("[data-stage-title]").textContent()).includes(iqStages[stage][1]));
-      if (stage === 3) {
-        assert.equal(await questionScreen.getByRole("button").count(), 1);
-        await questionScreen.getByRole("button", {name:"Reveal Question"}).evaluate(button => button.click());
-        await questionScreen.getByRole("heading", {name:item.presentation.question, exact:true}).waitFor();
-        assert.ok(!(await questionScreen.innerText()).includes(item.presentation.display));
-      }
       assert.equal(await questionScreen.getByRole("heading").textContent(), item.presentation.question);
       const choices = questionScreen.getByRole("button");
       assert.deepEqual(await choices.allTextContents(), item.choices.map(choice => choice.label));
@@ -180,45 +175,35 @@ try {
       const button = choices.nth(item.choices.findIndex(c => c.id === answer));
       if (!index && touch) await button.tap(); else await button.evaluate(el => el.click());
       await page.clock.fastForward(550);
-      if (number !== 7 || index === 69) continue;
-      await checkpoint.waitFor();
-      assert.equal(await checkpoint.getAttribute("data-intelligence-checkpoint"), String(stage + 1));
-      assert.equal(await checkpoint.locator("[data-iq-score]").getAttribute("data-iq-score"), String(iqSummary(answers).value));
-      assert.ok((await checkpoint.innerText()).includes(iqStages[stage + 1][1]));
-      assert.doesNotMatch(await checkpoint.innerText(), /clinical|entertainment/i);
-      if (stage === 1) {
-        await page.reload();
-        await checkpoint.waitFor();
-        assert.equal(await checkpoint.getAttribute("data-intelligence-checkpoint"), "2");
-      }
-      await go(checkpoint.getByRole("link", {name:"Continue"}));
     }
+    assert.equal(documentRequests, initialRequests);
+    assert.equal(await page.evaluate(() => window.intelligenceAdTest.interstitials.length),0);
     const prep = experience.locator("[data-intelligence-prepare]");
     await prep.waitFor();
     await page.clock.fastForward(4500);
     const unlock = prep.getByRole("button", {name:"See My IQ"});
     await unlock.waitFor();
-    assert.equal(await slots(), 0);
+    assert.equal(await slots(), 2);
     await assertAdNoteAtBottom(unlock, experience.getByText(enCopy.adNote,{exact:true}));
     const result = experience.locator("[data-intelligence-results]");
     await unlock.click();
-    await page.waitForFunction(() => window.intelligenceAdTest.shows === 1);
+    await page.waitForFunction(() => window.intelligenceAdTest.shows === 3);
     await signal("rewardedSlotClosed");
     await experience.getByText(enCopy.adClosed).waitFor();
     assert.equal(await result.count(),0);
     await unlock.click();
-    await page.waitForFunction(() => window.intelligenceAdTest.shows === 2);
+    await page.waitForFunction(() => window.intelligenceAdTest.shows === 4);
     await signal("rewardedSlotGranted");
     assert.equal(await result.count(),0);
     await signal("rewardedSlotClosed");
     await result.waitFor();
     assert.equal(await result.locator("[data-iq-score]").getAttribute("data-iq-score"),String(iqSummary(answers).value));
     assert.match(await result.innerText(), /For entertainment only/);
-    assert.equal(await result.locator("ol[aria-labelledby] li").count(),70);
-    assert.equal(starts.length, 0);
+    assert.equal(await result.locator("ol[aria-labelledby] li").count(),7);
+    assert.equal(starts.length, 1);
     assert.deepEqual(errors, []);
     await page.close();
-    console.log(quest + " " + width + "px: 10 rounds, 70 answers, interstitial links, final reward and review passed.");
+    console.log(quest + " " + width + "px: opening reward, seven questions, no interstitials, final reward and review passed.");
   }
 
   const firstPaint = await browser.newPage({ viewport: {width: 390, height: 200} });
@@ -228,7 +213,8 @@ try {
   });
   await firstPaint.goto(new URL(quest + "?utm", base).href);
   const frame = firstPaint.locator("[data-intelligence-experience]");
-  assert.ok(await frame.getByRole("heading", {name: enCopy.popupTitle, exact: true}).isVisible());
+  assert.ok(await frame.getByRole("button", {name: enCopy.start}).isVisible());
+  assert.ok(await frame.locator("[data-ad-disclosure]").isVisible());
   assert.equal(await frame.getAttribute("data-popup-resolved"), null);
   assert.equal(await firstPaint.locator("html").getAttribute("data-nurse-popup"), "");
   await assertPageScrollUnlocked(frame);
@@ -240,7 +226,8 @@ try {
   assert.ok(await firstPaint.locator(".site-footer").evaluate(node => node.getBoundingClientRect().top < window.innerHeight));
   await firstPaint.goto(new URL(quest + "?fbclid", base).href);
   assert.equal(await firstPaint.locator("html").getAttribute("data-nurse-popup"), null, "fbclid alone does not activate the campaign on first paint");
-  assert.ok(await frame.getByRole("heading", {name: enCopy.title, exact: true}).isVisible());
+  assert.ok(await frame.getByRole("button", {name: enCopy.start}).isVisible());
+  assert.ok(await frame.locator("[data-ad-disclosure]").isVisible());
   await assertPageScrollUnlocked(frame);
   await firstPaint.close();
   console.log(quest + ": campaign landing appears before hydration and can scroll on a short screen.");

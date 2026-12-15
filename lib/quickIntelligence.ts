@@ -5,7 +5,7 @@ import type { IntelligenceQuestion } from "./intelligenceShortQuiz.ts";
 export const quickIntelligenceCopy = {
   ...englishIntelligenceCopy,
   adNote: "Watch a short ad to reveal your final IQ score.",
-  resultsReady: "See your final IQ score, round breakdown and answer review.",
+  resultsReady: "See your score and the answers to all seven questions.",
 };
 
 const puzzles: { question: string; display?: string; answer: string; alternatives: string[]; explanation: string }[] = [
@@ -175,17 +175,19 @@ export const iqStages = [
   ["👑", "Ultimate Challenge", "Seven final puzzles. Put it all together."],
 ] as const;
 
-// Zero-based correct positions. Each round uses all three buttons and the order survives reloads.
-const positions = [
-  "1002120", "0210211", "2102021", "0120102", "1201210", "2120102", "2010012", "0112012", "2012201", "1202010"
-];
+// One representative puzzle per skill. Keep the answer order stable across reloads.
+const selection = [
+  [0, 0], [1, 0], [8, 0], [6, 0], [7, 0], [2, 0], [5, 0],
+] as const;
+const positions = [1, 0, 2, 0, 1, 2, 1];
 
-export const quickIntelligenceQuestions = rounds.flatMap((round, stage) =>
-  round.map(({question, display, answer, alternatives, explanation}, index) => ({
+export const quickIntelligenceQuestions = selection.map(([stage, index], order) => {
+  const {question, display, answer, alternatives, explanation} = rounds[stage][index];
+  return {
     category: iqStages[stage][1],
     prompt: display ? `${question} ${display}` : question,
     presentation: {question, display},
-    choices: puzzleChoices([question, answer, alternatives[0]], 0, Number(positions[stage][index]) + (index % 2) * 3, alternatives[1]),
+    choices: puzzleChoices([question, answer, alternatives[0]], 0, positions[order] + (order % 2) * 3, alternatives[1]),
     explanation,
-  } satisfies IntelligenceQuestion))
-);
+  } satisfies IntelligenceQuestion;
+});

@@ -37,17 +37,13 @@ test("the English career quiz has evenly represented skills and three distinct o
   for (const area of Object.keys(careerAreas)) assert.equal(careerIntelligenceQuestions.filter(item => item.area === area).length, 25);
 });
 
-test("Quick Intelligence Test has 70 different puzzles with one explained answer each", () => {
+test("Quick Intelligence Test has seven mixed puzzles with one explained answer each", () => {
   assert.equal(quickIntelligenceCopy.title, "Quick Intelligence Test");
   assert.doesNotMatch(JSON.stringify(quickIntelligenceCopy), /jobs?|career|hiring/i);
-  assert.equal(quickIntelligenceQuestions.length, 70);
-  assert.equal(new Set(quickIntelligenceQuestions.map(q => q.prompt)).size, 70);
-  assert.equal(new Set(quickIntelligenceQuestions.map(q => q.category)).size, 10);
-  for (let i = 0; i < 70; i += 7) {
-    const stage = quickIntelligenceQuestions.slice(i, i + 7);
-    assert.equal(new Set(stage.map(q => q.category)).size, 1);
-    assert.equal(new Set(stage.map(q => q.choices.findIndex(c => c.id === CORRECT_PUZZLE_CHOICE_ID))).size, 3);
-  }
+  assert.equal(quickIntelligenceQuestions.length, 7);
+  assert.equal(new Set(quickIntelligenceQuestions.map(q => q.prompt)).size, 7);
+  assert.equal(new Set(quickIntelligenceQuestions.map(q => q.category)).size, 7);
+  assert.equal(new Set(quickIntelligenceQuestions.map(q => q.choices.findIndex(c => c.id === CORRECT_PUZZLE_CHOICE_ID))).size, 3);
   for (const q of quickIntelligenceQuestions) {
     assert.equal(new Set(q.choices.map(c => c.label)).size, 3);
     assert.equal(q.choices.filter(c => c.id === CORRECT_PUZZLE_CHOICE_ID).length, 1);
@@ -70,7 +66,7 @@ test("ties give multiple roles, low scores don't force a match, and the English 
   assert.match(twoWay.detail, /technical writer/i);
   assert.match(matchIntelligenceCareers(Array(100).fill(true)).title, /well-rounded/);
   assert.match(matchIntelligenceCareers(Array(100).fill(false)).detail, /didn’t show a clear strength/);
-  assert.equal(intelligenceSessionKey("en"), "intelligence:stages:v2:en");
+  assert.equal(intelligenceSessionKey("en"), "intelligence:quick-seven:v1:en");
   assert.equal(intelligenceSessionKey("fr"), "intelligence:career:v2:fr");
 });
 

@@ -114,7 +114,8 @@ export function RewardedArticleContinue({ articleId, alwaysShowEntry = false, ch
         {image}
       </header>
       {showEntry && (quizLanding ? (
-        <section className={styles.quizLander} data-popup-ready={popupMode === true || undefined} aria-labelledby={popupTitleId}>
+        <section className={styles.quizLander} data-popup-ready={popupMode === true || undefined}
+          data-photo-backdrop={articleId === "photo-article" || undefined} aria-labelledby={popupTitleId}>
           <ArticleRewardLanding headingId={popupTitleId} icon={mobilityLanding ? "/images/mobility-scooter-landing-icon.webp" : undefined}
             headingRef={additionalEntryReward ? entryHeading : undefined}
             wrapTitle={landingStyle === "nurse"}

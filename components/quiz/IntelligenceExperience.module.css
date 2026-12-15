@@ -53,6 +53,33 @@
   user-select: none;
 }
 
+.frame:has([data-quick-start]) {
+  grid-template-rows: minmax(3rem, 1fr) auto minmax(3rem, 1fr);
+  padding-block: max(1rem, env(safe-area-inset-top), env(safe-area-inset-bottom));
+  cursor: auto;
+}
+.landing[data-quick-start] {
+  grid-row: 2;
+  padding-block: 0;
+  cursor: auto;
+}
+.landing .hiddenTitle {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.frame .landing[data-quick-start] + .screenMessages {
+  grid-row: 3;
+  align-self: end;
+}
+.frame .landing[data-quick-start] + .screenMessages .adNote {
+  display: block;
+  color: var(--muted);
+  font-size: .875rem;
+}
+
 .brain {
   display: block;
   margin-block-end: .9rem;
@@ -110,7 +137,7 @@
 
 .frame .intro { margin-block: 1rem 1.5rem; color: var(--muted); line-height: 1.5; }
 @media (hover: none) and (pointer: coarse) {
-  .frame[data-intelligence-experience]:has([data-intelligence-landing]) { cursor: pointer; }
+  .frame[data-intelligence-experience]:has([data-intelligence-landing]:not([data-quick-start])) { cursor: pointer; }
 }
 
 .frame button { font-family: inherit; touch-action: manipulation; cursor: pointer; }

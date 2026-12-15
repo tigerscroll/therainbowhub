@@ -12,7 +12,7 @@ export const intelligenceStepParam = "iqStep";
 export const intelligenceQuestionParam = "iqQuestion";
 export const intelligenceHistoryKey = "intelligenceProgress";
 // Answers are positional. A save from the old mixed order cannot score a themed run.
-export const intelligenceSessionKey = (locale: IntelligenceLocale) => locale === "en" ? "intelligence:stages:v2:en" : `intelligence:career:v2:${locale}`;
+export const intelligenceSessionKey = (locale: IntelligenceLocale) => locale === "en" ? "intelligence:quick-seven:v1:en" : `intelligence:career:v2:${locale}`;
 
 export function intelligencePageMarker(progress: IntelligenceProgressState, size = questionsPerRound): string | null {
   if (progress.step === "landing") return null;
@@ -52,4 +52,4 @@ export function readIntelligenceProgress(saved: string | null, marker: string | 
 
 const sessionKeys = Object.fromEntries(intelligenceLocales.map(locale => [getIntelligencePath(locale), intelligenceSessionKey(locale)]));
 // Avoid painting the prerendered landing screen for visitors resuming a saved question.
-export const intelligenceResumeBootScript = `(function(){try{var key=${JSON.stringify(sessionKeys)}[location.pathname.replace(/\\/$/,"")];var marker=new URLSearchParams(location.search).get("${intelligenceStepParam}");if(!key||!marker)return;var saved=typeof history!=="undefined"&&history.state&&history.state.${intelligenceHistoryKey};if(marker==="begin"||(saved&&saved.key===key)||sessionStorage.getItem(key))document.documentElement.setAttribute("data-intelligence-resuming","");}catch(_){}})()`;
+export const intelligenceResumeBootScript = `(function(){try{var key=${JSON.stringify(sessionKeys)}[location.pathname.replace(/\\/$/,"")];var marker=new URLSearchParams(location.search).get("${intelligenceStepParam}");if(!key||!marker)return;var saved=typeof history!=="undefined"&&history.state&&history.state.${intelligenceHistoryKey};if((saved&&saved.key===key)||sessionStorage.getItem(key))document.documentElement.setAttribute("data-intelligence-resuming","");}catch(_){}})()`;
