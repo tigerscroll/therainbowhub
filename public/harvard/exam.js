@@ -41,7 +41,7 @@ const modal = document.querySelector("dialog");
 const landing = exam.innerHTML;
 const answers = [];
 const correct = i => answers[i] === paper[i][2];
-const score = () => answers.filter((_, i) => correct(i)).length;
+let score = 0;
 const restart = '<button class="minor" data-action="restart">Restart the test</button>';
 let pending = false;
 
@@ -68,6 +68,35 @@ function question() {
   </section>${restart}`);
 }
 
+function markPaper() {
+  render(`<section class="card ready marking">
+    <div class="seal" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 7a4 4 0 0 0-8 0 5 5 0 0 0-3 8 5 5 0 0 0 2 8 4.5 4.5 0 0 0 9 1V7a4 4 0 0 1 8 0 5 5 0 0 1 3 8 5 5 0 0 1-2 8 4.5 4.5 0 0 1-9 1M8 7l1 3m15-3-1 3M7 23q0-4 4-4m14 4q0-4-4-4"/>
+      </svg>
+    </div>
+    <small>Pens down</small><h1>Marking your test…</h1>
+    <div class="inset">
+      <div class="topics"><span>Logic</span><span>Maths</span><span>Reading</span></div>
+      <div class="meter" role="progressbar" aria-label="Answers checked" aria-valuemax="${paper.length}" aria-valuenow="0"><i></i></div>
+      Checking your ten answers against the answer key.
+    </div>
+  </section>`);
+  const meter = exam.querySelector(".meter");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  score = 0;
+  let checked = 0;
+  function checkNext() {
+    if (correct(checked)) score++;
+    checked++;
+    meter.setAttribute("aria-valuenow", checked);
+    meter.firstElementChild.style.width = (checked / paper.length * 100) + "%";
+    if (checked < paper.length) setTimeout(checkNext, reduced ? 0 : 180);
+    else setTimeout(ready, reduced ? 250 : 500);
+  }
+  requestAnimationFrame(checkNext);
+}
+
 function ready() {
   render(`<section class="card ready">
     <div class="seal" aria-hidden="true">✓</div>
@@ -79,7 +108,7 @@ function ready() {
 }
 
 function result(open = false) {
-  const n = score();
+  const n = score;
   const grade = ["F","F","F","F","F","E","D","C","B","A","A+"][n];
   const pass = n >= 7;
   const key = open ? `<section class="card key">
@@ -163,7 +192,7 @@ exam.addEventListener("click", event => {
     setTimeout(() => {
       pending = false;
       if (answers.length < paper.length) question();
-      else ready();
+      else markPaper();
     }, 450);
   } else if (action) unlock(action);
 });
