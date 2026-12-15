@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { ContentLink } from "./ContentLink";
 
 import { getLocalePath, type SupportedLocale, type Translations } from "@/lib/i18n";
 import { getAllQuizzes } from "@/lib/quizzes";
@@ -121,7 +121,7 @@ function LinkCard({ href, image, imageAlt, label, summary, title }: {
     : undefined;
 
   return (
-    <Link className="hub-quiz-card" href={href} prefetch={false}>
+    <ContentLink className="hub-quiz-card" href={href}>
       {image ? (
         <img
           alt={imageAlt}
@@ -140,6 +140,6 @@ function LinkCard({ href, image, imageAlt, label, summary, title }: {
         <p>{summary}</p>
         <span aria-hidden="true" className="hub-quiz-card__arrow">→</span>
       </div>
-    </Link>
+    </ContentLink>
   );
 }

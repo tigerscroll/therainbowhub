@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ContentLink } from "./ContentLink";
 
 import type { SupportedLocale, Translations } from "@/lib/i18n";
 import { localeLanguageTag } from "@/lib/localeConfig";
@@ -57,18 +58,17 @@ export function HeaderChrome({ homePath, languageOptions, locale, translations }
                   </summary>
                   <div className="site-menu__language-options">
                     {languageOptions.map((option) => (
-                      <Link
+                      <ContentLink
                         aria-current={option.code === locale ? "page" : undefined}
                         href={option.href}
                         hrefLang={localeLanguageTag(option.code)}
                         key={option.code}
                         lang={localeLanguageTag(option.code)}
-                        prefetch={false}
                       >
                         <span aria-hidden="true">{option.flag}</span>
                         <span>{option.name}</span>
                         <span aria-hidden="true" className="site-menu__language-check">✓</span>
-                      </Link>
+                      </ContentLink>
                     ))}
                   </div>
                 </details>

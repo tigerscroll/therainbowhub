@@ -1,0 +1,62 @@
+// The manager and GPT load on the landing page. Only a tap requests a slot.
+export function reward(dialog) {
+  return new Promise((resolve, reject) => {
+    const gpt = window.googletag ||= {cmd: []};
+    let service, slot, granted = false, done = false, showing = false;
+    const handlers = {};
+    const cancel = () => finish(false);
+    let readyTimer;
+    let timer = setTimeout(() => finish(null), 12000);
+    dialog.addEventListener("close", cancel);
+    function finish(value) {
+      if (done) return;
+      done = true;
+      clearTimeout(readyTimer);
+      clearTimeout(timer);
+      dialog.removeEventListener("close", cancel);
+      if (dialog.open) dialog.close();
+      for (const [name, callback] of Object.entries(handlers)) service.removeEventListener(name, callback);
+      if (slot) gpt.destroySlots([slot]);
+      if (value === null) reject(new Error("Unavailable"));
+      else resolve(value);
+    }
+    function listen(name, callback) {
+      handlers[name] = event => {
+        if (!done && event.slot === slot) callback(event);
+      };
+      service.addEventListener(name, handlers[name]);
+    }
+    gpt.cmd.push(function requestWhenReady() {
+      if (done) return;
+      // Assertive Yield configures and enables PubAds after GPT's command queue opens.
+      if (!gpt.pubadsReady) {
+        readyTimer = setTimeout(requestWhenReady, 50);
+        return;
+      }
+      try {
+        service = gpt.pubads();
+        const manualLoad = gpt.getConfig?.("disableInitialLoad")?.disableInitialLoad
+          ?? service.isInitialLoadDisabled?.();
+        slot = gpt.defineOutOfPageSlot("/22677279144/rewarded", gpt.enums.OutOfPageFormat.REWARDED);
+        if (!slot) return finish(null);
+        slot.addService(service);
+        listen("slotRenderEnded", event => { if (event.isEmpty) finish(null); });
+        listen("rewardedSlotGranted", () => { granted = true; });
+        listen("rewardedSlotClosed", () => finish(granted));
+        listen("rewardedSlotReady", event => {
+          if (showing || !dialog.open) return;
+          showing = true;
+          clearTimeout(timer);
+          dialog.removeEventListener("close", cancel);
+          dialog.close();
+          try {
+            timer = setTimeout(() => finish(null), 180000);
+            if (event.makeRewardedVisible() !== true) finish(null);
+          } catch { finish(null); }
+        });
+        gpt.display(slot);
+        if (manualLoad && !done && !showing) service.refresh([slot]);
+      } catch { finish(null); }
+    });
+  });
+}

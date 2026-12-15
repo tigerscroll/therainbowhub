@@ -21,7 +21,9 @@ type SegmentPageProps = {
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return getTopLevelContentRoutes().map(({ segment: locale }) => ({ locale }));
+  // English /harvard is served from public/harvard.html without the Next runtime.
+  return getTopLevelContentRoutes().filter(({ segment }) => segment !== "harvard")
+    .map(({ segment: locale }) => ({ locale }));
 }
 
 export async function generateMetadata({ params }: SegmentPageProps): Promise<Metadata> {

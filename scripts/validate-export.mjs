@@ -88,6 +88,16 @@ if (!fs.existsSync(outputRoot)) {
         continue;
       }
       const html = fs.readFileSync(file, "utf8");
+      if (route === "/harvard") {
+        if (!html.includes('data-action="start"') || html.includes("/_next/") ||
+            !html.includes('href="/harvard/style.css"') || !html.includes('src="/harvard/exam.js"')) {
+          addError("/harvard must export the standalone exam with its Start button and assets.");
+        }
+        for (const asset of ["style.css", "exam.js", "reward.js", "fonts/fraunces-latin-wght-normal.woff2"]) {
+          if (!fs.existsSync(path.join(outputRoot, "harvard", asset))) addError(`/harvard missing ${asset}`);
+        }
+        continue;
+      }
       if (unlistedQuizSlugs.includes(slug) && !/<meta name="robots" content="noindex, follow"\s*\/?>/.test(html)) {
         addError(`${route}: direct-link quiz must be marked noindex.`);
       }
