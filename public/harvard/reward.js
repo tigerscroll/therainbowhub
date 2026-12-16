@@ -4,7 +4,8 @@ export function reward(dialog) {
     const gpt = window.googletag ||= {cmd: []};
     let service, slot, granted = false, done = false, showing = false;
     const handlers = {};
-    const cancel = () => finish(false);
+    // A queued close from the previous slot must not cancel the next request.
+    const cancel = () => { if (!dialog.open) finish(false); };
     let readyTimer;
     let timer = setTimeout(() => finish(null), 12000);
     dialog.addEventListener("close", cancel);

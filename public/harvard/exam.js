@@ -41,6 +41,7 @@ const landing = exam.innerHTML;
 const answers = [];
 const correct = i => answers[i] === paper[i][2];
 let score = 0;
+let resultAdsCompleted = 0;
 const restart = '<button class="minor" data-action="restart">Restart the test</button>';
 let pending = false;
 
@@ -65,6 +66,7 @@ function question() {
 }
 
 function markPaper() {
+  resultAdsCompleted = 0;
   render(`<section class="card ready marking">
     <div class="seal">
       <svg viewBox="0 0 32 32" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
@@ -94,10 +96,10 @@ function markPaper() {
 function ready() {
   render(`<section class="card ready">
     <div class="seal">✓</div>
-    <small>All 10 answered</small><h1>Your result is ready</h1>
+    <small>${resultAdsCompleted ? "1 of 2 ads complete" : "All 10 answered"}</small><h1>Your result is ready</h1>
     <div class="inset"><small>Pass mark: 7 out of 10</small>Find out how you did in each skill and see your grade.</div>
-    <button class="primary" data-action="grade">See My Result &nbsp; ›</button>
-    <p>Watch a short ad to reveal your result.</p>
+    <button class="primary" data-action="grade">${resultAdsCompleted ? "Watch Ad 2 of 2" : "See My Result"} &nbsp; ›</button>
+    <p>${resultAdsCompleted ? "Watch one more short ad" : "Step 1 of 2 · Watch one short ad per step"} to reveal your result.</p>
   </section>`);
 }
 
@@ -133,13 +135,17 @@ async function unlock(step) {
   pending = true;
   const message = modal.querySelector("h2");
   document.querySelector("#ad-error")?.remove();
-  message.textContent = {start:"Preparing your test…",grade:"Marking your paper…",key:"Opening the answer key…"}[step];
+  message.textContent = {start:"Preparing your test…",grade:resultAdsCompleted ? "Loading ad 2 of 2…" : "Loading ad…",key:"Opening the answer key…"}[step];
   modal.showModal();
   try {
-    const {reward} = await import("./reward.js?v=2");
+    const {reward} = await import("./reward.js?v=3");
     if (!modal.open || !await reward(modal)) return;
     if (step === "start") question();
-    else result(step === "key");
+    else if (step === "grade") {
+      resultAdsCompleted++;
+      if (resultAdsCompleted === 2) result();
+      else ready();
+    } else if (step === "key") result(true);
   } catch {
     modal.close();
     let status = document.querySelector("#ad-error");
