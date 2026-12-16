@@ -11,13 +11,15 @@ button,a,dialog{-webkit-tap-highlight-color:transparent;outline:none}
 .landing~#about{margin-top:24px}
 .landing .cover{width:min(100%,468px);margin:0;padding:clamp(34px,8.5vw,40px) clamp(15px,4vw,30px) 26px}
 .cover h1{font:900 clamp(32px,11vw,49px)/1.06 FrauncesCover,var(--serif);letter-spacing:-.035em;text-wrap:balance}
-.cover .subtitle{margin-top:14px;color:#455979;font-size:clamp(15px,4vw,18px);font-weight:650;line-height:1.4}
+.cover .subtitle{width:fit-content;margin:14px auto 0;color:#2d5bd7;font:900 13px/1.5 DMSansCover,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-wrap:balance}
 .cover .start{margin-top:22px;font-size:22px;min-height:72px}
 .cover #note{margin-top:16px;font-size:12px}
 .start:not(:active){animation:pulse 2.8s ease-in-out infinite}
 .loader{animation:spin .8s linear infinite}
 @keyframes pulse{0%,52%,100%{transform:scale(1)}24%{transform:scale(1.025)}}
 @keyframes spin{to{transform:rotate(1turn)}}
+/* DM Sans 900, subset for the uppercase subtitle. See fonts/dm-sans-LICENSE.txt. */
+@font-face{font-family:DMSansCover;font-weight:900;src:url(data:font/woff2;base64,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) format("woff2")}
 #about,footer{max-width:680px;padding:32px 20px;margin:auto;color:#50545d;line-height:1.7}
 #about h2,#about h3{color:#17181b;line-height:1.25}
 #about h3{margin-top:24px;font-size:18px}
