@@ -94,12 +94,12 @@ function markPaper() {
 }
 
 function ready() {
-  render(`<section class="card ready">
+  render(`<section class="card ready unlock-card">
     <div class="seal">✓</div>
     <small>${resultAdsCompleted ? "1 of 2 ads complete" : "All 10 answered"}</small><h1>Your result is ready</h1>
     <div class="inset"><small>Pass mark: 7 out of 10</small>Find out how you did in each skill and see your grade.</div>
-    <button class="primary" data-action="grade">${resultAdsCompleted ? "Watch Ad 2 of 2" : "See My Result"} &nbsp; ›</button>
-    <p>${resultAdsCompleted ? "Watch one more short ad" : "Step 1 of 2 · Watch one short ad per step"} to reveal your result.</p>
+    <button class="primary" data-action="grade" aria-describedby="result-note">${resultAdsCompleted ? "Watch Ad 2 of 2" : "See My Result"} &nbsp; ›</button>
+    <p id="result-note">${resultAdsCompleted ? "Watch one more short ad" : "Step 1 of 2 · Watch one short ad per step"} to reveal your result.</p>
   </section>`);
 }
 
@@ -161,7 +161,7 @@ async function unlock(step) {
 }
 
 exam.addEventListener("click", event => {
-  const button = event.target.closest("button");
+  const button = event.target.closest("button") ?? event.target.closest(".unlock-card")?.querySelector("button");
   if (!button || pending) return;
   const {action, choice} = button.dataset;
   if (action === "restart") {
