@@ -1,4 +1,31 @@
-// The manager and GPT load on the landing page. Only a tap requests a slot.
+// Load the site's Meta pixel only when the first rewarded ad actually opens.
+function trackFirstAd() {
+  if (history.state?.harvardQuizStart) return;
+  try {
+    if (!window.fbq) {
+      const fbq = window.fbq = function () {
+        if (fbq.callMethod) fbq.callMethod.apply(fbq, arguments);
+        else fbq.queue.push(arguments);
+      };
+      window._fbq ||= fbq;
+      fbq.push = fbq;
+      fbq.loaded = true;
+      fbq.version = "2.0";
+      fbq.queue = [];
+      const script = document.createElement("script");
+      script.async = true;
+      script.src = "https://connect.facebook.net/en_US/fbevents.js";
+      document.head.appendChild(script);
+      fbq("init", "843363384736830");
+    }
+    window.fbq("trackCustom", "QuizStart");
+    history.replaceState({...history.state, harvardQuizStart: true}, "");
+    console.log("[QuizStart] First rewarded ad started; Meta event queued.");
+  } catch (error) {
+    console.warn("[QuizStart] Meta tracking failed.", error);
+  }
+}
+
 export function reward(dialog) {
   return new Promise((resolve, reject) => {
     const gpt = window.googletag ||= {cmd: []};
@@ -54,6 +81,7 @@ export function reward(dialog) {
             timer = setTimeout(() => finish(null), 180000);
             if (event.makeRewardedVisible() !== true) return finish(null);
           } catch { return finish(null); }
+          trackFirstAd();
           const sendTo = "AW-18146485081/0p8ACLL9tv4cENnG9cxD";
           try {
             window.gtag("event", "conversion", {
