@@ -89,11 +89,13 @@ if (!fs.existsSync(outputRoot)) {
       }
       const html = fs.readFileSync(file, "utf8");
       if (route === "/harvard") {
+        const examHash = createHash("sha256").update(fs.readFileSync(path.join(root, "public/harvard/exam.js"))).digest("hex").slice(0, 12);
+        const examScript = `exam.${examHash}.js`;
         if (!html.includes('data-action="start"') || html.includes("/_next/") ||
-            !/href="\/harvard\/style\.css(?:\?v=\d+)?"/.test(html) || !/src="\/harvard\/exam\.js(?:\?v=\d+)?"/.test(html)) {
+            !/href="\/harvard\/style\.css(?:\?v=\d+)?"/.test(html) || !html.includes(`src="/harvard/${examScript}"`)) {
           addError("/harvard must export the standalone exam with its Start button and assets.");
         }
-        for (const asset of ["style.css", "exam.js", "fonts/fraunces-latin-wght-normal.woff2"]) {
+        for (const asset of ["style.css", examScript, "fonts/fraunces-latin-wght-normal.woff2"]) {
           if (!fs.existsSync(path.join(outputRoot, "harvard", asset))) addError(`/harvard missing ${asset}`);
         }
         continue;
