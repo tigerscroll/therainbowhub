@@ -38,7 +38,12 @@ const paper = [
 const exam = document.querySelector("#exam");
 const modal = document.querySelector("dialog");
 const landing = exam.innerHTML;
-const answers = [];
+// History state survives a reload without exposing answers in the URL.
+const saved = history.state?.harvardAnswers;
+const answers = Array.isArray(saved) && saved.length <= paper.length &&
+  saved.every((choice, i) => Number.isInteger(choice) && choice >= 0 && choice < paper[i][1].length)
+  ? saved : [];
+history.scrollRestoration = "manual";
 const correct = i => answers[i] === paper[i][2];
 let score = 0;
 let resultAdsCompleted = 0;
@@ -135,13 +140,13 @@ async function unlock(step) {
   pending = true;
   const message = modal.querySelector("h2");
   document.querySelector("#ad-error")?.remove();
-  message.textContent = {start:"Preparing your test…",grade:resultAdsCompleted ? "Loading ad 2 of 2…" : "Loading ad…",key:"Opening the answer key…"}[step];
+  message.textContent = step === "key" ? "Opening the answer key…" :
+    resultAdsCompleted ? "Loading ad 2 of 2…" : "Loading ad…";
   modal.showModal();
   try {
     const {reward} = await import("./reward.js?v=3");
     if (!modal.open || !await reward(modal)) return;
-    if (step === "start") question();
-    else if (step === "grade") {
+    if (step === "grade") {
       resultAdsCompleted++;
       if (resultAdsCompleted === 2) result();
       else ready();
@@ -164,8 +169,11 @@ exam.addEventListener("click", event => {
   const button = event.target.closest("button") ?? event.target.closest(".unlock-card")?.querySelector("button");
   if (!button || pending) return;
   const {action, choice} = button.dataset;
-  if (action === "restart") {
+  if (action === "start") {
+    question();
+  } else if (action === "restart") {
     answers.length = 0;
+    history.replaceState({...history.state, harvardAnswers: null}, "");
     render(landing, "landing");
   } else if (choice !== undefined) {
     pending = true;
@@ -173,10 +181,11 @@ exam.addEventListener("click", event => {
     button.classList.add("picked");
     button.querySelector("b").textContent = "✦";
     exam.querySelectorAll("button").forEach(el => el.disabled = true);
-    setTimeout(() => {
-      pending = false;
-      if (answers.length < paper.length) question();
-      else markPaper();
-    }, 450);
-  } else if (action) unlock(action);
+    history.replaceState({...history.state, harvardAnswers: answers}, "");
+    setTimeout(() => location.reload(), 450);
+  } else if (action === "grade" || action === "key") unlock(action);
 });
+
+if (answers.length === paper.length) markPaper();
+else if (answers.length) question();
+document.documentElement.classList.remove("resuming-exam");
