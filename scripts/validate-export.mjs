@@ -99,7 +99,7 @@ if (!fs.existsSync(outputRoot)) {
         if (fs.existsSync(examFile) && !createHash("sha256").update(fs.readFileSync(examFile)).digest("hex").startsWith(examScript.split(".")[1])) {
           addError("/harvard: update the script filename and HTML to match the first 12 SHA-256 characters.");
         }
-        for (const asset of ["style.css", examScript, "fonts/fraunces-latin-wght-normal.woff2"]) {
+        for (const asset of ["style.css", examScript, "reward.js", "fonts/fraunces-latin-wght-normal.woff2"]) {
           if (!fs.existsSync(path.join(outputRoot, "harvard", asset))) addError(`/harvard missing ${asset}`);
         }
         continue;
