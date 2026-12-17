@@ -93,7 +93,7 @@ if (!fs.existsSync(outputRoot)) {
             !/href="\/harvard\/style\.css(?:\?v=\d+)?"/.test(html) || !/src="\/harvard\/exam\.js(?:\?v=\d+)?"/.test(html)) {
           addError("/harvard must export the standalone exam with its Start button and assets.");
         }
-        for (const asset of ["style.css", "exam.js", "reward.js", "fonts/fraunces-latin-wght-normal.woff2"]) {
+        for (const asset of ["style.css", "exam.js", "fonts/fraunces-latin-wght-normal.woff2"]) {
           if (!fs.existsSync(path.join(outputRoot, "harvard", asset))) addError(`/harvard missing ${asset}`);
         }
         continue;

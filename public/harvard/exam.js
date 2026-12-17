@@ -36,12 +36,11 @@ const paper = [
 ];
 
 const exam = document.querySelector("#exam");
-const modal = document.querySelector("dialog");
 const landing = exam.innerHTML;
 const answers = [];
 const correct = i => answers[i] === paper[i][2];
 let score = 0;
-let resultAdsCompleted = 0;
+
 const restart = '<button class="minor" data-action="restart">Restart the test</button>';
 let pending = false;
 
@@ -66,7 +65,6 @@ function question() {
 }
 
 function markPaper() {
-  resultAdsCompleted = 0;
   render(`<section class="card ready marking">
     <div class="seal">
       <svg viewBox="0 0 32 32" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
@@ -96,10 +94,9 @@ function markPaper() {
 function ready() {
   render(`<section class="card ready unlock-card">
     <div class="seal">✓</div>
-    <small>${resultAdsCompleted ? "1 of 2 ads complete" : "All 10 answered"}</small><h1>Your result is ready</h1>
+    <small>All 10 answered</small><h1>Your result is ready</h1>
     <div class="inset"><small>Pass mark: 7 out of 10</small>Find out how you did in each skill and see your grade.</div>
-    <button class="primary" data-action="grade" aria-describedby="result-note">${resultAdsCompleted ? "Watch Ad 2 of 2" : "See My Result"} &nbsp; ›</button>
-    <p id="result-note">${resultAdsCompleted ? "Watch one more short ad" : "Step 1 of 2 · Watch one short ad per step"} to reveal your result.</p>
+    <button class="primary" data-action="grade">See My Result &nbsp; ›</button>
   </section>`);
 }
 
@@ -118,8 +115,7 @@ function result(open = false) {
     <section class="card key"><div class="callout"><small>Answer key</small>
     <svg width="28" height="28" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.4" fill="none"><path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
     <h3>${n === 10 ? "Explore every solution" : "See the " + (10-n) + " you missed"}</h3></div>
-    <button class="primary" data-action="key">See the Answer Key</button>
-    <p>Watch a short ad for all ten explanations.</p></section>`;
+    <button class="primary" data-action="key">See the Answer Key</button></section>`;
   render(`<section class="card result ${pass ? "pass" : ""}">
     <div class="grade">${grade}<small>Grade</small></div>
     <div><small>Your test result</small><h1>${pass ? "Pass" : "Not yet"}</h1>
@@ -129,35 +125,6 @@ function result(open = false) {
     ${skills.map((skill,i) => `<div>${skill}<b>${Number(correct(i*2)) + Number(correct(i*2+1))}/2</b></div>`).join("")}
   </section>
   <button class="minor" data-action="restart">Take the test again</button>`);
-}
-
-async function unlock(step) {
-  pending = true;
-  const message = modal.querySelector("h2");
-  document.querySelector("#ad-error")?.remove();
-  message.textContent = {start:"Preparing your test…",grade:resultAdsCompleted ? "Loading ad 2 of 2…" : "Loading ad…",key:"Opening the answer key…"}[step];
-  modal.showModal();
-  try {
-    const {reward} = await import("./reward.js?v=3");
-    if (!modal.open || !await reward(modal)) return;
-    if (step === "start") question();
-    else if (step === "grade") {
-      resultAdsCompleted++;
-      if (resultAdsCompleted === 2) result();
-      else ready();
-    } else if (step === "key") result(true);
-  } catch {
-    modal.close();
-    let status = document.querySelector("#ad-error");
-    if (!status) {
-      status = document.createElement("p");
-      status.id = "ad-error";
-      exam.querySelector("[data-action=" + step + "]").after(status);
-    }
-    status.textContent = "No ad available right now. Please try again.";
-  } finally {
-    pending = false;
-  }
 }
 
 exam.addEventListener("click", event => {
@@ -178,5 +145,7 @@ exam.addEventListener("click", event => {
       if (answers.length < paper.length) question();
       else markPaper();
     }, 450);
-  } else if (action) unlock(action);
+  } else if (action === "start") question();
+  else if (action === "grade") result();
+  else if (action === "key") result(true);
 });
