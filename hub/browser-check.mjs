@@ -119,11 +119,29 @@ try {
     assert.equal(await p.innerText("#beach-prompt"), "Have You Ever Seen An Adults-Only Beach?");
     assert(!(await p.isVisible("#beach-unlock")));
     assert(!(await p.isVisible("#beach-guide")));
-    await p.getByRole("button", { name: answer, exact: true }).dblclick();
-    await p.waitForSelector(".beach-action:enabled");
-    assert(!(await p.isVisible("#beach-question")));
-    assert.equal(await p.innerText(".start"), "SEE NOW");
+    const choice = p.getByRole("button", { name: answer, exact: true });
     assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts]), [0, 0]);
+    await choice.click();
+    await p.evaluate(() => document.querySelectorAll(".beach-options button").forEach(b => b.click()));
+    assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts]), [1, 1]);
+    assert(!(await p.isVisible("#beach-unlock")));
+    await p.evaluate(() => closeAd());
+    await p.waitForSelector("#beach-question [role=status]:not(:empty)");
+    assert(await p.isVisible("#beach-question"));
+    await p.evaluate(() => window.noAd = true);
+    await choice.click();
+    await p.waitForFunction(() => document.querySelector("#beach-question [role=status]").textContent.includes("No ad"));
+    assert(!(await p.isVisible("#beach-unlock")));
+    await p.evaluate(() => window.noAd = false);
+    await choice.click();
+    await p.evaluate(() => grant());
+    assert(!(await p.isVisible("#beach-unlock")));
+    await p.evaluate(() => closeAd());
+    await p.waitForFunction(() => document.querySelector("progress").value === 1);
+    assert(!(await p.isVisible("#beach-question")));
+    assert.equal(await p.innerText(".start"), "CONTINUE");
+    assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts]), [3, 2]);
+    await p.evaluate(() => sessionStorage.removeItem("hub:beaches:v1"));
   }
   await go("/beaches?utm_source=test");
   await p.waitForLoadState("networkidle");
@@ -153,7 +171,7 @@ try {
   await p.waitForSelector("[role=status]:not(:empty)");
   await p.evaluate(() => window.noAd = true);
   await tapCard(".start");
-  await p.waitForFunction(() => document.querySelector("[role=status]").textContent.includes("No ad"));
+  await p.waitForFunction(() => document.querySelector("#beach-unlock [role=status]").textContent.includes("No ad"));
   await p.evaluate(() => window.noAd = false);
   // Advance only the full-screen watchdog, without receiving a close event.
   await p.evaluate(() => {

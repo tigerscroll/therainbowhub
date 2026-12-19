@@ -13,6 +13,13 @@ html:not(.beach-poll) #beach-question,
 .beaches #beach-question { cursor: default; }
 .beaches #beach-prompt span { white-space: nowrap; }
 .beaches #beach-prompt { font-size: clamp(28px, 9.2vw, 43px); }
+.beaches #poll-note {
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.4;
+  margin: 16px auto 0;
+  text-wrap: balance;
+}
 .beaches .beach-options {
   display: grid;
   grid-template-columns: 1fr 1fr;
