@@ -1,6 +1,13 @@
 <script>if (document.documentElement.classList.contains("quiz-campaign")) document.body.classList.add("quiz");</script>
 <section id="beach-gate" class="landing">
-  <div class="card cover">
+  <div class="card cover" id="beach-question" role="group" aria-labelledby="beach-prompt">
+    <h2 id="beach-prompt">Have You Ever Seen An <span>Adults-Only</span> Beach?</h2>
+    <div class="beach-options">
+      <button type="button" class="primary">Yes</button>
+      <button type="button" class="primary">No</button>
+    </div>
+  </div>
+  <div class="card cover" id="beach-unlock">
     <h2>Adults-Only Beaches</h2>
     <p class="subtitle" id="count" aria-live="polite"></p>
     <progress max="5" value="0" aria-label="Ads completed" hidden></progress>

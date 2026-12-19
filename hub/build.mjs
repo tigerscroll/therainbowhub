@@ -112,7 +112,11 @@ for (const lang of Object.keys(languages)) {
       isQuiz = mode === "quiz", beaches = key === "beaches";
     const scripts = beaches
       ? `<link rel="stylesheet" href="${asset("beaches.css")}">
-<script>if (/utm/i.test(location.search)) document.documentElement.classList.add("quiz-campaign");</script>
+<script>
+  const beachPoll = new URLSearchParams(location.search).get("flow") === "2";
+  if (beachPoll || /utm/i.test(location.search)) document.documentElement.classList.add("quiz-campaign");
+  if (beachPoll) document.documentElement.classList.add("beach-poll");
+</script>
 <script type="module">if (document.documentElement.classList.contains("quiz-campaign")) import("${asset("beaches.js")}");</script>`
       : isQuiz ? head : '<script defer src="/assets/tools.js"></script>';
     if (key !== "404") routes.push(url);
@@ -374,7 +378,7 @@ ${body}</body></html>`,
   legal.forEach((k, i) => {
     const parts = [[7, 8], [9], [10], [12, 13]][i];
     const {ads, rewards} = publisherInfo(lang, {
-      guideAccess: "Campaign links to the Adults-Only Beaches guide require five completed ads. Progress is saved in this tab when browser storage is available. You can read the guide directly from the Guides page without watching ads.",
+      guideAccess: "Campaign links and the optional question version of the Adults-Only Beaches guide require five completed ads. Progress is saved in this tab when browser storage is available. You can read the guide directly from the Guides page without watching ads.",
     });
     page(
       k,

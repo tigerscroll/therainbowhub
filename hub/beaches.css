@@ -7,7 +7,24 @@ body.site.beaches {
   background-color: var(--paper);
 }
 .beaches:not(.quiz) #beach-gate,
+.beach-poll #beach-unlock,
+html:not(.beach-poll) #beach-question,
 .beaches.quiz #beach-guide { display: none; }
+.beaches #beach-question { cursor: default; }
+.beaches #beach-prompt span { white-space: nowrap; }
+.beaches #beach-prompt { font-size: clamp(28px, 9.2vw, 43px); }
+.beaches .beach-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 24px;
+}
+.beaches .beach-options button {
+  margin: 0;
+  min-height: clamp(72px, 10svh, 90px);
+  font-size: clamp(24px, 7vw, 30px);
+  font-weight: 850;
+}
 .beaches .cover h2 {
   font: 900 clamp(32px, 11vw, 49px)/1.06 var(--serif);
   letter-spacing: -.035em;

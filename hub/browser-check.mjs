@@ -106,15 +106,28 @@ try {
   };
   await p.setViewportSize({ width: 375, height: 780 });
   await p.addInitScript(mockAds);
-  for (const query of ["", "?fbclid=only", "?ref=direct"]) {
+  for (const query of ["", "?fbclid=only", "?ref=direct", "?flow=20"]) {
     await go("/beaches" + query);
     assert(await p.isVisible("#beach-guide h1"));
     assert(await p.isVisible("header"));
     assert(!(await p.isVisible("#beach-gate")));
     assert.equal(await p.evaluate(() => adRequests), 0);
   }
+  for (const [query, answer] of [["?flow=2", "Yes"], ["?utm_source=test&flow=2", "No"]]) {
+    await go("/beaches" + query);
+    await p.waitForLoadState("networkidle");
+    assert.equal(await p.innerText("#beach-prompt"), "Have You Ever Seen An Adults-Only Beach?");
+    assert(!(await p.isVisible("#beach-unlock")));
+    assert(!(await p.isVisible("#beach-guide")));
+    await p.getByRole("button", { name: answer, exact: true }).dblclick();
+    await p.waitForSelector(".beach-action:enabled");
+    assert(!(await p.isVisible("#beach-question")));
+    assert.equal(await p.innerText(".start"), "SEE NOW");
+    assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts]), [0, 0]);
+  }
   await go("/beaches?utm_source=test");
   await p.waitForLoadState("networkidle");
+  assert(!(await p.isVisible("#beach-question")));
   assert(!(await p.isVisible("header")));
   assert(!(await p.isVisible("#beach-guide")));
   await p.mouse.click(10, 10);
@@ -125,7 +138,7 @@ try {
   assert.equal(await p.innerText("#note"), "Complete short ads to continue.");
   const tapCard = async (sel, twice = false) => {
     const box = await p.locator(sel).boundingBox();
-    const x = box.x + (sel === ".cover" ? 10 : box.width / 2);
+    const x = box.x + (sel === "#beach-unlock" ? 10 : box.width / 2);
     const y = box.y + box.height / 2;
     await p.mouse.click(x, y, { clickCount: twice ? 2 : 1 });
   };
@@ -164,7 +177,7 @@ try {
     assert.equal(await p.innerText(".start"), i ? "CONTINUE" : "SEE NOW");
     assert.equal(await p.innerText("#note"), "Complete short ads to continue.");
     const requestsBeforeTap = await p.evaluate(() => adRequests);
-    await watch([".cover h2", "progress", ".subtitle", ".cover", "#note"][i]);
+    await watch(["#beach-unlock h2", "progress", ".subtitle", "#beach-unlock", "#note"][i]);
     assert.equal(await p.evaluate(() => adRequests), requestsBeforeTap + 1);
     await p.evaluate(() => grant());
     assert.equal(await p.locator("progress").evaluate(el => el.value), i);
@@ -185,8 +198,9 @@ try {
     await p.waitForFunction(n => (document.querySelector("progress")?.value ?? 5) === n, i + 1);
     assert.equal(await p.evaluate(() => adRequests), requestsBeforeTap + 1);
     if (i === 3) {
-      await p.reload();
+      await go("/beaches?flow=2");
       await p.waitForFunction(() => document.querySelector("progress")?.value === 4);
+      assert(!(await p.isVisible("#beach-question")));
       assert.equal(await p.evaluate(() => adRequests), 0);
     }
   }
