@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -36,13 +37,21 @@ function write(file, content) {
   fs.mkdirSync(path.dirname(output), { recursive: true });
   fs.writeFileSync(output, content);
 }
+const stylesheets = ["style", "site", "hub"]
+  .map((name) => {
+    const css = fs.readFileSync(`hub/${name}.css`);
+    const version = createHash("sha256").update(css).digest("hex").slice(0, 12);
+    const file = `assets/${name}.${version}.css`;
+    write(file, css);
+    // Keep old URLs working for pages cached before the switch.
+    write(`assets/${name}.css`, css);
+    return `<link rel="stylesheet" href="/${file}">`;
+  })
+  .join("");
 for (const asset of [
-  "site.css",
-  "style.css",
   "test.js",
   "reward.js",
   "language.js",
-  "hub.css",
   "tools.js",
   "art/brain.webp",
   "art/logo.svg",
@@ -133,7 +142,7 @@ for (const lang of Object.keys(languages)) {
       url === "/" ? "index.html" : url.slice(1) + ".html",
       `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name} | The Rainbow Hub</title>
 <meta name="description" content="${desc}"><link rel="canonical" href="${origin + url}">${alt}
-<link rel="icon" href="/assets/art/logo.svg"><link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/hub.css">
+<link rel="icon" href="/assets/art/logo.svg">${stylesheets}
 <script defer src="/assets/language.js"></script>${isQuiz ? head : '<script defer src="/assets/tools.js"></script>'}</head>
 <body class="site ${mode}">${header}<main class="wrap">${html}</main>${footer}</body></html>`,
     );
