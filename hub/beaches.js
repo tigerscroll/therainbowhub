@@ -14,7 +14,7 @@ try {
   if (Number.isInteger(saved) && saved >= 0 && saved <= meter.max) completed = saved;
 } catch { /* Private browsing can disable storage. */ }
 
-function render() {
+function render({ animate = false } = {}) {
   if (completed === meter.max) {
     gate.remove();
     document.body.classList.remove("quiz");
@@ -23,7 +23,14 @@ function render() {
   }
   if (completed) {
     meter.hidden = false;
-    meter.value = completed;
+    if (animate && completed === 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      // Paint the empty track before starting the same transition as later steps.
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        meter.value = completed;
+      }));
+    } else {
+      meter.value = completed;
+    }
     counter.textContent = `${completed} of ${meter.max} ads complete`;
     label.textContent = "Continue";
   }
@@ -53,6 +60,6 @@ button.addEventListener("click", async () => {
   try {
     sessionStorage.setItem(key, String(completed));
   } catch { /* Continue in memory. */ }
-  render();
+  render({ animate: true });
 });
 render();

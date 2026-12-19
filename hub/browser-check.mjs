@@ -168,7 +168,18 @@ try {
     assert.equal(await p.locator("progress").evaluate(el => el.value), i);
     assert.equal(await p.isVisible("progress"), i > 0);
     assert(!(await p.isVisible("#beach-guide")));
-    await p.evaluate(() => closeAd());
+    if (i === 0) {
+      const firstFrame = await p.evaluate(() => {
+        closeAd();
+        return new Promise(resolve => requestAnimationFrame(() => {
+          const bar = document.querySelector("progress");
+          resolve([bar.hidden, bar.value]);
+        }));
+      });
+      assert.deepEqual(firstFrame, [false, 0]);
+    } else {
+      await p.evaluate(() => closeAd());
+    }
     await p.waitForFunction(n => (document.querySelector("progress")?.value ?? 5) === n, i + 1);
     assert.equal(await p.evaluate(() => adRequests), requestsBeforeTap + 1);
     if (i === 3) {
