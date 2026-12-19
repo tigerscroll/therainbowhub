@@ -6,9 +6,20 @@ body.site.beaches {
   --paper: #fff3ef;
   background-color: var(--paper);
 }
-.beaches .landing .cover { cursor: auto; }
-.beaches .cover .start { margin-top: 24px; }
-.beaches .cover .start:disabled { animation-play-state: paused; color: #fff; opacity: 1; }
+.beaches .landing .cover { position: relative; }
+.beaches .beach-action { display: block; width: 100%; padding: 0; border: 0; margin-top: 24px; }
+/* Keep the hit area fixed while the inner label pulses. */
+.beaches .beach-action::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+}
+.beaches .cover .start { margin: 0; }
+.beaches .beach-action:disabled { opacity: 1; }
+.beaches .beach-action:disabled .start { animation-play-state: paused; }
+.beaches .beach-action:enabled:active { transform: none; }
+.beaches .beach-action:enabled:active .start { transform: translate(2px, 2px); box-shadow: none; animation: none; }
 .beaches .unlock-info { display: grid; grid-template-rows: 0fr; opacity: 0; }
 .beaches .unlock-info > div { overflow: hidden; }
 .beaches .unlock-info.open { grid-template-rows: 1fr; opacity: 1; }

@@ -109,34 +109,33 @@ try {
   await go("/beaches?utm_source=test");
   assert(!(await p.isVisible("header")));
   assert(!(await p.isVisible("#beach-guide")));
-  await p.click(".cover h1");
+  await p.mouse.click(10, 10);
   assert.equal(await p.evaluate(() => adRequests), 0);
   assert.equal(await p.innerText(".start"), "SEE NOW");
   assert(!(await p.isVisible("progress")));
   assert(!(await p.isVisible("#note")));
-  await p.evaluate(() => {
-    document.querySelector(".start").click();
-    document.querySelector(".start").click();
-  });
-  await p.waitForSelector(".start:enabled");
+  const tapCard = async (sel, twice = false) => {
+    const box = await p.locator(sel).boundingBox();
+    const x = box.x + (sel === ".cover" ? 10 : box.width / 2);
+    const y = box.y + box.height / 2;
+    await p.mouse.click(x, y, { clickCount: twice ? 2 : 1 });
+  };
+  await tapCard(".cover h1", true);
+  await p.waitForSelector(".beach-action:enabled");
   assert.match(await p.innerText("#note"), /5 short ads/);
   assert(!(await p.isVisible("progress")));
   assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts]), [1, 0]);
-  const watch = async () => {
-    await p.evaluate(() => {
-      window.grant = undefined;
-      const button = document.querySelector(".start");
-      button.click();
-      button.click();
-    });
+  const watch = async (sel) => {
+    await p.evaluate(() => window.grant = undefined);
+    await tapCard(sel, true);
     await p.waitForFunction(() => typeof window.grant === "function");
   };
-  await watch();
+  await watch(".cover");
   assert.equal(await p.evaluate(() => adRequests), 1);
   await p.evaluate(() => closeAd());
   await p.waitForSelector("[role=status]:not(:empty)");
   await p.evaluate(() => window.noAd = true);
-  await p.click(".start");
+  await tapCard(".start");
   await p.waitForFunction(() => document.querySelector("[role=status]").textContent.includes("No ad"));
   await p.evaluate(() => window.noAd = false);
   for (let i = 0; i < 5; i++) {
@@ -144,7 +143,7 @@ try {
     assert.equal(await p.isVisible("progress"), i > 0);
     assert.equal((await p.innerText(".start")).toLowerCase(),
       i === 0 ? "watch first ad" : i === 4 ? "watch final ad" : "watch next ad");
-    await watch();
+    await watch(["#note", "progress", ".subtitle", ".cover", ".cover h1"][i]);
     await p.evaluate(() => grant());
     assert(!(await p.isVisible("#beach-guide")));
     await p.evaluate(() => closeAd());

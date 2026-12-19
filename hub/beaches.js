@@ -2,6 +2,7 @@ import { preloadReward, reward } from "./reward.js?v=9";
 
 const gate = document.querySelector("#beach-gate");
 const button = gate.querySelector("button");
+const label = button.querySelector(".start");
 const meter = gate.querySelector("progress");
 const info = gate.querySelector(".unlock-info");
 const counter = gate.querySelector(".subtitle");
@@ -34,7 +35,7 @@ function render() {
   note.textContent = completed === 0
     ? `Watch ${meter.max} short ads to unlock all 10 destinations.`
     : remaining === 1 ? "One last ad unlocks the guide." : `${remaining} more ads to unlock the guide.`;
-  button.textContent = completed === 0 ? "Watch first ad"
+  label.textContent = completed === 0 ? "Watch first ad"
     : remaining === 1 ? "Watch final ad" : "Watch next ad";
   info.classList.add("open");
   // Prepare one slot, but only show it on a separate, explicit tap.
