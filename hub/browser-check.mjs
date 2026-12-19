@@ -110,41 +110,53 @@ try {
   assert(!(await p.isVisible("header")));
   assert(!(await p.isVisible("#beach-guide")));
   await p.mouse.click(10, 10);
-  assert.equal(await p.evaluate(() => adRequests), 0);
+  assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts]), [1, 0]);
   assert.equal(await p.innerText(".start"), "SEE NOW");
   assert(!(await p.isVisible("progress")));
-  assert(!(await p.isVisible("#note")));
+  assert.equal(await p.innerText("#count"), "EVERYTHING YOU NEED TO KNOW");
+  assert.equal(await p.innerText("#note"), "Complete short ads to continue.");
   const tapCard = async (sel, twice = false) => {
     const box = await p.locator(sel).boundingBox();
     const x = box.x + (sel === ".cover" ? 10 : box.width / 2);
     const y = box.y + box.height / 2;
     await p.mouse.click(x, y, { clickCount: twice ? 2 : 1 });
   };
-  await tapCard(".cover h1", true);
-  await p.waitForSelector(".beach-action:enabled");
-  assert.match(await p.innerText("#note"), /5 short ads/);
-  assert(!(await p.isVisible("progress")));
-  assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts]), [1, 0]);
   const watch = async (sel) => {
     await p.evaluate(() => window.grant = undefined);
     await tapCard(sel, true);
     await p.waitForFunction(() => typeof window.grant === "function");
   };
-  await watch(".cover");
-  assert.equal(await p.evaluate(() => adRequests), 1);
+  await watch(".start");
+  assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts]), [1, 1]);
   await p.evaluate(() => closeAd());
   await p.waitForSelector("[role=status]:not(:empty)");
   await p.evaluate(() => window.noAd = true);
   await tapCard(".start");
   await p.waitForFunction(() => document.querySelector("[role=status]").textContent.includes("No ad"));
   await p.evaluate(() => window.noAd = false);
+  // Advance only the full-screen watchdog, without receiving a close event.
+  await p.evaluate(() => {
+    const schedule = window.setTimeout;
+    window.setTimeout = (fn, ms, ...args) => {
+      if (ms !== 180000) return schedule(fn, ms, ...args);
+      window.timeoutAd = fn;
+      window.setTimeout = schedule;
+      return 0;
+    };
+  });
+  await watch(".start");
+  await p.evaluate(() => { grant(); timeoutAd(); });
+  await p.waitForSelector(".beach-action:enabled");
+  assert(!(await p.isVisible("progress")));
   for (let i = 0; i < 5; i++) {
     assert.equal(await p.locator("progress").evaluate(el => el.value), i);
     assert.equal(await p.isVisible("progress"), i > 0);
-    assert.equal((await p.innerText(".start")).toLowerCase(),
-      i === 0 ? "watch first ad" : i === 4 ? "watch final ad" : "watch next ad");
-    await watch(["#note", "progress", ".subtitle", ".cover", ".cover h1"][i]);
+    assert.equal(await p.innerText(".start"), i ? "CONTINUE" : "SEE NOW");
+    assert.equal(await p.innerText("#note"), "Complete short ads to continue.");
+    await watch([".cover h1", "progress", ".subtitle", ".cover", "#note"][i]);
     await p.evaluate(() => grant());
+    assert.equal(await p.locator("progress").evaluate(el => el.value), i);
+    assert.equal(await p.isVisible("progress"), i > 0);
     assert(!(await p.isVisible("#beach-guide")));
     await p.evaluate(() => closeAd());
     await p.waitForFunction(n => (document.querySelector("progress")?.value ?? 5) === n, i + 1);

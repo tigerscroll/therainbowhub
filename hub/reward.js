@@ -1,7 +1,7 @@
 // Only one full-page slot can be pending or visible, including during a double tap.
 let active;
 
-export function preloadReward() {
+export function preloadReward({ requireClose = false } = {}) {
   if (active) return active;
   const gpt = (window.googletag ||= { cmd: [] });
   const handlers = {};
@@ -21,7 +21,8 @@ export function preloadReward() {
 
   function timeout(ms) {
     clearTimeout(timer);
-    timer = setTimeout(() => finish(showing ? granted : null), ms);
+    // A missing close event must never count toward a multi-ad unlock.
+    timer = setTimeout(() => finish(showing ? granted && !requireClose : null), ms);
   }
   function cancel() {
     if (!dialog.open) finish(false);
@@ -135,9 +136,9 @@ export function preloadReward() {
   return request;
 }
 
-export async function reward(dialog, onStart) {
+export async function reward(dialog, onStart, options) {
   if (!dialog.open) return "cancelled";
-  const value = await preloadReward().show(dialog, onStart);
+  const value = await preloadReward(options).show(dialog, onStart);
   if (value === null) return "unavailable";
   return value ? "granted" : "cancelled";
 }

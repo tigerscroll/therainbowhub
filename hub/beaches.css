@@ -20,18 +20,13 @@ body.site.beaches {
 .beaches .beach-action:disabled .start { animation-play-state: paused; }
 .beaches .beach-action:enabled:active { transform: none; }
 .beaches .beach-action:enabled:active .start { transform: translate(2px, 2px); box-shadow: none; animation: none; }
-.beaches .unlock-info { display: grid; grid-template-rows: 0fr; opacity: 0; }
-.beaches .unlock-info > div { overflow: hidden; }
-.beaches .unlock-info.open { grid-template-rows: 1fr; opacity: 1; }
 .beaches .cover #note {
-  max-width: 30ch;
-  margin: 14px auto 0;
+  margin: 20px auto 0;
   color: var(--ink);
-  font-size: 16px;
-  font-weight: 650;
+  font-size: 12px;
+  font-weight: 450;
   text-wrap: balance;
 }
-.beaches #note:empty { display: none; }
 .beaches progress {
   display: block;
   width: 100%;
@@ -48,7 +43,6 @@ body.site.beaches {
 .beaches progress::-webkit-progress-value { background: var(--blue); border-radius: 10px; }
 .beaches progress::-moz-progress-bar { background: var(--blue); border-radius: 10px; }
 @media (prefers-reduced-motion: no-preference) {
-  .beaches .unlock-info { transition: grid-template-rows .25s ease-out, opacity .25s ease-out; }
   .beaches progress::-webkit-progress-value { transition: width .35s ease-out; }
   .beaches progress::-moz-progress-bar { transition: width .35s ease-out; }
 }
