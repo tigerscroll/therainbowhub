@@ -111,8 +111,20 @@ try {
   assert(!(await p.isVisible("#beach-guide")));
   await p.click(".cover h1");
   assert.equal(await p.evaluate(() => adRequests), 0);
+  assert.equal(await p.innerText(".start"), "SEE NOW");
+  assert(!(await p.isVisible("progress")));
+  assert(!(await p.isVisible("#note")));
+  await p.evaluate(() => {
+    document.querySelector(".start").click();
+    document.querySelector(".start").click();
+  });
+  await p.waitForSelector(".start:enabled");
+  assert.match(await p.innerText("#note"), /5 short ads/);
+  assert(!(await p.isVisible("progress")));
+  assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts]), [1, 0]);
   const watch = async () => {
     await p.evaluate(() => {
+      window.grant = undefined;
       const button = document.querySelector(".start");
       button.click();
       button.click();
@@ -129,6 +141,9 @@ try {
   await p.evaluate(() => window.noAd = false);
   for (let i = 0; i < 5; i++) {
     assert.equal(await p.locator("progress").evaluate(el => el.value), i);
+    assert.equal(await p.isVisible("progress"), i > 0);
+    assert.equal((await p.innerText(".start")).toLowerCase(),
+      i === 0 ? "watch first ad" : i === 4 ? "watch final ad" : "watch next ad");
     await watch();
     await p.evaluate(() => grant());
     assert(!(await p.isVisible("#beach-guide")));
@@ -137,6 +152,7 @@ try {
     if (i === 3) await p.reload();
   }
   assert(await p.isVisible("#beach-guide"));
+  assert.equal(await p.evaluate(() => adRequests), 1);
   assert.equal(await p.locator("#beach-guide a").count(), 10);
   assert.equal(await p.locator(".start").count(), 0);
   await p.reload();

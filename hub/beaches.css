@@ -7,14 +7,26 @@ body.site.beaches {
   background-color: var(--paper);
 }
 .beaches .landing .cover { cursor: auto; }
-.beaches .cover .start { margin-top: 18px; }
-.beaches .cover .start:disabled { animation: none; cursor: wait; }
-.beaches .cover #note { font-size: 15px; color: var(--ink); font-weight: 650; }
+.beaches .cover .start { margin-top: 24px; }
+.beaches .cover .start:disabled { animation-play-state: paused; color: #fff; opacity: 1; }
+.beaches .unlock-info { display: grid; grid-template-rows: 0fr; opacity: 0; }
+.beaches .unlock-info > div { overflow: hidden; }
+.beaches .unlock-info.open { grid-template-rows: 1fr; opacity: 1; }
+.beaches .cover #note {
+  max-width: 30ch;
+  margin: 14px auto 0;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 650;
+  text-wrap: balance;
+}
+.beaches #note:empty { display: none; }
 .beaches progress {
   display: block;
   width: 100%;
   height: 12px;
-  margin: 18px auto 0;
+  margin: 10px auto 0;
+  mask: repeating-linear-gradient(to right, #000 0 calc(20% - 3px), transparent calc(20% - 3px) 20%);
   appearance: none;
   background: #fae2dc;
   border: none;
@@ -24,6 +36,11 @@ body.site.beaches {
 .beaches progress::-webkit-progress-bar { background: transparent; }
 .beaches progress::-webkit-progress-value { background: var(--blue); border-radius: 10px; }
 .beaches progress::-moz-progress-bar { background: var(--blue); border-radius: 10px; }
+@media (prefers-reduced-motion: no-preference) {
+  .beaches .unlock-info { transition: grid-template-rows .25s ease-out, opacity .25s ease-out; }
+  .beaches progress::-webkit-progress-value { transition: width .35s ease-out; }
+  .beaches progress::-moz-progress-bar { transition: width .35s ease-out; }
+}
 .beaches [role=status]:empty { display: none; }
 .beaches [role=status] { color: var(--accent); font-weight: 700; }
 .beaches .reading p { color: #50333b; }
