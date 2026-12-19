@@ -121,7 +121,7 @@ try {
   assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts]), [0, 0]);
   assert.equal(await p.innerText(".start"), "SEE NOW");
   assert(!(await p.isVisible("progress")));
-  assert.equal(await p.innerText("#count"), "EVERYTHING YOU NEED TO KNOW");
+  assert(!(await p.isVisible("#count")));
   assert.equal(await p.innerText("#note"), "Complete short ads to continue.");
   const tapCard = async (sel, twice = false) => {
     const box = await p.locator(sel).boundingBox();
@@ -159,6 +159,8 @@ try {
   for (let i = 0; i < 5; i++) {
     assert.equal(await p.locator("progress").evaluate(el => el.value), i);
     assert.equal(await p.isVisible("progress"), i > 0);
+    assert.equal(await p.isVisible("#count"), i > 0);
+    if (i) assert.equal(await p.textContent("#count"), `${i} of 5 ads complete`);
     assert.equal(await p.innerText(".start"), i ? "CONTINUE" : "SEE NOW");
     assert.equal(await p.innerText("#note"), "Complete short ads to continue.");
     const requestsBeforeTap = await p.evaluate(() => adRequests);
