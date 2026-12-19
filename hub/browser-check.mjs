@@ -234,8 +234,8 @@ try {
   console.log("Beaches: five grants, no fill, cancellation, double click and reload passed");
   for (const l of ["", "/pt", "/fr", "/de", "/es", "/it"]) {
     await go(l + "/intelligence?utm_source=test");
-    await p.waitForFunction(() => window.adRequests === 1);
-    assert.deepEqual(await p.evaluate(() => [metric.starts, metric.meta]), [0, 0]);
+    await p.waitForLoadState("networkidle");
+    assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, metric.meta]), [0, 0, 0]);
     assert(!(await p.isVisible("header")));
     const tap = async (sel, n) => {
       await p.click(sel);
@@ -285,6 +285,9 @@ try {
       meta: 1,
       google: 5,
     });
+    await p.click("[data-action=restart]");
+    await p.waitForSelector(".landing");
+    assert.equal(await p.evaluate(() => adRequests), 5);
     console.log(l || "en", "passed");
   }
   await go("/intelligence?no-fill");
