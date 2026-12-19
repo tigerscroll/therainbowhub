@@ -114,11 +114,11 @@ try {
     assert.equal(await p.evaluate(() => adRequests), 0);
   }
   await go("/beaches?utm_source=test");
-  await p.waitForFunction(() => adRequests === 1);
+  await p.waitForLoadState("networkidle");
   assert(!(await p.isVisible("header")));
   assert(!(await p.isVisible("#beach-guide")));
   await p.mouse.click(10, 10);
-  assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts]), [1, 0]);
+  assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts]), [0, 0]);
   assert.equal(await p.innerText(".start"), "SEE NOW");
   assert(!(await p.isVisible("progress")));
   assert.equal(await p.innerText("#count"), "EVERYTHING YOU NEED TO KNOW");
@@ -161,16 +161,20 @@ try {
     assert.equal(await p.isVisible("progress"), i > 0);
     assert.equal(await p.innerText(".start"), i ? "CONTINUE" : "SEE NOW");
     assert.equal(await p.innerText("#note"), "Complete short ads to continue.");
+    const requestsBeforeTap = await p.evaluate(() => adRequests);
     await watch([".cover h2", "progress", ".subtitle", ".cover", "#note"][i]);
+    assert.equal(await p.evaluate(() => adRequests), requestsBeforeTap + 1);
     await p.evaluate(() => grant());
     assert.equal(await p.locator("progress").evaluate(el => el.value), i);
     assert.equal(await p.isVisible("progress"), i > 0);
     assert(!(await p.isVisible("#beach-guide")));
     await p.evaluate(() => closeAd());
     await p.waitForFunction(n => (document.querySelector("progress")?.value ?? 5) === n, i + 1);
+    assert.equal(await p.evaluate(() => adRequests), requestsBeforeTap + 1);
     if (i === 3) {
       await p.reload();
       await p.waitForFunction(() => document.querySelector("progress")?.value === 4);
+      assert.equal(await p.evaluate(() => adRequests), 0);
     }
   }
   assert(await p.isVisible("#beach-guide"));

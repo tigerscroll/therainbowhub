@@ -1,6 +1,4 @@
-import { preloadReward, reward } from "./reward.js?v=10";
-
-const rewardOptions = { requireClose: true };
+import { reward } from "./reward.js?v=10";
 
 const gate = document.querySelector("#beach-gate");
 const button = gate.querySelector("button");
@@ -29,8 +27,6 @@ function render() {
     counter.textContent = `${completed} of ${meter.max} ads complete`;
     label.textContent = "Continue";
   }
-  // Prepare one slot, but only show it on a separate, explicit tap.
-  preloadReward(rewardOptions);
 }
 
 button.addEventListener("click", async () => {
@@ -40,7 +36,7 @@ button.addEventListener("click", async () => {
   let outcome;
   try {
     dialog.showModal();
-    outcome = await reward(dialog, undefined, rewardOptions);
+    outcome = await reward(dialog, undefined, { requireClose: true });
   } catch (error) {
     console.warn("Beach guide ad unavailable", error);
   } finally {
