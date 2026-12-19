@@ -1,0 +1,165 @@
+// Run with npm run preview in a separate terminal. No live ad or tracking requests.
+import { chromium } from "playwright-core";
+import assert from "node:assert/strict";
+const base = "http://127.0.0.1:" + (process.env.PORT || 4280);
+const browser = await chromium.launch({ channel: "chrome" });
+try {
+  const p = await browser.newPage();
+  const errors = [];
+  p.on("pageerror", (error) => errors.push(error.message));
+  await p.route("**/*", (route) =>
+    new URL(route.request().url()).origin === base
+      ? route.continue()
+      : route.abort(),
+  );
+  const go = (key) => p.goto(base + key);
+  await p.setViewportSize({ width: 360, height: 800 });
+  for (const path of ["", "/it", "/pt", "/de", "/es", "/fr"]) {
+    for (const loc of [
+      "",
+      "/topics",
+      "/guides",
+      "/tools",
+      "/intelligence",
+      "/examples",
+    ]) {
+      await go(path + loc + "/".slice(0, Number(!loc && !path)));
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        path + loc,
+      );
+    }
+  }
+  await go("/guides");
+  await p.fill("#filter", "interview");
+  assert.equal(await p.locator(".entry:visible").count(), 1);
+  await p.click(".entry:visible");
+  await p.click(".bookmark");
+  await go("/saved");
+  assert.equal(await p.locator(".entry:visible").count(), 1);
+  for (const tool of [
+    "percentage",
+    "unit-price",
+    "study-planner",
+    "reading-time",
+    "map-distance",
+    "weighted-mean",
+    "timer",
+    "flashcards",
+  ]) {
+    await go("/tools/" + tool);
+    if (tool === "flashcards") {
+      await p.fill("textarea", "hello | world");
+      await p.click("form button");
+      await p.click("output button:first-of-type");
+      assert.match(await p.innerText("output"), /world/);
+    } else if (tool === "timer") {
+      await p.click("form button");
+      await p.click("form button");
+      assert.match(await p.innerText("output"), /15:00/);
+    } else {
+      assert.match(await p.innerText("output"), /[0-9]/);
+      await p.fill("input", "");
+      assert.match(await p.innerText("output"), /Enter valid/);
+    }
+  }
+  console.log("Tools, bookmarks, search, mobile checked");
+  const mockAds = () => {
+    const listeners = {};
+    window.metric = { starts: 0, destroyed: 0, meta: 0, google: 0 };
+    window.fbq = () => metric.meta++;
+    window.gtag = () => metric.google++;
+    const service = {
+      addEventListener: (k, fn) => (listeners[k] ??= new Set()).add(fn),
+      removeEventListener: (k, fn) => listeners[k].delete(fn),
+    };
+    window.googletag = {
+      pubadsReady: true,
+      cmd: { push: (f) => f() },
+      pubads: () => service,
+      enums: { OutOfPageFormat: { REWARDED: 1 } },
+      defineOutOfPageSlot: () => ({ addService() {} }),
+      destroySlots: () => metric.destroyed++,
+      display(slot) {
+        const emit = (name, obj = {}) =>
+          listeners[name]?.forEach((fn) => fn({ slot, ...obj }));
+        if (window.noAd) {
+          emit("slotRenderEnded", { isEmpty: true });
+          return;
+        }
+        emit("rewardedSlotReady", {
+          makeRewardedVisible() {
+            metric.starts++;
+            window.grant = () => emit("rewardedSlotGranted");
+            window.closeAd = () => emit("rewardedSlotClosed");
+            return true;
+          },
+        });
+      },
+    };
+  };
+  await p.setViewportSize({ width: 375, height: 780 });
+  await p.addInitScript(mockAds);
+  for (const l of ["", "/pt", "/fr", "/de", "/es", "/it"]) {
+    await go(l + "/intelligence?utm_source=test");
+    assert(!(await p.isVisible("header")));
+    const tap = async (sel, n) => {
+      await p.click(sel);
+      await p.waitForFunction((n) => metric.starts === n, n);
+    };
+    const finish = () =>
+      p.evaluate(() => {
+        grant();
+        closeAd();
+      });
+    await tap(".start", 1);
+    await p.evaluate(() => closeAd());
+    assert(await p.isVisible(".landing"));
+    await tap(".start", 2);
+    await finish();
+    for (let i = 0; i < 10; i++) {
+      await p.waitForSelector("[data-choice]:not([disabled])");
+      if (i === 2 && l === "") {
+        await p.selectOption(".locale select", "/pt/intelligence");
+        await p.waitForFunction(() => document.documentElement.lang === "pt");
+        await p.waitForSelector(".choices");
+        assert.equal(await p.locator(".past").count(), 2);
+      }
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        l + " " + i,
+      );
+      await p.click('[data-choice="0"]');
+    }
+    await tap("[data-action=grade]", 3);
+    await p.evaluate(() => grant());
+    assert(!(await p.isVisible(".halfway")));
+    await p.evaluate(() => closeAd());
+    await p.waitForSelector(".halfway");
+    await tap("[data-action=grade]", 4);
+    await finish();
+    await p.waitForSelector(".result");
+    await tap("[data-action=key]", 5);
+    await finish();
+    assert.equal(await p.locator(".key section").count(), 8);
+    assert.deepEqual(await p.evaluate(() => metric), {
+      starts: 5,
+      destroyed: 5,
+      meta: 1,
+      google: 5,
+    });
+    console.log(l || "en", "passed");
+  }
+  await go("/intelligence");
+  await p.evaluate(() => (window.noAd = true));
+  await p.click(".start");
+  await p.waitForSelector(".choices");
+  console.log("no fill OK");
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+}

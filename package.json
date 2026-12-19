@@ -1,41 +1,16 @@
 {
-  "name": "quiz-next-app",
-  "version": "0.1.0",
-  "type": "module",
+  "name": "rainbow-hub",
+  "version": "1.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "next dev",
-    "build": "node scripts/prepare-quiz-assets.mjs && node scripts/validate-quizzes.mjs && node scripts/validate-localizations.mjs && node scripts/chapter-locales/audit.mjs && node scripts/validate-production.mjs && next build && node scripts/validate-export.mjs",
-    "preview": "node scripts/serve-export.mjs",
-    "start": "next start",
-    "lint": "node scripts/prepare-quiz-assets.mjs && tsc --noEmit --incremental false && npm test && node scripts/validate-quizzes.mjs && node scripts/validate-localizations.mjs && node scripts/chapter-locales/audit.mjs && node scripts/validate-production.mjs",
-    "test": "node --experimental-strip-types --test components/article/*.test.ts components/quiz/*.test.ts",
-    "test:native-card": "node scripts/test-quiz-native-card.mjs",
-    "validate": "node scripts/validate-quizzes.mjs",
-    "validate:quizzes": "node scripts/validate-quizzes.mjs",
-    "validate:production": "node scripts/prepare-quiz-assets.mjs && node scripts/validate-localizations.mjs && node scripts/validate-production.mjs",
-    "validate:export": "node scripts/validate-export.mjs",
-    "validate:localizations": "node scripts/validate-localizations.mjs",
-    "validate:all-locales": "node scripts/validate-localizations.mjs --require-all-locales",
-    "validate:chapter-locales": "node scripts/chapter-locales/audit.mjs",
-    "test:chapter-flows": "node scripts/test-chapter-locales.mjs",
-    "visual:test": "node scripts/visual-regression.mjs",
-    "visual:update": "node scripts/visual-regression.mjs --update",
-    "create:quiz": "node scripts/create-quiz.mjs",
-    "test:beaches": "node --test tests/beaches-video.test.mjs"
-  },
-  "dependencies": {
-    "next": "16.3.2",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "build": "node hub/build.mjs",
+    "dev": "npm run build && node hub/server.mjs",
+    "preview": "node hub/server.mjs",
+    "start": "node hub/server.mjs",
+    "test": "npm run build && node hub/check.mjs"
   },
   "devDependencies": {
-    "@types/node": "^22.15.0",
-    "@types/react": "^19.0.0",
-    "@types/react-dom": "^19.0.0",
-    "playwright-core": "^1.55.0",
-    "sharp": "0.35.3",
-    "typescript": "^5.8.3",
-    "esbuild": "0.28.1"
+    "playwright-core": "^1.55.0"
   }
 }

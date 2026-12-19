@@ -1,0 +1,60 @@
+import fs from "node:fs";
+import assert from "node:assert/strict";
+const read = (p) => fs.readFileSync("out/" + p, "utf8");
+const urls = new Set(
+  [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map(
+    (m) => new URL(m[1]).pathname,
+  ),
+);
+const quizzes = [],
+  graph = new Map();
+for (const url of urls) {
+  const page = read(url === "/" ? "index.html" : url.slice(1) + ".html");
+  assert.equal((page.match(/<h1>/g) || []).length, 1, url);
+  assert.equal((page.match(/<option lang=/g) || []).length, 6, url);
+  assert(!page.includes("undefined") && !page.includes("archersfishing"), url);
+  const links = new Set();
+  for (const [, href] of page.matchAll(/(?:href|src|value)="(\/[^"]*)"/g)) {
+    if (href.startsWith("/assets/")) assert(fs.existsSync("out" + href), href);
+    else {
+      assert(urls.has(href), url + " missing " + href);
+      links.add(href);
+    }
+  }
+  graph.set(url, links);
+  const quiz = page.match(/id="quiz-copy">(.+?)<\/script>/);
+  if (quiz) {
+    quizzes.push(url);
+    const { questions, skills, labels } = JSON.parse(quiz[1]);
+    assert.equal(questions.length, 10);
+    assert.equal(skills.length, 5);
+    assert.equal(new Set(questions.map((q) => q[0])).size, 10);
+    assert.deepEqual(
+      questions.map((q) => q[2]),
+      [2, 0, 3, 1, 0, 2, 1, 3, 1, 2],
+    );
+    for (const [q, choices, index, why] of questions) {
+      assert(why && q && choices[index], q);
+      assert.equal(new Set(choices).size, 4, q);
+    }
+    for (const [k, v] of Object.entries(labels))
+      if (k.includes("%n")) assert(v.includes("%n"), k + " " + v);
+  } else assert(!page.includes("gpt.js"), url);
+}
+const found = new Set(["/"]);
+for (const url of found) for (const link of graph.get(url)) found.add(link);
+assert.deepEqual(
+  [...urls].filter((u) => !found.has(u)),
+  [],
+);
+assert.deepEqual(quizzes, [
+  "/intelligence",
+  "/de/intelligence",
+  "/fr/intelligence",
+  "/es/intelligence",
+  "/it/intelligence",
+  "/pt/intelligence",
+]);
+console.log(
+  "Passed: internal links, assets, reachability, quiz content and scoring in all six languages.",
+);

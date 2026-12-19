@@ -1,0 +1,390 @@
+import fs from "node:fs";
+import path from "node:path";
+
+const read = (file) => fs.readFileSync("hub/" + file, "utf8").trim();
+const rows = (name) =>
+  read(name + ".txt")
+    .split("\n")
+    .map((line) => line.split("|"));
+const languages = {
+  en: "English",
+  de: "Deutsch",
+  fr: "Français",
+  es: "Español",
+  it: "Italiano",
+  pt: "Português",
+};
+const topics = [
+  "logic",
+  "numbers",
+  "memory",
+  "world",
+  "spatial",
+  "reading",
+  "work",
+  "everyday",
+];
+function scene(i, kind = "scene") {
+  const source = "/assets/art/photos/" + topics[i];
+  return `<img class="${kind}" alt="" width="1120" height="630" src="${source}.webp" srcset="${source}-sm.webp 560w, ${source}.webp 1120w" sizes="${kind === "feature" ? "(max-width:740px) 90vw, 700px" : kind === "thumb" ? "160px" : "(max-width:740px) 94vw, 400px"}" decoding="async" loading="${kind === "feature" ? "eager" : "lazy"}">`;
+}
+const origin = "https://therainbowhub.com";
+const routes = [];
+const stage = fs.mkdtempSync(".hub-build-");
+function write(file, content) {
+  const output = path.join(stage, file);
+  fs.mkdirSync(path.dirname(output), { recursive: true });
+  fs.writeFileSync(output, content);
+}
+for (const asset of [
+  "site.css",
+  "style.css",
+  "test.js",
+  "reward.js",
+  "language.js",
+  "hub.css",
+  "tools.js",
+  "art/brain.webp",
+  "art/logo.svg",
+  "art/photos",
+  "fonts",
+])
+  fs.cpSync("hub/" + asset, stage + "/assets/" + asset, { recursive: true });
+write("ads.txt", read("ads.txt") + "\n");
+write(
+  "_headers",
+  "/*\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()\n",
+);
+const [quiz, ...questions] = rows("questions");
+const slug = (s) =>
+  s
+    .toLowerCase()
+    .replace(/[’']/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/-$/, "");
+const head = read("head.html");
+const actionKeys = [...read("test.js").matchAll(/\bt\("([^"]+)"/g)].map(
+  (m) => m[1],
+);
+for (const lang of Object.keys(languages)) {
+  const data = lang === "en" ? {} : JSON.parse(read("lang/" + lang + ".json"));
+  const translate = (s) => {
+    if (lang !== "en" && /[a-z]{2}/i.test(s) && !data[s])
+      throw Error(lang + " needs " + s);
+    return (data[s] ?? s)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;");
+  };
+  const [ui, names, descriptions, info, about, policy, tools] = rows(
+    "copy",
+  ).map((r) => r.map(translate));
+  const [, title, description, ...skills] = quiz.map((v, i) =>
+    i ? translate(v) : v,
+  );
+  const href = (key, l = lang) =>
+    (l === "en" ? "" : "/" + l) + (key ? "/" + key : "") || "/";
+  const link = (key, s, cls = "") =>
+    `<a class="${cls}" href="${href(key)}">${s}</a>`;
+  const next = (key, s) => link(key, s + " →", "more");
+  const cta = (big = false) =>
+    link(
+      "intelligence",
+      ui[big ? 6 : 5] + " <span>→</span>",
+      big ? "btn big" : "btn yellow small",
+    );
+  const brand = link(
+    "",
+    '<img src="/assets/art/logo.svg" width="48" height="38" alt="">The Rainbow Hub',
+    "brand",
+  );
+  const nav = ["topics", "guides", "examples", "tools"];
+  const legal = ["about", "contact", "privacy", "terms"];
+  const header = `<header><div class="wrap">${brand}<nav>${nav.map((key, i) => link(key, ui[i])).join("")}</nav>${cta()}</div></header>`;
+  function page(key, name, desc, html, mode = "") {
+    const url = href(key),
+      isQuiz = mode === "quiz";
+    if (key !== "404") routes.push(url);
+    const locale = `<label class="locale"><span>${lang.toUpperCase()} ⌄</span><select aria-label="${ui[7]}">${Object.entries(
+      languages,
+    )
+      .map(
+        ([l, n]) =>
+          `<option lang="${l}" value="${href(key === "404" ? "" : key, l)}"${l === lang ? " selected" : ""}>${n}</option>`,
+      )
+      .join("")}</select></label>`;
+    const footer = `<footer class="site-foot"><div class="wrap"><div>${brand}<nav>${link("saved", ui[4])}${legal.map((k, i) => link(k, policy[i])).join("")}</nav>${locale}</div><div>© ${new Date().getFullYear()} The Rainbow Hub ${next("intelligence", ui[5])}</div></div></footer>`;
+    const alt = Object.keys(languages)
+      .map(
+        (l) =>
+          `<link rel="alternate" hreflang="${l}" href="${origin + href(key, l)}">`,
+      )
+      .join("");
+    write(
+      url === "/" ? "index.html" : url.slice(1) + ".html",
+      `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name} | The Rainbow Hub</title>
+<meta name="description" content="${desc}"><link rel="canonical" href="${origin + url}">${alt}
+<link rel="icon" href="/assets/art/logo.svg"><link rel="stylesheet" href="/assets/style.css"><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/hub.css">
+<script defer src="/assets/language.js"></script>${isQuiz ? head : '<script defer src="/assets/tools.js"></script>'}</head>
+<body class="site ${mode}">${header}<main class="wrap">${html}</main>${footer}</body></html>`,
+    );
+  }
+  const lead = (name, desc, tag = "") =>
+    `<div class="lead">${tag ? `<span class="label">${tag}</span>` : ""}<h1>${name}</h1><p>${desc}</p></div>`;
+  const section = (name, more = "") =>
+    `<div class="row heading"><h2>${name}</h2>${more ? next(more, ui[10]) : ""}</div>`;
+  const article = (s) => `<article class="panel reading">${s}</article>`;
+  const save = (key) =>
+    `<button class="bookmark" data-key="${key}" data-save="${ui[27]}" data-remove="${ui[30]}" aria-pressed="false">${ui[27]}</button>`;
+  const promo = `<section class="mini panel"><h2>${title}</h2>${cta()}</section>`;
+  const topic = (i) => "topics/" + topics[i];
+  const cards = (indices) =>
+    `<div class="grid">${indices.map((i) => link(topic(i), scene(i) + `<div class="pad"><h3>${names[i]} →</h3><p>${descriptions[i]}</p></div>`, "panel profile")).join("")}</div>`;
+  const entries = (items, photos = false) =>
+    `<div class="list panel">${items.map(({ key, i, name, desc }) => `<a class="entry" data-item="${key}" href="${href(key)}">${photos ? scene(i, "thumb") : ""}<div>${i != null ? `<span class="label">${names[i]}</span>` : ""}<h3>${name}</h3>${desc ? `<p>${desc}</p>` : ""}</div><b>→</b></a>`).join("")}</div>`;
+  const guides = [
+    ...rows("guides"),
+    ...rows("studies"),
+    ...rows("extended"),
+  ].map(([category, ...parts]) => {
+    const [name, desc, ...content] = parts.map(translate);
+    return {
+      i: topics.indexOf(category.slice(1)),
+      name,
+      desc,
+      content,
+      key: "guides/" + slug(parts[0]),
+    };
+  });
+  const examples = [];
+  let current;
+  for (const row of rows("challenges")) {
+    if (row[0].startsWith("#")) {
+      current = topics.indexOf(row[0].slice(1));
+      continue;
+    }
+    const [name, ...content] = row.map(translate);
+    examples.push({
+      i: current,
+      key: "examples/" + slug(row[0]),
+      name,
+      content,
+    });
+  }
+  const utilities = [
+    "percentage",
+    "unit-price",
+    "study-planner",
+    "reading-time",
+    "map-distance",
+    "weighted-mean",
+    "timer",
+    "flashcards",
+  ].map((id, j) => {
+    const start = [0, 4, 9, 15, 20, 25, 31, 36][j];
+    return {
+      key: "tools/" + id,
+      name: tools[start],
+      desc: tools[start + 1],
+      start,
+      id,
+    };
+  });
+
+  const heading = title.replace(/(\S+\s+\S+)$/, "<em>$1</em>");
+  const hero = `<section class="hero panel"><div class="intro"><span class="sticker"><span>★</span>${ui[8]}</span><h1>${heading}</h1><p>${description}</p>${cta(true)}</div><img src="/assets/art/brain.webp" fetchpriority="high" alt=""></section>`;
+  const all = topics.map((_, i) => i);
+  const toolsGrid = (list) =>
+    `<div class="grid">${list.map(({ key, name, desc }) => link(key, `<h3>${name}</h3><p>${desc}</p><strong class="more">${tools[46]} →</strong>`, "tool panel pad")).join("")}</div>`;
+  page(
+    "",
+    ui[9],
+    description,
+    hero +
+      section(ui[11], "topics") +
+      cards([0, 2, 3]) +
+      section(ui[12], "guides") +
+      entries([guides[4], guides[19], guides[15]], true) +
+      section(ui[35], "tools") +
+      toolsGrid([utilities[6], utilities[2], utilities[7]]),
+    "home",
+  );
+  page("topics", ui[0], info[0], lead(ui[0], info[0]) + cards(all) + promo);
+  for (const i of all) {
+    const subset = (items) => items.filter((x) => x.i === i);
+    const lessons = subset(guides),
+      cases = subset(examples);
+    const topicLead = `<section class="panel topic">${scene(i)}${lead(names[i], descriptions[i], ui[0])}</section>`;
+    page(
+      topic(i),
+      names[i],
+      descriptions[i],
+      topicLead +
+        section(ui[1], "guides") +
+        entries(lessons) +
+        section(ui[16], "examples") +
+        entries(cases) +
+        promo,
+    );
+    const bar = (key) =>
+      `<div class="row">${link(topic(i), "← " + names[i])}${save(key)}</div>`;
+    lessons.forEach(({ key, name, desc, content }, j) => {
+      const [method, example, task] = content;
+      page(
+        key,
+        name,
+        desc,
+        article(
+          bar(key) +
+            lead(name, desc) +
+            scene(i, "feature") +
+            `<h2>${ui[18]}</h2><p>${method}</p><h2>${ui[19]}</h2><p>${example}</p><aside><h3>${ui[20]}</h3><p>${task}</p></aside><h2>${ui[31]}</h2>${next(lessons[(j + 1) % lessons.length].key, lessons[(j + 1) % lessons.length].name)}`,
+        ) +
+          section(ui[16]) +
+          entries(cases.slice(j * 2, j * 2 + 2)),
+      );
+    });
+    cases.forEach(({ key, name, content }, j) => {
+      const [prompt, answer, why] = content.slice(-3);
+      const clue =
+        i === 2
+          ? `<p>${info[4]}</p><div class="tip">${content[0]}</div><details class="recall"><summary>${info[5]}</summary>`
+          : "";
+      const comparisons =
+        content.length === 7
+          ? `<ul>${content
+              .slice(0, 4)
+              .map((choice) => `<li>${choice}</li>`)
+              .join("")}</ul>`
+          : "";
+      const method = lessons[Math.floor(j / 2)];
+      page(
+        key,
+        name,
+        prompt,
+        article(
+          bar(key) +
+            lead(name, "", ui[17]) +
+            scene(i, "feature") +
+            clue +
+            `<p class="problem">${prompt}</p>${comparisons}
+      <details${i === 2 ? "" : " open"}><summary>${info[8]}</summary><h2>${answer}</h2><p>${why}</p></details>${i === 2 ? "</details>" : ""}
+      <aside><h3>${ui[36]}</h3>${next(method.key, method.name)}</aside>
+      <p>${next(cases[(j + 1) % cases.length].key, ui[23])}</p>`,
+        ),
+      );
+    });
+  }
+  for (const [key, label, desc, items] of [
+    ["guides", ui[1], info[1], guides],
+    ["examples", ui[16], info[2], examples],
+    ["saved", ui[28], ui[29], [...guides, ...examples]],
+  ]) {
+    const filter =
+      key === "saved"
+        ? '<div id="saved"></div>'
+        : `<div class="filters"><input type="search" id="filter" placeholder="${ui[25]}" aria-label="${ui[25]}"><select id="topic" aria-label="${ui[0]}"><option value="">${ui[32]}</option>${names.map((n) => `<option>${n}</option>`).join("")}</select></div><p id="empty" hidden>${ui[26]}</p>`;
+    page(key, label, desc, lead(label, desc) + filter + entries(items));
+  }
+  page("tools", ui[35], info[3], lead(ui[35], info[3]) + toolsGrid(utilities));
+  utilities.forEach(({ key, name, desc, start, id }, j) => {
+    const defaults = [
+      [80, 100],
+      [12, 5],
+      [60, 10, 2],
+      [900, 180],
+      [20, 2.25],
+      [80, 90, 40],
+      [15],
+    ][j];
+    const inputs = defaults
+      ?.map(
+        (v, index) =>
+          `<label>${j === 6 ? tools[19] : tools[start + 2 + index]}<input required type="number" value="${v}" step="${(j === 2 && index === 2) || j === 6 ? 1 : "any"}" min="0"></label>`,
+      )
+      .join("");
+    const body =
+      j === 7
+        ? `<label>${tools[45]}<textarea rows="6" placeholder="2 + 3 | 5"></textarea></label><button>${tools[38]}</button>`
+        : inputs +
+          (j === 6
+            ? `<button>${tools[33]}</button> <button type="button">${tools[35]}</button>`
+            : "");
+    page(
+      key,
+      name,
+      desc,
+      article(
+        link("tools", "← " + ui[35]) +
+          lead(name, desc) +
+          `<form id="utility" data-id="${id}">${body}</form><output class="tip" aria-live="polite"></output><script type="application/json" id="labels">${JSON.stringify(tools)}</script>`,
+      ),
+    );
+  });
+  const paper = questions.map(([, prompt, a, b, c, d, index, why]) => [
+    translate(prompt),
+    [a, b, c, d].map(translate),
+    Number(index),
+    translate(why),
+  ]);
+  const labels = Object.fromEntries(actionKeys.map((k) => [k, translate(k)]));
+  const copy = JSON.stringify({ skills, questions: paper, labels });
+  page(
+    "intelligence",
+    title,
+    description,
+    `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"><div class="card cover"><h1>${title}</h1><p class="subtitle">${about[1]}</p><button class="primary start" data-action="start" aria-describedby="note">${ui[6]}</button><p id="note">${about[2]}</p></div></section><noscript>${about[9]}</noscript>
+ <div class="wrap"><article id="about" class="panel reading"><h2>${about[0]}</h2><p>${description}</p>${[3, 5, 7, 10].map((i) => `<h3>${about[i]}</h3><p>${about[i + 1]}</p>`).join("")}${next("guides", ui[1])}</article></div><dialog><div class="loader"></div><h2></h2></dialog>`,
+    "quiz",
+  );
+  legal.forEach((k, i) => {
+    const parts = [[7, 8], [9], [10, 11], [12, 13]][i];
+    page(
+      k,
+      policy[i],
+      policy[parts[0]],
+      article(
+        lead(policy[i], "") +
+          parts.map((n) => `<p>${policy[n]}</p>`).join("") +
+          (i === 1
+            ? '<a href="mailto:contact@therainbowhub.com">contact@therainbowhub.com</a>'
+            : link("contact", policy[1])),
+      ),
+    );
+  });
+  if (lang === "en")
+    page(
+      "404",
+      policy[4],
+      policy[6],
+      article(lead(policy[4], policy[6]) + link("", policy[5])),
+    );
+}
+if (new Set(routes).size !== routes.length) throw Error("Duplicate URLs");
+write(
+  "sitemap.xml",
+  `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map((u) => `<url><loc>${origin + u}</loc></url>`).join("")}</urlset>`,
+);
+write(
+  "robots.txt",
+  `User-agent: *\nAllow: /\nSitemap: ${origin}/sitemap.xml\n`,
+);
+write(".hub-export", "The Rainbow Hub");
+const previous = stage + "-previous";
+if (fs.existsSync("out")) {
+  if (
+    fs.lstatSync("out").isSymbolicLink() ||
+    fs.readFileSync("out/.hub-export", "utf8") !== "The Rainbow Hub"
+  )
+    throw Error("Not a Hub export");
+  fs.renameSync("out", previous);
+}
+try {
+  fs.renameSync(stage, "out");
+} catch (err) {
+  if (fs.existsSync(previous)) fs.renameSync(previous, "out");
+  throw err;
+}
+if (fs.existsSync(previous)) fs.rmSync(previous, { recursive: true });
+console.log(`${routes.length} pages; ${routes.length / 6} per language.`);
