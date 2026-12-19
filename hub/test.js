@@ -20,6 +20,21 @@ const restart = () =>
 let pending = false,
   trackedStart = false,
   resultAdsCompleted = 0;
+const canRequestAds = () =>
+  !!window.googletag || /^(www\.)?therainbowhub\.com$/.test(location.hostname);
+const loadRewards = () => import("./reward.js?v=8");
+
+async function preloadOpeningAd() {
+  if (!canRequestAds()) return;
+  try {
+    const { preloadReward } = await loadRewards();
+    if (!pending && exam.classList.contains("landing")) preloadReward();
+  } catch (error) {
+    console.warn("[RewardedAd] Could not preload opening ad.", error);
+  }
+}
+preloadOpeningAd();
+
 function trackFirstStart() {
   if (trackedStart) return;
   trackedStart = true;
@@ -192,14 +207,10 @@ async function unlock(button) {
       : t("Loading ad…");
   let outcome;
   try {
-    if (
-      !window.googletag &&
-      !/^(www\.)?therainbowhub\.com$/.test(location.hostname)
-    )
-      outcome = "unavailable";
+    if (!canRequestAds()) outcome = "unavailable";
     else {
       modal.showModal();
-      const { reward } = await import("./reward.js?v=8");
+      const { reward } = await loadRewards();
       outcome = await reward(
         modal,
         action === "start" ? trackFirstStart : undefined,
@@ -232,6 +243,7 @@ exam.addEventListener("click", (event) => {
     trackedStart = false;
     resultAdsCompleted = 0;
     render(landing, "landing");
+    preloadOpeningAd();
   } else if (choice !== undefined) {
     pending = true;
     answers.push(Number(choice));

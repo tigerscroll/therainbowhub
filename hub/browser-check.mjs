@@ -69,7 +69,10 @@ try {
   const mockAds = () => {
     const listeners = {};
     window.metric = { starts: 0, destroyed: 0, meta: 0, google: 0 };
-    window.fbq = () => metric.meta++;
+    window.adRequests = 0;
+    window.fbq = (method, event) => {
+      if (method === "trackCustom" && event === "QuizStart") metric.meta++;
+    };
     window.gtag = () => metric.google++;
     const service = {
       addEventListener: (k, fn) => (listeners[k] ??= new Set()).add(fn),
@@ -83,9 +86,10 @@ try {
       defineOutOfPageSlot: () => ({ addService() {} }),
       destroySlots: () => metric.destroyed++,
       display(slot) {
+        window.adRequests++;
         const emit = (name, obj = {}) =>
           listeners[name]?.forEach((fn) => fn({ slot, ...obj }));
-        if (window.noAd) {
+        if (location.search === "?no-fill") {
           emit("slotRenderEnded", { isEmpty: true });
           return;
         }
@@ -104,6 +108,8 @@ try {
   await p.addInitScript(mockAds);
   for (const l of ["", "/pt", "/fr", "/de", "/es", "/it"]) {
     await go(l + "/intelligence?utm_source=test");
+    await p.waitForFunction(() => window.adRequests === 1);
+    assert.deepEqual(await p.evaluate(() => [metric.starts, metric.meta]), [0, 0]);
     assert(!(await p.isVisible("header")));
     const tap = async (sel, n) => {
       await p.click(sel);
@@ -115,6 +121,7 @@ try {
         closeAd();
       });
     await tap(".start", 1);
+    assert.deepEqual(await p.evaluate(() => [adRequests, metric.meta]), [1, 1]);
     await p.evaluate(() => closeAd());
     assert(await p.isVisible(".landing"));
     await tap(".start", 2);
@@ -154,10 +161,10 @@ try {
     });
     console.log(l || "en", "passed");
   }
-  await go("/intelligence");
-  await p.evaluate(() => (window.noAd = true));
+  await go("/intelligence?no-fill");
   await p.click(".start");
   await p.waitForSelector(".choices");
+  assert.equal(await p.evaluate(() => metric.meta), 0);
   console.log("no fill OK");
   assert.deepEqual(errors, []);
 } finally {
