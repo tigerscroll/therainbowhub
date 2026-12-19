@@ -51,6 +51,14 @@ for (const asset of [
 ])
   fs.cpSync("hub/" + asset, stage + "/assets/" + asset, { recursive: true });
 write("ads.txt", read("ads.txt") + "\n");
+// Retire the five previous quiz entry points even where the old HTML
+// remains in a shared cache. These are exact paths, never subdomains.
+write(
+  "_redirects",
+  ["harvard", "oxford", "cambridge", "memory", "years-left"]
+    .map((key) => `/${key} /intelligence 302\n`)
+    .join(""),
+);
 write(
   "_headers",
   "/*\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()\n",
