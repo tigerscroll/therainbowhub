@@ -1,5 +1,6 @@
-import { createHash } from "node:crypto";
+import { createShell, shellAssets, versionedAsset, languages } from "../shell/index.mjs";
 import fs from "node:fs";
+import { publisherInfo } from "../shell/publisher.mjs";
 import path from "node:path";
 
 const read = (file) => fs.readFileSync("hub/" + file, "utf8").trim();
@@ -7,14 +8,15 @@ const rows = (name) =>
   read(name + ".txt")
     .split("\n")
     .map((line) => line.split("|"));
-const languages = {
-  en: "English",
-  de: "Deutsch",
-  fr: "Français",
-  es: "Español",
-  it: "Italiano",
-  pt: "Português",
-};
+const frame = createShell({
+  name: "The Rainbow Hub",
+  logo: "/assets/art/logo.svg",
+  quiz: ["/intelligence", "Intelligence test"],
+  navigation: [["/topics", "Topics"], ["/guides", "Guides"], ["/examples", "Examples"], ["/tools", "Tools"]],
+  extra: [["/saved", "Saved"]],
+  information: [["/about", "About"], ["/contact", "Contact"], ["/privacy", "Privacy"], ["/terms", "Terms"]],
+  description: "Practise reasoning in everyday situations. Work through a puzzle, compare two prices or learn how to remember what you read. Each guide gives you something to try.",
+});
 const topics = [
   "logic",
   "numbers",
@@ -37,26 +39,14 @@ function write(file, content) {
   fs.mkdirSync(path.dirname(output), { recursive: true });
   fs.writeFileSync(output, content);
 }
-function versionedAsset(name) {
-  const data = fs.readFileSync("hub/" + name);
-  const version = createHash("sha256").update(data).digest("hex").slice(0, 12);
-  const file = "assets/" + name.replace(/\.[^.]+$/, `.${version}$&`);
-  write(file, data);
-  // Keep old URLs working for pages cached before the switch.
-  write("assets/" + name, data);
-  return "/" + file;
-}
-const stylesheets = ["style.css", "site.css", "hub.css"]
-  .map((name) => `<link rel="stylesheet" href="${versionedAsset(name)}">`)
-  .join("");
+const asset = name => versionedAsset(write, "assets/" + name, fs.readFileSync("hub/" + name));
+const stylesheets = shellAssets(write, {ads: true}) + `<link rel="stylesheet" href="${asset("hub.css")}">`;
 for (const asset of [
   "reward.js",
-  "language.js",
   "tools.js",
   "art/brain.webp",
   "art/logo.svg",
   "art/photos",
-  "fonts",
 ])
   fs.cpSync("hub/" + asset, stage + "/assets/" + asset, { recursive: true });
 write("ads.txt", read("ads.txt") + "\n");
@@ -73,13 +63,18 @@ write(
   "/*\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()\n",
 );
 const [quiz, ...questions] = rows("questions");
+// Guide title | related examples | one original follow-up per language.
+const notes = new Map(rows("lesson-notes").map(([title, names, ...copy]) => {
+  if (copy.length !== Object.keys(languages).length || copy.some(s => !s)) throw Error(title);
+  return [title, { examples: names.split(";"), copy }];
+}));
 const slug = (s) =>
   s
     .toLowerCase()
     .replace(/[’']/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/-$/, "");
-const head = read("head.html").replace("/assets/test.js", versionedAsset("test.js"));
+const head = read("head.html").replace("/assets/test.js", asset("test.js"));
 const actionKeys = [...read("test.js").matchAll(/\bt\("([^"]+)"/g)].map(
   (m) => m[1],
 );
@@ -111,27 +106,15 @@ for (const lang of Object.keys(languages)) {
       ui[big ? 6 : 5] + " <span>→</span>",
       big ? "btn big" : "btn yellow small",
     );
-  const brand = link(
-    "",
-    '<img src="/assets/art/logo.svg" width="48" height="38" alt="">The Rainbow Hub',
-    "brand",
-  );
-  const nav = ["topics", "guides", "examples", "tools"];
   const legal = ["about", "contact", "privacy", "terms"];
-  const header = `<header><div class="wrap">${brand}<nav>${nav.map((key, i) => link(key, ui[i])).join("")}</nav>${cta()}</div></header>`;
   function page(key, name, desc, html, mode = "") {
     const url = href(key),
       isQuiz = mode === "quiz";
     if (key !== "404") routes.push(url);
-    const locale = `<label class="locale"><span>${lang.toUpperCase()} ⌄</span><select aria-label="${ui[7]}">${Object.entries(
-      languages,
-    )
-      .map(
-        ([l, n]) =>
-          `<option lang="${l}" value="${href(key === "404" ? "" : key, l)}"${l === lang ? " selected" : ""}>${n}</option>`,
-      )
-      .join("")}</select></label>`;
-    const footer = `<footer class="site-foot"><div class="wrap"><div>${brand}<nav>${link("saved", ui[4])}${legal.map((k, i) => link(k, policy[i])).join("")}</nav>${locale}</div><div>© ${new Date().getFullYear()} The Rainbow Hub ${next("intelligence", ui[5])}</div></div></footer>`;
+    const body = frame({
+      lang, path: key === "404" ? "/404.html" : "/" + key, content: html, mode,
+      translate: s => lang === "en" ? s : data[s],
+    });
     const alt = Object.keys(languages)
       .map(
         (l) =>
@@ -143,8 +126,8 @@ for (const lang of Object.keys(languages)) {
       `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name} | The Rainbow Hub</title>
 <meta name="description" content="${desc}"><link rel="canonical" href="${origin + url}">${alt}
 <link rel="icon" href="/assets/art/logo.svg">${stylesheets}
-<script defer src="/assets/language.js"></script>${isQuiz ? head : '<script defer src="/assets/tools.js"></script>'}</head>
-<body class="site ${mode}">${header}<main class="wrap">${html}</main>${footer}</body></html>`,
+${isQuiz ? head : '<script defer src="/assets/tools.js"></script>'}</head>
+${body}</body></html>`,
     );
   }
   const lead = (name, desc, tag = "") =>
@@ -166,7 +149,10 @@ for (const lang of Object.keys(languages)) {
     ...rows("extended"),
   ].map(([category, ...parts]) => {
     const [name, desc, ...content] = parts.map(translate);
+    const note = notes.get(parts[0]);
     return {
+      related: note.examples,
+      check: note.copy[Object.keys(languages).indexOf(lang)],
       i: topics.indexOf(category.slice(1)),
       name,
       desc,
@@ -184,10 +170,23 @@ for (const lang of Object.keys(languages)) {
     const [name, ...content] = row.map(translate);
     examples.push({
       i: current,
+      id: row[0],
       key: "examples/" + slug(row[0]),
       name,
       content,
     });
+  }
+  const byExample = new Map(examples.map(e => [e.id, e]));
+  function practice(item) {
+    const { content, i, name, key } = item;
+    const [prompt, answer, why] = content.slice(-3);
+    const choices = content.length === 7
+      ? "<ul>" + content.slice(0, 4).map(s => `<li>${s}</li>`).join("") + "</ul>" : "";
+    return `<section class="practice"><h3>${name}</h3>
+      ${i === 2 ? `<p>${info[4]}</p><div class="tip">${content[0]}</div><details class="recall"><summary>${info[5]}</summary>` : ""}
+      <p>${prompt}</p>${choices}
+      <details><summary>${ui[22]}</summary><p><strong>${answer}</strong></p><p>${why}</p>${next(key, ui[17])}</details>
+      ${i === 2 ? "</details>" : ""}</section>`;
   }
   const utilities = [
     "percentage",
@@ -246,7 +245,7 @@ for (const lang of Object.keys(languages)) {
     );
     const bar = (key) =>
       `<div class="row">${link(topic(i), "← " + names[i])}${save(key)}</div>`;
-    lessons.forEach(({ key, name, desc, content }, j) => {
+    lessons.forEach(({ key, name, desc, content, related, check }, j) => {
       const [method, example, task] = content;
       page(
         key,
@@ -256,13 +255,14 @@ for (const lang of Object.keys(languages)) {
           bar(key) +
             lead(name, desc) +
             scene(i, "feature") +
-            `<h2>${ui[18]}</h2><p>${method}</p><h2>${ui[19]}</h2><p>${example}</p><aside><h3>${ui[20]}</h3><p>${task}</p></aside><h2>${ui[31]}</h2>${next(lessons[(j + 1) % lessons.length].key, lessons[(j + 1) % lessons.length].name)}`,
-        ) +
-          section(ui[16]) +
-          entries(cases.slice(j * 2, j * 2 + 2)),
+            `<h2>${ui[18]}</h2><p>${method}</p><h2>${ui[19]}</h2><p>${example}</p>
+             <aside><h3>${ui[20]}</h3><p>${task}</p></aside><p>${check}</p>
+             <h2>${ui[16]}</h2>${related.map(id => practice(byExample.get(id))).join("")}
+             <h2>${ui[31]}</h2>${next(lessons[(j + 1) % lessons.length].key, lessons[(j + 1) % lessons.length].name)}`,
+        ),
       );
     });
-    cases.forEach(({ key, name, content }, j) => {
+    cases.forEach(({ key, id, name, content }, j) => {
       const [prompt, answer, why] = content.slice(-3);
       const clue =
         i === 2
@@ -275,7 +275,8 @@ for (const lang of Object.keys(languages)) {
               .map((choice) => `<li>${choice}</li>`)
               .join("")}</ul>`
           : "";
-      const method = lessons[Math.floor(j / 2)];
+      const method = [...lessons, ...guides].find(g => g.related.includes(id));
+      const again = byExample.get(method.related.find(other => other !== id));
       page(
         key,
         name,
@@ -287,7 +288,8 @@ for (const lang of Object.keys(languages)) {
             clue +
             `<p class="problem">${prompt}</p>${comparisons}
       <details${i === 2 ? "" : " open"}><summary>${info[8]}</summary><h2>${answer}</h2><p>${why}</p></details>${i === 2 ? "</details>" : ""}
-      <aside><h3>${ui[36]}</h3>${next(method.key, method.name)}</aside>
+      <h2>${ui[18]}</h2><p>${method.content[0]}</p>${next(method.key, method.name)}
+      <h2>${ui[20]}</h2>${practice(again)}
       <p>${next(cases[(j + 1) % cases.length].key, ui[23])}</p>`,
         ),
       );
@@ -356,7 +358,8 @@ for (const lang of Object.keys(languages)) {
     "quiz",
   );
   legal.forEach((k, i) => {
-    const parts = [[7, 8], [9], [10, 11], [12, 13]][i];
+    const parts = [[7, 8], [9], [10], [12, 13]][i];
+    const {ads, rewards} = publisherInfo(lang);
     page(
       k,
       policy[i],
@@ -364,6 +367,11 @@ for (const lang of Object.keys(languages)) {
       article(
         lead(policy[i], "") +
           parts.map((n) => `<p>${policy[n]}</p>`).join("") +
+          (k === "privacy" ? `<h2>${ui[28]}</h2><p>${translate("Your saved pages stay in this browser under the key rainbow-bookmarks. They do not sync between devices. To remove one, open it from Saved and select Remove. Reloading the quiz clears the current attempt.")}</p>${next("saved", ui[4])}
+            <h2>Google · Assertive Yield · Meta</h2>${ads}<h2>${policy[1]}</h2><p>${translate("Cloudflare processes web requests to deliver the site. If you email us, we receive your address and the details you send so we can reply. Do not include passwords or other sensitive information.")}</p>` : k === "terms" ? rewards : "") +
+          (k === "about" ? `<p>${translate("The cover and guide images are AI-generated illustrations. They are not photographs of real events. To check a solution, compare each step with the question and report any missing assumptions.")}</p>` : "") +
+          (k === "about" ? `<h2>${about[0]}</h2><p>${description}</p>${rewards}${next("intelligence", ui[5])}<h2>${policy[1]}</h2>` : "") +
+          (k === "contact" ? `<h2>${policy[2]}</h2><p>${policy[10]}</p>${next("privacy", policy[2])}<h2>${policy[1]}</h2>` : "") +
           (i === 1
             ? '<a href="mailto:contact@therainbowhub.com">contact@therainbowhub.com</a>'
             : link("contact", policy[1])),

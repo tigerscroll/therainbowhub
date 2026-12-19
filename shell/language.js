@@ -1,4 +1,5 @@
 "use strict";
+// The footer switcher works on static pages and during a quiz attempt.
 document.addEventListener("change", async (event) => {
   const select = event.target;
   if (!select.matches(".locale select")) return;

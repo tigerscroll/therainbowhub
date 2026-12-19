@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import { assertShell } from "../shell/check.mjs";
 import assert from "node:assert/strict";
 const read = (p) => fs.readFileSync("out/" + p, "utf8");
 const urls = new Set(
@@ -39,8 +40,10 @@ for (const url of urls) {
     }
     for (const [k, v] of Object.entries(labels))
       if (k.includes("%n")) assert(v.includes("%n"), k + " " + v);
-  } else assert(!page.includes("gpt.js"), url);
+  } else assert(!page.includes("fbq("), url);
+  assertShell(page, url);
 }
+assertShell(read("404.html"), "404");
 const found = new Set(["/"]);
 for (const url of found) for (const link of graph.get(url)) found.add(link);
 assert.deepEqual(

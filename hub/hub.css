@@ -86,9 +86,6 @@
     height: auto;
     aspect-ratio: 1.45;
   }
-  .site header nav {
-    justify-content: space-evenly;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .start {
@@ -151,6 +148,14 @@
 .site .reading .recall {
   margin-top: 14px;
 }
+.practice {
+  margin-block: 24px;
+}
+.practice + .practice {
+  border-top: 2px solid var(--line);
+  padding-top: 24px;
+}
+.practice h3 { margin: 0; }
 .site .reading .tip:has(+ .recall[open]) {
   display: none;
 }

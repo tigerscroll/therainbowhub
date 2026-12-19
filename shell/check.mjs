@@ -1,0 +1,19 @@
+import assert from "node:assert/strict";
+import { languages } from "./index.mjs";
+
+export function assertShell(html, page, {ads = true} = {}) {
+  const head = html.split("</head>")[0];
+  for (const tag of ["ay.delivery/manager/", "securepubads.g.doubleclick.net/tag/js/gpt.js"]) {
+    assert.equal(head.split(tag).length - 1, Number(ads), page + " head: " + tag);
+    assert.equal(html.split(tag).length, head.split(tag).length, page + " duplicate " + tag);
+  }
+  const footer = html.match(/<footer class="site-foot">([\s\S]*?)<\/footer>/)?.[1];
+  assert(footer && footer.includes("foot-grid") && footer.includes('class="locale"'), page);
+  assert.equal(html.split('class="locale"').length, 2, page);
+  assert.equal(footer.split("<option lang=").length - 1, Object.keys(languages).length, page);
+  assert.match(footer, /<p>[^<]{65,}<\/p>/, page);
+  const lang = html.match(/<html lang="(\w+)">/)[1];
+  for (const route of ["about", "contact", "terms", "privacy", "guides", "tools"])
+    assert(footer.includes('href="' + (lang === "en" ? "" : "/" + lang) + "/" + route + '"'), page + " " + route);
+  assert(!html.includes("undefined"), page);
+}

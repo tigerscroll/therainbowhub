@@ -1,5 +1,7 @@
 # The Rainbow Hub
 
+The [shared shell](shell/README.md) owns the base and quiz styles, header, footer, language menu and publisher tags. The site configuration is in hub/build.mjs. Each row of hub/lesson-notes.txt matches a guide to examples by English title, then supplies a follow-up in en, de, fr, es, it and pt order.
+
 Static, multilingual learning site. Node 22+; npm ci installs the browser test dependency. No network access is needed to build.
 
 - npm test builds out/ and checks routes, assets and quiz data.

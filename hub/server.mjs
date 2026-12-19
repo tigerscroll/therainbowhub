@@ -32,12 +32,13 @@ http
     });
     const bytes = fs.readFileSync(ok ? file : root + "/404.html");
     // Preview without sending impressions, conversion events or visitor data.
-    if (ok && file.endsWith("intelligence.html"))
+    if (file.endsWith(".html"))
       res.end(
         bytes
           .toString()
+          .replace(/<!-- publisher tags -->[\s\S]*?<!-- \/publisher tags -->/, "")
           .replace(
-            /<!-- Meta Pixel -->[\s\S]*?(?=<script defer src="\/assets\/test.js)/,
+            /<!-- Meta Pixel -->[\s\S]*?(?=<script defer src="\/assets\/test\.)/,
             "",
           ),
       );
