@@ -6,6 +6,13 @@ body.site.beaches {
   --paper: #fff3ef;
   background-color: var(--paper);
 }
+.beaches:not(.quiz) #beach-gate,
+.beaches.quiz #beach-guide { display: none; }
+.beaches .cover h2 {
+  font: 900 clamp(32px, 11vw, 49px)/1.06 var(--serif);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
 .beaches .landing .cover { position: relative; }
 .beaches .beach-action { display: block; width: 100%; padding: 0; border: 0; margin-top: 24px; }
 /* Keep the hit area fixed while the inner label pulses. */

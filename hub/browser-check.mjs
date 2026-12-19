@@ -106,7 +106,15 @@ try {
   };
   await p.setViewportSize({ width: 375, height: 780 });
   await p.addInitScript(mockAds);
+  for (const query of ["", "?fbclid=only", "?ref=direct"]) {
+    await go("/beaches" + query);
+    assert(await p.isVisible("#beach-guide h1"));
+    assert(await p.isVisible("header"));
+    assert(!(await p.isVisible("#beach-gate")));
+    assert.equal(await p.evaluate(() => adRequests), 0);
+  }
   await go("/beaches?utm_source=test");
+  await p.waitForFunction(() => adRequests === 1);
   assert(!(await p.isVisible("header")));
   assert(!(await p.isVisible("#beach-guide")));
   await p.mouse.click(10, 10);
@@ -153,21 +161,24 @@ try {
     assert.equal(await p.isVisible("progress"), i > 0);
     assert.equal(await p.innerText(".start"), i ? "CONTINUE" : "SEE NOW");
     assert.equal(await p.innerText("#note"), "Complete short ads to continue.");
-    await watch([".cover h1", "progress", ".subtitle", ".cover", "#note"][i]);
+    await watch([".cover h2", "progress", ".subtitle", ".cover", "#note"][i]);
     await p.evaluate(() => grant());
     assert.equal(await p.locator("progress").evaluate(el => el.value), i);
     assert.equal(await p.isVisible("progress"), i > 0);
     assert(!(await p.isVisible("#beach-guide")));
     await p.evaluate(() => closeAd());
     await p.waitForFunction(n => (document.querySelector("progress")?.value ?? 5) === n, i + 1);
-    if (i === 3) await p.reload();
+    if (i === 3) {
+      await p.reload();
+      await p.waitForFunction(() => document.querySelector("progress")?.value === 4);
+    }
   }
   assert(await p.isVisible("#beach-guide"));
   assert.equal(await p.evaluate(() => adRequests), 1);
   assert.equal(await p.locator("#beach-guide a").count(), 10);
   assert.equal(await p.locator(".start").count(), 0);
   await p.reload();
-  assert(await p.isVisible("#beach-guide"));
+  await p.waitForSelector("#beach-guide");
   assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.equal(await p.evaluate(() => adRequests), 0);
   console.log("Beaches: five grants, no fill, cancellation, double click and reload passed");

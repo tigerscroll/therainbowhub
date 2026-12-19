@@ -9,7 +9,6 @@ const meter = gate.querySelector("progress");
 const counter = gate.querySelector(".subtitle");
 const message = gate.querySelector("[role=status]");
 const dialog = document.querySelector("dialog");
-const guide = document.querySelector("#beach-guide");
 const key = "hub:beaches:v1";
 let completed = 0;
 try {
@@ -19,10 +18,8 @@ try {
 
 function render() {
   if (completed === meter.max) {
-    guide.querySelector(".lead").prepend(gate.querySelector("h1"));
     gate.remove();
     document.body.classList.remove("quiz");
-    guide.hidden = false;
     window.scrollTo(0, 0);
     return;
   }

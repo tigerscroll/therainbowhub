@@ -113,7 +113,7 @@ for (const lang of Object.keys(languages)) {
     const scripts = beaches
       ? `<link rel="stylesheet" href="${asset("beaches.css")}">
 <script>if (/utm/i.test(location.search)) document.documentElement.classList.add("quiz-campaign");</script>
-<script type="module" src="${asset("beaches.js")}"></script>`
+<script type="module">if (document.documentElement.classList.contains("quiz-campaign")) import("${asset("beaches.js")}");</script>`
       : isQuiz ? head : '<script defer src="/assets/tools.js"></script>';
     if (key !== "404") routes.push(url);
     const body = frame({
@@ -311,7 +311,7 @@ ${body}</body></html>`,
         ? '<div id="saved"></div>'
         : `<div class="filters"><input type="search" id="filter" placeholder="${ui[25]}" aria-label="${ui[25]}"><select id="topic" aria-label="${ui[0]}"><option value="">${ui[32]}</option>${names.map((n) => `<option>${n}</option>`).join("")}</select></div><p id="empty" hidden>${ui[26]}</p>`;
     const list = key === "guides" && lang === "en"
-      ? [...items, { key: "beaches", i: topics.indexOf("world"), name: "Adults-Only Beaches", desc: "Compare 10 beach destinations and their access rules. Five rewarded ads unlock this travel guide." }]
+      ? [...items, { key: "beaches", i: topics.indexOf("world"), name: "Adults-Only Beaches", desc: "Compare 10 beach destinations and their access rules." }]
       : items;
     page(key, label, desc, lead(label, desc) + filter + entries(list));
   }
@@ -369,12 +369,12 @@ ${body}</body></html>`,
   if (lang === "en") {
     page("beaches", "Adults-Only Beaches: 10 Destinations Compared",
       "From private islands to beach clubs, compare ten popular escapes for adults and find out which beaches actually have an age limit.",
-      read("beaches.html"), "quiz beaches");
+      read("beaches.html"), "beaches");
   }
   legal.forEach((k, i) => {
     const parts = [[7, 8], [9], [10], [12, 13]][i];
     const {ads, rewards} = publisherInfo(lang, {
-      guideAccess: "The separate Adults-Only Beaches guide requires five completed ads. Progress is saved in this tab when browser storage is available. All other guides and tools are available without watching an ad.",
+      guideAccess: "Campaign links to the Adults-Only Beaches guide require five completed ads. Progress is saved in this tab when browser storage is available. You can read the guide directly from the Guides page without watching ads.",
     });
     page(
       k,
