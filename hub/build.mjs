@@ -37,19 +37,19 @@ function write(file, content) {
   fs.mkdirSync(path.dirname(output), { recursive: true });
   fs.writeFileSync(output, content);
 }
-const stylesheets = ["style", "site", "hub"]
-  .map((name) => {
-    const css = fs.readFileSync(`hub/${name}.css`);
-    const version = createHash("sha256").update(css).digest("hex").slice(0, 12);
-    const file = `assets/${name}.${version}.css`;
-    write(file, css);
-    // Keep old URLs working for pages cached before the switch.
-    write(`assets/${name}.css`, css);
-    return `<link rel="stylesheet" href="/${file}">`;
-  })
+function versionedAsset(name) {
+  const data = fs.readFileSync("hub/" + name);
+  const version = createHash("sha256").update(data).digest("hex").slice(0, 12);
+  const file = "assets/" + name.replace(/\.[^.]+$/, `.${version}$&`);
+  write(file, data);
+  // Keep old URLs working for pages cached before the switch.
+  write("assets/" + name, data);
+  return "/" + file;
+}
+const stylesheets = ["style.css", "site.css", "hub.css"]
+  .map((name) => `<link rel="stylesheet" href="${versionedAsset(name)}">`)
   .join("");
 for (const asset of [
-  "test.js",
   "reward.js",
   "language.js",
   "tools.js",
@@ -79,7 +79,7 @@ const slug = (s) =>
     .replace(/[’']/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/-$/, "");
-const head = read("head.html");
+const head = read("head.html").replace("/assets/test.js", versionedAsset("test.js"));
 const actionKeys = [...read("test.js").matchAll(/\bt\("([^"]+)"/g)].map(
   (m) => m[1],
 );
