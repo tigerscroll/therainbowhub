@@ -116,7 +116,7 @@ try {
   for (const [query, answer] of [["?flow=2", "Yes"], ["?utm_source=test&flow=2", "No"]]) {
     await go("/beaches" + query);
     await p.waitForLoadState("networkidle");
-    assert.equal(await p.innerText("#beach-prompt"), "Have You Ever Seen An Adults-Only Beach?");
+    assert.equal(await p.innerText("#beach-prompt"), "Would You Dare Visit An Adults-Only Beach?");
     assert(!(await p.isVisible("#beach-unlock")));
     assert(!(await p.isVisible("#beach-guide")));
     const choice = p.getByRole("button", { name: answer, exact: true });
