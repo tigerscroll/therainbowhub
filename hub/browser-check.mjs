@@ -117,6 +117,7 @@ try {
     await go("/beaches" + query);
     await p.waitForLoadState("networkidle");
     assert.equal(await p.innerText("#beach-prompt"), "Would You Dare Visit An Adults-Only Beach?");
+    assert.equal(await p.innerText(".beach-options + #poll-note"), await p.textContent("#note"));
     assert(!(await p.isVisible("#beach-unlock")));
     assert(!(await p.isVisible("#beach-guide")));
     const choice = p.getByRole("button", { name: answer, exact: true });

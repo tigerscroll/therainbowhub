@@ -13,13 +13,6 @@ html:not(.beach-poll) #beach-question,
 .beaches #beach-question { cursor: default; }
 .beaches #beach-prompt span { white-space: nowrap; }
 .beaches #beach-prompt { font-size: clamp(28px, 9.2vw, 43px); }
-.beaches #poll-note {
-  color: var(--ink);
-  font-size: 15px;
-  line-height: 1.4;
-  margin: 16px auto 0;
-  text-wrap: balance;
-}
 .beaches .beach-options {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -51,7 +44,7 @@ html:not(.beach-poll) #beach-question,
 .beaches .beach-action:disabled .start { animation-play-state: paused; }
 .beaches .beach-action:enabled:active { transform: none; }
 .beaches .beach-action:enabled:active .start { transform: translate(2px, 2px); box-shadow: none; animation: none; }
-.beaches .cover #note {
+.beaches .cover :is(#note, #poll-note) {
   margin: 20px auto 0;
   color: var(--ink);
   font-size: 12px;
