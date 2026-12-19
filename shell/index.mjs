@@ -45,7 +45,7 @@ export function shellAssets(write, { base = "assets/style.css", site = "assets/s
 // All labels are plain text; paths are root-relative and omit the locale.
 // Only the page body is trusted HTML, produced by the site's own renderer.
 export function createShell({ name, logo, quiz, navigation, information, extra = [], description }) {
-  return ({ lang, path, content, mode = "", translate = s => s }) => {
+  return ({ lang, path, content, mode = "", translate = s => s, singleLanguage = false }) => {
     const [explore, info, language, start, main] = labels[lang];
     const url = target => localized(lang, target);
     const text = key => escape(translate(key));
@@ -66,7 +66,7 @@ export function createShell({ name, logo, quiz, navigation, information, extra =
 ${footerNav(explore, [...navigation, ...extra, quiz])}
 ${footerNav(info, information)}</div>
 <div class="foot-base"><small>© ${new Date().getUTCFullYear()} ${escape(name)}</small>
-<label class="locale"><span aria-hidden="true">${languages[lang]} ⌄</span><select aria-label="${language}">${options}</select></label></div>
+${singleLanguage ? "" : `<label class="locale"><span aria-hidden="true">${languages[lang]} ⌄</span><select aria-label="${language}">${options}</select></label>`}</div>
 </div></footer>`;
   };
 }

@@ -3,7 +3,7 @@ const notices = {
   "en": [
     "Google Publisher Tag and Assertive Yield load across this site. The quiz also loads Meta Pixel and Google Ads conversion tracking. These services may process cookies, advertising identifiers, your IP address, the page URL and activity such as ad starts. Quiz answers and scores are calculated in your browser and are not part of our ad events.",
     "Use the privacy settings shown on the site where available. You can also block or delete cookies in your browser. Clearing site data removes saved items on this device. For questions about your information, contact us and include the page address, not your quiz answers.",
-    "One ad opens the quiz, two unlock your score and an optional ad unlocks the review of mistakes. Guides and tools are available without watching an ad. You never need to click on an ad or buy anything."
+    "One ad opens the quiz, two unlock your score and an optional ad unlocks the review of mistakes. %guideAccess% You never need to click on an ad or buy anything."
   ],
   "de": [
     "Auf allen Seiten laden wir Google Publisher Tag und Assertive Yield. Beim Quiz kommen Meta Pixel und das Conversion-Tracking von Google Ads hinzu. Diese Dienste können Cookies, Werbekennungen, IP-Adresse, Seitenadresse und Aktivitäten wie Anzeigenstarts verarbeiten. Antworten und Ergebnisse werden im Browser berechnet und nicht mit unseren Werbeereignissen übermittelt.",
@@ -31,11 +31,11 @@ const notices = {
     "Um anúncio dá acesso ao teste, dois permitem ver a pontuação e outro, opcional, permite rever os erros. Pode usar os guias e as ferramentas sem ver anúncios. Não é preciso clicar na publicidade nem comprar nada."
   ]
 };
-export function publisherInfo(lang) {
+export function publisherInfo(lang, { guideAccess = "Guides and tools are available without watching an ad." } = {}) {
   const [ads, choices, rewards] = notices[lang];
   return {
     ads: `<p>${ads}</p><p>${choices}</p>
       <p><a href="https://policies.google.com/technologies/partner-sites">Google ↗</a> · <a href="https://www.facebook.com/privacy/policy/">Meta ↗</a> · <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare ↗</a></p>`,
-    rewards: `<p>${rewards}</p>`,
+    rewards: `<p>${rewards.replace("%guideAccess%", guideAccess)}</p>`,
   };
 }

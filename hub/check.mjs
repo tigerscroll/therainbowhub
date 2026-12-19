@@ -12,7 +12,8 @@ const quizzes = [],
 for (const url of urls) {
   const page = read(url === "/" ? "index.html" : url.slice(1) + ".html");
   assert.equal((page.match(/<h1>/g) || []).length, 1, url);
-  assert.equal((page.match(/<option lang=/g) || []).length, 6, url);
+  const beaches = url === "/beaches";
+  if (beaches) assert(!page.includes('hreflang=') && page.includes('id="beach-guide"'));
   assert(!page.includes("undefined") && !page.includes("archersfishing"), url);
   const links = new Set();
   for (const [, href] of page.matchAll(/(?:href|src|value)="(\/[^"]*)"/g)) {
@@ -41,9 +42,10 @@ for (const url of urls) {
     for (const [k, v] of Object.entries(labels))
       if (k.includes("%n")) assert(v.includes("%n"), k + " " + v);
   } else assert(!page.includes("fbq("), url);
-  assertShell(page, url);
+  assertShell(page, url, { singleLanguage: beaches });
 }
 assertShell(read("404.html"), "404");
+assert.deepEqual([...urls].filter(u => u.endsWith("/beaches")), ["/beaches"]);
 const found = new Set(["/"]);
 for (const url of found) for (const link of graph.get(url)) found.add(link);
 assert.deepEqual(

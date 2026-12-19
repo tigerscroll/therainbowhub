@@ -69,6 +69,7 @@ export function preloadReward() {
       return finish(null);
     }
     onStart?.();
+    if (typeof window.gtag !== "function") return;
     const sendTo = "AW-18146485081/0p8ACLL9tv4cENnG9cxD";
     try {
       window.gtag("event", "conversion", {

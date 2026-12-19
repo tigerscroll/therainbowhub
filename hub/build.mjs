@@ -109,13 +109,19 @@ for (const lang of Object.keys(languages)) {
   const legal = ["about", "contact", "privacy", "terms"];
   function page(key, name, desc, html, mode = "") {
     const url = href(key),
-      isQuiz = mode === "quiz";
+      isQuiz = mode === "quiz", beaches = key === "beaches";
+    const scripts = beaches
+      ? `<link rel="stylesheet" href="${asset("beaches.css")}">
+<script>if (/utm/i.test(location.search)) document.documentElement.classList.add("quiz-campaign");</script>
+<script type="module" src="${asset("beaches.js")}"></script>`
+      : isQuiz ? head : '<script defer src="/assets/tools.js"></script>';
     if (key !== "404") routes.push(url);
     const body = frame({
       lang, path: key === "404" ? "/404.html" : "/" + key, content: html, mode,
+      singleLanguage: beaches,
       translate: s => lang === "en" ? s : data[s],
     });
-    const alt = Object.keys(languages)
+    const alt = beaches ? "" : Object.keys(languages)
       .map(
         (l) =>
           `<link rel="alternate" hreflang="${l}" href="${origin + href(key, l)}">`,
@@ -126,7 +132,7 @@ for (const lang of Object.keys(languages)) {
       `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name} | The Rainbow Hub</title>
 <meta name="description" content="${desc}"><link rel="canonical" href="${origin + url}">${alt}
 <link rel="icon" href="/assets/art/logo.svg">${stylesheets}
-${isQuiz ? head : '<script defer src="/assets/tools.js"></script>'}</head>
+${scripts}</head>
 ${body}</body></html>`,
     );
   }
@@ -304,7 +310,10 @@ ${body}</body></html>`,
       key === "saved"
         ? '<div id="saved"></div>'
         : `<div class="filters"><input type="search" id="filter" placeholder="${ui[25]}" aria-label="${ui[25]}"><select id="topic" aria-label="${ui[0]}"><option value="">${ui[32]}</option>${names.map((n) => `<option>${n}</option>`).join("")}</select></div><p id="empty" hidden>${ui[26]}</p>`;
-    page(key, label, desc, lead(label, desc) + filter + entries(items));
+    const list = key === "guides" && lang === "en"
+      ? [...items, { key: "beaches", i: topics.indexOf("world"), name: "Adults-Only Beaches", desc: "Compare 10 beach destinations and their access rules. Five rewarded ads unlock this travel guide." }]
+      : items;
+    page(key, label, desc, lead(label, desc) + filter + entries(list));
   }
   page("tools", ui[35], info[3], lead(ui[35], info[3]) + toolsGrid(utilities));
   utilities.forEach(({ key, name, desc, start, id }, j) => {
@@ -357,9 +366,16 @@ ${body}</body></html>`,
  <div class="wrap"><article id="about" class="panel reading"><h2>${about[0]}</h2><p>${description}</p>${[3, 5, 7, 10].map((i) => `<h3>${about[i]}</h3><p>${about[i + 1]}</p>`).join("")}${next("guides", ui[1])}</article></div><dialog><div class="loader"></div><h2></h2></dialog>`,
     "quiz",
   );
+  if (lang === "en") {
+    page("beaches", "Adults-Only Beaches: 10 Destinations Compared",
+      "From private islands to beach clubs, compare ten popular escapes for adults and find out which beaches actually have an age limit.",
+      read("beaches.html"), "quiz beaches");
+  }
   legal.forEach((k, i) => {
     const parts = [[7, 8], [9], [10], [12, 13]][i];
-    const {ads, rewards} = publisherInfo(lang);
+    const {ads, rewards} = publisherInfo(lang, {
+      guideAccess: "The separate Adults-Only Beaches guide requires five completed ads. Progress is saved in this tab when browser storage is available. All other guides and tools are available without watching an ad.",
+    });
     page(
       k,
       policy[i],
@@ -412,4 +428,4 @@ try {
   throw err;
 }
 if (fs.existsSync(previous)) fs.rmSync(previous, { recursive: true });
-console.log(`${routes.length} pages; ${routes.length / 6} per language.`);
+console.log(`${routes.length} pages across ${Object.keys(languages).length} languages.`);

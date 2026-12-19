@@ -89,7 +89,7 @@ try {
         window.adRequests++;
         const emit = (name, obj = {}) =>
           listeners[name]?.forEach((fn) => fn({ slot, ...obj }));
-        if (location.search === "?no-fill") {
+        if (window.noAd || location.search === "?no-fill") {
           emit("slotRenderEnded", { isEmpty: true });
           return;
         }
@@ -106,6 +106,44 @@ try {
   };
   await p.setViewportSize({ width: 375, height: 780 });
   await p.addInitScript(mockAds);
+  await go("/beaches?utm_source=test");
+  assert(!(await p.isVisible("header")));
+  assert(!(await p.isVisible("#beach-guide")));
+  await p.click(".cover h1");
+  assert.equal(await p.evaluate(() => adRequests), 0);
+  const watch = async () => {
+    await p.evaluate(() => {
+      const button = document.querySelector(".start");
+      button.click();
+      button.click();
+    });
+    await p.waitForFunction(() => typeof window.grant === "function");
+  };
+  await watch();
+  assert.equal(await p.evaluate(() => adRequests), 1);
+  await p.evaluate(() => closeAd());
+  await p.waitForSelector("[role=status]:not(:empty)");
+  await p.evaluate(() => window.noAd = true);
+  await p.click(".start");
+  await p.waitForFunction(() => document.querySelector("[role=status]").textContent.includes("No ad"));
+  await p.evaluate(() => window.noAd = false);
+  for (let i = 0; i < 5; i++) {
+    assert.equal(await p.locator("progress").evaluate(el => el.value), i);
+    await watch();
+    await p.evaluate(() => grant());
+    assert(!(await p.isVisible("#beach-guide")));
+    await p.evaluate(() => closeAd());
+    await p.waitForFunction(n => (document.querySelector("progress")?.value ?? 5) === n, i + 1);
+    if (i === 3) await p.reload();
+  }
+  assert(await p.isVisible("#beach-guide"));
+  assert.equal(await p.locator("#beach-guide a").count(), 10);
+  assert.equal(await p.locator(".start").count(), 0);
+  await p.reload();
+  assert(await p.isVisible("#beach-guide"));
+  assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  assert.equal(await p.evaluate(() => adRequests), 0);
+  console.log("Beaches: five grants, no fill, cancellation, double click and reload passed");
   for (const l of ["", "/pt", "/fr", "/de", "/es", "/it"]) {
     await go(l + "/intelligence?utm_source=test");
     await p.waitForFunction(() => window.adRequests === 1);
