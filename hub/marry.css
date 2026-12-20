@@ -1,0 +1,41 @@
+#match {
+  margin: 24px 0 42px;
+  scroll-margin-top: 16px;
+}
+#match .progress {
+  background: var(--paper);
+  margin: 0;
+}
+#match h2 {
+  margin: 20px 0;
+  font-size: clamp(23px, 4vw, 32px);
+}
+#match .question {
+  counter-reset: choice;
+}
+#match .question button {
+  justify-content: flex-start;
+  counter-increment: choice;
+  padding: 10px 12px;
+  min-height: 62px;
+  border-radius: 16px;
+  margin: 5px 0;
+  box-shadow: 3px 4px var(--line);
+}
+#match .question button::before {
+  content: counter(choice, upper-alpha);
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  height: 32px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: var(--gold);
+}
+#match button:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+#match-result .btn {
+  margin-top: 24px;
+}

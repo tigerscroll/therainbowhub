@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 const base = "http://127.0.0.1:" + (process.env.PORT || 4280);
 const browser = await chromium.launch({ channel: "chrome" });
 try {
-  const p = await browser.newPage();
+  const p = await browser.newPage({ hasTouch: true });
   const errors = [];
   p.on("pageerror", (error) => errors.push(error.message));
   await p.route("**/*", (route) =>
@@ -263,9 +263,10 @@ try {
     await p.evaluate(() => sessionStorage.removeItem("hub:events:v1"));
   }
   console.log("Events: direct, SEE NOW, Yes and No paths and independent progress passed");
-  for (const [path, headline, title] of [
+  for (const [path, headline, title, cta = "SEE NOW"] of [
     ["/mobilityscooter", "Free Mobility Scooter", "How to Get a Free Mobility Scooter"],
     ["/photos", "Recover Old Photos", "How to Recover Old Photos"],
+    ["/marry", "Who Will You Marry?", "Who Will You Marry?", "FIND OUT"],
   ]) {
     for (const suffix of ["", "?flow=2"]) {
       await go(path + suffix);
@@ -277,13 +278,13 @@ try {
     await go(path + "?utm_source=test&flow=2");
     await p.waitForLoadState("networkidle");
     assert.equal(await p.innerText("#beach-unlock h2"), headline);
-    assert.equal(await p.innerText(".start"), "SEE NOW");
+    assert.equal(await p.innerText(".start"), cta);
     assert.equal(await p.locator(".start").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(40, 93, 221)");
     assert.equal(await p.evaluate(() => adRequests), 0);
     for (let i = 0; i < 5; i++) {
       if (i === 1) await go(path + "?utm");
       if (i) await p.waitForFunction(n => document.querySelector("progress").value === n, i);
-      assert.equal(await p.innerText(".start"), i ? "CONTINUE" : "SEE NOW");
+      assert.equal(await p.innerText(".start"), i ? "CONTINUE" : cta);
       await watch(".start");
       await p.evaluate(() => grant());
       assert(!(await p.isVisible("#beach-guide")));
@@ -294,6 +295,22 @@ try {
     assert.equal(await p.evaluate(key => sessionStorage.getItem(key), "hub:" + path.slice(1) + ":v1"), "5");
     console.log(headline, "direct, no poll, blue CTA, five grants and reload passed");
   }
+  const requestsAtUnlock = await p.evaluate(() => adRequests);
+  for (const [choices, expected] of [
+    [Array(5).fill("explorer"), "The Explorer"],
+    [Array(5).fill("anchor"), "The Steady Partner"],
+    [Array(5).fill("wit"), "The Best Friend"],
+    [["wit", "romantic", "explorer", "wit", "romantic"], "The Thoughtful Romantic"],
+  ]) {
+    for (const [i, value] of choices.entries()) {
+      assert.equal(await p.innerText("#match .progress strong"), `Question ${i + 1} of 5`);
+      await p.tap(`#match .question:visible button[value="${value}"]`);
+    }
+    assert.equal(await p.innerText("#match-result h2"), expected);
+    await p.click("#match-result button");
+  }
+  assert.equal(await p.evaluate(() => adRequests), requestsAtUnlock);
+  console.log("Partner profiles, tie-break and replays without extra ads passed");
   for (const l of ["", "/pt", "/fr", "/de", "/es", "/it"]) {
     await go(l + "/intelligence?utm_source=test");
     await p.waitForLoadState("networkidle");

@@ -104,6 +104,12 @@ const campaignGuides = [
     title: "How to Recover Old Photos from Phones, Memory Cards and Hard Drives",
     description: "Find old photos on iPhone and Android, check cloud accounts and computer backups, and learn when to use recovery software or stop and seek help.",
   },
+  {
+    key: "marry", name: "Who Will You Marry?", theme: "blue", cta: "Find Out", interactive: true,
+    desc: "Make five everyday choices to discover your partner type.",
+    title: "Who Will You Marry? A Five-Question Personality Quiz",
+    description: "From a free afternoon to a last-minute change of plan, see what five small choices reveal about the kind of partner you’d enjoy sharing life with.",
+  },
 ];
 const actionKeys = [...read("test.js").matchAll(/\bt\("([^"]+)"/g)].map(
   (m) => m[1],
@@ -147,7 +153,9 @@ for (const lang of Object.keys(languages)) {
   if (beachPoll || /utm/i.test(location.search)) document.documentElement.classList.add("quiz-campaign");
   if (beachPoll) document.documentElement.classList.add("beach-poll");
 </script>
-<script type="module">if (document.documentElement.classList.contains("quiz-campaign")) import("${asset("beaches.js")}");</script>`
+<script type="module">if (document.documentElement.classList.contains("quiz-campaign")) import("${asset("beaches.js")}");</script>${campaignGuide.interactive ? `
+<link rel="stylesheet" href="${asset(key + ".css")}">
+<script type="module" src="${asset(key + ".js")}"></script>` : ""}`
       : isQuiz ? head : '<script defer src="/assets/tools.js"></script>';
     if (key !== "404") routes.push(url);
     const body = frame({
@@ -405,6 +413,7 @@ ${body}</body></html>`,
       const poll = guide.pollSubject ? questionTemplate.replace("{{subject}}", guide.pollSubject) : "";
       const gate = gateTemplate.replace("{{key}}", guide.key)
         .replace("{{poll}}", poll)
+        .replace("{{cta}}", guide.cta ?? "SEE NOW")
         .replace("{{headline}}", guide.name.replace("Adults-Only", "<span>Adults-Only</span>"));
       page(guide.key, guide.title, guide.description, gate + "\n" + read(guide.key + ".html"), "beaches guide-" + guide.theme);
     }
