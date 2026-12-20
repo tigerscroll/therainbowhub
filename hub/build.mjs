@@ -119,6 +119,12 @@ const campaignGuides = [
     description: "Choose your birth month and imagine how you meet. Open a love letter from your fictional soulmate and discover the name at the bottom.",
   },
   {
+    key: "future", name: "How Will You Look At 80?", theme: "violet", cta: "SEE YOURSELF", interactive: true,
+    desc: "Style a portrait and meet your illustrated self at 80.",
+    title: "How Will You Look At 80?",
+    description: "Choose your look, then see your illustrated self at 80. Try silver curls, bold frames or a new signature style. No selfie needed.",
+  },
+  {
     key: "perfectly", name: "Perfectly Timed Photos", theme: "red",
     desc: "Catch 50 split-second mishaps, from a roller derby pile-up to a runaway wedding cake.",
     title: "Perfectly Timed Photos",

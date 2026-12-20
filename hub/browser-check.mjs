@@ -295,6 +295,7 @@ try {
     ["/photos", "Recover Old Photos", "How to Recover Old Photos"],
     ["/apartments", "Apartments For Rent", "Apartments for Rent With No Deposit"],
     ["/perfectly", "Perfectly Timed Photos", "Perfectly Timed Photos", "SEE NOW", "rgb(197, 20, 54)"],
+    ["/future", "How Will You Look At 80?", "How Will You Look At 80?", "SEE YOURSELF", "rgb(98, 50, 189)"],
     ["/soulmate", "Want To Know The Name Of Your Soulmate?", "Want To Know The Name Of Your Soulmate?", "FIND OUT", "rgb(195, 27, 89)"],
     ["/marry", "Who Will You Marry?", "Who Will You Marry?", "FIND OUT", "rgb(213, 16, 57)"],
   ]) {
@@ -324,6 +325,19 @@ try {
       await p.evaluate(() => closeAd());
     }
     await p.waitForSelector("#beach-guide");
+    if (path === "/future") {
+      const requests = await p.evaluate(() => adRequests);
+      await p.tap('#portrait-options [value="curls"]');
+      await p.tap('#portrait-options [value="frames"]');
+      await p.tap("#portrait-reveal");
+      assert(await p.isVisible("#portrait-studio svg.older .lines"));
+      assert(await p.isVisible("#portrait-studio .curls"));
+      assert(await p.isVisible("#portrait-studio .frames"));
+      assert.match(await p.innerText("#portrait-story"), /frames/);
+      await p.tap("#portrait-reveal");
+      assert(await p.isVisible("#portrait-options"));
+      assert.equal(await p.evaluate(() => adRequests), requests);
+    }
     if (path === "/soulmate") {
       const requests = await p.evaluate(() => adRequests);
       const names = new Set();

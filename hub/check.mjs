@@ -9,7 +9,7 @@ const urls = new Set(
 );
 const quizzes = [],
   graph = new Map();
-const campaignGuides = ["/beaches", "/events", "/mobilityscooter", "/photos", "/marry", "/soulmate", "/perfectly", "/apartments"];
+const campaignGuides = ["/beaches", "/events", "/mobilityscooter", "/photos", "/marry", "/soulmate", "/future", "/perfectly", "/apartments"];
 for (const url of urls) {
   const page = read(url === "/" ? "index.html" : url.slice(1) + ".html");
   assert.equal((page.match(/<h1>/g) || []).length, 1, url);

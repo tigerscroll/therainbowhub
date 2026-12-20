@@ -1,0 +1,89 @@
+<article class="reading panel" id="beach-guide">
+  <div class="lead">
+    <h1>How Will You Look At 80?</h1>
+    <p>Make a portrait that feels like you, then fast-forward to your 80th birthday. No selfie needed.</p>
+  </div>
+  <section id="portrait-studio">
+    <h2 aria-live="polite">Choose your look</h2>
+    <svg viewBox="0 0 320 320" data-hair="waves" data-touch="plain" role="img" aria-label="Your illustrated portrait">
+      <defs>
+        <clipPath id="round-frame"><circle cx="160" cy="160" r="157"/></clipPath>
+        <linearGradient id="sunset" x2="0" y2="1">
+          <stop stop-color="#ffc69a"/><stop offset="1" stop-color="#ff9d9d"/>
+        </linearGradient>
+        <path id="glint" d="M0-15Q2-2 12 0Q2 2 0 15Q-2 2-12 0Q-2-2 0-15" fill="#fff8db" stroke="none"/>
+      </defs>
+      <g clip-path="url(#round-frame)" stroke="#30203f" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">
+        <path fill="url(#sunset)" stroke="none" d="M0 0h320v320H0z"/>
+        <circle cx="160" cy="161" r="122" fill="#ffdeac" stroke="none"/>
+        <use href="#glint" x="39" y="110"/><use href="#glint" x="276" y="199"/>
+        <use href="#glint" transform="translate(265 74) scale(.72)"/>
+        <use href="#glint" transform="translate(57 226) scale(.65)"/>
+        <path class="waves hair" d="M67 152Q53 41 160 40Q266 40 254 156Q249 202 269 226Q246 265 161 257Q76 263 51 226Q70 198 67 152Z"/>
+        <g fill="var(--skin)">
+          <path fill="#7441cf" d="M30 323Q44 255 126 247H194Q276 255 290 323Z"/>
+          <path d="M128 209L127 246L107 253Q160 332 213 253L193 246L192 209"/>
+          <path fill="#391730" opacity=".19" stroke="none" d="M130 224L190 224V251Q167 265 130 255Z"/>
+          <path fill="#ac87fa" d="M108 250Q158 314 212 250L225 255Q158 343 95 255Z"/>
+          <path d="M86 145C55 128 47 188 90 187M234 145C265 128 273 188 230 187"/>
+          <path d="M81 139Q80 55 160 55Q240 55 239 139L235 175C231 225 190 243 160 243S89 225 85 175Z"/>
+        </g>
+        <g class="hair">
+          <path class="waves" d="M79 148C51 87 84 39 145 36C223 22 266 83 241 145Q215 118 209 80Q165 124 91 111Z"/>
+          <path class="short" d="M81 147Q59 93 92 63Q121 28 187 38L225 27L219 48Q256 75 239 147L224 99Q213 96 204 80Q169 109 97 97Z"/>
+          <path class="curls" d="M80 144Q55 138 65 112Q43 92 72 77Q65 48 99 50Q111 19 139 37Q162 7 182 35Q215 17 223 54Q256 47 250 82Q277 99 255 118Q261 136 240 144L231 112Q209 119 201 97Q178 117 159 95Q140 119 118 99Q108 118 90 112Z"/>
+          <path class="bun" d="M117 58C93-10 227-10 203 58M81 147Q54 43 160 41Q266 43 239 147L222 105Q182 98 160 74Q138 98 98 105Z"/>
+          <path class="beard" d="M85 163Q99 193 116 196Q160 169 204 196Q221 193 235 163C236 242 192 258 160 258S84 242 85 163Z"/>
+        </g>
+        <g fill="none">
+          <path stroke="var(--hair)" stroke-width="7" d="M103 134Q115 126 132 132M188 132Q205 126 217 134"/>
+          <path d="M157 155L151 173Q155 179 165 176"/>
+          <path fill="white" d="M136 199Q160 208 184 199Q161 231 136 199Z"/>
+          <g class="lines" stroke-width="2.5" opacity=".57">
+            <path d="M136 115Q160 111 184 115M146 121Q160 119 174 121M110 163Q118 170 128 165M192 165Q202 170 210 163"/>
+            <path d="M101 150L93 147M101 155L93 159M219 150L227 147M219 155L227 159M133 181Q121 186 120 201M187 181Q199 186 200 201M151 222Q160 225 169 222"/>
+          </g>
+          <g fill="#30203f"><ellipse cx="119" cy="151" rx="4" ry="6"/><ellipse cx="201" cy="151" rx="4" ry="6"/></g>
+          <g fill="#e54e56" opacity=".33" stroke="none"><ellipse cx="109" cy="175" rx="15" ry="8"/><ellipse cx="211" cy="175" rx="15" ry="8"/></g>
+          <g class="frames" stroke-width="5">
+            <circle cx="119" cy="153" r="27"/><circle cx="201" cy="153" r="27"/>
+            <path d="M146 150Q160 144 174 150M91 147L80 144M229 147L240 144"/>
+          </g>
+          <g class="gold" stroke="#e99b22" stroke-width="6"><ellipse cx="74" cy="197" rx="10" ry="16"/><ellipse cx="246" cy="197" rx="10" ry="16"/></g>
+        </g>
+      </g>
+      <circle cx="160" cy="160" r="157" stroke="#30203f" stroke-width="4" fill="none"/>
+    </svg>
+    <div id="portrait-options">
+      <fieldset name="skin">
+        <legend>Skin tone</legend>
+        <button value="#ffe0c6" aria-label="Light" aria-pressed="false"></button>
+        <button value="#efb88b" aria-label="Warm beige" aria-pressed="true"></button>
+        <button value="#ce895f" aria-label="Tan" aria-pressed="false"></button>
+        <button value="#a36648" aria-label="Brown" aria-pressed="false"></button>
+        <button value="#73432f" aria-label="Deep brown" aria-pressed="false"></button>
+      </fieldset>
+      <fieldset name="hair">
+        <legend>Hair</legend>
+        <button value="waves" aria-pressed="true">Waves</button>
+        <button value="short" aria-pressed="false">Short</button>
+        <button value="curls" aria-pressed="false">Curls</button>
+        <button value="bun" aria-pressed="false">Bun</button>
+        <button value="bald" aria-pressed="false">Bald</button>
+      </fieldset>
+      <fieldset name="touch">
+        <legend>Finishing touch</legend>
+        <button value="plain" aria-pressed="true">None</button>
+        <button value="frames" aria-pressed="false">Glasses</button>
+        <button value="beard" aria-pressed="false">Beard</button>
+        <button value="gold" aria-pressed="false">Hoops</button>
+      </fieldset>
+    </div>
+    <p id="portrait-story" hidden></p>
+    <button class="btn" id="portrait-reveal">See me at 80</button>
+  </section>
+  <noscript>Enable JavaScript to customise your portrait.</noscript>
+  <h2>What would you keep at 80?</h2>
+  <p>Try a style you’ve never worn, then picture an old friend spotting you across a busy café. What gives you away first? Maybe it’s the bright frames you’ve worn for years, the way you raise one eyebrow, or the laugh they can hear from the door.</p>
+  <p>This is a playful illustration, not a prediction. The portrait uses your choices to draw a character in your browser. You don’t need to upload a photo or enter a date of birth.</p>
+</article>
