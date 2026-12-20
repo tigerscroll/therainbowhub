@@ -6,7 +6,7 @@ const label = gate.querySelector(".start");
 const meter = gate.querySelector("progress");
 const counter = gate.querySelector(".subtitle");
 const dialog = document.querySelector("dialog");
-const key = "hub:beaches:v1";
+const key = `hub:${gate.dataset.guide}:v1`;
 let completed = 0;
 try {
   const saved = Number(sessionStorage.getItem(key));
@@ -48,7 +48,7 @@ async function watchAd(event) {
     dialog.showModal();
     outcome = await reward(dialog, undefined, { requireClose: true });
   } catch (error) {
-    console.warn("Beach guide ad unavailable", error);
+    console.warn("Guide ad unavailable", error);
   } finally {
     if (dialog.open) dialog.close();
     for (const control of buttons) control.disabled = false;

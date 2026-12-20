@@ -75,6 +75,23 @@ const slug = (s) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/-$/, "");
 const head = read("head.html").replace("/assets/test.js", asset("test.js"));
+const gateTemplate = read("guide-gate.html");
+const campaignGuides = [
+  {
+    key: "beaches", name: "Adults-Only Beaches",
+    subject: "Beaches",
+    desc: "Compare 10 beach destinations and their access rules.",
+    title: "Adults-Only Beaches: 10 Destinations Compared",
+    description: "From private islands to beach clubs, compare ten popular escapes for adults and find out which beaches actually have an age limit.",
+  },
+  {
+    key: "events", name: "Adults-Only Events",
+    subject: "Events",
+    desc: "Compare 10 adults-only events, from museum sleepovers to festival weekends.",
+    title: "Adults-Only Events: 10 Unusual Nights and Days Out",
+    description: "Discover ten adults-only events around the world, what happens at each one, who can attend and what to check before buying tickets.",
+  },
+];
 const actionKeys = [...read("test.js").matchAll(/\bt\("([^"]+)"/g)].map(
   (m) => m[1],
 );
@@ -109,8 +126,8 @@ for (const lang of Object.keys(languages)) {
   const legal = ["about", "contact", "privacy", "terms"];
   function page(key, name, desc, html, mode = "") {
     const url = href(key),
-      isQuiz = mode === "quiz", beaches = key === "beaches";
-    const scripts = beaches
+      isQuiz = mode === "quiz", campaignGuide = mode === "beaches";
+    const scripts = campaignGuide
       ? `<link rel="stylesheet" href="${asset("beaches.css")}">
 <script>
   const beachPoll = new URLSearchParams(location.search).get("flow") === "2";
@@ -122,10 +139,10 @@ for (const lang of Object.keys(languages)) {
     if (key !== "404") routes.push(url);
     const body = frame({
       lang, path: key === "404" ? "/404.html" : "/" + key, content: html, mode,
-      singleLanguage: beaches,
+      singleLanguage: campaignGuide,
       translate: s => lang === "en" ? s : data[s],
     });
-    const alt = beaches ? "" : Object.keys(languages)
+    const alt = campaignGuide ? "" : Object.keys(languages)
       .map(
         (l) =>
           `<link rel="alternate" hreflang="${l}" href="${origin + href(key, l)}">`,
@@ -315,7 +332,7 @@ ${body}</body></html>`,
         ? '<div id="saved"></div>'
         : `<div class="filters"><input type="search" id="filter" placeholder="${ui[25]}" aria-label="${ui[25]}"><select id="topic" aria-label="${ui[0]}"><option value="">${ui[32]}</option>${names.map((n) => `<option>${n}</option>`).join("")}</select></div><p id="empty" hidden>${ui[26]}</p>`;
     const list = key === "guides" && lang === "en"
-      ? [...items, { key: "beaches", i: topics.indexOf("world"), name: "Adults-Only Beaches", desc: "Compare 10 beach destinations and their access rules." }]
+      ? [...items, ...campaignGuides.map(guide => ({ ...guide, i: topics.indexOf("world") }))]
       : items;
     page(key, label, desc, lead(label, desc) + filter + entries(list));
   }
@@ -371,14 +388,16 @@ ${body}</body></html>`,
     "quiz",
   );
   if (lang === "en") {
-    page("beaches", "Adults-Only Beaches: 10 Destinations Compared",
-      "From private islands to beach clubs, compare ten popular escapes for adults and find out which beaches actually have an age limit.",
-      read("beaches.html"), "beaches");
+    for (const guide of campaignGuides) {
+      const gate = gateTemplate.replace("{{key}}", guide.key)
+        .replaceAll("{{subject}}", guide.subject);
+      page(guide.key, guide.title, guide.description, gate + "\n" + read(guide.key + ".html"), "beaches");
+    }
   }
   legal.forEach((k, i) => {
     const parts = [[7, 8], [9], [10], [12, 13]][i];
     const {ads, rewards} = publisherInfo(lang, {
-      guideAccess: "Campaign links and the optional question version of the Adults-Only Beaches guide require five completed ads. Progress is saved in this tab when browser storage is available. You can read the guide directly from the Guides page without watching ads.",
+      guideAccess: "The Adults-Only Beaches and Adults-Only Events guides each require five completed ads when opened through a campaign link or the optional question version. Progress is saved separately for each guide in this tab when browser storage is available. You can read either guide directly from the Guides page without watching ads.",
     });
     page(
       k,

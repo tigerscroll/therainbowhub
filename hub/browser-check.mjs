@@ -232,6 +232,37 @@ try {
   assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.equal(await p.evaluate(() => adRequests), 0);
   console.log("Beaches: five grants, no fill, cancellation, double click and reload passed");
+  await go("/events");
+  const events = p.locator("#beach-guide");
+  assert.equal(await events.locator("h1").innerText(), "Adults-Only Events");
+  assert.equal(await events.locator("a").count(), 10);
+  assert.equal(await p.evaluate(() => adRequests), 0);
+  const articleText = await events.innerText();
+  for (const [query, first] of [["?utm", ".start"], ["?flow=2", ".beach-options button:first-child"], ["?utm_source=test&flow=2", ".beach-options button:last-child"]]) {
+    await go("/events" + query);
+    await p.waitForLoadState("networkidle");
+    assert(!(await events.isVisible()));
+    assert.equal(await p.evaluate(() => adRequests), 0);
+    if (first === ".start") assert.equal(await p.innerText(first), "SEE NOW");
+    else {
+      assert.equal(await p.innerText("#beach-prompt"), "Do You Know What Really Happens At Adults-Only Events?");
+      assert.deepEqual(await p.locator(".beach-options button").allTextContents(), ["Yes", "No"]);
+    }
+    for (let i = 0; i < 5; i++) {
+      if (i) assert.equal(await p.innerText(".start"), "CONTINUE");
+      await watch(i ? ".start" : first);
+      await p.evaluate(() => grant());
+      assert.equal(await p.locator("progress").evaluate(el => el.value), i);
+      assert(!(await events.isVisible()));
+      await p.evaluate(() => closeAd());
+      if (i < 4) await p.waitForFunction(n => document.querySelector("progress").value === n, i + 1);
+    }
+    assert.equal(await events.innerText(), articleText);
+    assert(await events.isVisible());
+    assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, sessionStorage.getItem("hub:beaches:v1")]), [5, 5, "5"]);
+    await p.evaluate(() => sessionStorage.removeItem("hub:events:v1"));
+  }
+  console.log("Events: direct, SEE NOW, Yes and No paths and independent progress passed");
   for (const l of ["", "/pt", "/fr", "/de", "/es", "/it"]) {
     await go(l + "/intelligence?utm_source=test");
     await p.waitForLoadState("networkidle");
