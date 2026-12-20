@@ -13,6 +13,7 @@ const campaignGuides = ["/beaches", "/events", "/mobilityscooter", "/photos", "/
 for (const url of urls) {
   const page = read(url === "/" ? "index.html" : url.slice(1) + ".html");
   assert.equal((page.match(/<h1>/g) || []).length, 1, url);
+  assert.equal((page.match(/src="\/assets\/footer-ad\.[a-f0-9]+\.js"/g) || []).length, 1, url);
   const campaignGuide = campaignGuides.includes(url);
   if (campaignGuide) {
     assert(!page.includes('hreflang=') && page.includes('id="beach-guide"'));
@@ -67,6 +68,7 @@ for (const url of urls) {
   assertShell(page, url, { singleLanguage: campaignGuide });
 }
 assertShell(read("404.html"), "404");
+assert(!read("404.html").includes("/assets/footer-ad."));
 for (const guide of campaignGuides)
   assert.deepEqual([...urls].filter(u => u.endsWith(guide)), [guide]);
 const found = new Set(["/"]);
