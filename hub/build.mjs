@@ -105,7 +105,7 @@ const campaignGuides = [
     description: "Find old photos on iPhone and Android, check cloud accounts and computer backups, and learn when to use recovery software or stop and seek help.",
   },
   {
-    key: "marry", name: "Who Will You Marry?", theme: "blue", cta: "Find Out", interactive: true,
+    key: "marry", name: "Who Will You Marry?", theme: "red", cta: "Find Out", interactive: true,
     desc: "Make five everyday choices to discover your partner type.",
     title: "Who Will You Marry? A Five-Question Personality Quiz",
     description: "From a free afternoon to a last-minute change of plan, see what five small choices reveal about the kind of partner you’d enjoy sharing life with.",

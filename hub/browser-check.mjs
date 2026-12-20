@@ -263,10 +263,10 @@ try {
     await p.evaluate(() => sessionStorage.removeItem("hub:events:v1"));
   }
   console.log("Events: direct, SEE NOW, Yes and No paths and independent progress passed");
-  for (const [path, headline, title, cta = "SEE NOW"] of [
+  for (const [path, headline, title, cta = "SEE NOW", colour = "rgb(40, 93, 221)"] of [
     ["/mobilityscooter", "Free Mobility Scooter", "How to Get a Free Mobility Scooter"],
     ["/photos", "Recover Old Photos", "How to Recover Old Photos"],
-    ["/marry", "Who Will You Marry?", "Who Will You Marry?", "FIND OUT"],
+    ["/marry", "Who Will You Marry?", "Who Will You Marry?", "FIND OUT", "rgb(213, 16, 57)"],
   ]) {
     for (const suffix of ["", "?flow=2"]) {
       await go(path + suffix);
@@ -279,7 +279,7 @@ try {
     await p.waitForLoadState("networkidle");
     assert.equal(await p.innerText("#beach-unlock h2"), headline);
     assert.equal(await p.innerText(".start"), cta);
-    assert.equal(await p.locator(".start").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(40, 93, 221)");
+    assert.equal(await p.locator(".start").evaluate(el => getComputedStyle(el).backgroundColor), colour);
     assert.equal(await p.evaluate(() => adRequests), 0);
     for (let i = 0; i < 5; i++) {
       if (i === 1) await go(path + "?utm");
@@ -293,7 +293,7 @@ try {
     }
     await p.waitForSelector("#beach-guide");
     assert.equal(await p.evaluate(key => sessionStorage.getItem(key), "hub:" + path.slice(1) + ":v1"), "5");
-    console.log(headline, "direct, no poll, blue CTA, five grants and reload passed");
+    console.log(headline, "direct, no poll, CTA colour, five grants and reload passed");
   }
   const requestsAtUnlock = await p.evaluate(() => adRequests);
   for (const [choices, expected] of [
