@@ -232,37 +232,40 @@ try {
   assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.equal(await p.evaluate(() => adRequests), 0);
   console.log("Beaches: five grants, no fill, cancellation, double click and reload passed");
-  await go("/events");
-  const events = p.locator("#beach-guide");
-  assert.equal(await events.locator("h1").innerText(), "Adults-Only Events");
-  assert.equal(await events.locator("a").count(), 10);
-  assert.equal(await p.evaluate(() => adRequests), 0);
-  const articleText = await events.innerText();
-  for (const [query, first] of [["?utm", ".start"], ["?flow=2", ".beach-options button:first-child"], ["?utm_source=test&flow=2", ".beach-options button:last-child"]]) {
-    await go("/events" + query);
-    await p.waitForLoadState("networkidle");
-    assert(!(await events.isVisible()));
+  for (const subject of ["Events", "Hotels"]) {
+    const key = subject.toLowerCase();
+    await go("/" + key);
+    const article = p.locator("#beach-guide");
+    assert.equal(await article.locator("h1").innerText(), `Adults-Only ${subject}`);
+    assert.equal(await article.locator("a").count(), 10);
     assert.equal(await p.evaluate(() => adRequests), 0);
-    if (first === ".start") assert.equal(await p.innerText(first), "SEE NOW");
-    else {
-      assert.equal(await p.innerText("#beach-prompt"), "Do You Know What Really Happens At Adults-Only Events?");
-      assert.deepEqual(await p.locator(".beach-options button").allTextContents(), ["Yes", "No"]);
+    const articleText = await article.innerText();
+    for (const [query, first] of [["?utm", ".start"], ["?flow=2", ".beach-options button:first-child"], ["?utm_source=test&flow=2", ".beach-options button:last-child"]]) {
+      await go("/" + key + query);
+      await p.waitForLoadState("networkidle");
+      assert(!(await article.isVisible()));
+      assert.equal(await p.evaluate(() => adRequests), 0);
+      if (first === ".start") assert.equal(await p.innerText(first), "SEE NOW");
+      else {
+        assert.equal(await p.innerText("#beach-prompt"), `Do You Know What Really Happens At Adults-Only ${subject}?`);
+        assert.deepEqual(await p.locator(".beach-options button").allTextContents(), ["Yes", "No"]);
+      }
+      for (let i = 0; i < 5; i++) {
+        if (i) assert.equal(await p.innerText(".start"), "CONTINUE");
+        await watch(i ? ".start" : first);
+        await p.evaluate(() => grant());
+        assert.equal(await p.locator("progress").evaluate(el => el.value), i);
+        assert(!(await article.isVisible()));
+        await p.evaluate(() => closeAd());
+        if (i < 4) await p.waitForFunction(n => document.querySelector("progress").value === n, i + 1);
+      }
+      assert.equal(await article.innerText(), articleText);
+      assert(await article.isVisible());
+      assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, sessionStorage.getItem("hub:beaches:v1")]), [5, 5, "5"]);
+      await p.evaluate(k => sessionStorage.removeItem(`hub:${k}:v1`), key);
     }
-    for (let i = 0; i < 5; i++) {
-      if (i) assert.equal(await p.innerText(".start"), "CONTINUE");
-      await watch(i ? ".start" : first);
-      await p.evaluate(() => grant());
-      assert.equal(await p.locator("progress").evaluate(el => el.value), i);
-      assert(!(await events.isVisible()));
-      await p.evaluate(() => closeAd());
-      if (i < 4) await p.waitForFunction(n => document.querySelector("progress").value === n, i + 1);
-    }
-    assert.equal(await events.innerText(), articleText);
-    assert(await events.isVisible());
-    assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, sessionStorage.getItem("hub:beaches:v1")]), [5, 5, "5"]);
-    await p.evaluate(() => sessionStorage.removeItem("hub:events:v1"));
+    console.log(subject, "direct, SEE NOW, Yes and No paths and independent progress passed");
   }
-  console.log("Events: direct, SEE NOW, Yes and No paths and independent progress passed");
   for (const [path, headline, title, cta = "SEE NOW", colour = "rgb(40, 93, 221)"] of [
     ["/mobilityscooter", "Free Mobility Scooter", "How to Get a Free Mobility Scooter"],
     ["/photos", "Recover Old Photos", "How to Recover Old Photos"],

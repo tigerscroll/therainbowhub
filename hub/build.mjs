@@ -94,6 +94,13 @@ const campaignGuides = [
     description: "Discover ten adults-only events around the world, what happens at each one, who can attend and what to check before buying tickets.",
   },
   {
+    key: "hotels", name: "Adults-Only Hotels",
+    pollSubject: "Hotels", theme: "red",
+    desc: "Compare 10 stays, from a clifftop spa to a hotel overlooking a concert stage.",
+    title: "Adults-Only Hotels: 10 Stays and Their Age Rules",
+    description: "Compare ten adults-only hotels around the world. Check the minimum age, what the room rate covers and which stays suit quiet breaks or big nights out.",
+  },
+  {
     key: "mobilityscooter", name: "Free Mobility Scooter", theme: "blue",
     desc: "Find local funding, donated scooters and free loans, and check what you would pay.",
     title: "How to Get a Free Mobility Scooter: A Step-by-Step Guide",
