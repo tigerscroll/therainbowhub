@@ -112,6 +112,12 @@ const campaignGuides = [
     description: "From a free afternoon to a last-minute change of plan, see what five small choices reveal about the kind of partner you’d enjoy sharing life with.",
   },
   {
+    key: "soulmate", name: "Want To Know The Name Of Your Soulmate?", theme: "rose", cta: "Find Out", interactive: true,
+    desc: "Pick your birth month and a first meeting to open a love letter signed by your fictional match.",
+    title: "Want To Know The Name Of Your Soulmate?",
+    description: "Choose your birth month and imagine how you meet. Open a love letter from your fictional soulmate and discover the name at the bottom.",
+  },
+  {
     key: "perfectly", name: "Perfectly Timed Photos", theme: "red",
     desc: "Catch 50 split-second mishaps, from a roller derby pile-up to a runaway wedding cake.",
     title: "Perfectly Timed Photos",

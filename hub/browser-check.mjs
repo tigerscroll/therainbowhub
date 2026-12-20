@@ -268,6 +268,7 @@ try {
     ["/photos", "Recover Old Photos", "How to Recover Old Photos"],
     ["/apartments", "Apartments For Rent", "Apartments for Rent With No Deposit"],
     ["/perfectly", "Perfectly Timed Photos", "Perfectly Timed Photos", "SEE NOW", "rgb(197, 20, 54)"],
+    ["/soulmate", "Want To Know The Name Of Your Soulmate?", "Want To Know The Name Of Your Soulmate?", "FIND OUT", "rgb(195, 27, 89)"],
     ["/marry", "Who Will You Marry?", "Who Will You Marry?", "FIND OUT", "rgb(213, 16, 57)"],
   ]) {
     for (const suffix of ["", "?flow=2"]) {
@@ -296,6 +297,21 @@ try {
       await p.evaluate(() => closeAd());
     }
     await p.waitForSelector("#beach-guide");
+    if (path === "/soulmate") {
+      const requests = await p.evaluate(() => adRequests);
+      const names = new Set();
+      for (const month of await p.locator(".months button").all()) {
+        for (const meeting of await p.locator("#meeting button").all()) {
+          await month.tap();
+          await meeting.tap();
+          names.add(await p.innerText("#letter h2"));
+          assert.match(await p.innerText("#postscript"), /^P\.S\. .+/);
+          await p.tap("#letter button");
+        }
+      }
+      assert.equal(names.size, 36);
+      assert.equal(await p.evaluate(() => adRequests), requests);
+    }
     if (path === "/perfectly") {
       const images = p.locator(".photo-story figure img");
       assert.equal(await images.count(), 50);
