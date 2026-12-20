@@ -9,7 +9,7 @@ const urls = new Set(
 );
 const quizzes = [],
   graph = new Map();
-const campaignGuides = ["/beaches", "/events", "/mobilityscooter", "/photos", "/marry"];
+const campaignGuides = ["/beaches", "/events", "/mobilityscooter", "/photos", "/marry", "/perfectly"];
 for (const url of urls) {
   const page = read(url === "/" ? "index.html" : url.slice(1) + ".html");
   assert.equal((page.match(/<h1>/g) || []).length, 1, url);
@@ -21,6 +21,22 @@ for (const url of urls) {
     assert(!page.includes("{{"));
   }
   assert(!page.includes("undefined") && !page.includes("archersfishing"), url);
+  if (url === "/perfectly") {
+    const photos = [...page.matchAll(/<figure class="field">([\s\S]*?)<\/figure>/g)];
+    assert.equal(photos.length, 50);
+    const sources = new Set();
+    for (const [i, [, photo]] of photos.entries()) {
+      assert(photo.includes(`<span>${String(i + 1).padStart(2, "0")}.</span>`));
+      assert(photo.includes(i === 0 ? 'loading="eager"' : 'loading="lazy"'));
+      assert.match(photo, /alt="[^"]+"/);
+      assert.match(photo, /href="https:\/\/commons.wikimedia.org\/wiki\/File:/);
+      assert.match(photo, /creativecommons.org\/(licenses|publicdomain)\/|Public domain/);
+      const small = photo.match(/srcset="([^ ]+) 680w/)[1];
+      sources.add(small);
+      assert(fs.existsSync("out" + small), small);
+    }
+    assert.equal(sources.size, photos.length);
+  }
   const links = new Set();
   for (const [, href] of page.matchAll(/(?:href|src|value)="(\/[^"]*)"/g)) {
     if (href.startsWith("/assets/")) assert(fs.existsSync("out" + href), href);

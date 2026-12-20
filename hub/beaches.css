@@ -78,3 +78,15 @@ html:not(.beach-poll) #beach-question,
 .beaches .reading h2 { font-size: clamp(27px, 4vw, 35px); }
 .beaches .reading aside { background: var(--paper); }
 .guide-red dialog::backdrop { background: #35121b99; }
+.photo-story .field { margin: 0; }
+.photo-story .field img { height: auto; }
+.photo-story .field + .field {
+  margin-top: 32px;
+  padding-top: 32px;
+  border-top: 2px dashed var(--line);
+}
+.photo-story .field h2 { margin: 18px 0 0; color: var(--ink); font-size: clamp(24px, 5vw, 30px); }
+.photo-story .field h2 span { color: var(--accent); margin-right: .25em; }
+.photo-story .field p { margin: 10px 0; line-height: 1.55; }
+.photo-story small { font: inherit; font-size: 13px; line-height: 1.5; color: #66525a; text-transform: none; letter-spacing: normal; }
+.photo-story .field a { text-underline-offset: 3px; }

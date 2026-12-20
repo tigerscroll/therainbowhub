@@ -266,6 +266,7 @@ try {
   for (const [path, headline, title, cta = "SEE NOW", colour = "rgb(40, 93, 221)"] of [
     ["/mobilityscooter", "Free Mobility Scooter", "How to Get a Free Mobility Scooter"],
     ["/photos", "Recover Old Photos", "How to Recover Old Photos"],
+    ["/perfectly", "Perfectly Timed Photos", "Perfectly Timed Photos", "SEE NOW", "rgb(197, 20, 54)"],
     ["/marry", "Who Will You Marry?", "Who Will You Marry?", "FIND OUT", "rgb(213, 16, 57)"],
   ]) {
     for (const suffix of ["", "?flow=2"]) {
@@ -292,6 +293,18 @@ try {
       await p.evaluate(() => closeAd());
     }
     await p.waitForSelector("#beach-guide");
+    if (path === "/perfectly") {
+      const images = p.locator(".photo-story figure img");
+      assert.equal(await images.count(), 50);
+      for (const image of await images.all()) {
+        await image.scrollIntoViewIfNeeded();
+        assert(await image.evaluate(async el => {
+          await el.decode();
+          return el.width <= innerWidth &&
+            Math.abs(el.width * el.naturalHeight / el.naturalWidth - el.height) < 4;
+        }));
+      }
+    }
     assert.equal(await p.evaluate(key => sessionStorage.getItem(key), "hub:" + path.slice(1) + ":v1"), "5");
     console.log(headline, "direct, no poll, CTA colour, five grants and reload passed");
   }

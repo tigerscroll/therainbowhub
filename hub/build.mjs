@@ -47,6 +47,7 @@ for (const asset of [
   "art/brain.webp",
   "art/logo.svg",
   "art/photos",
+  "art/perfectly",
 ])
   fs.cpSync("hub/" + asset, stage + "/assets/" + asset, { recursive: true });
 write("ads.txt", read("ads.txt") + "\n");
@@ -109,6 +110,12 @@ const campaignGuides = [
     desc: "Make five everyday choices to discover your partner type.",
     title: "Who Will You Marry? A Five-Question Personality Quiz",
     description: "From a free afternoon to a last-minute change of plan, see what five small choices reveal about the kind of partner you’d enjoy sharing life with.",
+  },
+  {
+    key: "perfectly", name: "Perfectly Timed Photos", theme: "red",
+    desc: "Catch 50 split-second mishaps, from a roller derby pile-up to a runaway wedding cake.",
+    title: "Perfectly Timed Photos",
+    description: "See 50 perfectly timed photos of funny fails, sporting mishaps and near misses, from a downhill cheese race to a spectacular surfing wipeout.",
   },
 ];
 const actionKeys = [...read("test.js").matchAll(/\bt\("([^"]+)"/g)].map(
