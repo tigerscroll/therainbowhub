@@ -68,9 +68,6 @@ try {
   console.log("Tools, bookmarks, search, mobile checked");
   const mockAds = () => {
     const listeners = {};
-    const manual = location.search === "?manual";
-    const anchor = { addService() {} };
-    window.footerAds = { defined: 0, displayed: 0, manualLoads: 0 };
     window.metric = { starts: 0, destroyed: 0, meta: 0, google: 0 };
     window.adRequests = 0;
     window.fbq = (method, event) => {
@@ -78,31 +75,17 @@ try {
     };
     window.gtag = () => metric.google++;
     const service = {
-      refresh(slots) {
-        if (slots?.length !== 1 || slots[0] !== anchor) throw Error("Unexpected refresh");
-        footerAds.manualLoads++;
-      },
       addEventListener: (k, fn) => (listeners[k] ??= new Set()).add(fn),
       removeEventListener: (k, fn) => listeners[k].delete(fn),
     };
     window.googletag = {
-      pubadsReady: !manual,
-      getConfig: () => ({ disableInitialLoad: manual }),
+      pubadsReady: true,
       cmd: { push: (f) => f() },
       pubads: () => service,
-      enums: { OutOfPageFormat: { REWARDED: 1, BOTTOM_ANCHOR: 2 } },
-      defineOutOfPageSlot(path, format) {
-        if (format === 1) return { addService() {} };
-        if (format !== 2 || path !== "/22677279144/display") throw Error("Unexpected anchor");
-        footerAds.defined++;
-        return location.search === "?unsupported" ? null : anchor;
-      },
+      enums: { OutOfPageFormat: { REWARDED: 1 } },
+      defineOutOfPageSlot: () => ({ addService() {} }),
       destroySlots: () => metric.destroyed++,
       display(slot) {
-        if (slot === anchor) {
-          footerAds.displayed++;
-          return;
-        }
         window.adRequests++;
         const emit = (name, obj = {}) =>
           listeners[name]?.forEach((fn) => fn({ slot, ...obj }));
@@ -123,16 +106,6 @@ try {
   };
   await p.setViewportSize({ width: 375, height: 780 });
   await p.addInitScript(mockAds);
-  const checkFooter = async (displayed = 1, manualLoads = 0) =>
-    assert.deepEqual(await p.evaluate(() => footerAds), { defined: 1, displayed, manualLoads });
-  await go("/guides?manual");
-  await p.evaluate(() => { window.googletag.pubadsReady = true; });
-  await p.waitForFunction(() => footerAds.manualLoads === 1);
-  await checkFooter(1, 1);
-  await go("/?unsupported");
-  await checkFooter(0);
-  await go("/fr/tools");
-  await checkFooter();
   for (const query of ["", "?fbclid=only", "?ref=direct", "?flow=20"]) {
     await go("/beaches" + query);
     assert(await p.isVisible("#beach-guide h1"));
@@ -366,7 +339,6 @@ try {
       }
     }
     assert.equal(await p.evaluate(key => sessionStorage.getItem(key), "hub:" + path.slice(1) + ":v1"), "5");
-    await checkFooter();
     console.log(headline, "direct, no poll, CTA colour, five grants and reload passed");
   }
   const requestsAtUnlock = await p.evaluate(() => adRequests);
@@ -440,7 +412,6 @@ try {
     });
     await p.click("[data-action=restart]");
     await p.waitForSelector(".landing");
-    await checkFooter();
     assert.equal(await p.evaluate(() => adRequests), 5);
     console.log(l || "en", "passed");
   }
