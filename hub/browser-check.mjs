@@ -263,6 +263,33 @@ try {
     await p.evaluate(() => sessionStorage.removeItem("hub:events:v1"));
   }
   console.log("Events: direct, SEE NOW, Yes and No paths and independent progress passed");
+  const scooter = "/mobilityscooter";
+  for (const suffix of ["", "?flow=2"]) {
+    await go(scooter + suffix);
+    assert(await p.isVisible("#beach-guide"));
+    assert.equal(await p.innerText("#beach-guide h1"), "How to Get a Free Mobility Scooter");
+    assert.equal(await p.locator("#beach-question").count(), 0);
+    assert.equal(await p.evaluate(() => adRequests), 0);
+  }
+  await go(scooter + "?utm_source=test&flow=2");
+  await p.waitForLoadState("networkidle");
+  assert.equal(await p.innerText("#beach-unlock h2"), "Free Mobility Scooter");
+  assert.equal(await p.innerText(".start"), "SEE NOW");
+  assert.equal(await p.locator(".start").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(40, 93, 221)");
+  assert.equal(await p.evaluate(() => adRequests), 0);
+  for (let i = 0; i < 5; i++) {
+    if (i === 1) await go(scooter + "?utm");
+    if (i) await p.waitForFunction(n => document.querySelector("progress").value === n, i);
+    assert.equal(await p.innerText(".start"), i ? "CONTINUE" : "SEE NOW");
+    await watch(".start");
+    await p.evaluate(() => grant());
+    assert(!(await p.isVisible("#beach-guide")));
+    assert.equal(await p.locator("progress").evaluate(el => el.value), i);
+    await p.evaluate(() => closeAd());
+  }
+  await p.waitForSelector("#beach-guide");
+  assert.equal(await p.evaluate(() => sessionStorage.getItem("hub:mobilityscooter:v1")), "5");
+  console.log("Mobility scooter: direct, no poll, blue CTA, five grants and reload passed");
   for (const l of ["", "/pt", "/fr", "/de", "/es", "/it"]) {
     await go(l + "/intelligence?utm_source=test");
     await p.waitForLoadState("networkidle");

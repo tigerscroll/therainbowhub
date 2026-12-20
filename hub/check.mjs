@@ -9,13 +9,15 @@ const urls = new Set(
 );
 const quizzes = [],
   graph = new Map();
+const campaignGuides = ["/beaches", "/events", "/mobilityscooter"];
 for (const url of urls) {
   const page = read(url === "/" ? "index.html" : url.slice(1) + ".html");
   assert.equal((page.match(/<h1>/g) || []).length, 1, url);
-  const campaignGuide = url === "/beaches" || url === "/events";
+  const campaignGuide = campaignGuides.includes(url);
   if (campaignGuide) {
     assert(!page.includes('hreflang=') && page.includes('id="beach-guide"'));
     assert(page.includes(`data-guide="${url.slice(1)}"`));
+    assert.equal(page.includes('id="beach-question"'), url !== "/mobilityscooter");
     assert(!page.includes("{{"));
   }
   assert(!page.includes("undefined") && !page.includes("archersfishing"), url);
@@ -49,8 +51,8 @@ for (const url of urls) {
   assertShell(page, url, { singleLanguage: campaignGuide });
 }
 assertShell(read("404.html"), "404");
-assert.deepEqual([...urls].filter(u => u.endsWith("/beaches")), ["/beaches"]);
-assert.deepEqual([...urls].filter(u => u.endsWith("/events")), ["/events"]);
+for (const guide of campaignGuides)
+  assert.deepEqual([...urls].filter(u => u.endsWith(guide)), [guide]);
 const found = new Set(["/"]);
 for (const url of found) for (const link of graph.get(url)) found.add(link);
 assert.deepEqual(

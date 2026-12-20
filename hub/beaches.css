@@ -1,9 +1,10 @@
-body.site.beaches {
+body.site.guide-red {
   --ink: #40151d;
   --blue: #c51436;
   --accent: #9e1230;
   --line: #f4c9c3;
   --paper: #fff3ef;
+  --track: #fae2dc;
   background-color: var(--paper);
 }
 .beaches:not(.quiz) #beach-gate,
@@ -58,7 +59,7 @@ html:not(.beach-poll) #beach-question,
   margin: 10px auto 0;
   mask: repeating-linear-gradient(to right, #000 0 calc(20% - 3px), transparent calc(20% - 3px) 20%);
   appearance: none;
-  background: #fae2dc;
+  background: var(--track, var(--line));
   border: none;
   border-radius: 10px;
   overflow: hidden;
@@ -73,7 +74,7 @@ html:not(.beach-poll) #beach-question,
 .beaches #count:empty,
 .beaches [role=status]:empty { display: none; }
 .beaches [role=status] { color: var(--accent); font-weight: 700; }
-.beaches .reading p { color: #50333b; }
+.guide-red .reading p { color: #50333b; }
 .beaches .reading h2 { font-size: clamp(27px, 4vw, 35px); }
 .beaches .reading aside { background: var(--paper); }
-.beaches dialog::backdrop { background: #35121b99; }
+.guide-red dialog::backdrop { background: #35121b99; }

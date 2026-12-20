@@ -76,20 +76,27 @@ const slug = (s) =>
     .replace(/-$/, "");
 const head = read("head.html").replace("/assets/test.js", asset("test.js"));
 const gateTemplate = read("guide-gate.html");
+const questionTemplate = read("guide-question.html");
 const campaignGuides = [
   {
     key: "beaches", name: "Adults-Only Beaches",
-    subject: "Beaches",
+    pollSubject: "Beaches", theme: "red",
     desc: "Compare 10 beach destinations and their access rules.",
     title: "Adults-Only Beaches: 10 Destinations Compared",
     description: "From private islands to beach clubs, compare ten popular escapes for adults and find out which beaches actually have an age limit.",
   },
   {
     key: "events", name: "Adults-Only Events",
-    subject: "Events",
+    pollSubject: "Events", theme: "red",
     desc: "Compare 10 adults-only events, from museum sleepovers to festival weekends.",
     title: "Adults-Only Events: 10 Unusual Nights and Days Out",
     description: "Discover ten adults-only events around the world, what happens at each one, who can attend and what to check before buying tickets.",
+  },
+  {
+    key: "mobilityscooter", name: "Free Mobility Scooter", theme: "blue",
+    desc: "Find local funding, donated scooters and free loans, and check what you would pay.",
+    title: "How to Get a Free Mobility Scooter: A Step-by-Step Guide",
+    description: "Find out where to ask about a free mobility scooter, how to apply for funding, and how to compare grants, donated equipment and loans in your area.",
   },
 ];
 const actionKeys = [...read("test.js").matchAll(/\bt\("([^"]+)"/g)].map(
@@ -126,11 +133,11 @@ for (const lang of Object.keys(languages)) {
   const legal = ["about", "contact", "privacy", "terms"];
   function page(key, name, desc, html, mode = "") {
     const url = href(key),
-      isQuiz = mode === "quiz", campaignGuide = mode === "beaches";
+      isQuiz = mode === "quiz", campaignGuide = campaignGuides.find(guide => guide.key === key);
     const scripts = campaignGuide
       ? `<link rel="stylesheet" href="${asset("beaches.css")}">
 <script>
-  const beachPoll = new URLSearchParams(location.search).get("flow") === "2";
+  const beachPoll = ${campaignGuide.pollSubject ? 'new URLSearchParams(location.search).get("flow") === "2"' : "false"};
   if (beachPoll || /utm/i.test(location.search)) document.documentElement.classList.add("quiz-campaign");
   if (beachPoll) document.documentElement.classList.add("beach-poll");
 </script>
@@ -139,7 +146,7 @@ for (const lang of Object.keys(languages)) {
     if (key !== "404") routes.push(url);
     const body = frame({
       lang, path: key === "404" ? "/404.html" : "/" + key, content: html, mode,
-      singleLanguage: campaignGuide,
+      singleLanguage: !!campaignGuide,
       translate: s => lang === "en" ? s : data[s],
     });
     const alt = campaignGuide ? "" : Object.keys(languages)
@@ -389,15 +396,17 @@ ${body}</body></html>`,
   );
   if (lang === "en") {
     for (const guide of campaignGuides) {
+      const poll = guide.pollSubject ? questionTemplate.replace("{{subject}}", guide.pollSubject) : "";
       const gate = gateTemplate.replace("{{key}}", guide.key)
-        .replaceAll("{{subject}}", guide.subject);
-      page(guide.key, guide.title, guide.description, gate + "\n" + read(guide.key + ".html"), "beaches");
+        .replace("{{poll}}", poll)
+        .replace("{{headline}}", guide.name.replace("Adults-Only", "<span>Adults-Only</span>"));
+      page(guide.key, guide.title, guide.description, gate + "\n" + read(guide.key + ".html"), "beaches guide-" + guide.theme);
     }
   }
   legal.forEach((k, i) => {
     const parts = [[7, 8], [9], [10], [12, 13]][i];
     const {ads, rewards} = publisherInfo(lang, {
-      guideAccess: "The Adults-Only Beaches and Adults-Only Events guides each require five completed ads when opened through a campaign link or the optional question version. Progress is saved separately for each guide in this tab when browser storage is available. You can read either guide directly from the Guides page without watching ads.",
+      guideAccess: "The Adults-Only Beaches, Adults-Only Events and Free Mobility Scooter guides each require five completed ads when opened through a campaign link or, where available, the optional question version. Progress is saved separately for each guide in this tab when browser storage is available. You can read these guides directly from the Guides page without watching ads.",
     });
     page(
       k,
