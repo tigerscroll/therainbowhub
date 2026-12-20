@@ -98,6 +98,12 @@ const campaignGuides = [
     title: "How to Get a Free Mobility Scooter: A Step-by-Step Guide",
     description: "Find out where to ask about a free mobility scooter, how to apply for funding, and how to compare grants, donated equipment and loans in your area.",
   },
+  {
+    key: "photos", name: "Recover Old Photos", theme: "blue",
+    desc: "Find missing pictures on phones, in cloud backups, on memory cards and on old drives.",
+    title: "How to Recover Old Photos from Phones, Memory Cards and Hard Drives",
+    description: "Find old photos on iPhone and Android, check cloud accounts and computer backups, and learn when to use recovery software or stop and seek help.",
+  },
 ];
 const actionKeys = [...read("test.js").matchAll(/\bt\("([^"]+)"/g)].map(
   (m) => m[1],
@@ -406,7 +412,7 @@ ${body}</body></html>`,
   legal.forEach((k, i) => {
     const parts = [[7, 8], [9], [10], [12, 13]][i];
     const {ads, rewards} = publisherInfo(lang, {
-      guideAccess: "The Adults-Only Beaches, Adults-Only Events and Free Mobility Scooter guides each require five completed ads when opened through a campaign link or, where available, the optional question version. Progress is saved separately for each guide in this tab when browser storage is available. You can read these guides directly from the Guides page without watching ads.",
+      guideAccess: `The ${new Intl.ListFormat("en").format(campaignGuides.map(guide => guide.name))} guides each require five completed ads when opened through a campaign link or, where available, the optional question version. Progress is saved separately for each guide in this tab when browser storage is available. You can read these guides directly from the Guides page without watching ads.`,
     });
     page(
       k,
