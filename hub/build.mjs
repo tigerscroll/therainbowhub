@@ -117,6 +117,12 @@ const campaignGuides = [
     title: "Perfectly Timed Photos",
     description: "See 50 perfectly timed photos of funny fails, sporting mishaps and near misses, from a downhill cheese race to a spectacular surfing wipeout.",
   },
+  {
+    key: "apartments", name: "Apartments For Rent", theme: "blue", subtitle: "No Deposit Needed",
+    desc: "Find no-deposit rentals, check for fees and prepare your application.",
+    title: "Apartments for Rent With No Deposit: How to Find and Apply",
+    description: "Find apartments for rent with no deposit, compare deposit waivers and guarantees, check move-in costs and apply even without a previous landlord.",
+  },
 ];
 const actionKeys = [...read("test.js").matchAll(/\bt\("([^"]+)"/g)].map(
   (m) => m[1],
@@ -420,6 +426,7 @@ ${body}</body></html>`,
       const poll = guide.pollSubject ? questionTemplate.replace("{{subject}}", guide.pollSubject) : "";
       const gate = gateTemplate.replace("{{key}}", guide.key)
         .replace("{{poll}}", poll)
+        .replace("{{subtitle}}", guide.subtitle ?? "")
         .replace("{{cta}}", guide.cta ?? "SEE NOW")
         .replace("{{headline}}", guide.name.replace("Adults-Only", "<span>Adults-Only</span>"));
       page(guide.key, guide.title, guide.description, gate + "\n" + read(guide.key + ".html"), "beaches guide-" + guide.theme);

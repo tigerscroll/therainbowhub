@@ -266,6 +266,7 @@ try {
   for (const [path, headline, title, cta = "SEE NOW", colour = "rgb(40, 93, 221)"] of [
     ["/mobilityscooter", "Free Mobility Scooter", "How to Get a Free Mobility Scooter"],
     ["/photos", "Recover Old Photos", "How to Recover Old Photos"],
+    ["/apartments", "Apartments For Rent", "Apartments for Rent With No Deposit"],
     ["/perfectly", "Perfectly Timed Photos", "Perfectly Timed Photos", "SEE NOW", "rgb(197, 20, 54)"],
     ["/marry", "Who Will You Marry?", "Who Will You Marry?", "FIND OUT", "rgb(213, 16, 57)"],
   ]) {
@@ -279,12 +280,14 @@ try {
     await go(path + "?utm_source=test&flow=2");
     await p.waitForLoadState("networkidle");
     assert.equal(await p.innerText("#beach-unlock h2"), headline);
+    assert.equal(await p.textContent("#count"), path === "/apartments" ? "No Deposit Needed" : "");
     assert.equal(await p.innerText(".start"), cta);
     assert.equal(await p.locator(".start").evaluate(el => getComputedStyle(el).backgroundColor), colour);
     assert.equal(await p.evaluate(() => adRequests), 0);
     for (let i = 0; i < 5; i++) {
       if (i === 1) await go(path + "?utm");
       if (i) await p.waitForFunction(n => document.querySelector("progress").value === n, i);
+      if (i) assert.equal(await p.textContent("#count"), `${i} of 5 ads complete`);
       assert.equal(await p.innerText(".start"), i ? "CONTINUE" : cta);
       await watch(".start");
       await p.evaluate(() => grant());
