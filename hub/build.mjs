@@ -41,6 +41,7 @@ function write(file, content) {
 }
 const asset = name => versionedAsset(write, "assets/" + name, fs.readFileSync("hub/" + name));
 const stylesheets = shellAssets(write, {ads: true}) + `<link rel="stylesheet" href="${asset("hub.css")}">`;
+const footerAd = `<script type="module" src="${asset("footer-ad.js")}"></script>`;
 for (const asset of [
   "reward.js",
   "tools.js",
@@ -207,7 +208,7 @@ for (const lang of Object.keys(languages)) {
 <meta name="description" content="${desc}"><link rel="canonical" href="${origin + url}">${alt}
 <link rel="icon" href="/assets/art/logo.svg">${stylesheets}
 ${scripts}</head>
-${body}</body></html>`,
+${body}${key === "404" ? "" : footerAd}</body></html>`,
     );
   }
   const lead = (name, desc, tag = "") =>
