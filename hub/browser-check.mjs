@@ -265,7 +265,7 @@ try {
   assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.equal(await p.evaluate(() => adRequests), 0);
   console.log("Beaches: five grants, no fill, cancellation, double click and reload passed");
-  for (const subject of ["Events", "Hotels"]) {
+  for (const subject of ["Events", "Hotels", "Streaming"]) {
     const key = subject.toLowerCase();
     await go("/" + key);
     const article = p.locator("#beach-guide");
@@ -280,7 +280,7 @@ try {
       assert.equal(await p.evaluate(() => adRequests), 0);
       if (first === ".start") assert.equal(await p.innerText(first), "SEE NOW");
       else {
-        assert.equal(await p.innerText("#beach-prompt"), `Do You Know What Really Happens At Adults-Only ${subject}?`);
+        assert.equal(await p.innerText("#beach-prompt"), key === "streaming" ? "Have You Seen These Adults-Only Shows?" : `Do You Know What Really Happens At Adults-Only ${subject}?`);
         assert.deepEqual(await p.locator(".beach-options button").allTextContents(), ["Yes", "No"]);
       }
       for (let i = 0; i < 5; i++) {
@@ -294,6 +294,7 @@ try {
       }
       assert.equal(await article.innerText(), articleText);
       assert(await article.isVisible());
+      await checkFooter(1, 5);
       assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, sessionStorage.getItem("hub:beaches:v1")]), [5, 5, "5"]);
       await p.evaluate(k => sessionStorage.removeItem(`hub:${k}:v1`), key);
     }

@@ -102,6 +102,13 @@ const campaignGuides = [
     description: "Compare ten adults-only hotels around the world. Check the minimum age, what the room rate covers and which stays suit quiet breaks or big nights out.",
   },
   {
+    key: "streaming", name: "Adults-Only Streaming", theme: "red",
+    pollPrompt: "Have You Seen These Adults-Only Shows?",
+    desc: "Pick a series for tonight, from dark comedies to crime thrillers and slow-burning mysteries.",
+    title: "Adults-Only Streaming: 10 Series to Watch Tonight",
+    description: "Find a series for your mood with ten spoiler-free picks for adults, viewing tips and direct links to Netflix, Apple TV and Prime Video.",
+  },
+  {
     key: "mobilityscooter", name: "Free Mobility Scooter", theme: "blue",
     desc: "Find local funding, donated scooters and free loans, and check what you would pay.",
     title: "How to Get a Free Mobility Scooter: A Step-by-Step Guide",
@@ -182,7 +189,7 @@ for (const lang of Object.keys(languages)) {
     const scripts = campaignGuide
       ? `<link rel="stylesheet" href="${asset("beaches.css")}">
 <script>
-  const beachPoll = ${campaignGuide.pollSubject ? 'new URLSearchParams(location.search).get("flow") === "2"' : "false"};
+  const beachPoll = ${campaignGuide.pollSubject || campaignGuide.pollPrompt ? 'new URLSearchParams(location.search).get("flow") === "2"' : "false"};
   if (beachPoll || /utm/i.test(location.search)) document.documentElement.classList.add("quiz-campaign");
   if (beachPoll) document.documentElement.classList.add("beach-poll");
 </script>
@@ -443,7 +450,8 @@ ${body}${key === "404" ? "" : footerAd}</body></html>`,
   );
   if (lang === "en") {
     for (const guide of campaignGuides) {
-      const poll = guide.pollSubject ? questionTemplate.replace("{{subject}}", guide.pollSubject) : "";
+      const prompt = guide.pollPrompt || (guide.pollSubject && `Do You Know What Really Happens At Adults-Only ${guide.pollSubject}?`);
+      const poll = prompt ? questionTemplate.replace("{{prompt}}", prompt.replace("Adults-Only", "<span>Adults-Only</span>")) : "";
       const gate = gateTemplate.replace("{{key}}", guide.key)
         .replace("{{poll}}", poll)
         .replace("{{subtitle}}", guide.subtitle ?? "")
