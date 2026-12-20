@@ -198,7 +198,7 @@ async function unlock(button) {
     if (!canRequestAds()) outcome = "unavailable";
     else {
       modal.showModal();
-      const { reward } = await import("./reward.js?v=11");
+      const { reward } = await import("./reward.js?v=12");
       outcome = await reward(
         modal,
         action === "start" ? trackFirstStart : undefined,

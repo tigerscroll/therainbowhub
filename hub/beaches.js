@@ -1,4 +1,4 @@
-import { reward } from "./reward.js?v=11";
+import { reward } from "./reward.js?v=12";
 
 const gate = document.querySelector("#beach-gate");
 const buttons = gate.querySelectorAll("button");

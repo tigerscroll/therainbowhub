@@ -13,7 +13,7 @@ const campaignGuides = ["/beaches", "/events", "/hotels", "/streaming", "/mobili
 for (const url of urls) {
   const page = read(url === "/" ? "index.html" : url.slice(1) + ".html");
   assert.equal((page.match(/<h1>/g) || []).length, 1, url);
-  assert.equal((page.match(/src="\/assets\/footer-ad\.[a-f0-9]+\.js"/g) || []).length, 1, url);
+  assert(!page.includes("/assets/footer-ad."), url);
   const campaignGuide = campaignGuides.includes(url);
   if (campaignGuide) {
     assert(!page.includes('hreflang=') && page.includes('id="beach-guide"'));

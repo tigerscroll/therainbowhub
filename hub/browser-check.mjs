@@ -68,9 +68,6 @@ try {
   console.log("Tools, bookmarks, search, mobile checked");
   const mockAds = () => {
     const listeners = {};
-    const manual = location.search === "?manual";
-    const anchor = { addService() {} };
-    window.footerAds = { defined: 0, displayed: 0, manualLoads: 0 };
     window.metric = { starts: 0, destroyed: 0, meta: 0, google: 0 };
     window.adRequests = 0;
     window.fbq = (method, event) => {
@@ -78,31 +75,20 @@ try {
     };
     window.gtag = () => metric.google++;
     const service = {
-      refresh(slots) {
-        if (slots?.length !== 1 || slots[0] !== anchor) throw Error("Unexpected refresh");
-        footerAds.manualLoads++;
-      },
       addEventListener: (k, fn) => (listeners[k] ??= new Set()).add(fn),
       removeEventListener: (k, fn) => listeners[k].delete(fn),
     };
     window.googletag = {
-      pubadsReady: !manual,
-      getConfig: () => ({ disableInitialLoad: manual }),
+      pubadsReady: true,
       cmd: { push: (f) => f() },
       pubads: () => service,
-      enums: { OutOfPageFormat: { REWARDED: 1, BOTTOM_ANCHOR: 2 } },
+      enums: { OutOfPageFormat: { REWARDED: 1 } },
       defineOutOfPageSlot(path, format) {
-        if (format === 1) return { addService() {} };
-        if (format !== 2 || path !== "/22677279144/display") throw Error("Unexpected anchor");
-        footerAds.defined++;
-        return location.search === "?unsupported" ? null : anchor;
+        if (path !== "/22677279144/rewarded" || format !== 1) throw Error("Unexpected ad placement");
+        return { addService() {} };
       },
       destroySlots: () => metric.destroyed++,
       display(slot) {
-        if (slot === anchor) {
-          footerAds.displayed++;
-          return;
-        }
         window.adRequests++;
         const emit = (name, obj = {}) =>
           listeners[name]?.forEach((fn) => fn({ slot, ...obj }));
@@ -123,16 +109,6 @@ try {
   };
   await p.setViewportSize({ width: 375, height: 780 });
   await p.addInitScript(mockAds);
-  const checkFooter = async (displayed = 1, manualLoads = 0) =>
-    assert.deepEqual(await p.evaluate(() => footerAds), { defined: 1, displayed, manualLoads });
-  await go("/guides?manual");
-  await p.evaluate(() => { window.googletag.pubadsReady = true; });
-  await p.waitForFunction(() => footerAds.manualLoads === 1);
-  await checkFooter(1, 1);
-  await go("/?unsupported");
-  await checkFooter(0);
-  await go("/fr/tools");
-  await checkFooter();
   for (const query of ["", "?fbclid=only", "?ref=direct", "?flow=20"]) {
     await go("/beaches" + query);
     assert(await p.isVisible("#beach-guide h1"));
@@ -164,9 +140,7 @@ try {
     await choice.click();
     await p.evaluate(() => grant());
     assert(!(await p.isVisible("#beach-unlock")));
-    await checkFooter();
     await p.evaluate(() => closeAd());
-    await checkFooter(1, 1);
     await p.waitForFunction(() => document.querySelector("progress").value === 1);
     assert(!(await p.isVisible("#beach-question")));
     assert.equal(await p.innerText(".start"), "CONTINUE");
@@ -215,7 +189,6 @@ try {
   });
   await watch(".start");
   await p.evaluate(() => { grant(); timeoutAd(); });
-  await checkFooter();
   await p.waitForSelector(".beach-action:enabled");
   assert(!(await p.isVisible("progress")));
   for (let i = 0; i < 5; i++) {
@@ -229,7 +202,6 @@ try {
     await watch(["#beach-unlock h2", "progress", ".subtitle", "#beach-unlock", "#note"][i]);
     assert.equal(await p.evaluate(() => adRequests), requestsBeforeTap + 1);
     await p.evaluate(() => grant());
-    await checkFooter(1, i % 4);
     assert.equal(await p.locator("progress").evaluate(el => el.value), i);
     assert.equal(await p.isVisible("progress"), i > 0);
     assert(!(await p.isVisible("#beach-guide")));
@@ -246,8 +218,6 @@ try {
       await p.evaluate(() => closeAd());
     }
     await p.waitForFunction(n => (document.querySelector("progress")?.value ?? 5) === n, i + 1);
-    await p.evaluate(() => closeAd());
-    await checkFooter(1, i % 4 + 1);
     assert.equal(await p.evaluate(() => adRequests), requestsBeforeTap + 1);
     if (i === 3) {
       await go("/beaches?flow=2");
@@ -294,7 +264,6 @@ try {
       }
       assert.equal(await article.innerText(), articleText);
       assert(await article.isVisible());
-      await checkFooter(1, 5);
       assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, sessionStorage.getItem("hub:beaches:v1")]), [5, 5, "5"]);
       await p.evaluate(k => sessionStorage.removeItem(`hub:${k}:v1`), key);
     }
@@ -376,7 +345,6 @@ try {
       }
     }
     assert.equal(await p.evaluate(key => sessionStorage.getItem(key), "hub:" + path.slice(1) + ":v1"), "5");
-    await checkFooter(1, 4);
     console.log(headline, "direct, no poll, CTA colour, five grants and reload passed");
   }
   const requestsAtUnlock = await p.evaluate(() => adRequests);
@@ -413,10 +381,8 @@ try {
     assert.deepEqual(await p.evaluate(() => [adRequests, metric.meta]), [1, 1]);
     await p.evaluate(() => closeAd());
     assert(await p.isVisible(".landing"));
-    await checkFooter();
     await tap(".start", 2);
     await finish();
-    await checkFooter(1, 1);
     for (let i = 0; i < 10; i++) {
       await p.waitForSelector("[data-choice]:not([disabled])");
       if (i === 2 && l === "") {
@@ -436,9 +402,7 @@ try {
     await tap("[data-action=grade]", 3);
     await p.evaluate(() => grant());
     assert(!(await p.isVisible(".halfway")));
-    await checkFooter(1, 1);
     await p.evaluate(() => closeAd());
-    await checkFooter(1, 2);
     await p.waitForSelector(".halfway");
     await tap("[data-action=grade]", 4);
     await finish();
@@ -454,7 +418,6 @@ try {
     });
     await p.click("[data-action=restart]");
     await p.waitForSelector(".landing");
-    await checkFooter(1, 4);
     assert.equal(await p.evaluate(() => adRequests), 5);
     console.log(l || "en", "passed");
   }
@@ -462,7 +425,6 @@ try {
   await p.click(".start");
   await p.waitForSelector(".choices");
   assert.equal(await p.evaluate(() => metric.meta), 0);
-  await checkFooter();
   console.log("no fill OK");
   assert.deepEqual(errors, []);
 } finally {

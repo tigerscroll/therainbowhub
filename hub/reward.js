@@ -119,11 +119,7 @@ export function preloadReward({ requireClose = false } = {}) {
       listen("rewardedSlotGranted", () => {
         if (showing) granted = true;
       });
-      listen("rewardedSlotClosed", () => {
-        finish(granted);
-        // Only a real close following a grant counts, never a watchdog timeout.
-        if (granted) document.dispatchEvent(new Event("hub:reward-complete"));
-      });
+      listen("rewardedSlotClosed", () => finish(granted));
       listen("rewardedSlotReady", (event) => {
         if (ready) return;
         ready = event;
