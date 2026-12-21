@@ -286,6 +286,7 @@ try {
     ["/mobilityscooter", "Free Mobility Scooter", "How to Get a Free Mobility Scooter"],
     ["/hearingaids", "Free Hearing Aids", "How to Get Free Hearing Aids"],
     ["/dentalimplants", "Free Dental Implants", "How to Get Free Dental Implants"],
+    ["/courses", "Fully Funded Courses", "Fully Funded Courses"],
     ["/photos", "Recover Old Photos", "How to Recover Old Photos"],
     ["/apartments", "Apartments For Rent", "Apartments for Rent With No Deposit"],
     ["/perfectly", "Perfectly Timed Photos", "Perfectly Timed Photos", "SEE NOW", "rgb(197, 20, 54)"],

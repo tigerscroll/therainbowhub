@@ -126,6 +126,12 @@ const campaignGuides = [
     description: "Find out when dental implants may be fully funded, where to ask for a referral and how to compare itemised quotes and lower-cost alternatives.",
   },
   {
+    key: "courses", name: "Fully Funded Courses", theme: "blue",
+    desc: "Compare paid apprenticeships, tuition-free courses and scholarships across 20 career paths.",
+    title: "Fully Funded Courses: 20 Career Paths and How to Apply",
+    description: "Explore funding for paramedic, chef, social work, teaching, dentistry and pilot training, plus 14 other fields. Check eligibility, costs and how to apply.",
+  },
+  {
     key: "photos", name: "Recover Old Photos", theme: "blue",
     desc: "Find missing pictures on phones, in cloud backups, on memory cards and on old drives.",
     title: "How to Recover Old Photos from Phones, Memory Cards and Hard Drives",
