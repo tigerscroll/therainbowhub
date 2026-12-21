@@ -114,6 +114,18 @@ const campaignGuides = [
     description: "Find out where to ask about a free mobility scooter, how to apply for funding, and how to compare grants, donated equipment and loans in your area.",
   },
   {
+    key: "hearingaids", name: "Free Hearing Aids", theme: "blue",
+    desc: "Find funded hearing aids and check the costs of tests, fitting, batteries and repairs.",
+    title: "How to Get Free Hearing Aids: A Step-by-Step Guide",
+    description: "Learn where to apply for free hearing aids, how to find an approved hearing clinic and what to ask about fitting, follow-up care and repairs.",
+  },
+  {
+    key: "dentalimplants", name: "Free Dental Implants", theme: "blue",
+    desc: "Check eligibility for implant funding and find out whether the final teeth are included.",
+    title: "How to Get Free Dental Implants: A Step-by-Step Guide",
+    description: "Find out when dental implants may be fully funded, where to ask for a referral and how to compare itemised quotes and lower-cost alternatives.",
+  },
+  {
     key: "photos", name: "Recover Old Photos", theme: "blue",
     desc: "Find missing pictures on phones, in cloud backups, on memory cards and on old drives.",
     title: "How to Recover Old Photos from Phones, Memory Cards and Hard Drives",
