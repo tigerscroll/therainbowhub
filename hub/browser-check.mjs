@@ -109,6 +109,16 @@ try {
   };
   await p.setViewportSize({ width: 375, height: 780 });
   await p.addInitScript(mockAds);
+  const checkCard = async (selector) => {
+    const card = p.locator(selector);
+    const before = await p.evaluate(() => adRequests);
+    await card.tap({ position: { x: 12, y: 18 } });
+    for (const item of await card.locator("h1, h2, p:visible, progress:visible").all()) {
+      await item.tap();
+    }
+    assert.equal(await p.evaluate(() => adRequests), before, selector);
+    assert(!(await p.isVisible("dialog")));
+  };
   for (const query of ["", "?fbclid=only", "?ref=direct", "?flow=20"]) {
     await go("/beaches" + query);
     assert(await p.isVisible("#beach-guide h1"));
@@ -124,6 +134,7 @@ try {
     assert(!(await p.isVisible("#beach-unlock")));
     assert(!(await p.isVisible("#beach-guide")));
     const choice = p.getByRole("button", { name: answer, exact: true });
+    await checkCard("#beach-question");
     assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts]), [0, 0]);
     await choice.click();
     await p.evaluate(() => document.querySelectorAll(".beach-options button").forEach(b => b.click()));
@@ -158,15 +169,15 @@ try {
   assert(!(await p.isVisible("progress")));
   assert(!(await p.isVisible("#count")));
   assert.equal(await p.innerText("#note"), "Complete short ads to continue.");
-  const tapCard = async (sel, twice = false) => {
+  const tapButton = async (sel, twice = false) => {
     const box = await p.locator(sel).boundingBox();
-    const x = box.x + (sel === "#beach-unlock" ? 10 : box.width / 2);
+    const x = box.x + box.width / 2;
     const y = box.y + box.height / 2;
     await p.mouse.click(x, y, { clickCount: twice ? 2 : 1 });
   };
   const watch = async (sel) => {
     await p.evaluate(() => window.grant = undefined);
-    await tapCard(sel, true);
+    await tapButton(sel, true);
     await p.waitForFunction(() => typeof window.grant === "function");
   };
   await watch(".start");
@@ -174,7 +185,7 @@ try {
   await p.evaluate(() => closeAd());
   await p.waitForSelector("[role=status]:not(:empty)");
   await p.evaluate(() => window.noAd = true);
-  await tapCard(".start");
+  await tapButton(".start");
   await p.waitForFunction(() => document.querySelector("#beach-unlock [role=status]").textContent.includes("No ad"));
   await p.evaluate(() => window.noAd = false);
   // Advance only the full-screen watchdog, without receiving a close event.
@@ -189,7 +200,7 @@ try {
   });
   await watch(".start");
   await p.evaluate(() => { grant(); timeoutAd(); });
-  await p.waitForSelector(".beach-action:enabled");
+  await p.waitForSelector(".start:enabled");
   assert(!(await p.isVisible("progress")));
   for (let i = 0; i < 5; i++) {
     assert.equal(await p.locator("progress").evaluate(el => el.value), i);
@@ -199,7 +210,8 @@ try {
     assert.equal(await p.innerText(".start"), i ? "CONTINUE" : "SEE NOW");
     assert.equal(await p.innerText("#note"), "Complete short ads to continue.");
     const requestsBeforeTap = await p.evaluate(() => adRequests);
-    await watch(["#beach-unlock h2", "progress", ".subtitle", "#beach-unlock", "#note"][i]);
+    await checkCard("#beach-unlock");
+    await watch(".start");
     assert.equal(await p.evaluate(() => adRequests), requestsBeforeTap + 1);
     await p.evaluate(() => grant());
     assert.equal(await p.locator("progress").evaluate(el => el.value), i);
@@ -253,6 +265,7 @@ try {
         assert.equal(await p.innerText("#beach-prompt"), key === "streaming" ? "Have You Seen These Adults-Only Shows?" : `Do You Know What Really Happens At Adults-Only ${subject}?`);
         assert.deepEqual(await p.locator(".beach-options button").allTextContents(), ["Yes", "No"]);
       }
+      await checkCard("#beach-gate .cover:visible");
       for (let i = 0; i < 5; i++) {
         if (i) assert.equal(await p.innerText(".start"), "CONTINUE");
         await watch(i ? ".start" : first);
@@ -291,6 +304,7 @@ try {
     assert.equal(await p.textContent("#count"), path === "/apartments" ? "No Deposit Needed" : "");
     assert.equal(await p.innerText(".start"), cta);
     assert.equal(await p.locator(".start").evaluate(el => getComputedStyle(el).backgroundColor), colour);
+    await checkCard("#beach-unlock");
     assert.equal(await p.evaluate(() => adRequests), 0);
     for (let i = 0; i < 5; i++) {
       if (i === 1) await go(path + "?utm");
@@ -377,6 +391,7 @@ try {
         grant();
         closeAd();
       });
+    await checkCard("#exam .cover");
     await tap(".start", 1);
     assert.deepEqual(await p.evaluate(() => [adRequests, metric.meta]), [1, 1]);
     await p.evaluate(() => closeAd());
@@ -399,14 +414,18 @@ try {
       );
       await p.click('[data-choice="0"]');
     }
+    await p.waitForSelector("[data-action=grade]");
+    await checkCard("#exam .ready");
     await tap("[data-action=grade]", 3);
     await p.evaluate(() => grant());
     assert(!(await p.isVisible(".halfway")));
     await p.evaluate(() => closeAd());
     await p.waitForSelector(".halfway");
+    await checkCard("#exam .ready");
     await tap("[data-action=grade]", 4);
     await finish();
     await p.waitForSelector(".result");
+    await checkCard("#exam .key");
     await tap("[data-action=key]", 5);
     await finish();
     assert.equal(await p.locator(".key section").count(), 8);

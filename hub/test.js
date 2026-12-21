@@ -220,9 +220,7 @@ async function unlock(button) {
 }
 
 exam.addEventListener("click", (event) => {
-  const button =
-    event.target.closest("button") ??
-    event.target.closest(".cover")?.querySelector(".start");
+  const button = event.target.closest("button");
   if (!button || button.disabled || pending) return;
   const { action, choice } = button.dataset;
   if (["start", "grade", "key"].includes(action)) unlock(button);
