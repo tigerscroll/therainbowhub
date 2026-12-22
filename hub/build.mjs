@@ -169,8 +169,8 @@ const campaignGuides = [
   },
 ];
 const directory = {
-  key: "article", name: "Your Content Is Ready", theme: "blue",
-  title: "Explore Articles", description: "Browse travel ideas, photo stories, practical guides and interactive features.",
+  key: "article", name: "Your Content Is Ready", theme: "red",
+  title: "Your Articles", description: "Browse travel ideas, photo stories, practical guides and interactive features.",
 };
 const galleryGuides = campaignGuides.filter(({ key }) =>
   !["mobilityscooter", "hearingaids", "dentalimplants", "courses"].includes(key));
@@ -215,8 +215,11 @@ for (const lang of Object.keys(languages)) {
   const beachPoll = ${campaignGuide.pollSubject || campaignGuide.pollPrompt ? 'new URLSearchParams(location.search).get("flow") === "2"' : "false"};
   ${campaignGuide === directory ? "" : "if (beachPoll || /utm/i.test(location.search)) "}document.documentElement.classList.add("quiz-campaign");
   if (beachPoll) document.documentElement.classList.add("beach-poll");
+  ${campaignGuide === directory || galleryGuides.includes(campaignGuide) ? `try {
+    if (sessionStorage.getItem("hub:article:v1") === "1") document.documentElement.classList.add("portal-open");
+  } catch {}` : ""}
 </script>
-<script type="module">if (document.documentElement.classList.contains("quiz-campaign")) import("${asset("beaches.js")}");</script>${campaignGuide.interactive ? `
+<script type="module">if (document.documentElement.matches(".quiz-campaign, .portal-open")) import("${asset("beaches.js")}");</script>${campaignGuide.interactive ? `
 <link rel="stylesheet" href="${asset(key + ".css")}">
 <script type="module" src="${asset(key + ".js")}"></script>` : ""}`
       : isQuiz ? head : '<script defer src="/assets/tools.js"></script>';
@@ -483,8 +486,14 @@ ${body}</body></html>`,
         .replace("{{cta}}", guide.cta ?? "SEE NOW")
         .replace("{{headline}}", guide.name.replace("Adults-Only", "<span>Adults-Only</span>"));
       if (guide === directory) {
-        const index = `<section id="beach-guide" class="article-directory"><h1>${guide.title}</h1>${entries(galleryGuides)}</section>`;
-        page(guide.key, guide.title, guide.description, gate + index, "beaches");
+        const tiles = galleryGuides.map(({ key, name, desc }) =>
+          `<a class="entry" data-item="${key}" href="/${key}"><div><h2>${name.replace("Adults-Only", "<span>Adults-Only</span>")}</h2><p>${desc}</p></div><b aria-hidden="true">→</b></a>`
+        ).join("");
+        const index = `<section id="beach-guide" class="article-directory">
+          <div class="portal-heading"><h1>${guide.title}</h1><span id="read-count" role="status"></span></div>
+          <div class="portal-grid">${tiles}</div>
+        </section>`;
+        page(guide.key, guide.title, guide.description, gate + index, "beaches guide-" + guide.theme);
         continue;
       }
       const article = read(guide.key + ".html")

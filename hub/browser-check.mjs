@@ -71,6 +71,8 @@ try {
     window.metric = { starts: 0, destroyed: 0, meta: 0, google: 0 };
     window.adRequests = 0;
     window.interstitial = { slots: 0, displays: 0, refreshes: 0 };
+    let active;
+    window.slotEvent = (kind, props) => listeners[kind]?.forEach(fn => fn({ slot: active, ...props }));
     window.inlineSlots = 0;
     window.fbq = (method, event) => {
       if (method === "trackCustom" && event === "QuizStart") metric.meta++;
@@ -78,6 +80,7 @@ try {
     window.gtag = () => metric.google++;
     const service = {
       isInitialLoadDisabled: () => location.search.includes("manual"),
+      getSlots: () => active ? [active] : [],
       refresh([slot]) {
         if (slot.format !== 2) throw Error("Unexpected refresh");
         interstitial.refreshes++;
@@ -95,17 +98,28 @@ try {
         if (path === "/22677279144/display" && format === 2) {
           interstitial.slots++;
           if (location.search.includes("unsupported")) return null;
-          return { format, addService() {}, setConfig(options) {
+          if (active) throw Error("Duplicate interstitial");
+          const id = "test-slot-" + interstitial.slots;
+          return active = { format, getSlotElementId: () => id, addService() {}, setConfig(options) {
             if (Object.values(options.interstitial.triggers).some(Boolean)) throw Error("Unexpected trigger");
           } };
         }
         if (path !== "/22677279144/rewarded" || format !== 1) throw Error("Unexpected ad placement");
         return { addService() {} };
       },
-      destroySlots: () => metric.destroyed++,
+      destroySlots([slot]) {
+        if (slot.format === 2) {
+          if (slot !== active || window.refuseDestroy) return false;
+          active = null;
+        }
+        metric.destroyed++;
+        return true;
+      },
       display(slot) {
         if (slot.format === 2) {
           interstitial.displays++;
+          slotEvent("slotRequested");
+          slotEvent("slotRenderEnded", { isEmpty: false });
           return;
         }
         window.adRequests++;
@@ -461,6 +475,7 @@ try {
   await p.evaluate(() => sessionStorage.clear());
   await go("/article?utm_source=example&utm_campaign=summer&flow=2&fbclid=example");
   assert.equal(await p.innerText("#beach-unlock h2"), "Your Content Is Ready");
+  assert.equal(await p.locator(".start").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(197, 20, 54)");
   assert(!(await p.isVisible(".article-directory")));
   await watch(".start");
   await p.evaluate(() => grant());
@@ -471,6 +486,8 @@ try {
   assert.deepEqual(await p.evaluate(() => [adRequests, inlineSlots, interstitial.displays]), [1, 0, 1]);
   assert.equal(await p.locator("#guide-display").count(), 0);
   const links = p.locator(".article-directory .entry");
+  let completed = 0;
+  assert.equal(await p.innerText("#read-count"), "0 of 10 read");
   assert.equal(await links.count(), 10);
   assert.equal(await p.locator('a:not([data-google-interstitial="false"])').count(), 10);
   for (const item of await links.all()) {
@@ -490,17 +507,62 @@ try {
     await p.reload();
     await p.waitForSelector(".slide-controls [rel=prev]:visible");
     assert.match(await p.innerText(".slide-bar span"), /slide 2 of /i);
-    await p.click(".slide-bar a");
-    await p.waitForSelector(".article-directory");
+    const total = Number((await p.innerText(".slide-bar span")).split(" ").at(-1));
+    if (total > 2) await p.goto(href.href + "&slide=" + total);
+    await p.waitForSelector(".portal-return");
+    assert.equal(await p.innerText(".portal-return"), "Back to Articles");
+    await p.click(".portal-return");
+    await p.waitForSelector("#read-count:not(:empty)");
+    assert.equal(await p.innerText("#read-count"), ++completed + " of 10 read");
+    assert(await item.evaluate(el => el.classList.contains("read")));
+    assert.equal(new URL(p.url()).search, href.search);
+    assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.equal(await p.evaluate(() => adRequests), 0);
   }
   await go("/courses?utm");
   assert(await p.isVisible("#beach-gate"));
   await go("/article");
+  await p.waitForSelector("#read-count:not(:empty)");
   await links.first().click();
   await p.waitForURL(base + "/beaches");
   assert.equal(await p.locator(".slide-controls").count(), 0);
   assert(await p.isVisible("#guide-rest h2:last-of-type"));
+  await p.click(".portal-return");
+  await p.waitForURL(base + "/article");
+  await p.waitForSelector(".article-directory");
+  assert.equal(await p.evaluate(() => adRequests), 0);
+  await go("/beaches?utm=manual");
+  const forward = p.locator(".slide-controls [rel=next]");
+  await forward.click();
+  assert.equal(await p.evaluate(() => interstitial.slots), 1);
+  await p.evaluate(() => {
+    window.firstSlot = googletag.pubads().getSlots()[0];
+    slotEvent("slotVisibilityChanged", { inViewPercentage: 100 });
+    slotEvent("impressionViewable");
+    history.replaceState(null, "", "#google_vignette");
+    slotEvent("slotVisibilityChanged", { inViewPercentage: 0 });
+    dispatchEvent(new Event("hashchange"));
+  });
+  assert.equal(await p.evaluate(() => metric.destroyed), 0);
+  await p.evaluate(() => {
+    history.replaceState(null, "", location.pathname + location.search);
+    dispatchEvent(new Event("hashchange"));
+    slotEvent("slotVisibilityChanged", {slot: firstSlot, inViewPercentage: 0});
+    dispatchEvent(new Event("hashchange"));
+  });
+  assert.deepEqual(await p.evaluate(() => [interstitial.slots, interstitial.refreshes, metric.destroyed]), [2, 2, 1]);
+  await p.evaluate(() => slotEvent("slotRenderEnded", { isEmpty: true }));
+  await p.click("[rel=prev]");
+  assert.equal(await p.evaluate(() => interstitial.slots), 2);
+  await forward.click();
+  assert.deepEqual(await p.evaluate(() => [interstitial.slots, metric.destroyed]), [3, 2]);
+  await p.evaluate(() => {
+    window.refuseDestroy = true;
+    slotEvent("slotRenderEnded", { isEmpty: true });
+  });
+  await forward.click();
+  assert.equal(await p.evaluate(() => interstitial.slots), 3);
+  assert.equal(new URL(p.url()).searchParams.get("slide"), "3");
   console.log("Article collection: one reward, ten links, campaign slides, reload and direct access passed");
   for (const l of ["", "/pt", "/fr", "/de", "/es", "/it"]) {
     await go(l + "/intelligence?utm_source=test");

@@ -39,8 +39,35 @@ html:not(.beach-poll) #beach-question,
   font-size: clamp(19px, 5vw, 23px);
 }
 .beaches .guide-continue::after { content: "→"; }
-.article-directory { max-width: 795px; margin-inline: auto; }
-.article-directory h1 { margin: 0 0 24px; }
+.article-directory { max-width: 960px; margin-inline: auto; }
+.portal-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+.site .portal-heading h1 { margin: 0; font-size: clamp(25px, 8vw, 48px); }
+.site #read-count { background: var(--cream); color: var(--ink); padding: 7px 13px; border: 2px solid var(--ink); font-size: 14px; border-radius: 99px; }
+.portal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 350px), 1fr)); gap: 20px; }
+.site .portal-grid .entry {
+  padding: 20px;
+  border: var(--edge);
+  border-radius: 20px;
+  box-shadow: 4px 5px var(--blue);
+  background: var(--cream);
+  gap: 12px;
+}
+.portal-grid .entry:hover { background: #ffebe7; }
+.site .portal-grid p { color: #50333b; }
+.site .portal-grid h2 { margin: 0; font-size: clamp(23px, 4vw, 28px); text-wrap: pretty; }
+.portal-grid h2 span { white-space: nowrap; }
+@media (max-width: 360px) {
+  .site .portal-grid .entry { padding: 16px; }
+  .site #read-count { padding: 6px 9px; font-size: 12px; }
+}
+.site .portal-grid p { margin: 8px 0 0; font-size: 16px; line-height: 1.45; }
+.portal-grid b { flex: none; display: grid; place-items: center; width: 36px; height: 36px; color: white; background: var(--blue); border-radius: 50%; font-size: 21px; }
+.portal-grid .read b { background: #167353; }
+.site .portal-return { width: 100%; min-height: 64px; font-size: 19px; }
+.reading > .portal-return { margin-top: 24px; }
+.portal-return::before { content: "←"; }
+.beaches .guide-continue.portal-return::after { content: none; }
+.slide-controls .btn.portal-return { flex-basis: 215px; }
 .gallery-guide #beach-guide { scroll-margin-top: 16px; }
 .slide-bar, .site .slide-controls {
   display: flex;

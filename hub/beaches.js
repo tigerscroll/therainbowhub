@@ -12,17 +12,12 @@ let collectionOpen = false;
 
 function prepareInterstitial() {
   const gpt = (window.googletag ||= { cmd: [] });
-  // On a return visit the reward has already been earned, but AY may still
-  // be configuring GPT. Don't enable services early or delay the link.
-  const deadline = Date.now() + 10000;
-  gpt.cmd.push(function requestWhenReady() {
-    if (!gpt.pubadsReady) {
-      if (Date.now() < deadline) setTimeout(requestWhenReady, 100);
-      return;
-    }
-    const slot = gpt.defineOutOfPageSlot(displayUnit, gpt.enums.OutOfPageFormat.INTERSTITIAL);
+  let slot, service, phase = "waiting";
+
+  function arm() {
+    phase = "defined";
+    slot = gpt.defineOutOfPageSlot(displayUnit, gpt.enums.OutOfPageFormat.INTERSTITIAL);
     if (!slot) return;
-    const service = gpt.pubads();
     slot.addService(service);
     slot.setConfig({
       interstitial: {
@@ -36,14 +31,65 @@ function prepareInterstitial() {
     if (gpt.getConfig?.("disableInitialLoad")?.disableInitialLoad ?? service.isInitialLoadDisabled?.()) {
       service.refresh([slot]);
     }
+  }
+
+  function reset(afterNavigation = false) {
+    // Never discard a usable ad or a request in flight. A capped slot may
+    // receive no request at all; retry that or a no-fill only on a new slide.
+    if (phase !== "closed" && !(afterNavigation && (phase === "empty" || phase === "defined"))) return;
+    if (document.hidden || location.hash === "#google_vignette") return;
+    try {
+      if (slot) {
+        const box = document.getElementById(slot.getSlotElementId());
+        if (box?.offsetWidth && box.offsetHeight) return;
+        if (service.getSlots().includes(slot) && !gpt.destroySlots([slot])) return;
+        slot = null;
+      }
+      arm();
+    } catch (error) {
+      console.warn("Interstitial unavailable", error);
+    }
+  }
+
+  // AY enables PubAds separately. Bind listeners once per document, not per slot.
+  const deadline = Date.now() + 10000;
+  gpt.cmd.push(function requestWhenReady() {
+    if (!gpt.pubadsReady) {
+      if (Date.now() < deadline) setTimeout(requestWhenReady, 100);
+      return;
+    }
+    service = gpt.pubads();
+    service.addEventListener("slotRequested", event => {
+      if (event.slot === slot) phase = "loading";
+    });
+    service.addEventListener("slotRenderEnded", event => {
+      if (event.slot === slot) phase = event.isEmpty ? "empty" : "ready";
+    });
+    service.addEventListener("slotVisibilityChanged", event => {
+      if (event.slot !== slot) return;
+      if (event.inViewPercentage > 0) phase = "visible";
+      else if (phase === "visible" && event.inViewPercentage === 0) {
+        phase = "closed";
+        requestAnimationFrame(checkClosed);
+      }
+    });
+    const checkClosed = () => reset();
+    window.addEventListener("hashchange", checkClosed);
+    window.addEventListener("popstate", checkClosed);
+    document.addEventListener("visibilitychange", checkClosed);
+    window.addEventListener("pageshow", event => {
+      if (event.persisted) reset(true);
+    });
+    arm();
   });
+  return () => reset(true);
 }
 
 function allowInterstitialOn(selector) {
   for (const a of document.links) {
     if (!a.matches(selector)) a.setAttribute("data-google-interstitial", "false");
   }
-  prepareInterstitial();
+  return prepareInterstitial();
 }
 
 // Forward campaign fields, not the popup variant, ad IDs or slide number.
@@ -56,10 +102,39 @@ function campaignLink(path) {
 }
 
 function showDirectory() {
-  for (const entry of document.querySelectorAll(".article-directory .entry")) {
-    entry.href = campaignLink(entry.href);
+  const entries = document.querySelectorAll(".article-directory .entry");
+  for (const entry of entries) entry.href = campaignLink(entry.href);
+  function updateReadCount() {
+    let count = 0;
+    for (const entry of entries) {
+      let read = false;
+      try { read = sessionStorage.getItem("hub:read:" + entry.dataset.item) === "1"; } catch {}
+      if (read) count++;
+      entry.classList.toggle("read", read);
+      entry.querySelector("b").textContent = read ? "✓" : "→";
+    }
+    document.getElementById("read-count").textContent = `${count} of ${entries.length} read`;
   }
+  updateReadCount();
+  window.addEventListener("pageshow", updateReadCount);
   allowInterstitialOn(".article-directory .entry");
+}
+
+function finishArticle() {
+  try {
+    sessionStorage.setItem("hub:read:" + gate.dataset.guide, "1");
+    // A reader who unlocked a standalone campaign can enter the portal too.
+    sessionStorage.setItem(directoryKey, "1");
+  } catch { /* Storage is optional. */ }
+}
+
+function addPortalReturn() {
+  const link = document.createElement("a");
+  link.href = campaignLink("/article");
+  link.className = "btn portal-return";
+  link.textContent = "Back to Articles";
+  link.addEventListener("click", finishArticle);
+  document.getElementById("beach-guide").append(link);
 }
 
 function showGallery() {
@@ -79,14 +154,20 @@ function showGallery() {
   bar.className = "slide-bar";
   bar.innerHTML = '<span class="label" aria-live="polite"></span><a class="more"></a>';
   const indexLink = bar.querySelector("a");
-  indexLink.href = collectionOpen ? campaignLink("/article") : "/guides";
-  indexLink.textContent = collectionOpen ? "All articles" : "All guides";
+  indexLink.href = campaignLink("/article");
+  indexLink.textContent = "All articles";
+  indexLink.addEventListener("click", () => {
+    try { sessionStorage.setItem(directoryKey, "1"); } catch {}
+  });
   article.prepend(bar);
   const controls = document.createElement("nav");
   controls.className = "slide-controls";
   controls.setAttribute("aria-label", "Article slides");
   controls.innerHTML = '<a class="more" rel="prev">← Previous</a><a class="btn guide-continue" rel="next">Next Slide</a>';
   const [prev, next] = controls.children;
+  next.addEventListener("click", () => {
+    if (next.href === indexLink.href) finishArticle();
+  });
   article.append(controls);
 
   function slideUrl(number) {
@@ -106,11 +187,13 @@ function showGallery() {
     prev.hidden = current === 1;
     prev.href = slideUrl(Math.max(1, current - 1));
     next.href = current === slides.length ? indexLink.href : slideUrl(current + 1);
-    next.textContent = current === slides.length ? indexLink.textContent : "Next Slide";
+    next.textContent = current === slides.length ? "Back to Articles" : "Next Slide";
+    next.classList.toggle("portal-return", current === slides.length);
   }
-  function advance() {
+  function advance(forward) {
     render();
     article.scrollIntoView({ block: "start", behavior: "instant" });
+    if (forward) retryInterstitial();
   }
   // Keep interactive state while paging.
   if (window.navigation && window.NavigateEvent?.prototype.intercept) {
@@ -118,7 +201,8 @@ function showGallery() {
       if (!event.canIntercept || !["push", "replace"].includes(event.navigationType)) return;
       const url = new URL(event.destination.url);
       if (url.pathname !== location.pathname || ![prev.href, next.href].includes(url.href)) return;
-      event.intercept({ scroll: "manual", handler: advance });
+      const forward = url.href === next.href;
+      event.intercept({ scroll: "manual", handler: () => advance(forward) });
     });
   } else {
     controls.addEventListener("click", event => {
@@ -127,12 +211,12 @@ function showGallery() {
           event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
       event.preventDefault();
       history.pushState(null, "", link.href);
-      advance();
+      advance(link === next);
     });
   }
   window.addEventListener("popstate", render);
   render();
-  allowInterstitialOn(".slide-controls [rel=next]");
+  const retryInterstitial = allowInterstitialOn(".slide-controls [rel=next]");
 }
 
 function unlock() {
@@ -140,7 +224,10 @@ function unlock() {
   document.body.classList.remove("quiz");
   window.scrollTo(0, 0);
   if (directory) return showDirectory();
-  if (!/utm/i.test(location.search)) return;
+  if (!/utm/i.test(location.search)) {
+    if (collectionOpen) addPortalReturn();
+    return;
+  }
   if (inCollection) return showGallery();
 
   // Keep the link eligible for GPT, but handle its destination in this document.
