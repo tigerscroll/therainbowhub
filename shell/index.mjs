@@ -59,7 +59,7 @@ export function createShell({ name, logo, quiz, navigation, information, extra =
     const footerNav = (title, items) => `<nav aria-label="${title}"><strong>${title}</strong>${items.map(item => link(item)).join("")}</nav>`;
     return `<body class="site ${mode}">
 <header><div class="wrap">${brand}<nav aria-label="${main}">${navigation.map(item => link(item, true)).join("")}</nav>
-${showQuizButton ? `<a class="btn yellow small" href="${path === quiz[0] ? "#exam" : url(quiz[0])}">${start} <span aria-hidden="true">→</span></a>` : ""}</div></header>
+${showQuizButton ? `<a class="btn yellow small" href="${mode === "quiz" || path === quiz[0] ? "#exam" : url(quiz[0])}">${start} <span aria-hidden="true">→</span></a>` : ""}</div></header>
 <main class="wrap">${content}</main>
 <footer class="site-foot"><div class="wrap">
 <div class="foot-grid"><div>${brand}<p>${text(description)}</p></div>

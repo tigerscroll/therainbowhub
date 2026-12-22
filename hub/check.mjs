@@ -27,6 +27,7 @@ for (const url of urls) {
   assert.equal((page.match(/<h1>/g) || []).length, 1, url);
   assert(!page.includes("/assets/footer-ad."), url);
   assert.equal(page.includes("/assets/fishing-ads."), url.endsWith("/fishing"), url);
+  assert.equal(page.includes("/assets/nasa."), url.endsWith("/nasa"), url);
   const campaignGuide = campaignGuides.includes(url);
   if (url === "/article") {
     assert(page.includes('data-guide="article"') && page.includes("<h2>Your Content Is Ready</h2>"));
@@ -70,7 +71,12 @@ for (const url of urls) {
   assert.equal(page.includes('window.fbq("trackCustom", "QuizStart")'), !!quiz || campaignGuide || url === "/article", url);
   if (quiz) {
     const fishing = url.endsWith("/fishing");
-    if (!fishing) quizzes.push(url);
+    const nasa = url.endsWith("/nasa");
+    if (nasa) {
+      assert(page.includes('data-action="start"') && page.includes('href="#exam"'), url);
+      assert(page.includes("NASA"), url);
+      if (url === "/nasa") assert(page.includes("<h1>NASA Entrance Exam</h1>"));
+    } else if (!fishing) quizzes.push(url);
     else {
       assert(page.includes("data-direct") && !page.includes('data-action="start"'), url);
       assert.equal(page.match(/data-choice="/g)?.length, 4, url);
@@ -82,7 +88,8 @@ for (const url of urls) {
     assert.equal(new Set(questions.map((q) => q[0])).size, 10);
     assert.deepEqual(
       questions.map((q) => q[2]),
-      fishing ? [2, 0, 3, 1, 1, 3, 0, 2, 1, 3] : [2, 0, 3, 1, 0, 2, 1, 3, 1, 2],
+      nasa ? [1, 3, 0, 2, 0, 2, 3, 1, 2, 1] :
+        fishing ? [2, 0, 3, 1, 1, 3, 0, 2, 1, 3] : [2, 0, 3, 1, 0, 2, 1, 3, 1, 2],
     );
     for (const [q, choices, index, why] of questions) {
       assert(why && q && choices[index], q);
@@ -112,6 +119,7 @@ assert.deepEqual(quizzes, [
   "/pt/intelligence",
 ]);
 assert.deepEqual([...urls].filter(path => path.endsWith("/fishing")), quizzes.map(path => path.replace("intelligence", "fishing")));
+assert.deepEqual([...urls].filter(path => path.endsWith("/nasa")), quizzes.map(path => path.replace("intelligence", "nasa")));
 console.log(
   "Passed: internal links, assets, reachability, quiz content and scoring in all six languages.",
 );

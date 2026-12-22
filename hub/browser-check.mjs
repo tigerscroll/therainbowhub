@@ -513,8 +513,8 @@ try {
   assert.equal(new URL(p.url()).searchParams.get("slide"), "3");
   assert.deepEqual(await p.evaluate(() => [adRequests, metric.meta, inlineSlots]), [0, 0, 0]);
   console.log("Article collection: one reward, five links, campaign slides, reload and direct access passed");
-  for (const l of ["", "/pt", "/fr", "/de", "/es", "/it"]) {
-    await go(l + "/intelligence?utm_source=test");
+  for (const quiz of ["intelligence", "nasa"]) for (const l of ["", "/pt", "/fr", "/de", "/es", "/it"]) {
+    await go(l + "/" + quiz + "?utm_source=test");
     await p.waitForLoadState("networkidle");
     assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, metric.meta]), [0, 0, 0]);
     assert(!(await p.isVisible("header")));
@@ -537,7 +537,7 @@ try {
     for (let i = 0; i < 10; i++) {
       await p.waitForSelector("[data-choice]:not([disabled])");
       if (i === 2 && l === "") {
-        await p.selectOption(".locale select", "/pt/intelligence");
+        await p.selectOption(".locale select", "/pt/" + quiz);
         await p.waitForFunction(() => document.documentElement.lang === "pt");
         await p.waitForSelector(".choices");
         assert.equal(await p.locator(".past").count(), 2);
@@ -574,7 +574,7 @@ try {
     await p.click("[data-action=restart]");
     await p.waitForSelector(".landing");
     assert.equal(await p.evaluate(() => adRequests), 5);
-    console.log(l || "en", "passed");
+    console.log(quiz, l || "en", "passed");
   }
   await go("/intelligence?no-fill");
   await p.click(".start");

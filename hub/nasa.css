@@ -1,0 +1,37 @@
+body.site.quiz {
+  --ink: #071a3e;
+  --blue: #1759bc;
+  --accent: #103f94;
+  --cream: #fff;
+  --gold: #d9eaff;
+  --line: #a8c5ef;
+  --paper: #e7f1ff;
+  --launch: #cf2335;
+  background:
+    radial-gradient(circle at 22% 36%, #fff 0.8px, transparent 1.6px) 0 0/173px 161px,
+    radial-gradient(circle at 78% 65%, #bddfffaa 0.7px, transparent 1.3px) 0 0/89px 113px,
+    radial-gradient(circle at 41% 12%, #d6edff66 0.5px, transparent 1px) 0 0/53px 73px,
+    radial-gradient(ellipse at 50% 48%, #113e81, #081e46 55%, #030d24) 50% 0/100% 100svh;
+}
+.site header .btn, .primary, .dots .current {
+  background: var(--launch);
+  color: white;
+}
+.question button {
+  box-shadow: 4px 4px #16448c;
+}
+.question b, .ready .seal {
+  background: var(--accent);
+  color: white;
+}
+.question .picked {
+  background: #dcebff;
+  border-color: #5b9fff;
+  box-shadow: 4px 4px #3883ee;
+}
+.picked b, .meter i { background: var(--launch); }
+.question button:disabled:not(.picked) { opacity: .72; }
+.result, .key { box-shadow: 8px 8px var(--blue); }
+.grade { box-shadow: 4px 4px var(--launch); }
+.play .leave { color: white; }
+.play .key .wrong { color: #ab1a2c; }
