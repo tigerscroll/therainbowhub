@@ -1,4 +1,4 @@
-import { preloadReward, reward } from "./reward.js?v=12";
+import { reward } from "./reward.js?v=12";
 
 const gate = document.querySelector("#beach-gate");
 const buttons = gate.querySelectorAll("button");
@@ -212,5 +212,4 @@ try {
 if (unlocked || collectionOpen) unlock();
 else {
   for (const card of gate.querySelectorAll(".cover")) card.addEventListener("click", watchAd);
-  if (gate.dataset.guide === "beaches") preloadReward({ requireClose: true });
 }

@@ -247,7 +247,7 @@ try {
     assert(!(await p.isVisible("#beach-guide")));
     const choice = p.getByRole("button", { name: answer, exact: true });
     await p.mouse.click(5, 5);
-    assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, metric.meta, metric.google]), [1, 0, 0, 0]);
+    assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, metric.meta, metric.google]), [0, 0, 0, 0]);
     await choice.click();
     await p.evaluate(() => document.querySelectorAll(".beach-options button").forEach(b => b.click()));
     assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, metric.meta]), [1, 1, 1]);
@@ -276,7 +276,7 @@ try {
   assert(!(await p.isVisible("header")));
   assert(!(await p.isVisible("#beach-guide")));
   await p.mouse.click(10, 10);
-  assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, metric.meta, metric.google]), [1, 0, 0, 0]);
+  assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, metric.meta, metric.google]), [0, 0, 0, 0]);
   assert.equal(await p.innerText(".start"), "SEE NOW");
   assert.equal(await p.locator("#beach-gate progress").count(), 0);
   assert(!(await p.isVisible("#count")));
@@ -320,7 +320,7 @@ try {
   await p.evaluate(() => { grant(); timeoutAd(); });
   await p.waitForSelector(".start:enabled");
   assert(!(await p.isVisible("#beach-guide")));
-  const unlockOnce = async (selector, preloaded = false) => {
+  const unlockOnce = async (selector) => {
     const before = await p.evaluate(() => adRequests);
     await watch(selector);
     await p.evaluate(() => grant());
@@ -329,7 +329,7 @@ try {
     await p.evaluate(() => closeAd());
     await p.waitForSelector("#beach-guide");
     assert.equal(await p.locator("#beach-gate").count(), 0);
-    assert.equal(await p.evaluate(() => adRequests), preloaded ? before : before + 1);
+    assert.equal(await p.evaluate(() => adRequests), before + 1);
     await checkReading();
   };
   await unlockOnce("#beach-unlock h2");
@@ -337,8 +337,9 @@ try {
   assert(!(await p.isVisible(".start")));
   await p.evaluate(() => sessionStorage.removeItem("hub:beaches:v1"));
   await go("/beaches?utm=delayed");
-  await p.waitForFunction(() => typeof window.releaseAd === "function");
+  assert.equal(await p.evaluate(() => adRequests), 0);
   await tapButton(".start", true);
+  await p.waitForFunction(() => typeof window.releaseAd === "function");
   await p.waitForSelector("dialog[open]");
   assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, metric.meta]), [1, 0, 0]);
   await p.evaluate(() => releaseAd());
@@ -348,8 +349,8 @@ try {
     await p.setViewportSize({ width, height: 780 });
     await p.evaluate(() => sessionStorage.removeItem("hub:beaches:v1"));
     await go("/beaches?utm=" + query);
-    await p.waitForFunction(() => adRequests === 1);
-    await unlockOnce(".start", true);
+    assert.equal(await p.evaluate(() => adRequests), 0);
+    await unlockOnce(".start");
   }
   await p.setViewportSize({ width: 375, height: 780 });
   for (const query of ["?UTM=unsupported", "?utm=manual"]) {
