@@ -178,7 +178,7 @@ function showSecondStep() {
   const button = card.querySelector("button");
   button.textContent = "Continue";
   button.insertAdjacentHTML("beforebegin", `
-    <strong class="halfway-label">50% complete</strong>
+    <strong class="halfway-label">50% unlock complete</strong>
     <div class="meter halfway" role="progressbar" aria-label="Ads completed" aria-valuenow="1" aria-valuemax="2"><i></i></div>
   `);
 }

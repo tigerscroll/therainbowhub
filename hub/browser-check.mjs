@@ -240,7 +240,7 @@ try {
   const beachesNote = "View short ads to continue.";
   const halfway = async () => {
     await p.waitForSelector("#beach-unlock .halfway");
-    assert.equal(await p.innerText("#beach-unlock .halfway-label"), "50% complete");
+    assert.equal(await p.innerText("#beach-unlock .halfway-label"), "50% unlock complete");
     assert(!(await p.isVisible("#beach-guide")));
     assert(!(await p.isVisible("#beach-question")));
     assert.equal(await p.innerText(".start"), "CONTINUE");
