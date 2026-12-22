@@ -1,37 +1,206 @@
+/* The NASA campaign uses the same palette and target pattern at every step. */
 body.site.quiz {
-  --ink: #071a3e;
-  --blue: #1759bc;
-  --accent: #103f94;
-  --cream: #fff;
-  --gold: #d9eaff;
-  --line: #a8c5ef;
-  --paper: #e7f1ff;
-  --launch: #cf2335;
-  background:
-    radial-gradient(circle at 22% 36%, #fff 0.8px, transparent 1.6px) 0 0/173px 161px,
-    radial-gradient(circle at 78% 65%, #bddfffaa 0.7px, transparent 1.3px) 0 0/89px 113px,
-    radial-gradient(circle at 41% 12%, #d6edff66 0.5px, transparent 1px) 0 0/53px 73px,
-    radial-gradient(ellipse at 50% 48%, #113e81, #081e46 55%, #030d24) 50% 0/100% 100svh;
+  --paper: #223B40;
+  --ink: #FDFDFB;
+  --blue: #91D7FD;
+  --accent: var(--blue);
+  --orange: #FE5003;
+  --coral: #E96D46;
+  --centre: #000000;
+  --cream: #2C494F;
+  --line: #63848A;
+  --edge: 1px solid var(--line);
+  --serif: Georgia, Cambria, "Times New Roman", serif;
+  --target: radial-gradient(circle closest-side, var(--centre) 18%, var(--orange) 19% 46%, var(--blue) 47% 99%, transparent 100%);
+  background: var(--paper);
+  color-scheme: dark;
 }
-.site header .btn, .primary, .dots .current {
-  background: var(--launch);
-  color: white;
+
+.site header, .site-foot { background: var(--paper); }
+.site header .btn, .site .foot-base .locale {
+  background: var(--blue);
+  color: var(--paper);
+  box-shadow: none;
+  border: 0;
+}
+.site header .btn:hover, .site .locale:hover { background: var(--ink); box-shadow: none; }
+.site .foot-grid p, .foot-grid nav a, .site-foot .foot-base, .reading p, .card p {
+  color: var(--ink);
+}
+.site :focus-visible, .site .locale:focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: 4px;
+}
+.card, .reading, dialog {
+  border: var(--edge);
+  box-shadow: none;
+  border-radius: 18px;
+}
+.reading :is(h2,h3), .play :is(h1,h2,h3), .cover h1, dialog h2 {
+  font-family: var(--serif);
+  font-weight: 700;
+  line-height: 1.13;
+  letter-spacing: -.015em;
+}
+.reading h2:first-child { margin-top: 0; }
+dialog::backdrop { background: rgb(10 25 28 / 78%); }
+.loader { border-color: var(--blue); border-top-color: var(--orange); }
+
+/* Opposite cropped rings and five-column dot fields, drawn without image requests. */
+#exam {
+  --radius: min(32vw, 26svh, 300px);
+  --pitch: clamp(10px, 2.8vw, 20px);
+  --x: calc(var(--radius) * .15);
+  --y: calc(var(--radius) * -.12);
+  --rings: transparent 41%, var(--cream) 41.5% 56%, transparent 56.5% 72%, var(--cream) 72.5% 88%, transparent 88.5%;
+  background:
+    radial-gradient(circle var(--radius) at var(--x) var(--y), var(--rings)),
+    radial-gradient(circle var(--radius) at calc(100% - var(--x)) calc(100% - var(--y)), var(--rings));
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  margin: 0;
+}
+#exam::before, #exam::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: calc(5 * var(--pitch));
+  height: calc(4 * var(--pitch));
+  background: radial-gradient(circle closest-side, var(--line) 23%, transparent 30%) 0 0 / var(--pitch) var(--pitch);
+}
+#exam::before { top: var(--pitch); right: var(--pitch); }
+#exam::after { bottom: var(--pitch); left: var(--pitch); height: calc(5 * var(--pitch)); }
+
+.landing .cover, .ready {
+  border-radius: 24px;
+  box-shadow: 0 10px 0 #172f34;
+}
+.landing .cover { position: relative; }
+.cover::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 34px;
+  aspect-ratio: 1;
+  background: var(--target);
+  border-radius: 50%;
+  box-shadow: 0 0 0 5px var(--paper);
+}
+.cover h1 { font-size: clamp(32px, 10.5vw, 48px); }
+.cover .subtitle {
+  font: 700 clamp(12px, 3.4vw, 15px)/1.4 system-ui, sans-serif;
+  letter-spacing: .065em;
+}
+.primary {
+  background: var(--blue);
+  color: var(--centre);
+  font: 700 22px/1.2 var(--serif);
+  border: 2px solid var(--paper);
+  box-shadow: 0 5px 0 var(--paper);
+}
+.site .cover button {
+  font: 700 clamp(26px, 7.4vw, 33px)/1.2 var(--serif);
+  letter-spacing: .015em;
+}
+.cover #note { margin-top: 20px; font-size: 13px; text-wrap: balance; }
+.ready { width: min(100%, 468px); align-self: center; }
+.ready .inset { padding: 0; font-weight: 400; text-wrap: balance; }
+.marking .inset { padding-top: 8px; }
+
+/* Questions and progress */
+#exam.play {
+  --radius: min(24vw, 200px);
+  --pitch: clamp(7px, 1.5vw, 15px);
+  padding: clamp(40px, 7svh, 80px) max(16px, (100% - 570px) / 2) 36px;
+}
+.play.testing, .play.checkpoint { min-height: calc(100dvh + 110px); }
+.play .question { text-align: center; }
+.progress, .question .prompt, .choices { margin: 0; }
+.question .prompt { background: transparent; border: 0; padding: 0; }
+.progress {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+.dots { background-size: 100% 2px; align-items: center; }
+.dots i { background: var(--paper); border-color: var(--line); width: 14px; height: 14px; }
+.dots .past { background: var(--blue); border-color: var(--blue); }
+.dots .current { background: var(--target); border: none; box-shadow: none; width: 24px; height: 24px; }
+.question .tag { background: none; color: var(--blue); margin-top: clamp(14px, 3svh, 30px); }
+.question h1 {
+  font-size: clamp(22px, min(6.6vw, 3.6svh), 31px);
+  margin: 8px auto 22px;
+  line-height: 1.2;
 }
 .question button {
-  box-shadow: 4px 4px #16448c;
+  margin: 0 0 12px;
+  padding: 12px 16px;
+  border: var(--edge);
+  box-shadow: none;
+  font: 700 clamp(18px, 4.8vw, 21px)/1.25 var(--serif);
 }
-.question b, .ready .seal {
-  background: var(--accent);
-  color: white;
+.question b {
+  background: var(--blue);
+  color: var(--centre);
+  border: none;
+  font: 700 18px var(--serif);
 }
 .question .picked {
-  background: #dcebff;
-  border-color: #5b9fff;
-  box-shadow: 4px 4px #3883ee;
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--paper);
 }
-.picked b, .meter i { background: var(--launch); }
-.question button:disabled:not(.picked) { opacity: .72; }
-.result, .key { box-shadow: 8px 8px var(--blue); }
-.grade { box-shadow: 4px 4px var(--launch); }
-.play .leave { color: white; }
-.play .key .wrong { color: #ab1a2c; }
+.picked b { background: var(--coral); }
+.question button:disabled:not(.picked) { opacity: .68; }
+.minor { border: var(--edge); box-shadow: none; font-weight: 500; }
+@media (hover: hover) {
+  .question button:enabled:hover, .minor:hover { border-color: var(--blue); }
+  .primary:hover { background: var(--ink); }
+}
+@media (max-width: 740px) {
+  #exam.play::before, #exam.play::after { height: calc(3 * var(--pitch)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .start:not(:active) { animation: none; }
+}
+
+/* Checking, unlock, score and review */
+.ready .seal, .grade {
+  background: var(--blue);
+  color: var(--centre);
+  border-radius: 50%;
+  border: 0;
+  box-shadow: 0 0 0 5px var(--orange), 0 0 0 10px var(--blue);
+  transform: none;
+}
+.ready .seal { margin-bottom: 34px; }
+.inset { background: transparent; }
+.meter { background: var(--paper); border: var(--edge); }
+.meter i { background: var(--blue); }
+.result { justify-content: center; padding: 30px 20px; }
+.grade { margin: 10px 20px 10px 10px; }
+.grade small { color: var(--centre); }
+.result h1 {
+  background: transparent;
+  color: var(--ink);
+  transform: none;
+  padding: 0;
+  border: 0;
+  font-size: 32px;
+  text-transform: none;
+}
+.pass { --accent: var(--blue); }
+.scores b { color: var(--blue); }
+.key .primary { font-size: clamp(18px, 5.5vw, 22px); }
+.key h3 { line-height: 1.3; font-size: 21px; }
+.key p { font-size: 16px; }
+.key .wrong { color: #ffb79e; }
+.key .right { color: var(--blue); }
+@media (max-width: 520px) {
+  .result { flex-direction: column; text-align: center; }
+  .grade { margin: 10px 0 18px; }
+}
