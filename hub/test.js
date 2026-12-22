@@ -13,6 +13,7 @@ const answers = [];
 const skillScores = [];
 const correct = (i) => answers[i] === paper[i][2];
 const exam = document.querySelector("#exam");
+const direct = exam.hasAttribute("data-direct");
 const modal = document.querySelector("dialog");
 let landing = exam.innerHTML;
 const restart = () =>
@@ -91,10 +92,10 @@ function question() {
 function markPaper() {
   render(
     `<section class="card ready marking">
-    <div class="seal">
+    <div class="seal">${direct ? "🎣" : `
       <svg viewBox="0 0 32 32" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
         <path d="M16 7a4 4 0 0 0-8 0 5 5 0 0 0-3 8 5 5 0 0 0 2 8 4.5 4.5 0 0 0 9 1V7a4 4 0 0 1 8 0 5 5 0 0 1 3 8 5 5 0 0 1-2 8 4.5 4.5 0 0 1-9 1M8 7l1 3m15-3-1 3M7 23q0-4 4-4m14 4q0-4-4-4"/>
-      </svg>
+      </svg>`}
     </div>
     <small>${t("All done")}</small><h1>${t("Checking your answers…")}</h1>
     <div class="inset">
@@ -138,7 +139,7 @@ function ready() {
   );
 }
 
-function review() {
+function review(scroll = true) {
   const key = exam.querySelector(".key");
   key.innerHTML = `<small>${t("Answer review")}</small><h2>${t("Questions you missed")}</h2>
     ${paper
@@ -152,7 +153,7 @@ function review() {
       <p>${why}</p></section>`,
       )
       .join("")}`;
-  key.scrollIntoView({ block: "start" });
+  if (scroll) key.scrollIntoView({ block: "start" });
 }
 
 function result() {
@@ -179,6 +180,7 @@ function result() {
   ${key || `<section class="card"><h2>${t("Perfect score!")}</h2><p>${t("You got every question right.")}</p></section>`}
   <a href="${document.querySelector('header nav a[href$="/guides"]').pathname}" class="leave">${t("Explore the guides →")}</a>
   <button class="minor" data-action="restart">${t("Take the quiz again")}</button>`);
+  if (direct && missed) review(false);
 }
 
 async function unlock(button) {
@@ -196,7 +198,8 @@ async function unlock(button) {
       const { reward } = await import("./reward.js?v=12");
       outcome = await reward(
         modal,
-        action === "start" ? trackFirstStart : undefined,
+        action === "start" || (direct && action === "grade") ? trackFirstStart : undefined,
+        { requireClose: direct },
       );
     }
   } catch (error) {
@@ -223,7 +226,8 @@ exam.addEventListener("click", (event) => {
     answers.length = 0;
     trackedStart = false;
     resultAdsCompleted = 0;
-    render(landing, "landing");
+    if (direct) question();
+    else render(landing, "landing");
   } else if (choice !== undefined) {
     pending = true;
     answers.push(Number(choice));
@@ -267,6 +271,6 @@ window.translateQuiz = (next, target) => {
   } else if (exam.querySelector(".result")) {
     const reviewed = !!exam.querySelector(".key section");
     result();
-    if (reviewed) review();
+    if (reviewed && !direct) review();
   } else ready();
 };

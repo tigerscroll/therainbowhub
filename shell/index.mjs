@@ -45,7 +45,7 @@ export function shellAssets(write, { base = "assets/style.css", site = "assets/s
 // All labels are plain text; paths are root-relative and omit the locale.
 // Only the page body is trusted HTML, produced by the site's own renderer.
 export function createShell({ name, logo, quiz, navigation, information, extra = [], description }) {
-  return ({ lang, path, content, mode = "", translate = s => s, singleLanguage = false }) => {
+  return ({ lang, path, content, mode = "", translate = s => s, singleLanguage = false, showQuizButton = true }) => {
     const [explore, info, language, start, main] = labels[lang];
     const url = target => localized(lang, target);
     const text = key => escape(translate(key));
@@ -59,7 +59,7 @@ export function createShell({ name, logo, quiz, navigation, information, extra =
     const footerNav = (title, items) => `<nav aria-label="${title}"><strong>${title}</strong>${items.map(item => link(item)).join("")}</nav>`;
     return `<body class="site ${mode}">
 <header><div class="wrap">${brand}<nav aria-label="${main}">${navigation.map(item => link(item, true)).join("")}</nav>
-<a class="btn yellow small" href="${path === quiz[0] ? "#exam" : url(quiz[0])}">${start} <span aria-hidden="true">→</span></a></div></header>
+${showQuizButton ? `<a class="btn yellow small" href="${path === quiz[0] ? "#exam" : url(quiz[0])}">${start} <span aria-hidden="true">→</span></a>` : ""}</div></header>
 <main class="wrap">${content}</main>
 <footer class="site-foot"><div class="wrap">
 <div class="foot-grid"><div>${brand}<p>${text(description)}</p></div>

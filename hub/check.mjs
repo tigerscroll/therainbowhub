@@ -63,14 +63,20 @@ for (const url of urls) {
   const quiz = page.match(/id="quiz-copy">(.+?)<\/script>/);
   assert.equal(page.includes('window.fbq("trackCustom", "QuizStart")'), !!quiz || campaignGuide || url === "/article", url);
   if (quiz) {
-    quizzes.push(url);
+    const fishing = url.endsWith("/fishing");
+    if (!fishing) quizzes.push(url);
+    else {
+      assert(page.includes("data-direct") && !page.includes('data-action="start"'), url);
+      assert.equal(page.match(/data-choice="/g)?.length, 4, url);
+      assert.equal(page.match(/<i(?: class="current")?><\/i>/g)?.length, 10, url);
+    }
     const { questions, skills, labels } = JSON.parse(quiz[1]);
     assert.equal(questions.length, 10);
     assert.equal(skills.length, 5);
     assert.equal(new Set(questions.map((q) => q[0])).size, 10);
     assert.deepEqual(
       questions.map((q) => q[2]),
-      [2, 0, 3, 1, 0, 2, 1, 3, 1, 2],
+      fishing ? [2, 0, 3, 1, 1, 3, 0, 2, 1, 3] : [2, 0, 3, 1, 0, 2, 1, 3, 1, 2],
     );
     for (const [q, choices, index, why] of questions) {
       assert(why && q && choices[index], q);
@@ -99,6 +105,7 @@ assert.deepEqual(quizzes, [
   "/it/intelligence",
   "/pt/intelligence",
 ]);
+assert.deepEqual([...urls].filter(path => path.endsWith("/fishing")), quizzes.map(path => path.replace("intelligence", "fishing")));
 console.log(
   "Passed: internal links, assets, reachability, quiz content and scoring in all six languages.",
 );

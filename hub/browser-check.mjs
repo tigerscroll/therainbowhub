@@ -537,6 +537,67 @@ try {
   await p.waitForSelector(".choices");
   assert.equal(await p.evaluate(() => metric.meta), 0);
   console.log("no fill OK");
+  await Promise.all(["", "/pt", "/fr", "/de", "/es", "/it"].map(async (prefix, i) => {
+    const tab = await browser.newPage({ hasTouch: true });
+    tab.on("pageerror", error => errors.push(error.message));
+    await tab.route("**/*", r => new URL(r.request().url()).origin === base ? r.continue() : r.abort());
+    await tab.addInitScript(mockAds);
+    await tab.setViewportSize({ width: [390, 360, 320, 375, 414, 1280][i], height: 800 });
+    await tab.goto(base + prefix + "/fishing" + (i ? "?utm=test" : ""));
+    assert.equal(await tab.isVisible("header"), !i);
+    assert.equal(await tab.locator(".start, header .btn").count(), 0);
+    const click = () => tab.click('[data-action="grade"]');
+    const counters = () => tab.evaluate(() => [adRequests, metric.meta, metric.starts]);
+    for (let n = 0; n < 10; n++) {
+      await tab.waitForSelector("[data-choice]:enabled");
+      assert.equal(await tab.locator(".past").count(), n);
+      assert.equal(await tab.locator(".choices button").count(), 4);
+      assert(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      if (!i && n === 2) {
+        await tab.selectOption(".locale select", "/pt/fishing");
+        await tab.waitForSelector("html[lang=pt] .question");
+        assert.equal(await tab.locator(".past").count(), 2);
+      }
+      await tab.click('[data-choice="0"]');
+    }
+    await tab.waitForSelector('[data-action="grade"]');
+    assert.deepEqual(await counters(), [0,0,0]);
+    if (i === 5) {
+      await tab.evaluate(() => window.noAd = true);
+      await click();
+      await tab.waitForSelector(".result");
+      assert.deepEqual(await counters(), [1,0,0]);
+    } else {
+      await click();
+      await tab.waitForFunction(() => metric.starts === 1);
+      assert.deepEqual(await counters(), [1,1,1]);
+      if (!i) {
+        await tab.evaluate(() => closeAd());
+        assert.equal(await tab.locator(".halfway, .result").count(), 0);
+        await click();
+        await tab.waitForFunction(() => metric.starts === 2);
+        assert.deepEqual(await counters(), [2,1,2]);
+      }
+      await tab.evaluate(() => grant());
+      assert.equal(await tab.locator(".halfway").count(), 0);
+      await tab.evaluate(() => closeAd());
+      await tab.waitForSelector(".halfway");
+      await click();
+      await tab.waitForFunction(n => metric.starts === n, i ? 2 : 3);
+      await tab.evaluate(() => grant());
+      assert.equal(await tab.locator(".result").count(), 0);
+      await tab.evaluate(() => closeAd());
+      await tab.waitForSelector(".result");
+      assert.deepEqual(await counters(), i ? [2,1,2] : [3,1,3]);
+    }
+    assert.equal(await tab.locator(".key section").count(), 8);
+    assert.equal(await tab.locator(".scores div").count(), 5);
+    await tab.click('[data-action="restart"]');
+    assert.equal(await tab.locator(".past").count(), 0);
+    assert.equal(await tab.locator(".choices button").count(), 4);
+    await tab.close();
+  }));
+  console.log("Fishing: instant start, ten questions, two rewards, QuizStart, review and restart passed");
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

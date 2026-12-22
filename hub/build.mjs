@@ -64,6 +64,7 @@ write(
   "/*\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()\n",
 );
 const [quiz, ...questions] = rows("questions");
+const fishing = JSON.parse(read("fishing.json"));
 // Guide title | related examples | one original follow-up per language.
 const notes = new Map(rows("lesson-notes").map(([title, names, ...copy]) => {
   if (copy.length !== Object.keys(languages).length || copy.some(s => !s)) throw Error(title);
@@ -199,6 +200,7 @@ for (const lang of Object.keys(languages)) {
       lang, path: key === "404" ? "/404.html" : "/" + key, content: html, mode,
       singleLanguage: !!campaignGuide,
       translate: s => lang === "en" ? s : data[s],
+      showQuizButton: key !== "fishing",
     });
     const alt = campaignGuide ? "" : Object.keys(languages)
       .map(
@@ -311,6 +313,7 @@ ${body}</body></html>`,
       toolsGrid([utilities[6], utilities[2], utilities[7]]),
     "home",
   );
+  const fish = fishing[lang];
   page("topics", ui[0], info[0], lead(ui[0], info[0]) + cards(all) + promo);
   for (const i of all) {
     const subset = (items) => items.filter((x) => x.i === i);
@@ -438,6 +441,32 @@ ${body}</body></html>`,
     translate(why),
   ]);
   const labels = Object.fromEntries(actionKeys.map((k) => [k, translate(k)]));
+  const [firstPrompt, firstChoices] = fish.questions[0];
+  const fishingLabels = { ...labels, "Quiz score": fish.score, "Checking your answers…": fish.checking };
+  const fishingCopy = JSON.stringify({skills: fish.skills, questions: fish.questions, labels: fishingLabels}).replaceAll("<", "\\u003c");
+  page(
+    "fishing", fish.title, fish.description,
+    `<script type="application/json" id="quiz-copy">${fishingCopy}</script>
+    <section id="exam" class="play testing" data-direct>
+      <section class="question">
+        <div class="progress">
+          <strong>${labels["Your Progress"]}</strong>
+          <span><span class="counter">${labels["Question %n"].replace("%n", 1)}</span> / ${fish.questions.length}</span>
+          <div class="dots">${fish.questions.map((_,i) => i ? "<i></i>" : '<i class="current"></i>').join("")}</div>
+        </div>
+        <div class="card prompt"><span class="tag">${fish.skills[0]}</span><h1>${firstPrompt}</h1></div>
+        <div class="choices">${firstChoices.map((choice,i) => `<button data-choice="${i}"><b>${"ABCD"[i]}</b>${choice}</button>`).join("")}</div>
+      </section>
+      <button class="minor" data-action="restart">${labels["Restart the quiz"]}</button>
+    </section><noscript>${about[9]}</noscript>
+    <div class="wrap"><article id="about" class="panel reading">
+      <h2>${fish.intro[0]}</h2><p>${fish.intro[1]}</p>
+      <h3>${fish.intro[2]}</h3><p>${fish.intro[3]}</p><p>${fish.intro[4]}</p>
+      <h3>${fish.intro[5]}</h3><p>${fish.intro[6]}</p>
+      <h3>${fish.intro[7]}</h3><p>${fish.intro[8]}</p><p>${fish.intro[9]}</p>
+    </article></div><dialog><div class="loader"></div><h2></h2></dialog>`,
+    "quiz",
+  );
   const copy = JSON.stringify({ skills, questions: paper, labels });
   page(
     "intelligence",
@@ -477,6 +506,7 @@ ${body}</body></html>`,
     const {ads, rewards} = publisherInfo(lang, {
       guideAccess: `One completed ad opens the article collection and its linked guides. Individual campaign links and optional question versions also require a completed ad unless already unlocked in this tab. Access lasts for the tab when browser storage is available. You can read the guides directly from the Guides page without watching ads.`,
     });
+    const quizTerms = `<h3>${title}</h3>${rewards}<h3>${fish.intro[0]}</h3><p>${fish.intro[4]}</p>`;
     page(
       k,
       policy[i],
@@ -486,10 +516,10 @@ ${body}</body></html>`,
           parts.map((n) => `<p>${policy[n]}</p>`).join("") +
           (k === "privacy" ? `<h2>${ui[28]}</h2><p>${translate("Your saved pages stay in this browser under the key rainbow-bookmarks. They do not sync between devices. To remove one, open it from Saved and select Remove. Reloading the quiz clears the current attempt.")}</p>${next("saved", ui[4])}
             <h2>Google · Assertive Yield · Meta</h2>${ads}
-            ${lang === "en" ? "<p>When a rewarded ad starts on the article portal or a participating guide, we use Meta Pixel to report a QuizStart event. This records the ad start, not completion of the ad or a quiz.</p>" : ""}
-            <h2>${policy[1]}</h2><p>${translate("Cloudflare processes web requests to deliver the site. If you email us, we receive your address and the details you send so we can reply. Do not include passwords or other sensitive information.")}</p>` : k === "terms" ? rewards : "") +
+            ${lang === "en" ? "<p>The fishing quiz reports QuizStart when the first results ad opens. When a rewarded ad starts on the article portal or a participating guide, we use Meta Pixel to report a QuizStart event. This records the ad start, not completion of the ad or a quiz.</p>" : ""}
+            <h2>${policy[1]}</h2><p>${translate("Cloudflare processes web requests to deliver the site. If you email us, we receive your address and the details you send so we can reply. Do not include passwords or other sensitive information.")}</p>` : k === "terms" ? quizTerms : "") +
           (k === "about" ? `<p>${translate("The cover and guide images are AI-generated illustrations. They are not photographs of real events. To check a solution, compare each step with the question and report any missing assumptions.")}</p>` : "") +
-          (k === "about" ? `<h2>${about[0]}</h2><p>${description}</p>${rewards}${next("intelligence", ui[5])}<h2>${policy[1]}</h2>` : "") +
+          (k === "about" ? `<h2>${about[0]}</h2><p>${description}</p>${rewards}${next("intelligence", ui[5])}<h2>${fish.intro[0]}</h2><p>${fish.intro[4]}</p>${next("fishing", fish.title)}<h2>${policy[1]}</h2>` : "") +
           (k === "contact" ? `<h2>${policy[2]}</h2><p>${policy[10]}</p>${next("privacy", policy[2])}<h2>${policy[1]}</h2>` : "") +
           (i === 1
             ? '<a href="mailto:contact@therainbowhub.com">contact@therainbowhub.com</a>'
