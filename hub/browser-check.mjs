@@ -235,6 +235,8 @@ try {
     if (i === 0) {
       await go("/beaches?flow=2");
       await p.waitForFunction(() => document.querySelector("progress")?.value === 1);
+      const mask = await p.locator("progress").evaluate(el => getComputedStyle(el).maskSize);
+      assert.match(mask, /50%/, "The progress bar should have two equal segments");
       assert(!(await p.isVisible("#beach-question")));
       assert.equal(await p.evaluate(() => adRequests), 0);
     }

@@ -44,7 +44,9 @@ html:not(.beach-poll) #beach-question,
   width: 100%;
   height: 12px;
   margin: 10px auto 0;
-  mask: repeating-linear-gradient(to right, #000 0 calc(20% - 3px), transparent calc(20% - 3px) 20%);
+  /* Repeat one segment per ad, with a gap only between segments. */
+  mask: linear-gradient(to right, #000 calc(100% - 4px), transparent 0)
+    0 0 / calc((100% + 4px) / var(--ad-count)) 100% repeat-x;
   appearance: none;
   background: var(--track, var(--line));
   border: none;

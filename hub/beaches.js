@@ -23,6 +23,7 @@ function render({ animate = false } = {}) {
   }
   if (completed) {
     document.documentElement.classList.remove("beach-poll");
+    meter.style.setProperty("--ad-count", meter.max);
     meter.hidden = false;
     if (animate && completed === 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
       // Paint the empty track before animating to halfway.
