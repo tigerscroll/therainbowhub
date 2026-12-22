@@ -1,5 +1,6 @@
 .question [data-action="next"] {
-  margin-top: 22px;
+  width: calc(100% - 28px);
+  margin: 32px auto 0;
   border-radius: 60px;
   box-shadow: 4px 4px var(--ink);
   text-align: center;
@@ -7,11 +8,14 @@
 .fishing-ad:not([hidden]) {
   display: grid;
   place-items: center;
-  min-height: 100px;
-  margin: 22px auto;
+  min-height: 280px;
+  margin: 28px auto;
 }
-.fishing-ad#fish-below {
-  min-height: min(280px, 82vw);
+@media (max-width: 335px) {
+  .fishing-ad:not([hidden]) { display: none; }
+}
+#exam[data-direct] .question {
+  margin-bottom: max(140px, 55svh);
 }
 .site .profile {
   text-decoration: none;

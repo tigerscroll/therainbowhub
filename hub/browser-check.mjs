@@ -72,6 +72,8 @@ try {
     window.adRequests = 0;
     window.inlineSlots = 0;
     window.displayRequests = [];
+    window.anchorRequests = 0;
+    window.activeAnchors = 0;
     window.fbq = (method, event) => {
       if (method === "trackCustom" && event === "QuizStart") metric.meta++;
     };
@@ -86,20 +88,26 @@ try {
       pubadsReady: true,
       cmd: { push: (f) => f() },
       pubads: () => service,
-      enums: { OutOfPageFormat: { REWARDED: 1, INTERSTITIAL: 2 } },
+      enums: { OutOfPageFormat: { REWARDED: 1, INTERSTITIAL: 2, BOTTOM_ANCHOR: 3 } },
       defineSlot(path, sizes, id) {
-        if (path !== "/22677279144/display" || sizes.some(([w]) => w > innerWidth))
+        if (path !== "/22677279144/display" || JSON.stringify(sizes) !== "[[336,280]]" || innerWidth < 336)
           throw Error("Unexpected display placement");
         window.inlineSlots++;
         return { id, sizes, addService() {} };
       },
       defineOutOfPageSlot(path, format) {
+        if (path === "/22677279144/display" && format === 3) {
+          if (innerWidth === 1280) return null;
+          window.activeAnchors++;
+          return { anchor: true, addService() {} };
+        }
         if (path !== "/22677279144/rewarded" || format !== 1) throw Error("Unexpected ad placement");
         return { addService() {} };
       },
       destroySlots(slots) {
-        if (slots?.[0]?.id) {
-          window.inlineSlots -= slots.length;
+        if (slots?.[0]?.id || slots?.[0]?.anchor) {
+          window.inlineSlots -= slots.filter(s => s.id).length;
+          window.activeAnchors -= slots.filter(s => s.anchor).length;
           return true;
         }
         metric.destroyed++;
@@ -107,6 +115,10 @@ try {
       },
       display(slot, refreshed = false) {
         if (service.isInitialLoadDisabled() && !refreshed) return;
+        if (slot.anchor) {
+          window.anchorRequests++;
+          return;
+        }
         if (slot.id) {
           displayRequests.push(slot.id);
           const box = document.getElementById(slot.id);
@@ -572,9 +584,11 @@ try {
       await tab.waitForSelector("[data-choice]:enabled");
       assert.equal(await tab.locator(".past").count(), n);
       assert.equal(await tab.locator(".choices button").count(), 4);
-      assert.equal(await tab.evaluate(() => inlineSlots), n ? 2 : 0);
-      if (n) assert.equal(await tab.locator("#fish-above + .prompt + #fish-below + .choices").count(), 1);
-      if (i === 1) assert.equal(await tab.locator(".fishing-ad[hidden]").count(), n === 3 ? 2 : 0);
+      const fits = tab.viewportSize().width >= 336;
+      assert.equal(await tab.evaluate(() => inlineSlots), n && fits ? 3 : 0);
+      assert.equal(await tab.evaluate(() => anchorRequests), i === 5 ? 0 : 1);
+      if (n && fits) assert.equal(await tab.locator("#fish-above + .prompt + #fish-below + .choices + #fish-next").count(), 1);
+      if (i === 1) assert.equal(await tab.locator(".fishing-ad[hidden]").count(), n === 3 ? 3 : 0);
       assert.equal(await tab.locator('[data-action="next"]').count(), 0);
       assert(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await tab.click('[data-choice="0"]');
@@ -585,18 +599,21 @@ try {
       }
       assert.equal(await tab.locator(".picked").count(), 1);
       assert.equal(await tab.locator(".past").count(), n);
-      assert.deepEqual(await tab.evaluate(() => displayRequests), Array(n).fill(["fish-above","fish-below"]).flat());
+      assert.deepEqual(await tab.evaluate(() => displayRequests), Array(fits ? n : 0).fill(["fish-above","fish-below","fish-next"]).flat());
+      if (n && fits) assert.equal(await tab.locator('#fish-next + [data-action="next"]').count(), 1);
       if (i === 1) await tab.evaluate(empty => { window.emptyDisplay = empty; }, n === 2);
       if (!i && n === 1) {
         await tab.waitForFunction(() => {
           const box = document.querySelector('[data-action="next"]').getBoundingClientRect();
-          return box.top >= 0 && box.bottom <= innerHeight;
+          const restart = document.querySelector('[data-action="restart"]').getBoundingClientRect();
+          return box.top >= 0 && box.bottom <= innerHeight - 120 && restart.top >= innerHeight;
         });
       }
       await tab.click('[data-action="next"]');
     }
     await tab.waitForSelector('[data-action="grade"]');
     assert.equal(await tab.evaluate(() => inlineSlots), 0);
+    assert.equal(await tab.evaluate(() => activeAnchors), 0);
     assert.deepEqual(await counters(), [0,0,0]);
     if (i === 5) {
       await tab.evaluate(() => window.noAd = true);
@@ -629,11 +646,12 @@ try {
     assert.equal(await tab.locator(".key section").count(), 8);
     assert.equal(await tab.locator(".scores div").count(), 5);
     await tab.click('[data-action="restart"]');
+    assert.equal(await tab.evaluate(() => activeAnchors), i === 5 ? 0 : 1);
     assert.equal(await tab.locator(".past").count(), 0);
     assert.equal(await tab.locator(".choices button").count(), 4);
     await tab.close();
   }));
-  console.log("Fishing: Q1 ad-free, two display requests per Q2–10, Next, two rewards, QuizStart, review and restart passed");
+  console.log("Fishing: footer from Q1, three 336x280 requests per Q2–10 where space allows, Next, two rewards, QuizStart, review and restart passed");
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

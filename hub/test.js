@@ -67,7 +67,7 @@ function showChoice(button) {
   next.className = "primary";
   next.dataset.action = "next";
   next.textContent = (answers.length + 1 === total ? labels.finish : labels.next) + " →";
-  exam.querySelector(".choices").append(next);
+  exam.querySelector(".question").append(next);
   cancelAnimationFrame(slideFrame);
   next.scrollIntoView({
     block: "center",
@@ -77,6 +77,7 @@ function showChoice(button) {
 
 function question(translating = false) {
   const n = answers.length;
+  exam.querySelector('[data-action="next"]')?.remove();
   if (translating && direct) {
     exam.querySelector(".progress strong").textContent = t("Your Progress");
     exam.querySelector(".minor").textContent = t("Restart the quiz");
@@ -109,7 +110,10 @@ function question(translating = false) {
         `<button data-choice="${i}"><b>${"ABCD"[i]}</b>${choice}</button>`,
     )
     .join("");
-  if (direct && n && !translating) window.fishingAds?.advance(exam.querySelector(".prompt"));
+  if (direct && !translating) {
+    if (n) window.fishingAds?.advance();
+    else window.fishingAds?.start();
+  }
   if (selectedChoice !== null) showChoice(exam.querySelector(`[data-choice="${selectedChoice}"]`));
   else if (n) slideToQuestion();
 }

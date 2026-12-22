@@ -1,64 +1,84 @@
 (() => {
-  const sizes = [[336, 280], [300, 250], [320, 100], [300, 100], [320, 50], [300, 50]];
+  const path = "/22677279144/display";
   const placements = new Map();
-  let activePrompt, service, timer;
+  let anchor, service, timer, screen;
 
   function rendered({ slot, isEmpty }) {
     const box = placements.get(slot);
     if (box) box.hidden = isEmpty;
   }
 
-  function advance(prompt) {
-    if (activePrompt === prompt) {
-      if (placements.size) {
-        for (const box of placements.values()) box.hidden = false;
-        service.refresh([...placements.keys()]);
-      }
+  function display(slots) {
+    const gpt = window.googletag;
+    for (const slot of slots) gpt.display(slot);
+    const manual = gpt.getConfig?.("disableInitialLoad")?.disableInitialLoad
+      ?? service.isInitialLoadDisabled?.();
+    if (manual && slots.length) service.refresh(slots);
+  }
+
+  function advance() {
+    if (!service || !screen) return;
+    const fits = screen.clientWidth >= 336;
+    if (placements.size) {
+      for (const box of placements.values()) box.hidden = !fits;
+      if (fits) service.refresh([...placements.keys()]);
       return;
     }
-    activePrompt = prompt;
+    if (!fits) return;
+    const prompt = screen.querySelector(".prompt");
+    const choices = screen.querySelector(".choices");
+    for (const position of ["above", "below", "next"]) {
+      const box = document.createElement("div");
+      box.className = "fishing-ad";
+      box.id = "fish-" + position;
+      const slot = window.googletag.defineSlot(path, [[336, 280]], box.id);
+      if (!slot) continue;
+      if (position === "above") prompt.before(box);
+      else if (position === "below") prompt.after(box);
+      else choices.after(box);
+      slot.addService(service);
+      placements.set(slot, box);
+    }
+    display([...placements.keys()]);
+  }
+
+  function start() {
+    const current = document.querySelector("#exam[data-direct] .question");
+    if (!current) return;
+    screen = current;
     const gpt = window.googletag ||= { cmd: [] };
     const deadline = Date.now() + 12000;
     gpt.cmd.push(function ready() {
-      if (activePrompt !== prompt || !prompt.isConnected || Date.now() > deadline) return;
-      // The site publisher tag owns service activation and initial loading.
+      if (screen !== current || !current.isConnected || Date.now() > deadline) return;
+      // The publisher tag owns service activation and initial loading.
       if (!gpt.pubadsReady) {
         timer = setTimeout(ready, 100);
         return;
       }
       service = gpt.pubads();
       service.addEventListener("slotRenderEnded", rendered);
-      for (const position of ["above", "below"]) {
-        const box = document.createElement("div");
-        box.className = "fishing-ad";
-        box.id = "fish-" + position;
-        const fits = sizes.filter(([width, height]) =>
-          width <= prompt.parentElement.clientWidth && (position === "below" || height <= 100));
-        if (!fits.length) continue;
-        const slot = gpt.defineSlot("/22677279144/display", fits, box.id);
-        if (!slot) continue;
-        if (position === "above") prompt.before(box);
-        else prompt.after(box);
-        slot.addService(service);
-        placements.set(slot, box);
+      anchor = gpt.defineOutOfPageSlot(path, gpt.enums.OutOfPageFormat.BOTTOM_ANCHOR);
+      if (anchor) {
+        anchor.addService(service);
+        display([anchor]);
       }
-      const slots = [...placements.keys()];
-      for (const slot of slots) gpt.display(slot);
-      const manual = gpt.getConfig?.("disableInitialLoad")?.disableInitialLoad
-        ?? service.isInitialLoadDisabled?.();
-      if (manual && slots.length) service.refresh(slots);
+      // A fast player may already have moved past question one.
+      if (current.querySelector(".past")) advance();
     });
   }
 
   function clear() {
     clearTimeout(timer);
-    activePrompt = null;
+    screen = null;
     if (!service) return;
     service.removeEventListener("slotRenderEnded", rendered);
-    if (placements.size) window.googletag.destroySlots([...placements.keys()]);
+    const slots = [...placements.keys()];
+    if (anchor) slots.push(anchor);
+    if (slots.length) window.googletag.destroySlots(slots);
     placements.clear();
-    service = null;
+    service = anchor = null;
   }
 
-  window.fishingAds = { advance, clear };
+  window.fishingAds = { start, advance, clear };
+  start();
 })();

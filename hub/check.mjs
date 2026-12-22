@@ -11,8 +11,11 @@ const quizzes = [],
   graph = new Map();
 for (const file of fs.readdirSync("out/assets").filter(file => file.endsWith(".js"))) {
   const js = read("assets/" + file);
-  assert.doesNotMatch(js, /OutOfPageFormat\.(?!REWARDED)/, file);
-  if (!file.startsWith("fishing-ads.")) assert.doesNotMatch(js, /\/22677279144\/display|\.defineSlot\(/, file);
+  if (file.startsWith("fishing-ads.")) {
+    assert.doesNotMatch(js, /OutOfPageFormat\.(?!BOTTOM_ANCHOR)/, file);
+  } else {
+    assert.doesNotMatch(js, /\/22677279144\/display|\.defineSlot\(|OutOfPageFormat\.(?!REWARDED)/, file);
+  }
 }
 const campaignGuides = ["/beaches", "/events", "/hotels", "/streaming", "/mobilityscooter", "/hearingaids", "/dentalimplants", "/courses", "/perfectly"];
 for (const key of ["photos", "marry", "soulmate", "future", "apartments"]) {
