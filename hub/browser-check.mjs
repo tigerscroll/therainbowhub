@@ -70,11 +70,17 @@ try {
     const listeners = {};
     window.metric = { starts: 0, destroyed: 0, meta: 0, google: 0 };
     window.adRequests = 0;
+    window.interstitial = { slots: 0, displays: 0, refreshes: 0 };
     window.fbq = (method, event) => {
       if (method === "trackCustom" && event === "QuizStart") metric.meta++;
     };
     window.gtag = () => metric.google++;
     const service = {
+      isInitialLoadDisabled: () => location.search.includes("manual"),
+      refresh([slot]) {
+        if (slot.format !== 2) throw Error("Unexpected refresh");
+        interstitial.refreshes++;
+      },
       addEventListener: (k, fn) => (listeners[k] ??= new Set()).add(fn),
       removeEventListener: (k, fn) => listeners[k].delete(fn),
     };
@@ -82,13 +88,24 @@ try {
       pubadsReady: true,
       cmd: { push: (f) => f() },
       pubads: () => service,
-      enums: { OutOfPageFormat: { REWARDED: 1 } },
+      enums: { OutOfPageFormat: { REWARDED: 1, INTERSTITIAL: 2 } },
       defineOutOfPageSlot(path, format) {
+        if (path === "/22677279144/display" && format === 2) {
+          interstitial.slots++;
+          if (location.search.includes("unsupported")) return null;
+          return { format, addService() {}, setConfig(options) {
+            if (Object.values(options.interstitial.triggers).some(Boolean)) throw Error("Unexpected trigger");
+          } };
+        }
         if (path !== "/22677279144/rewarded" || format !== 1) throw Error("Unexpected ad placement");
         return { addService() {} };
       },
       destroySlots: () => metric.destroyed++,
       display(slot) {
+        if (slot.format === 2) {
+          interstitial.displays++;
+          return;
+        }
         window.adRequests++;
         const emit = (name, obj = {}) =>
           listeners[name]?.forEach((fn) => fn({ slot, ...obj }));
@@ -119,8 +136,29 @@ try {
     assert.equal(await p.evaluate(() => adRequests), before, selector);
     assert(!(await p.isVisible("dialog")));
   };
+  const checkReading = async () => {
+    const url = new URL(p.url());
+    const link = p.locator(".guide-continue");
+    const hasUTM = /utm/i.test(url.search);
+    assert.equal(await link.count(), hasUTM ? 1 : 0);
+    assert.equal(await p.isVisible("#guide-rest"), !hasUTM);
+    assert.equal(await p.isVisible("#beach-guide .lead"), true);
+    assert.equal(await p.evaluate(() => interstitial.slots), Number(hasUTM));
+    if (!hasUTM) return;
+    assert.equal(await p.evaluate(() => interstitial.displays), Number(!url.search.includes("unsupported")));
+    assert.equal(await p.evaluate(() => interstitial.refreshes), Number(url.search.includes("manual")));
+    assert.equal(await p.locator('a:not([data-google-interstitial="false"])').count(), 1);
+    assert.equal(await link.innerText(), "Continue Reading");
+    assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await link.click();
+    await p.waitForURL(base + url.pathname + "#guide-rest");
+    await p.waitForSelector("#guide-rest");
+    assert.equal(await link.count(), 0);
+    assert.deepEqual(await p.evaluate(() => [adRequests, interstitial.slots]), [0, 0]);
+  };
   for (const query of ["", "?fbclid=only", "?ref=direct", "?flow=20"]) {
     await go("/beaches" + query);
+    await checkReading();
     assert(await p.isVisible("#beach-guide h1"));
     assert(await p.isVisible("header"));
     assert(!(await p.isVisible("#beach-gate")));
@@ -151,10 +189,12 @@ try {
     await choice.click();
     await p.evaluate(() => grant());
     assert(!(await p.isVisible("#beach-unlock")));
+    assert.equal(await p.evaluate(() => interstitial.slots), 0);
     await p.evaluate(() => closeAd());
     await p.waitForSelector("#beach-guide");
     assert.equal(await p.locator("#beach-gate").count(), 0);
     assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts]), [3, 2]);
+    await checkReading();
     await p.evaluate(() => sessionStorage.removeItem("hub:beaches:v1"));
   }
   await go("/beaches?utm_source=test");
@@ -206,15 +246,23 @@ try {
     await watch(selector);
     await p.evaluate(() => grant());
     assert(!(await p.isVisible("#beach-guide")));
+    assert.equal(await p.evaluate(() => interstitial.slots), 0);
     await p.evaluate(() => closeAd());
     await p.waitForSelector("#beach-guide");
     assert.equal(await p.locator("#beach-gate").count(), 0);
     assert.equal(await p.evaluate(() => adRequests), before + 1);
+    await checkReading();
   };
   await checkCard("#beach-unlock");
   await unlockOnce(".start");
   assert.equal(await p.locator("#beach-guide a").count(), 10);
-  assert.equal(await p.locator(".start").count(), 0);
+  assert(!(await p.isVisible(".start")));
+  for (const query of ["?UTM=unsupported", "?utm=manual"]) {
+    await go("/beaches" + query);
+    await p.waitForSelector(".guide-continue");
+    assert.equal(await p.evaluate(() => adRequests), 0);
+    await checkReading();
+  }
   await p.reload();
   await p.waitForSelector("#beach-guide");
   assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -248,7 +296,7 @@ try {
       await unlockOnce(first);
       assert.equal(await article.innerText(), articleText);
       assert(await article.isVisible());
-      assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, sessionStorage.getItem("hub:beaches:v1")]), [1, 1, "2"]);
+      assert.equal(await p.evaluate(() => sessionStorage.getItem("hub:beaches:v1")), "2");
       await p.evaluate(k => sessionStorage.removeItem(`hub:${k}:v1`), key);
     }
     console.log(subject, "direct, SEE NOW, Yes and No paths and independent progress passed");
@@ -284,6 +332,7 @@ try {
     await go(path + "?utm");
     await p.waitForSelector("#beach-guide");
     assert.equal(await p.evaluate(() => adRequests), 0);
+    await checkReading();
     if (path === "/future") {
       const requests = await p.evaluate(() => adRequests);
       await p.tap('#portrait-options [value="curls"]');

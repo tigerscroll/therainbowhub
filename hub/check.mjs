@@ -18,6 +18,7 @@ for (const url of urls) {
   if (campaignGuide) {
     assert(!page.includes('hreflang=') && page.includes('id="beach-guide"'));
     assert(page.includes(`data-guide="${url.slice(1)}"`));
+    assert.match(page, /<div class="lead">\s*<h1>.*?<\/h1>\s*<p>.*?<\/p>\s*<\/div>\s*<div id="guide-rest">\s*<\w/, url);
     assert.equal(page.includes('id="beach-question"'), ["/beaches", "/events", "/hotels", "/streaming"].includes(url));
     assert(!page.includes("{{"));
   }

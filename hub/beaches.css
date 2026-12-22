@@ -31,6 +31,14 @@ html:not(.beach-poll) #beach-question,
   text-wrap: balance;
 }
 .beaches .cover .start { margin-top: 24px; }
+.beaches #guide-rest { scroll-margin-top: 20px; }
+.beaches .guide-continue {
+  width: 100%;
+  min-height: 64px;
+  padding-inline: 12px;
+  font-size: clamp(19px, 5vw, 23px);
+}
+.beaches .guide-continue::after { content: "→"; }
 .beaches .cover .start:disabled { opacity: 1; animation-play-state: paused; }
 .beaches .cover :is(#note, #poll-note) {
   margin: 20px auto 0;

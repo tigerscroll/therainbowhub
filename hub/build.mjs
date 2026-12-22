@@ -474,7 +474,10 @@ ${body}</body></html>`,
         .replace("{{subtitle}}", guide.subtitle ?? "")
         .replace("{{cta}}", guide.cta ?? "SEE NOW")
         .replace("{{headline}}", guide.name.replace("Adults-Only", "<span>Adults-Only</span>"));
-      page(guide.key, guide.title, guide.description, gate + "\n" + read(guide.key + ".html"), "beaches guide-" + guide.theme);
+      const article = read(guide.key + ".html")
+        .replace(/<div class="lead">[\s\S]*?<\/div>/, '$&\n  <div id="guide-rest">')
+        .replace("</article>", "  </div>\n</article>");
+      page(guide.key, guide.title, guide.description, gate + "\n" + article, "beaches guide-" + guide.theme);
     }
   }
   legal.forEach((k, i) => {
