@@ -12,13 +12,6 @@ body.site.guide-red {
 html:not(.beach-poll) #beach-question,
 .beaches.quiz #beach-guide { display: none; }
 #beach-gate .cover { cursor: pointer; }
-#guide-display {
-  width: min(336px, 100vw);
-  margin: 0 0 24px calc(50% - min(168px, 50vw));
-  overflow-x: auto;
-  text-align: center;
-}
-#guide-display > div { margin-inline: auto; }
 .beaches .cover h2 span { white-space: nowrap; }
 .beaches #beach-prompt { font-size: clamp(28px, 9.2vw, 43px); }
 .beaches .beach-options {
@@ -63,7 +56,11 @@ html:not(.beach-poll) #beach-question,
 }
 .reading :is(.slide-bar, .slide-controls) .more { margin: 0; font-size: 15px; }
 .site .slide-controls { margin-top: 24px; gap: 16px; }
-.slide-controls .btn { flex: 1 1 165px; }
+.site .slide-controls .btn {
+  flex: 1 1 165px;
+  color: #fff;
+  text-decoration: none;
+}
 .photo-story .slide-bar ~ #guide-rest .field { margin: 0; border: none; padding: 0; }
 .beaches .cover .start:disabled { opacity: 1; animation-play-state: paused; }
 .beaches .cover :is(#note, #poll-note) {

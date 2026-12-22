@@ -10,43 +10,6 @@ const inCollection = document.body.classList.contains("gallery-guide");
 const directoryKey = "hub:article:v1";
 let collectionOpen = false;
 
-function displaySlot(gpt, slot) {
-  const service = gpt.pubads();
-  gpt.display(slot);
-  if (gpt.getConfig?.("disableInitialLoad")?.disableInitialLoad ?? service.isInitialLoadDisabled?.()) {
-    service.refresh([slot]);
-  }
-}
-
-function showArticleAd() {
-  const box = document.createElement("div");
-  box.id = "guide-display";
-  document.getElementById("beach-guide").before(box);
-  const sizes = [[336, 280], [320, 100], [320, 50], [300, 250], [300, 100], [250, 250]];
-  // The completed reward already established a ready GPT service.
-  const gpt = window.googletag;
-  const service = gpt.pubads();
-  function rendered(event) {
-    if (event.slot !== slot) return;
-    service.removeEventListener("slotRenderEnded", rendered);
-    if (event.isEmpty) box.remove();
-    else box.style.minHeight = "";
-  }
-  let slot;
-  try {
-    slot = gpt.defineSlot(displayUnit, sizes, box.id);
-    if (!slot) return box.remove();
-    box.style.minHeight = "280px";
-    slot.addService(service);
-    service.addEventListener("slotRenderEnded", rendered);
-    displaySlot(gpt, slot);
-  } catch (error) {
-    service.removeEventListener("slotRenderEnded", rendered);
-    box.remove();
-    console.warn("Article ad unavailable", error);
-  }
-}
-
 function prepareInterstitial() {
   const gpt = (window.googletag ||= { cmd: [] });
   // On a return visit the reward has already been earned, but AY may still
@@ -69,7 +32,10 @@ function prepareInterstitial() {
         },
       },
     });
-    displaySlot(gpt, slot);
+    gpt.display(slot);
+    if (gpt.getConfig?.("disableInitialLoad")?.disableInitialLoad ?? service.isInitialLoadDisabled?.()) {
+      service.refresh([slot]);
+    }
   });
 }
 
@@ -146,7 +112,7 @@ function showGallery() {
     render();
     article.scrollIntoView({ block: "start", behavior: "instant" });
   }
-  // Keep the current display creative and interactive state while paging.
+  // Keep interactive state while paging.
   if (window.navigation && window.NavigateEvent?.prototype.intercept) {
     window.navigation.addEventListener("navigate", event => {
       if (!event.canIntercept || !["push", "replace"].includes(event.navigationType)) return;
@@ -169,10 +135,9 @@ function showGallery() {
   allowInterstitialOn(".slide-controls [rel=next]");
 }
 
-function unlock(justRewarded = false) {
+function unlock() {
   gate.remove();
   document.body.classList.remove("quiz");
-  if (justRewarded) showArticleAd();
   window.scrollTo(0, 0);
   if (directory) return showDirectory();
   if (!/utm/i.test(location.search)) return;
@@ -233,7 +198,7 @@ async function watchAd(event) {
   try {
     sessionStorage.setItem(key, "1");
   } catch { /* The guide still opens without storage. */ }
-  unlock(true);
+  unlock();
 }
 
 let unlocked = false;

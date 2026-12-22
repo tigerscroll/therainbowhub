@@ -71,7 +71,7 @@ try {
     window.metric = { starts: 0, destroyed: 0, meta: 0, google: 0 };
     window.adRequests = 0;
     window.interstitial = { slots: 0, displays: 0, refreshes: 0 };
-    window.articleAd = { slots: 0, displays: 0, refreshes: 0 };
+    window.inlineSlots = 0;
     window.fbq = (method, event) => {
       if (method === "trackCustom" && event === "QuizStart") metric.meta++;
     };
@@ -79,7 +79,6 @@ try {
     const service = {
       isInitialLoadDisabled: () => location.search.includes("manual"),
       refresh([slot]) {
-        if (slot.format === 3) return articleAd.refreshes++;
         if (slot.format !== 2) throw Error("Unexpected refresh");
         interstitial.refreshes++;
       },
@@ -91,15 +90,7 @@ try {
       cmd: { push: (f) => f() },
       pubads: () => service,
       enums: { OutOfPageFormat: { REWARDED: 1, INTERSTITIAL: 2 } },
-      defineSlot(path, sizes, id) {
-        const box = document.getElementById(id);
-        articleAd.slots++;
-        if (path !== "/22677279144/display" || box.nextElementSibling.id !== "beach-guide") throw Error("Unexpected article placement");
-        if (sizes.some(([w,h]) => w > 336 || h > 280)) throw Error("Oversized ad");
-        if (box.clientWidth !== Math.min(336, innerWidth)) throw Error("Unexpected width");
-        if (!sizes.some(([w,h]) => w === 336 && h === 280)) throw Error("Missing large rectangle");
-        return { format: 3, box, sizes, addService() {} };
-      },
+      defineSlot() { window.inlineSlots++; return null; },
       defineOutOfPageSlot(path, format) {
         if (path === "/22677279144/display" && format === 2) {
           interstitial.slots++;
@@ -113,13 +104,6 @@ try {
       },
       destroySlots: () => metric.destroyed++,
       display(slot) {
-        if (slot.format === 3) {
-          articleAd.displays++;
-          const [w,h] = slot.sizes[0];
-          slot.box.innerHTML = `<div style="width:${w}px;height:${h}px"></div>`;
-          listeners.slotRenderEnded.forEach(fn => fn({ slot, isEmpty: location.search.includes("empty") }));
-          return;
-        }
         if (slot.format === 2) {
           interstitial.displays++;
           return;
@@ -171,19 +155,10 @@ try {
       assert(!(await p.isVisible("#beach-guide")));
     }
   };
-  const checkReading = async (fresh = false) => {
+  const checkReading = async () => {
     const url = new URL(p.url());
-    assert.deepEqual(await p.evaluate(() => articleAd), {
-      slots: Number(fresh), displays: Number(fresh), refreshes: Number(fresh && url.search.includes("manual")),
-    });
-    const visible = fresh && !url.search.includes("empty");
-    assert.equal(await p.locator("#guide-display").count(), Number(visible));
-    if (visible) {
-      const bounds = await p.locator("#guide-display").boundingBox();
-      assert.equal(bounds.x * 2 + bounds.width, p.viewportSize().width);
-      assert.equal(await p.locator("#guide-display").evaluate(el => el.scrollWidth), 336);
-      assert.equal((await p.locator("#guide-display > div").boundingBox()).height, 280);
-    }
+    assert.equal(await p.evaluate(() => inlineSlots), 0);
+    assert.equal(await p.locator("#guide-display").count(), 0);
     const link = p.locator(".guide-continue");
     const hasUTM = /utm/i.test(url.search);
     assert.equal(await link.count(), hasUTM ? 1 : 0);
@@ -199,12 +174,23 @@ try {
       assert.equal(await link.innerText(), "Next Slide");
       assert.match(await p.innerText(".slide-bar span"), /slide 1 of \d+/i);
       assert.equal(await p.locator("#guide-rest > h2:visible").count(), 0);
-      await p.evaluate(() => window.originalCreative = document.querySelector("#guide-display > div"));
-      await link.click();
+      const checkButton = async () => {
+        const [color, background] = await link.evaluate(el => {
+          const style = getComputedStyle(el);
+          return [style.color, style.backgroundColor];
+        });
+        assert.equal(color, "rgb(255, 255, 255)");
+        assert.notEqual(color, background);
+      };
+      await link.hover();
+      await checkButton();
+      await link.tap();
       await p.waitForSelector(".slide-controls [rel=prev]:visible");
       assert.equal(new URL(p.url()).searchParams.get("slide"), "2");
       assert(!(await p.isVisible("#beach-guide .lead")));
-      assert(await p.evaluate(() => window.originalCreative === document.querySelector("#guide-display > div")));
+      await link.hover();
+      await checkButton();
+      assert.equal(await p.evaluate(() => inlineSlots), 0);
       assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await p.click(".slide-controls [rel=prev]");
       await p.waitForSelector("#beach-guide .lead");
@@ -214,15 +200,14 @@ try {
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await link.evaluate(el => el.scrollIntoView({block: "center", behavior: "instant"}));
     await link.evaluate(el => el.addEventListener("click", () => {
-      window.originalCreative = document.querySelector("#guide-display > div");
-      window.beforeContinue = [scrollY, adRequests, interstitial.slots, { ...articleAd }];
+      window.beforeContinue = [scrollY, adRequests, interstitial.slots];
     }, { once: true }));
     await link.click();
     await p.waitForURL(base + url.pathname);
     await p.waitForSelector("#guide-rest");
     assert.equal(await link.count(), 0);
-    assert.deepEqual(await p.evaluate(() => [scrollY, adRequests, interstitial.slots, articleAd]), await p.evaluate(() => window.beforeContinue));
-    assert(await p.evaluate(() => window.originalCreative === document.querySelector("#guide-display > div")));
+    assert.deepEqual(await p.evaluate(() => [scrollY, adRequests, interstitial.slots]), await p.evaluate(() => window.beforeContinue));
+    assert.equal(await p.evaluate(() => inlineSlots), 0);
   };
   for (const query of ["", "?fbclid=only", "?ref=direct", "?flow=20"]) {
     await go("/beaches" + query);
@@ -262,7 +247,7 @@ try {
     await p.waitForSelector("#beach-guide");
     assert.equal(await p.locator("#beach-gate").count(), 0);
     assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts]), [3, 2]);
-    await checkReading(true);
+    await checkReading();
     await p.evaluate(() => sessionStorage.removeItem("hub:beaches:v1"));
   }
   await go("/beaches?utm_source=test");
@@ -315,17 +300,17 @@ try {
     await p.evaluate(() => grant());
     assert(!(await p.isVisible("#beach-guide")));
     assert.equal(await p.evaluate(() => interstitial.slots), 0);
-    assert.equal(await p.evaluate(() => articleAd.slots), 0);
+    assert.equal(await p.evaluate(() => inlineSlots), 0);
     await p.evaluate(() => closeAd());
     await p.waitForSelector("#beach-guide");
     assert.equal(await p.locator("#beach-gate").count(), 0);
     assert.equal(await p.evaluate(() => adRequests), before + 1);
-    await checkReading(true);
+    await checkReading();
   };
   await unlockOnce("#beach-unlock h2");
   assert.equal(await p.locator("#guide-rest a").count(), 10);
   assert(!(await p.isVisible(".start")));
-  for (const [width, query] of [[320, "manual"], [390, "empty"]]) {
+  for (const [width, query] of [[320, "manual"], [390, "mobile"]]) {
     await p.setViewportSize({ width, height: 780 });
     await p.evaluate(() => sessionStorage.removeItem("hub:beaches:v1"));
     await go("/beaches?utm=" + query);
@@ -483,7 +468,8 @@ try {
   assert.equal(await p.evaluate(() => interstitial.slots), 0);
   await p.evaluate(() => closeAd());
   await p.waitForSelector(".article-directory");
-  assert.deepEqual(await p.evaluate(() => [adRequests, articleAd.displays, interstitial.displays]), [1, 1, 1]);
+  assert.deepEqual(await p.evaluate(() => [adRequests, inlineSlots, interstitial.displays]), [1, 0, 1]);
+  assert.equal(await p.locator("#guide-display").count(), 0);
   const links = p.locator(".article-directory .entry");
   assert.equal(await links.count(), 10);
   assert.equal(await p.locator('a:not([data-google-interstitial="false"])').count(), 10);
