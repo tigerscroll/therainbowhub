@@ -78,6 +78,7 @@ const slug = (s) =>
     .replace(/-$/, "");
 const pixel = `<script>${read("meta.js")}</script>`;
 const head = read("head.html").replace("/assets/test.js", asset("test.js"));
+const fishingHead = head + `<script defer src="${asset("fishing-ads.js")}"></script>`;
 const gateTemplate = read("guide-gate.html");
 const questionTemplate = read("guide-question.html");
 const campaignGuides = [
@@ -194,7 +195,7 @@ for (const lang of Object.keys(languages)) {
   } catch {}` : ""}
 </script>
 <script type="module">if (document.documentElement.matches(".quiz-campaign, .portal-open")) import("${asset("beaches.js")}");</script>`
-      : isQuiz ? head : '<script defer src="/assets/tools.js"></script>';
+      : key === "fishing" ? fishingHead : isQuiz ? head : '<script defer src="/assets/tools.js"></script>';
     if (key !== "404") routes.push(url);
     const body = frame({
       lang, path: key === "404" ? "/404.html" : "/" + key, content: html, mode,
@@ -442,7 +443,7 @@ ${body}</body></html>`,
   ]);
   const labels = Object.fromEntries(actionKeys.map((k) => [k, translate(k)]));
   const [firstPrompt, firstChoices] = fish.questions[0];
-  const fishingLabels = { ...labels, "Quiz score": fish.score, "Checking your answers…": fish.checking };
+  const fishingLabels = { ...labels, next: fish.next, finish: fish.finish, "Quiz score": fish.score, "Checking your answers…": fish.checking };
   const fishingCopy = JSON.stringify({skills: fish.skills, questions: fish.questions, labels: fishingLabels}).replaceAll("<", "\\u003c");
   page(
     "fishing", fish.title, fish.description,

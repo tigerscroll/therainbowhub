@@ -14,6 +14,8 @@ const skillScores = [];
 const correct = (i) => answers[i] === paper[i][2];
 const exam = document.querySelector("#exam");
 const direct = exam.hasAttribute("data-direct");
+let selectedChoice = null;
+let slideFrame;
 const modal = document.querySelector("dialog");
 let landing = exam.innerHTML;
 const restart = () =>
@@ -38,6 +40,7 @@ function render(html, screen = "play") {
 
 // Keep scrolling back to the prompt when its height changes.
 function slideToQuestion() {
+  cancelAnimationFrame(slideFrame);
   const screen = exam.querySelector(".question");
   const from = window.scrollY;
   if (from <= 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -50,14 +53,34 @@ function slideToQuestion() {
     if (!screen.isConnected) return;
     const remaining = Math.max(0, 1 - (performance.now() - start) / 300);
     window.scrollTo(0, Math.round(from * remaining ** 3));
-    if (remaining > 0) requestAnimationFrame(slide);
+    if (remaining > 0) slideFrame = requestAnimationFrame(slide);
   }
-  requestAnimationFrame(slide);
+  slideFrame = requestAnimationFrame(slide);
 }
 
-function question() {
+function showChoice(button) {
+  button.classList.add("picked");
+  button.querySelector("b").textContent = "✦";
+  exam.querySelectorAll("[data-choice]").forEach((el) => (el.disabled = true));
+  if (!direct) return;
+  const next = document.createElement("button");
+  next.className = "primary";
+  next.dataset.action = "next";
+  next.textContent = (answers.length + 1 === total ? labels.finish : labels.next) + " →";
+  exam.querySelector(".choices").append(next);
+  cancelAnimationFrame(slideFrame);
+  next.scrollIntoView({
+    block: "center",
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+  });
+}
+
+function question(translating = false) {
   const n = answers.length;
-  if (!n || !exam.querySelector(".question")) {
+  if (translating && direct) {
+    exam.querySelector(".progress strong").textContent = t("Your Progress");
+    exam.querySelector(".minor").textContent = t("Restart the quiz");
+  } else if (!n || !exam.querySelector(".question")) {
     render(
       `<section class="question">
       <div class="progress">
@@ -86,7 +109,9 @@ function question() {
         `<button data-choice="${i}"><b>${"ABCD"[i]}</b>${choice}</button>`,
     )
     .join("");
-  if (n) slideToQuestion();
+  if (direct && n && !translating) window.fishingAds?.advance(exam.querySelector(".prompt"));
+  if (selectedChoice !== null) showChoice(exam.querySelector(`[data-choice="${selectedChoice}"]`));
+  else if (n) slideToQuestion();
 }
 
 function markPaper() {
@@ -223,19 +248,28 @@ exam.addEventListener("click", (event) => {
   const { action, choice } = button.dataset;
   if (["start", "grade", "key"].includes(action)) unlock(button);
   else if (action === "restart") {
+    if (direct) window.fishingAds?.clear();
+    selectedChoice = null;
     answers.length = 0;
     trackedStart = false;
     resultAdsCompleted = 0;
     if (direct) question();
     else render(landing, "landing");
+  } else if (direct && action === "next" && selectedChoice !== null) {
+    answers.push(selectedChoice);
+    selectedChoice = null;
+    if (answers.length === total) {
+      window.fishingAds?.clear();
+      markPaper();
+    } else question();
   } else if (choice !== undefined) {
+    showChoice(button);
+    if (direct) {
+      selectedChoice = Number(choice);
+      return;
+    }
     pending = true;
     answers.push(Number(choice));
-    button.classList.add("picked");
-    button.querySelector("b").textContent = "✦";
-    exam
-      .querySelectorAll("[data-choice]")
-      .forEach((el) => (el.disabled = true));
     setTimeout(() => {
       if (answers.length === total) markPaper();
       else question();
@@ -266,8 +300,8 @@ window.translateQuiz = (next, target) => {
   history.replaceState(history.state, "", target);
   if (exam.classList.contains("landing")) render(landing, "landing");
   else if (answers.length < total) {
-    exam.replaceChildren();
-    question();
+    if (!direct) exam.replaceChildren();
+    question(true);
   } else if (exam.querySelector(".result")) {
     const reviewed = !!exam.querySelector(".key section");
     result();

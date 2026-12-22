@@ -1,3 +1,18 @@
+.question [data-action="next"] {
+  margin-top: 22px;
+  border-radius: 60px;
+  box-shadow: 4px 4px var(--ink);
+  text-align: center;
+}
+.fishing-ad:not([hidden]) {
+  display: grid;
+  place-items: center;
+  min-height: 100px;
+  margin: 22px auto;
+}
+.fishing-ad#fish-below {
+  min-height: min(280px, 82vw);
+}
 .site .profile {
   text-decoration: none;
 }

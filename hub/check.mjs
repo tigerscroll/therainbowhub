@@ -10,7 +10,9 @@ const urls = new Set(
 const quizzes = [],
   graph = new Map();
 for (const file of fs.readdirSync("out/assets").filter(file => file.endsWith(".js"))) {
-  assert.doesNotMatch(read("assets/" + file), /\/22677279144\/display|\.defineSlot\(|OutOfPageFormat\.(?!REWARDED)/, file);
+  const js = read("assets/" + file);
+  assert.doesNotMatch(js, /OutOfPageFormat\.(?!REWARDED)/, file);
+  if (!file.startsWith("fishing-ads.")) assert.doesNotMatch(js, /\/22677279144\/display|\.defineSlot\(/, file);
 }
 const campaignGuides = ["/beaches", "/events", "/hotels", "/streaming", "/mobilityscooter", "/hearingaids", "/dentalimplants", "/courses", "/perfectly"];
 for (const key of ["photos", "marry", "soulmate", "future", "apartments"]) {
@@ -21,6 +23,7 @@ for (const url of urls) {
   const page = read(url === "/" ? "index.html" : url.slice(1) + ".html");
   assert.equal((page.match(/<h1>/g) || []).length, 1, url);
   assert(!page.includes("/assets/footer-ad."), url);
+  assert.equal(page.includes("/assets/fishing-ads."), url.endsWith("/fishing"), url);
   const campaignGuide = campaignGuides.includes(url);
   if (url === "/article") {
     assert(page.includes('data-guide="article"') && page.includes("<h2>Your Content Is Ready</h2>"));
