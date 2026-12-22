@@ -586,7 +586,7 @@ try {
       assert.equal(await tab.locator(".choices button").count(), 4);
       const fits = tab.viewportSize().width >= 336;
       assert.equal(await tab.evaluate(() => inlineSlots), n && fits ? 3 : 0);
-      assert.equal(await tab.evaluate(() => anchorRequests), i === 5 ? 0 : 1);
+      assert.equal(await tab.evaluate(() => anchorRequests), i === 5 ? 0 : n + 1);
       if (n && fits) assert.equal(await tab.locator("#fish-above + .prompt + #fish-below + .choices + #fish-next").count(), 1);
       if (i === 1) assert.equal(await tab.locator(".fishing-ad[hidden]").count(), n === 3 ? 3 : 0);
       assert.equal(await tab.locator('[data-action="next"]').count(), 0);
@@ -598,6 +598,7 @@ try {
         assert.equal(await tab.locator(".past").count(), 2);
       }
       assert.equal(await tab.locator(".picked").count(), 1);
+      assert.equal(await tab.evaluate(() => anchorRequests), i === 5 ? 0 : n + 1);
       assert.equal(await tab.locator(".past").count(), n);
       assert.deepEqual(await tab.evaluate(() => displayRequests), Array(fits ? n : 0).fill(["fish-above","fish-below","fish-next"]).flat());
       if (n && fits) assert.equal(await tab.locator('#fish-next + [data-action="next"]').count(), 1);
@@ -614,6 +615,7 @@ try {
     await tab.waitForSelector('[data-action="grade"]');
     assert.equal(await tab.evaluate(() => inlineSlots), 0);
     assert.equal(await tab.evaluate(() => activeAnchors), 0);
+    assert.equal(await tab.evaluate(() => anchorRequests), i === 5 ? 0 : 10);
     assert.deepEqual(await counters(), [0,0,0]);
     if (i === 5) {
       await tab.evaluate(() => window.noAd = true);
@@ -647,6 +649,7 @@ try {
     assert.equal(await tab.locator(".scores div").count(), 5);
     await tab.click('[data-action="restart"]');
     assert.equal(await tab.evaluate(() => activeAnchors), i === 5 ? 0 : 1);
+    assert.equal(await tab.evaluate(() => anchorRequests), i === 5 ? 0 : 11);
     assert.equal(await tab.locator(".past").count(), 0);
     assert.equal(await tab.locator(".choices button").count(), 4);
     await tab.close();

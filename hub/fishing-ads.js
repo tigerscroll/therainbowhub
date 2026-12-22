@@ -8,23 +8,25 @@
     if (box) box.hidden = isEmpty;
   }
 
-  function display(slots) {
+  function display(slots, refresh = []) {
     const gpt = window.googletag;
     for (const slot of slots) gpt.display(slot);
     const manual = gpt.getConfig?.("disableInitialLoad")?.disableInitialLoad
       ?? service.isInitialLoadDisabled?.();
-    if (manual && slots.length) service.refresh(slots);
+    if (manual) refresh.push(...slots);
+    if (refresh.length) service.refresh(refresh);
   }
 
-  function advance() {
+  function advance(refreshFooter = true) {
     if (!service || !screen) return;
+    const refresh = refreshFooter && anchor ? [anchor] : [];
     const fits = screen.clientWidth >= 336;
-    if (placements.size) {
+    if (placements.size || !fits) {
       for (const box of placements.values()) box.hidden = !fits;
-      if (fits) service.refresh([...placements.keys()]);
+      if (fits) refresh.push(...placements.keys());
+      if (refresh.length) service.refresh(refresh);
       return;
     }
-    if (!fits) return;
     const prompt = screen.querySelector(".prompt");
     const choices = screen.querySelector(".choices");
     for (const position of ["above", "below", "next"]) {
@@ -39,7 +41,7 @@
       slot.addService(service);
       placements.set(slot, box);
     }
-    display([...placements.keys()]);
+    display([...placements.keys()], refresh);
   }
 
   function start() {
@@ -63,7 +65,7 @@
         display([anchor]);
       }
       // A fast player may already have moved past question one.
-      if (current.querySelector(".past")) advance();
+      if (current.querySelector(".past")) advance(false);
     });
   }
 
