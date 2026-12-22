@@ -132,45 +132,15 @@ const campaignGuides = [
     description: "Explore funding for paramedic, chef, social work, teaching, dentistry and pilot training, plus 14 other fields. Check eligibility, costs and how to apply.",
   },
   {
-    key: "photos", name: "Recover Old Photos", theme: "blue",
-    desc: "Find missing pictures on phones, in cloud backups, on memory cards and on old drives.",
-    title: "How to Recover Old Photos from Phones, Memory Cards and Hard Drives",
-    description: "Find old photos on iPhone and Android, check cloud accounts and computer backups, and learn when to use recovery software or stop and seek help.",
-  },
-  {
-    key: "marry", name: "Who Will You Marry?", theme: "red", cta: "Find Out", interactive: true,
-    desc: "Make five everyday choices to discover your partner type.",
-    title: "Who Will You Marry? A Five-Question Personality Quiz",
-    description: "From a free afternoon to a last-minute change of plan, see what five small choices reveal about the kind of partner you’d enjoy sharing life with.",
-  },
-  {
-    key: "soulmate", name: "Want To Know The Name Of Your Soulmate?", theme: "rose", cta: "Find Out", interactive: true,
-    desc: "Pick your birth month and a first meeting to open a love letter signed by your fictional match.",
-    title: "Want To Know The Name Of Your Soulmate?",
-    description: "Choose your birth month and imagine how you meet. Open a love letter from your fictional soulmate and discover the name at the bottom.",
-  },
-  {
-    key: "future", name: "How Will You Look At 80?", theme: "violet", cta: "SEE YOURSELF", interactive: true,
-    desc: "Style a portrait and meet your illustrated self at 80.",
-    title: "How Will You Look At 80?",
-    description: "Choose your look, then see your illustrated self at 80. Try silver curls, bold frames or a new signature style. No selfie needed.",
-  },
-  {
     key: "perfectly", name: "Perfectly Timed Photos", theme: "red",
     desc: "Catch 50 split-second mishaps, from a roller derby pile-up to a runaway wedding cake.",
     title: "Perfectly Timed Photos",
     description: "See 50 perfectly timed photos of funny fails, sporting mishaps and near misses, from a downhill cheese race to a spectacular surfing wipeout.",
   },
-  {
-    key: "apartments", name: "Apartments For Rent", theme: "blue", subtitle: "No Deposit Needed",
-    desc: "Find no-deposit rentals, check for fees and prepare your application.",
-    title: "Apartments for Rent With No Deposit: How to Find and Apply",
-    description: "Find apartments for rent with no deposit, compare deposit waivers and guarantees, check move-in costs and apply even without a previous landlord.",
-  },
 ];
 const directory = {
   key: "article", name: "Your Content Is Ready", theme: "red",
-  title: "Your Articles", description: "Browse travel ideas, photo stories, practical guides and interactive features.",
+  title: "Your Articles", description: "Explore adults-only beaches, events, hotels and streaming picks, plus 50 perfectly timed photos.",
 };
 const galleryGuides = campaignGuides.filter(({ key }) =>
   !["mobilityscooter", "hearingaids", "dentalimplants", "courses"].includes(key));
@@ -212,16 +182,16 @@ for (const lang of Object.keys(languages)) {
     const scripts = campaignGuide
       ? `<link rel="stylesheet" href="${asset("beaches.css")}">
 <script>
+  const hasUtm = /utm/i.test(location.search);
+  if (hasUtm) document.documentElement.classList.add("has-utm");
   const beachPoll = ${campaignGuide.pollSubject || campaignGuide.pollPrompt ? 'new URLSearchParams(location.search).get("flow") === "2"' : "false"};
-  ${campaignGuide === directory ? "" : "if (beachPoll || /utm/i.test(location.search)) "}document.documentElement.classList.add("quiz-campaign");
+  ${campaignGuide === directory ? "" : "if (beachPoll || hasUtm) "}document.documentElement.classList.add("quiz-campaign");
   if (beachPoll) document.documentElement.classList.add("beach-poll");
   ${campaignGuide === directory || galleryGuides.includes(campaignGuide) ? `try {
     if (sessionStorage.getItem("hub:article:v1") === "1") document.documentElement.classList.add("portal-open");
   } catch {}` : ""}
 </script>
-<script type="module">if (document.documentElement.matches(".quiz-campaign, .portal-open")) import("${asset("beaches.js")}");</script>${campaignGuide.interactive ? `
-<link rel="stylesheet" href="${asset(key + ".css")}">
-<script type="module" src="${asset(key + ".js")}"></script>` : ""}`
+<script type="module">if (document.documentElement.matches(".quiz-campaign, .portal-open")) import("${asset("beaches.js")}");</script>`
       : isQuiz ? head : '<script defer src="/assets/tools.js"></script>';
     if (key !== "404") routes.push(url);
     const body = frame({
@@ -482,8 +452,6 @@ ${body}</body></html>`,
       const poll = prompt ? questionTemplate.replace("{{prompt}}", prompt.replace("Adults-Only", "<span>Adults-Only</span>")) : "";
       const gate = gateTemplate.replace("{{key}}", guide.key)
         .replace("{{poll}}", poll)
-        .replace("{{subtitle}}", guide.subtitle ?? "")
-        .replace("{{cta}}", guide.cta ?? "SEE NOW")
         .replace("{{headline}}", guide.name.replace("Adults-Only", "<span>Adults-Only</span>"));
       if (guide === directory) {
         const tiles = galleryGuides.map(({ key, name, desc }) =>

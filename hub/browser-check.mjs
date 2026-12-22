@@ -175,6 +175,7 @@ try {
     assert.equal(await p.locator("#guide-display").count(), 0);
     const link = p.locator(".guide-continue");
     const hasUTM = /utm/i.test(url.search);
+    assert.equal(await p.isVisible("header"), !hasUTM);
     assert.equal(await link.count(), hasUTM ? 1 : 0);
     const gallery = hasUTM && !["/mobilityscooter", "/hearingaids", "/dentalimplants", "/courses"].includes(url.pathname);
     assert.equal(await p.isVisible("#guide-rest"), gallery || !hasUTM);
@@ -386,12 +387,7 @@ try {
     ["/hearingaids", "Free Hearing Aids", "How to Get Free Hearing Aids"],
     ["/dentalimplants", "Free Dental Implants", "How to Get Free Dental Implants"],
     ["/courses", "Fully Funded Courses", "Fully Funded Courses"],
-    ["/photos", "Recover Old Photos", "How to Recover Old Photos"],
-    ["/apartments", "Apartments For Rent", "Apartments for Rent With No Deposit"],
     ["/perfectly", "Perfectly Timed Photos", "Perfectly Timed Photos", "SEE NOW", "rgb(197, 20, 54)"],
-    ["/future", "How Will You Look At 80?", "How Will You Look At 80?", "SEE YOURSELF", "rgb(98, 50, 189)"],
-    ["/soulmate", "Want To Know The Name Of Your Soulmate?", "Want To Know The Name Of Your Soulmate?", "FIND OUT", "rgb(195, 27, 89)"],
-    ["/marry", "Who Will You Marry?", "Who Will You Marry?", "FIND OUT", "rgb(213, 16, 57)"],
   ]) {
     for (const suffix of ["", "?flow=2"]) {
       await go(path + suffix);
@@ -403,7 +399,6 @@ try {
     await go(path + "?utm_source=test&flow=2");
     await p.waitForLoadState("networkidle");
     assert.equal(await p.innerText("#beach-unlock h2"), headline);
-    assert.equal(await p.textContent("#count"), path === "/apartments" ? "No Deposit Needed" : "");
     assert.equal(await p.innerText(".start"), cta);
     assert.equal(await p.locator(".start").evaluate(el => getComputedStyle(el).backgroundColor), colour);
     await checkGuideCard();
@@ -412,34 +407,6 @@ try {
     await p.waitForSelector("#beach-guide");
     assert.equal(await p.evaluate(() => adRequests), 0);
     await checkReading();
-    if (path === "/future") {
-      const requests = await p.evaluate(() => adRequests);
-      await p.tap('#portrait-options [value="curls"]');
-      await p.tap('#portrait-options [value="frames"]');
-      await p.tap("#portrait-reveal");
-      assert(await p.isVisible("#portrait-studio svg.older .lines"));
-      assert(await p.isVisible("#portrait-studio .curls"));
-      assert(await p.isVisible("#portrait-studio .frames"));
-      assert.match(await p.innerText("#portrait-story"), /frames/);
-      await p.tap("#portrait-reveal");
-      assert(await p.isVisible("#portrait-options"));
-      assert.equal(await p.evaluate(() => adRequests), requests);
-    }
-    if (path === "/soulmate") {
-      const requests = await p.evaluate(() => adRequests);
-      const names = new Set();
-      for (const month of await p.locator(".months button").all()) {
-        for (const meeting of await p.locator("#meeting button").all()) {
-          await month.tap();
-          await meeting.tap();
-          names.add(await p.innerText("#letter h2"));
-          assert.match(await p.innerText("#postscript"), /^P\.S\. .+/);
-          await p.tap("#letter button");
-        }
-      }
-      assert.equal(names.size, 36);
-      assert.equal(await p.evaluate(() => adRequests), requests);
-    }
     if (path === "/perfectly") {
       const images = p.locator(".photo-story figure img");
       assert.equal(await images.count(), 50);
@@ -456,22 +423,6 @@ try {
     assert.equal(await p.evaluate(key => sessionStorage.getItem(key), "hub:" + path.slice(1) + ":v1"), "1");
     console.log(headline, "direct, no poll, CTA colour, single ad and reload passed");
   }
-  const requestsAtUnlock = await p.evaluate(() => adRequests);
-  for (const [choices, expected] of [
-    [Array(5).fill("explorer"), "The Explorer"],
-    [Array(5).fill("anchor"), "The Steady Partner"],
-    [Array(5).fill("wit"), "The Best Friend"],
-    [["wit", "romantic", "explorer", "wit", "romantic"], "The Thoughtful Romantic"],
-  ]) {
-    for (const [i, value] of choices.entries()) {
-      assert.equal(await p.innerText("#match .progress strong"), `Question ${i + 1} of 5`);
-      await p.tap(`#match .question:visible button[value="${value}"]`);
-    }
-    assert.equal(await p.innerText("#match-result h2"), expected);
-    await p.click("#match-result button");
-  }
-  assert.equal(await p.evaluate(() => adRequests), requestsAtUnlock);
-  console.log("Partner profiles, tie-break and replays without extra ads passed");
   await p.evaluate(() => sessionStorage.clear());
   await go("/article?utm_source=example&utm_campaign=summer&flow=2&fbclid=example");
   assert.equal(await p.innerText("#beach-unlock h2"), "Your Content Is Ready");
@@ -487,9 +438,10 @@ try {
   assert.equal(await p.locator("#guide-display").count(), 0);
   const links = p.locator(".article-directory .entry");
   let completed = 0;
-  assert.equal(await p.innerText("#read-count"), "0 of 10 read");
-  assert.equal(await links.count(), 10);
-  assert.equal(await p.locator('a:not([data-google-interstitial="false"])').count(), 10);
+  assert(!(await p.isVisible("header")));
+  assert.equal(await p.innerText("#read-count"), "0 of 5 read");
+  assert.equal(await links.count(), 5);
+  assert.equal(await p.locator('a:not([data-google-interstitial="false"])').count(), 5);
   for (const item of await links.all()) {
     const href = new URL(await item.getAttribute("href"));
     assert.equal(href.search, "?utm_source=example&utm_campaign=summer");
@@ -497,6 +449,7 @@ try {
     await p.waitForURL(href.href);
     await p.waitForSelector(".slide-controls");
     assert.equal(await p.evaluate(() => adRequests), 0);
+    assert(!(await p.isVisible("header")));
     assert.equal(await p.innerText(".slide-bar a"), "All articles");
     await p.click(".slide-controls [rel=next]");
     await p.waitForSelector(".slide-controls [rel=prev]:visible");
@@ -513,7 +466,8 @@ try {
     assert.equal(await p.innerText(".portal-return"), "Back to Articles");
     await p.click(".portal-return");
     await p.waitForSelector("#read-count:not(:empty)");
-    assert.equal(await p.innerText("#read-count"), ++completed + " of 10 read");
+    assert(!(await p.isVisible("header")));
+    assert.equal(await p.innerText("#read-count"), ++completed + " of 5 read");
     assert(await item.evaluate(el => el.classList.contains("read")));
     assert.equal(new URL(p.url()).search, href.search);
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -523,6 +477,7 @@ try {
   assert(await p.isVisible("#beach-gate"));
   await go("/article");
   await p.waitForSelector("#read-count:not(:empty)");
+  assert(await p.isVisible("header"));
   await links.first().click();
   await p.waitForURL(base + "/beaches");
   assert.equal(await p.locator(".slide-controls").count(), 0);
@@ -563,7 +518,7 @@ try {
   await forward.click();
   assert.equal(await p.evaluate(() => interstitial.slots), 3);
   assert.equal(new URL(p.url()).searchParams.get("slide"), "3");
-  console.log("Article collection: one reward, ten links, campaign slides, reload and direct access passed");
+  console.log("Article collection: one reward, five links, campaign slides, reload and direct access passed");
   for (const l of ["", "/pt", "/fr", "/de", "/es", "/it"]) {
     await go(l + "/intelligence?utm_source=test");
     await p.waitForLoadState("networkidle");

@@ -9,7 +9,10 @@ const urls = new Set(
 );
 const quizzes = [],
   graph = new Map();
-const campaignGuides = ["/beaches", "/events", "/hotels", "/streaming", "/mobilityscooter", "/hearingaids", "/dentalimplants", "/courses", "/photos", "/marry", "/soulmate", "/future", "/perfectly", "/apartments"];
+const campaignGuides = ["/beaches", "/events", "/hotels", "/streaming", "/mobilityscooter", "/hearingaids", "/dentalimplants", "/courses", "/perfectly"];
+for (const key of ["photos", "marry", "soulmate", "future", "apartments"]) {
+  assert(!urls.has("/" + key) && !fs.existsSync("out/" + key + ".html"), key);
+}
 for (const url of urls) {
   const page = read(url === "/" ? "index.html" : url.slice(1) + ".html");
   assert.equal((page.match(/<h1>/g) || []).length, 1, url);

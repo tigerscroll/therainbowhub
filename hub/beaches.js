@@ -141,8 +141,7 @@ function showGallery() {
   const article = document.getElementById("beach-guide");
   const rest = document.getElementById("guide-rest");
   const slides = [[article.querySelector(".lead")]];
-  // Keep the intro with the first photo or interactive tool. Only top-level
-  // headings start a section: captions and quiz questions stay with their parent.
+  // Keep the intro with the first photo and each caption with its image.
   for (const block of rest.children) {
     if (block.matches("h2") || (block.matches("figure") && block !== rest.firstElementChild)) {
       slides.push([]);
