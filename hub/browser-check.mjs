@@ -154,7 +154,7 @@ try {
     assert.equal(await p.evaluate(() => adRequests), before, selector);
     assert(!(await p.isVisible("dialog")));
   };
-  const guideNote = "Tap anywhere on this card to watch one short ad and unlock the guide.";
+  const guideNote = "One short ad first, then start.";
   const checkGuideCard = async () => {
     const card = p.locator("#beach-gate .cover:visible");
     await p.mouse.click(5, 5);
@@ -196,11 +196,17 @@ try {
     assert.equal(await p.locator('a:not([data-google-interstitial="false"])').count(), 1);
     assert.equal(await link.innerText(), "Continue Reading");
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await link.evaluate(el => el.scrollIntoView({block: "center", behavior: "instant"}));
+    await link.evaluate(el => el.addEventListener("click", () => {
+      window.originalCreative = document.querySelector("#guide-display > div");
+      window.beforeContinue = [scrollY, adRequests, interstitial.slots, { ...articleAd }];
+    }, { once: true }));
     await link.click();
-    await p.waitForURL(base + url.pathname + "#guide-rest");
+    await p.waitForURL(base + url.pathname);
     await p.waitForSelector("#guide-rest");
     assert.equal(await link.count(), 0);
-    assert.deepEqual(await p.evaluate(() => [adRequests, interstitial.slots, articleAd.slots]), [0, 0, 0]);
+    assert.deepEqual(await p.evaluate(() => [scrollY, adRequests, interstitial.slots, articleAd]), await p.evaluate(() => window.beforeContinue));
+    assert(await p.evaluate(() => window.originalCreative === document.querySelector("#guide-display > div")));
   };
   for (const query of ["", "?fbclid=only", "?ref=direct", "?flow=20"]) {
     await go("/beaches" + query);

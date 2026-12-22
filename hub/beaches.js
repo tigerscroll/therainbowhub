@@ -76,17 +76,36 @@ function unlock(justRewarded = false) {
   window.scrollTo(0, 0);
   if (!/utm/i.test(location.search)) return;
 
-  // Use ordinary same-tab navigation so reading never depends on ad fill.
+  // Keep the link eligible for GPT, but handle its destination in this document.
   const rest = document.getElementById("guide-rest");
   const link = document.createElement("a");
   link.className = "btn guide-continue";
-  link.href = location.pathname + "#guide-rest";
+  link.href = location.pathname;
   link.textContent = "Continue Reading";
   for (const other of document.querySelectorAll("a")) {
     other.setAttribute("data-google-interstitial", "false");
   }
   rest.hidden = true;
   rest.before(link);
+  function reveal() {
+    rest.hidden = false;
+    link.remove();
+  }
+  if (window.navigation && window.NavigateEvent?.prototype.intercept) {
+    window.navigation.addEventListener("navigate", function onContinue(event) {
+      if (!event.canIntercept || event.destination.url !== link.href ||
+          event.navigationType === "traverse" || event.navigationType === "reload") return;
+      window.navigation.removeEventListener("navigate", onContinue);
+      event.intercept({ scroll: "manual", focusReset: "manual", handler: reveal });
+    });
+  } else {
+    link.addEventListener("click", event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      history.replaceState(history.state, "", link.href);
+      reveal();
+    });
+  }
   prepareInterstitial();
 }
 
