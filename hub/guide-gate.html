@@ -1,10 +1,10 @@
 <script>if (document.documentElement.matches(".quiz-campaign:not(.portal-open)")) document.body.classList.add("quiz");</script>
-<section id="beach-gate" data-guide="{{key}}" class="landing">
+<section id="beach-gate" data-guide="{{key}}" data-ads="{{adCount}}" class="landing">
   {{poll}}
   <div class="card cover" id="beach-unlock">
     <h2>{{headline}}</h2>
     <button class="primary start" aria-describedby="note">SEE NOW</button>
-    <p id="note">One short ad first, then start.</p>
+    <p id="note">{{notice}}</p>
     <p role="status"></p>
   </div>
 </section>

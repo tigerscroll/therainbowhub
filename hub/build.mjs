@@ -86,7 +86,7 @@ const gateTemplate = read("guide-gate.html");
 const questionTemplate = read("guide-question.html");
 const campaignGuides = [
   {
-    key: "beaches", name: "Adults-Only Beaches",
+    key: "beaches", name: "Adults-Only Beaches", twoAds: true,
     pollSubject: "Beaches", theme: "red",
     desc: "Compare 10 beach destinations and their access rules.",
     title: "Adults-Only Beaches: 10 Destinations Compared",
@@ -490,7 +490,9 @@ ${body}</body></html>`,
       const prompt = guide.pollPrompt || (guide.pollSubject && `Do You Know What Really Happens At Adults-Only ${guide.pollSubject}?`);
       const poll = prompt ? questionTemplate.replace("{{prompt}}", prompt.replace("Adults-Only", "<span>Adults-Only</span>")) : "";
       const gate = gateTemplate.replace("{{key}}", guide.key)
+        .replace("{{adCount}}", guide.twoAds ? "2" : "1")
         .replace("{{poll}}", poll)
+        .replaceAll("{{notice}}", guide.twoAds ? "Watch two short ads to unlock the guide." : "One short ad first, then start.")
         .replace("{{headline}}", guide.name.replace("Adults-Only", "<span>Adults-Only</span>"));
       if (guide === directory) {
         const tiles = galleryGuides.map(({ key, name, desc }) =>

@@ -4,6 +4,8 @@ const gate = document.querySelector("#beach-gate");
 const buttons = gate.querySelectorAll("button");
 const dialog = document.querySelector("dialog");
 const key = `hub:${gate.dataset.guide}:v1`;
+const required = Number(gate.dataset.ads || 1);
+let completed = 0;
 const directory = gate.dataset.guide === "article";
 const inCollection = document.body.classList.contains("gallery-guide");
 const directoryKey = "hub:article:v1";
@@ -170,6 +172,15 @@ function unlock() {
   }
 }
 
+function showSecondStep() {
+  document.documentElement.classList.remove("beach-poll");
+  const card = gate.querySelector("#beach-unlock");
+  const button = card.querySelector("button");
+  button.textContent = "Continue";
+  button.insertAdjacentHTML("beforebegin", '<div class="meter halfway" aria-hidden="true"><i></i></div>');
+  card.querySelector("#note").textContent = "1 of 2 complete. Watch one more short ad to unlock the guide.";
+}
+
 // One handler per card: native button clicks bubble here too.
 async function watchAd(event) {
   if (buttons[0].disabled || !gate.isConnected) return;
@@ -192,24 +203,26 @@ async function watchAd(event) {
       : "No ad available right now. Please try again later.";
     return;
   }
+  completed++;
   try {
-    sessionStorage.setItem(key, "1");
-  } catch { /* The guide still opens without storage. */ }
-  unlock();
+    sessionStorage.setItem(key, String(completed));
+  } catch { /* Keep progress in memory when storage is unavailable. */ }
+  if (completed < required) showSecondStep();
+  else unlock();
 }
 
-let unlocked = false;
 try {
   // Previous multi-ad flows also stored the number of completed ads.
   const saved = Number(sessionStorage.getItem(key));
   collectionOpen = inCollection && sessionStorage.getItem(directoryKey) === "1";
-  unlocked = Number.isInteger(saved) && saved >= 1;
+  if (Number.isInteger(saved) && saved > 0) completed = saved;
 } catch {
   // Same-origin directory links stay usable when tab storage is disabled.
   const source = document.referrer && new URL(document.referrer);
   collectionOpen = inCollection && source && source.origin === location.origin && source.pathname === "/article";
 }
-if (unlocked || collectionOpen) unlock();
+if (completed >= required || collectionOpen) unlock();
 else {
+  if (completed) showSecondStep();
   for (const card of gate.querySelectorAll(".cover")) card.addEventListener("click", watchAd);
 }
