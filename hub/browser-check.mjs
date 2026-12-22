@@ -202,11 +202,12 @@ try {
   await p.evaluate(() => { grant(); timeoutAd(); });
   await p.waitForSelector(".start:enabled");
   assert(!(await p.isVisible("progress")));
-  for (let i = 0; i < 5; i++) {
+  assert.equal(await p.locator("progress").evaluate(el => el.max), 2);
+  for (let i = 0; i < 2; i++) {
     assert.equal(await p.locator("progress").evaluate(el => el.value), i);
     assert.equal(await p.isVisible("progress"), i > 0);
     assert.equal(await p.isVisible("#count"), i > 0);
-    if (i) assert.equal(await p.textContent("#count"), `${i} of 5 ads complete`);
+    if (i) assert.equal(await p.textContent("#count"), "1 of 2 ads complete");
     assert.equal(await p.innerText(".start"), i ? "CONTINUE" : "SEE NOW");
     assert.equal(await p.innerText("#note"), "Complete short ads to continue.");
     const requestsBeforeTap = await p.evaluate(() => adRequests);
@@ -229,11 +230,11 @@ try {
     } else {
       await p.evaluate(() => closeAd());
     }
-    await p.waitForFunction(n => (document.querySelector("progress")?.value ?? 5) === n, i + 1);
+    await p.waitForFunction(n => (document.querySelector("progress")?.value ?? 2) === n, i + 1);
     assert.equal(await p.evaluate(() => adRequests), requestsBeforeTap + 1);
-    if (i === 3) {
+    if (i === 0) {
       await go("/beaches?flow=2");
-      await p.waitForFunction(() => document.querySelector("progress")?.value === 4);
+      await p.waitForFunction(() => document.querySelector("progress")?.value === 1);
       assert(!(await p.isVisible("#beach-question")));
       assert.equal(await p.evaluate(() => adRequests), 0);
     }
@@ -246,7 +247,12 @@ try {
   await p.waitForSelector("#beach-guide");
   assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.equal(await p.evaluate(() => adRequests), 0);
-  console.log("Beaches: five grants, no fill, cancellation, double click and reload passed");
+  await p.evaluate(() => sessionStorage.setItem("hub:beaches:v1", "5"));
+  await p.reload();
+  await p.waitForSelector("#beach-guide");
+  assert.equal(await p.evaluate(() => adRequests), 0);
+  await p.evaluate(() => sessionStorage.setItem("hub:beaches:v1", "2"));
+  console.log("Beaches: two grants, no fill, cancellation, double click, reload and legacy progress passed");
   for (const subject of ["Events", "Hotels", "Streaming"]) {
     const key = subject.toLowerCase();
     await go("/" + key);
@@ -266,18 +272,18 @@ try {
         assert.deepEqual(await p.locator(".beach-options button").allTextContents(), ["Yes", "No"]);
       }
       await checkCard("#beach-gate .cover:visible");
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 2; i++) {
         if (i) assert.equal(await p.innerText(".start"), "CONTINUE");
         await watch(i ? ".start" : first);
         await p.evaluate(() => grant());
         assert.equal(await p.locator("progress").evaluate(el => el.value), i);
         assert(!(await article.isVisible()));
         await p.evaluate(() => closeAd());
-        if (i < 4) await p.waitForFunction(n => document.querySelector("progress").value === n, i + 1);
+        if (!i) await p.waitForFunction(() => document.querySelector("progress").value === 1);
       }
       assert.equal(await article.innerText(), articleText);
       assert(await article.isVisible());
-      assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, sessionStorage.getItem("hub:beaches:v1")]), [5, 5, "5"]);
+      assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, sessionStorage.getItem("hub:beaches:v1")]), [2, 2, "2"]);
       await p.evaluate(k => sessionStorage.removeItem(`hub:${k}:v1`), key);
     }
     console.log(subject, "direct, SEE NOW, Yes and No paths and independent progress passed");
@@ -309,10 +315,10 @@ try {
     assert.equal(await p.locator(".start").evaluate(el => getComputedStyle(el).backgroundColor), colour);
     await checkCard("#beach-unlock");
     assert.equal(await p.evaluate(() => adRequests), 0);
-    for (let i = 0; i < 5; i++) {
+    for (let i = 0; i < 2; i++) {
       if (i === 1) await go(path + "?utm");
       if (i) await p.waitForFunction(n => document.querySelector("progress").value === n, i);
-      if (i) assert.equal(await p.textContent("#count"), `${i} of 5 ads complete`);
+      if (i) assert.equal(await p.textContent("#count"), "1 of 2 ads complete");
       assert.equal(await p.innerText(".start"), i ? "CONTINUE" : cta);
       await watch(".start");
       await p.evaluate(() => grant());
@@ -361,8 +367,8 @@ try {
         }));
       }
     }
-    assert.equal(await p.evaluate(key => sessionStorage.getItem(key), "hub:" + path.slice(1) + ":v1"), "5");
-    console.log(headline, "direct, no poll, CTA colour, five grants and reload passed");
+    assert.equal(await p.evaluate(key => sessionStorage.getItem(key), "hub:" + path.slice(1) + ":v1"), "2");
+    console.log(headline, "direct, no poll, CTA colour, two grants and reload passed");
   }
   const requestsAtUnlock = await p.evaluate(() => adRequests);
   for (const [choices, expected] of [

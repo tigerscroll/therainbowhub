@@ -10,7 +10,8 @@ const key = `hub:${gate.dataset.guide}:v1`;
 let completed = 0;
 try {
   const saved = Number(sessionStorage.getItem(key));
-  if (Number.isInteger(saved) && saved >= 0 && saved <= meter.max) completed = saved;
+  // Honour progress from the previous, longer unlock flow.
+  if (Number.isInteger(saved) && saved >= 0) completed = Math.min(saved, meter.max);
 } catch { /* Private browsing can disable storage. */ }
 
 function render({ animate = false } = {}) {
@@ -24,7 +25,7 @@ function render({ animate = false } = {}) {
     document.documentElement.classList.remove("beach-poll");
     meter.hidden = false;
     if (animate && completed === 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      // Paint the empty track before starting the same transition as later steps.
+      // Paint the empty track before animating to halfway.
       requestAnimationFrame(() => requestAnimationFrame(() => {
         meter.value = completed;
       }));
