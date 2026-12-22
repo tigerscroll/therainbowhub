@@ -15,6 +15,11 @@ for (const url of urls) {
   assert.equal((page.match(/<h1>/g) || []).length, 1, url);
   assert(!page.includes("/assets/footer-ad."), url);
   const campaignGuide = campaignGuides.includes(url);
+  if (url === "/article") {
+    assert(page.includes('data-guide="article"') && page.includes("<h2>Your Content Is Ready</h2>"));
+    assert.deepEqual(Array.from(page.matchAll(/class="entry" data-item="[^"]+" href="([^"]+)"/g), m => m[1]),
+      campaignGuides.filter(key => !["/courses", "/dentalimplants", "/mobilityscooter", "/hearingaids"].includes(key)));
+  }
   if (campaignGuide) {
     assert(!page.includes('hreflang=') && page.includes('id="beach-guide"'));
     assert(page.includes(`data-guide="${url.slice(1)}"`));
@@ -66,7 +71,7 @@ for (const url of urls) {
     for (const [k, v] of Object.entries(labels))
       if (k.includes("%n")) assert(v.includes("%n"), k + " " + v);
   } else assert(!page.includes("fbq("), url);
-  assertShell(page, url, { singleLanguage: campaignGuide });
+  assertShell(page, url, { singleLanguage: campaignGuide || url === "/article" });
 }
 assertShell(read("404.html"), "404");
 assert(!read("404.html").includes("/assets/footer-ad."));

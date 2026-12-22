@@ -187,13 +187,29 @@ try {
     const link = p.locator(".guide-continue");
     const hasUTM = /utm/i.test(url.search);
     assert.equal(await link.count(), hasUTM ? 1 : 0);
-    assert.equal(await p.isVisible("#guide-rest"), !hasUTM);
+    const gallery = hasUTM && !["/mobilityscooter", "/hearingaids", "/dentalimplants", "/courses"].includes(url.pathname);
+    assert.equal(await p.isVisible("#guide-rest"), gallery || !hasUTM);
     assert.equal(await p.isVisible("#beach-guide .lead"), true);
     assert.equal(await p.evaluate(() => interstitial.slots), Number(hasUTM));
     if (!hasUTM) return;
     assert.equal(await p.evaluate(() => interstitial.displays), Number(!url.search.includes("unsupported")));
     assert.equal(await p.evaluate(() => interstitial.refreshes), Number(url.search.includes("manual")));
     assert.equal(await p.locator('a:not([data-google-interstitial="false"])').count(), 1);
+    if (gallery) {
+      assert.equal(await link.innerText(), "Next Slide");
+      assert.match(await p.innerText(".slide-bar span"), /slide 1 of \d+/i);
+      assert.equal(await p.locator("#guide-rest > h2:visible").count(), 0);
+      await p.evaluate(() => window.originalCreative = document.querySelector("#guide-display > div"));
+      await link.click();
+      await p.waitForSelector(".slide-controls [rel=prev]:visible");
+      assert.equal(new URL(p.url()).searchParams.get("slide"), "2");
+      assert(!(await p.isVisible("#beach-guide .lead")));
+      assert(await p.evaluate(() => window.originalCreative === document.querySelector("#guide-display > div")));
+      assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      await p.click(".slide-controls [rel=prev]");
+      await p.waitForSelector("#beach-guide .lead");
+      return;
+    }
     assert.equal(await link.innerText(), "Continue Reading");
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await link.evaluate(el => el.scrollIntoView({block: "center", behavior: "instant"}));
@@ -307,7 +323,7 @@ try {
     await checkReading(true);
   };
   await unlockOnce("#beach-unlock h2");
-  assert.equal(await p.locator("#beach-guide a").count(), 10);
+  assert.equal(await p.locator("#guide-rest a").count(), 10);
   assert(!(await p.isVisible(".start")));
   for (const [width, query] of [[320, "manual"], [390, "empty"]]) {
     await p.setViewportSize({ width, height: 780 });
@@ -353,7 +369,13 @@ try {
       }
       await checkGuideCard();
       await unlockOnce(first);
-      assert.equal(await article.innerText(), articleText);
+      if (query.includes("utm")) {
+        assert.equal(await article.evaluate(el => {
+          const copy = el.cloneNode(true);
+          copy.querySelectorAll(".slide-bar, .slide-controls").forEach(n => n.remove());
+          return copy.textContent.replace(/\s/g, "");
+        }), articleText.replace(/\s/g, ""));
+      } else assert.equal(await article.innerText(), articleText);
       assert(await article.isVisible());
       assert.equal(await p.evaluate(() => sessionStorage.getItem("hub:beaches:v1")), "2");
       await p.evaluate(k => sessionStorage.removeItem(`hub:${k}:v1`), key);
@@ -423,6 +445,7 @@ try {
       const images = p.locator(".photo-story figure img");
       assert.equal(await images.count(), 50);
       for (const image of await images.all()) {
+        if (!(await image.isVisible())) await p.click(".slide-controls [rel=next]");
         await image.scrollIntoViewIfNeeded();
         assert(await image.evaluate(async el => {
           await el.decode();
@@ -450,6 +473,49 @@ try {
   }
   assert.equal(await p.evaluate(() => adRequests), requestsAtUnlock);
   console.log("Partner profiles, tie-break and replays without extra ads passed");
+  await p.evaluate(() => sessionStorage.clear());
+  await go("/article?utm_source=example&utm_campaign=summer&flow=2&fbclid=example");
+  assert.equal(await p.innerText("#beach-unlock h2"), "Your Content Is Ready");
+  assert(!(await p.isVisible(".article-directory")));
+  await watch(".start");
+  await p.evaluate(() => grant());
+  assert(!(await p.isVisible(".article-directory")));
+  assert.equal(await p.evaluate(() => interstitial.slots), 0);
+  await p.evaluate(() => closeAd());
+  await p.waitForSelector(".article-directory");
+  assert.deepEqual(await p.evaluate(() => [adRequests, articleAd.displays, interstitial.displays]), [1, 1, 1]);
+  const links = p.locator(".article-directory .entry");
+  assert.equal(await links.count(), 10);
+  assert.equal(await p.locator('a:not([data-google-interstitial="false"])').count(), 10);
+  for (const item of await links.all()) {
+    const href = new URL(await item.getAttribute("href"));
+    assert.equal(href.search, "?utm_source=example&utm_campaign=summer");
+    await item.click();
+    await p.waitForURL(href.href);
+    await p.waitForSelector(".slide-controls");
+    assert.equal(await p.evaluate(() => adRequests), 0);
+    assert.equal(await p.innerText(".slide-bar a"), "All articles");
+    await p.click(".slide-controls [rel=next]");
+    await p.waitForSelector(".slide-controls [rel=prev]:visible");
+    await p.goBack();
+    await p.waitForSelector("#beach-guide .lead");
+    await p.goForward();
+    await p.waitForSelector(".slide-controls [rel=prev]:visible");
+    await p.reload();
+    await p.waitForSelector(".slide-controls [rel=prev]:visible");
+    assert.match(await p.innerText(".slide-bar span"), /slide 2 of /i);
+    await p.click(".slide-bar a");
+    await p.waitForSelector(".article-directory");
+    assert.equal(await p.evaluate(() => adRequests), 0);
+  }
+  await go("/courses?utm");
+  assert(await p.isVisible("#beach-gate"));
+  await go("/article");
+  await links.first().click();
+  await p.waitForURL(base + "/beaches");
+  assert.equal(await p.locator(".slide-controls").count(), 0);
+  assert(await p.isVisible("#guide-rest h2:last-of-type"));
+  console.log("Article collection: one reward, ten links, campaign slides, reload and direct access passed");
   for (const l of ["", "/pt", "/fr", "/de", "/es", "/it"]) {
     await go(l + "/intelligence?utm_source=test");
     await p.waitForLoadState("networkidle");

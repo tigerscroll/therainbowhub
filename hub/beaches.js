@@ -5,6 +5,10 @@ const buttons = gate.querySelectorAll("button");
 const dialog = document.querySelector("dialog");
 const key = `hub:${gate.dataset.guide}:v1`;
 const displayUnit = "/22677279144/display";
+const directory = gate.dataset.guide === "article";
+const inCollection = document.body.classList.contains("gallery-guide");
+const directoryKey = "hub:article:v1";
+let collectionOpen = false;
 
 function displaySlot(gpt, slot) {
   const service = gpt.pubads();
@@ -69,12 +73,110 @@ function prepareInterstitial() {
   });
 }
 
+function allowInterstitialOn(selector) {
+  for (const a of document.links) {
+    if (!a.matches(selector)) a.setAttribute("data-google-interstitial", "false");
+  }
+  prepareInterstitial();
+}
+
+// Forward campaign fields, not the popup variant, ad IDs or slide number.
+function campaignLink(path) {
+  const url = new URL(path, location.origin);
+  for (const [name, value] of new URLSearchParams(location.search)) {
+    if (/^utm/i.test(name)) url.searchParams.append(name, value);
+  }
+  return url;
+}
+
+function showDirectory() {
+  for (const entry of document.querySelectorAll(".article-directory .entry")) {
+    entry.href = campaignLink(entry.href);
+  }
+  allowInterstitialOn(".article-directory .entry");
+}
+
+function showGallery() {
+  const article = document.getElementById("beach-guide");
+  const rest = document.getElementById("guide-rest");
+  const slides = [[article.querySelector(".lead")]];
+  // Keep the intro with the first photo or interactive tool. Only top-level
+  // headings start a section: captions and quiz questions stay with their parent.
+  for (const block of rest.children) {
+    if (block.matches("h2") || (block.matches("figure") && block !== rest.firstElementChild)) {
+      slides.push([]);
+    }
+    slides.at(-1).push(block);
+  }
+
+  const bar = document.createElement("div");
+  bar.className = "slide-bar";
+  bar.innerHTML = '<span class="label" aria-live="polite"></span><a class="more"></a>';
+  const indexLink = bar.querySelector("a");
+  indexLink.href = collectionOpen ? campaignLink("/article") : "/guides";
+  indexLink.textContent = collectionOpen ? "All articles" : "All guides";
+  article.prepend(bar);
+  const controls = document.createElement("nav");
+  controls.className = "slide-controls";
+  controls.setAttribute("aria-label", "Article slides");
+  controls.innerHTML = '<a class="more" rel="prev">← Previous</a><a class="btn guide-continue" rel="next">Next Slide</a>';
+  const [prev, next] = controls.children;
+  article.append(controls);
+
+  function slideUrl(number) {
+    const url = new URL(location.href);
+    url.hash = "";
+    if (number === 1) url.searchParams.delete("slide");
+    else url.searchParams.set("slide", number);
+    return url.href;
+  }
+  function render() {
+    const n = Number(new URLSearchParams(location.search).get("slide"));
+    const current = Number.isInteger(n) && n > 0 && n <= slides.length ? n : 1;
+    slides.forEach((blocks, i) => {
+      for (const block of blocks) block.hidden = i + 1 !== current;
+    });
+    bar.firstChild.textContent = `Slide ${current} of ${slides.length}`;
+    prev.hidden = current === 1;
+    prev.href = slideUrl(Math.max(1, current - 1));
+    next.href = current === slides.length ? indexLink.href : slideUrl(current + 1);
+    next.textContent = current === slides.length ? indexLink.textContent : "Next Slide";
+  }
+  function advance() {
+    render();
+    article.scrollIntoView({ block: "start", behavior: "instant" });
+  }
+  // Keep the current display creative and interactive state while paging.
+  if (window.navigation && window.NavigateEvent?.prototype.intercept) {
+    window.navigation.addEventListener("navigate", event => {
+      if (!event.canIntercept || !["push", "replace"].includes(event.navigationType)) return;
+      const url = new URL(event.destination.url);
+      if (url.pathname !== location.pathname || ![prev.href, next.href].includes(url.href)) return;
+      event.intercept({ scroll: "manual", handler: advance });
+    });
+  } else {
+    controls.addEventListener("click", event => {
+      const link = event.target.closest("a");
+      if (!link || link.pathname !== location.pathname ||
+          event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+      event.preventDefault();
+      history.pushState(null, "", link.href);
+      advance();
+    });
+  }
+  window.addEventListener("popstate", render);
+  render();
+  allowInterstitialOn(".slide-controls [rel=next]");
+}
+
 function unlock(justRewarded = false) {
   gate.remove();
   document.body.classList.remove("quiz");
   if (justRewarded) showArticleAd();
   window.scrollTo(0, 0);
+  if (directory) return showDirectory();
   if (!/utm/i.test(location.search)) return;
+  if (inCollection) return showGallery();
 
   // Keep the link eligible for GPT, but handle its destination in this document.
   const rest = document.getElementById("guide-rest");
@@ -82,9 +184,6 @@ function unlock(justRewarded = false) {
   link.className = "btn guide-continue";
   link.href = location.pathname;
   link.textContent = "Continue Reading";
-  for (const other of document.querySelectorAll("a")) {
-    other.setAttribute("data-google-interstitial", "false");
-  }
   rest.hidden = true;
   rest.before(link);
   function reveal() {
@@ -106,7 +205,7 @@ function unlock(justRewarded = false) {
       reveal();
     });
   }
-  prepareInterstitial();
+  allowInterstitialOn(".guide-continue");
 }
 
 // One handler per card: native button clicks bubble here too.
@@ -141,7 +240,12 @@ let unlocked = false;
 try {
   // Previous multi-ad flows also stored the number of completed ads.
   const saved = Number(sessionStorage.getItem(key));
+  collectionOpen = inCollection && sessionStorage.getItem(directoryKey) === "1";
   unlocked = Number.isInteger(saved) && saved >= 1;
-} catch { /* Private browsing can disable storage. */ }
-if (unlocked) unlock();
+} catch {
+  // Same-origin directory links stay usable when tab storage is disabled.
+  const source = document.referrer && new URL(document.referrer);
+  collectionOpen = inCollection && source && source.origin === location.origin && source.pathname === "/article";
+}
+if (unlocked || collectionOpen) unlock();
 else for (const card of gate.querySelectorAll(".cover")) card.addEventListener("click", watchAd);

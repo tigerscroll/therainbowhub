@@ -168,6 +168,12 @@ const campaignGuides = [
     description: "Find apartments for rent with no deposit, compare deposit waivers and guarantees, check move-in costs and apply even without a previous landlord.",
   },
 ];
+const directory = {
+  key: "article", name: "Your Content Is Ready", theme: "blue",
+  title: "Explore Articles", description: "Browse travel ideas, photo stories, practical guides and interactive features.",
+};
+const galleryGuides = campaignGuides.filter(({ key }) =>
+  !["mobilityscooter", "hearingaids", "dentalimplants", "courses"].includes(key));
 const actionKeys = [...read("test.js").matchAll(/\bt\("([^"]+)"/g)].map(
   (m) => m[1],
 );
@@ -202,12 +208,12 @@ for (const lang of Object.keys(languages)) {
   const legal = ["about", "contact", "privacy", "terms"];
   function page(key, name, desc, html, mode = "") {
     const url = href(key),
-      isQuiz = mode === "quiz", campaignGuide = campaignGuides.find(guide => guide.key === key);
+      isQuiz = mode === "quiz", campaignGuide = key === directory.key ? directory : campaignGuides.find(guide => guide.key === key);
     const scripts = campaignGuide
       ? `<link rel="stylesheet" href="${asset("beaches.css")}">
 <script>
   const beachPoll = ${campaignGuide.pollSubject || campaignGuide.pollPrompt ? 'new URLSearchParams(location.search).get("flow") === "2"' : "false"};
-  if (beachPoll || /utm/i.test(location.search)) document.documentElement.classList.add("quiz-campaign");
+  ${campaignGuide === directory ? "" : "if (beachPoll || /utm/i.test(location.search)) "}document.documentElement.classList.add("quiz-campaign");
   if (beachPoll) document.documentElement.classList.add("beach-poll");
 </script>
 <script type="module">if (document.documentElement.classList.contains("quiz-campaign")) import("${asset("beaches.js")}");</script>${campaignGuide.interactive ? `
@@ -412,7 +418,9 @@ ${body}</body></html>`,
     const list = key === "guides" && lang === "en"
       ? [...items, ...campaignGuides.map(guide => ({ ...guide, i: topics.indexOf("world") }))]
       : items;
-    page(key, label, desc, lead(label, desc) + filter + entries(list));
+    const collection = key === "guides" && lang === "en"
+      ? '<p><a class="more" href="/article">Explore the article collection →</a> · One short ad</p>' : "";
+    page(key, label, desc, lead(label, desc) + filter + entries(list) + collection);
   }
   page("tools", ui[35], info[3], lead(ui[35], info[3]) + toolsGrid(utilities));
   utilities.forEach(({ key, name, desc, start, id }, j) => {
@@ -466,7 +474,7 @@ ${body}</body></html>`,
     "quiz",
   );
   if (lang === "en") {
-    for (const guide of campaignGuides) {
+    for (const guide of [directory, ...campaignGuides]) {
       const prompt = guide.pollPrompt || (guide.pollSubject && `Do You Know What Really Happens At Adults-Only ${guide.pollSubject}?`);
       const poll = prompt ? questionTemplate.replace("{{prompt}}", prompt.replace("Adults-Only", "<span>Adults-Only</span>")) : "";
       const gate = gateTemplate.replace("{{key}}", guide.key)
@@ -474,16 +482,22 @@ ${body}</body></html>`,
         .replace("{{subtitle}}", guide.subtitle ?? "")
         .replace("{{cta}}", guide.cta ?? "SEE NOW")
         .replace("{{headline}}", guide.name.replace("Adults-Only", "<span>Adults-Only</span>"));
+      if (guide === directory) {
+        const index = `<section id="beach-guide" class="article-directory"><h1>${guide.title}</h1>${entries(galleryGuides)}</section>`;
+        page(guide.key, guide.title, guide.description, gate + index, "beaches");
+        continue;
+      }
       const article = read(guide.key + ".html")
         .replace(/<div class="lead">[\s\S]*?<\/div>/, '$&\n  <div id="guide-rest">')
         .replace("</article>", "  </div>\n</article>");
-      page(guide.key, guide.title, guide.description, gate + "\n" + article, "beaches guide-" + guide.theme);
+      const gallery = galleryGuides.includes(guide) ? " gallery-guide" : "";
+      page(guide.key, guide.title, guide.description, gate + "\n" + article, "beaches guide-" + guide.theme + gallery);
     }
   }
   legal.forEach((k, i) => {
     const parts = [[7, 8], [9], [10], [12, 13]][i];
     const {ads, rewards} = publisherInfo(lang, {
-      guideAccess: `The ${new Intl.ListFormat("en").format(campaignGuides.map(guide => guide.name))} guides each require one completed ad when opened through a campaign link or, where available, the optional question version. Each guide stays unlocked in this tab when browser storage is available. You can read these guides directly from the Guides page without watching ads.`,
+      guideAccess: `One completed ad opens the article collection and its linked guides. Individual campaign links and optional question versions also require a completed ad unless already unlocked in this tab. Access lasts for the tab when browser storage is available. You can read the guides directly from the Guides page without watching ads.`,
     });
     page(
       k,

@@ -46,6 +46,25 @@ html:not(.beach-poll) #beach-question,
   font-size: clamp(19px, 5vw, 23px);
 }
 .beaches .guide-continue::after { content: "→"; }
+.article-directory { max-width: 795px; margin-inline: auto; }
+.article-directory h1 { margin: 0 0 24px; }
+.gallery-guide #beach-guide { scroll-margin-top: 16px; }
+.slide-bar, .site .slide-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.slide-bar {
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid var(--line);
+}
+.reading :is(.slide-bar, .slide-controls) .more { margin: 0; font-size: 15px; }
+.site .slide-controls { margin-top: 24px; gap: 16px; }
+.slide-controls .btn { flex: 1 1 165px; }
+.photo-story .slide-bar ~ #guide-rest .field { margin: 0; border: none; padding: 0; }
 .beaches .cover .start:disabled { opacity: 1; animation-play-state: paused; }
 .beaches .cover :is(#note, #poll-note) {
   margin: 20px auto 0;
