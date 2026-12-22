@@ -75,6 +75,10 @@ for (const url of urls) {
     if (nasa) {
       assert(page.includes('data-action="start"') && page.includes('href="#exam"'), url);
       assert(page.includes("NASA"), url);
+      const guide = page.match(/<article id="about"[^>]*>([\s\S]*?)<\/article>/)?.[1];
+      assert(guide && guide.includes("Perseverance") && guide.includes("Jezero"), url);
+      assert.equal(guide.match(/<h3>/g)?.length, 9, url);
+      assert.equal(guide.match(/href="https:\/\/(?:www|science)\.nasa\.gov\//g)?.length, 5, url);
       if (url === "/nasa") assert(page.includes("<h1>NASA Entrance Exam</h1>"));
     } else if (!fishing) quizzes.push(url);
     else {
