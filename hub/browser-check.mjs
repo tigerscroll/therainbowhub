@@ -588,7 +588,24 @@ try {
     assert(await p.isEnabled(".start"));
     assert.equal(await p.textContent(".start"), initial);
     await tap(".start", 2);
-    await finish();
+    if (quiz === "nasa") {
+      await p.evaluate(() => grant());
+      assert(!(await p.isVisible(".halfway")));
+      await p.evaluate(() => closeAd());
+      await p.waitForSelector(".cover .halfway");
+      assert(await p.locator(".cover .halfway").evaluate(el => el.getBoundingClientRect().top >= 0));
+      const entry = await p.evaluate(() => JSON.parse(document.getElementById("quiz-copy").textContent).entry);
+      assert.equal(await p.textContent(".subtitle"), entry.halfway);
+      assert.equal(await p.textContent(".start"), entry.next);
+      assert.equal(await p.textContent("#note"), entry.notice);
+      await tap(".start", 3);
+      await p.evaluate(() => closeAd());
+      assert(await p.isVisible(".cover .halfway"));
+      await tap(".start", 4);
+      await p.evaluate(() => grant());
+      assert(!(await p.isVisible(".question")));
+      await p.evaluate(() => closeAd());
+    } else await finish();
     for (let i = 0; i < 10; i++) {
       await p.waitForSelector("[data-choice]:not([disabled])");
       if (i === 2 && l === "") {
@@ -604,6 +621,18 @@ try {
         l + " " + i,
       );
       await p.click('[data-choice="0"]');
+    }
+    if (quiz === "nasa") {
+      await p.waitForSelector(".result");
+      assert.equal(await p.locator("[data-action=grade], [data-action=key], #review-note").count(), 0);
+      assert.equal(await p.locator(".key section").count(), 8);
+      assert.equal(await p.evaluate(() => adRequests), 4);
+      assert.deepEqual(await p.evaluate(() => metric), { starts: 4, destroyed: 4, meta: 1, google: 4 });
+      await p.click("[data-action=restart]");
+      await p.waitForSelector(".landing");
+      assert.equal(await p.locator(".halfway").count(), 0);
+      console.log(quiz, l || "en", "passed");
+      continue;
     }
     await p.waitForSelector("[data-action=grade]");
     await checkCard("#exam .ready");
@@ -634,7 +663,11 @@ try {
   for (const quiz of ["intelligence", "nasa"]) {
     await go("/" + quiz + "?no-fill");
     await p.click(".start");
-    await p.waitForSelector(".choices");
+    if (quiz === "nasa") {
+      await p.waitForSelector(".start:enabled");
+      assert(await p.isVisible(".landing"));
+      assert.match(await p.innerText(".entry-status"), /No ad available/);
+    } else await p.waitForSelector(".choices");
     assert.equal(await p.evaluate(() => metric.meta), 0);
   }
   console.log("no fill OK");

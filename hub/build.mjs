@@ -472,12 +472,12 @@ ${body}</body></html>`,
     "quiz",
   );
   const nasa = spaceQuiz[lang];
-  function quizPage(key, { title, description, skills, questions, about: heading, popup = title }, guide) {
+  function quizPage(key, { title, description, skills, questions, about: heading, entry, popup = title }, guide) {
     const loadingDialog = key === "nasa" ? "" : '<dialog><div class="loader"></div><h2></h2></dialog>';
-    const copy = JSON.stringify({ skills, questions, labels }).replaceAll("<", "\\u003c");
+    const copy = JSON.stringify({ skills, questions, labels, entry }).replaceAll("<", "\\u003c");
     page(
       key, title, description,
-      `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"><div class="card cover"><h1>${popup}</h1><p class="subtitle">${about[1]}</p><button class="primary start" data-action="start" aria-describedby="note">${ui[6]}</button><p id="note">${about[2]}</p></div></section><noscript>${about[9]}</noscript>
+      `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"><div class="card cover"><h1>${popup}</h1><p class="subtitle">${about[1]}</p><button class="primary start" data-action="start" aria-describedby="note">${ui[6]}</button><p id="note">${entry?.notice ?? about[2]}</p></div></section><noscript>${about[9]}</noscript>
  <div class="wrap"><article id="about" class="panel reading"><h2>${heading}</h2><p>${description}</p>${guide}${next("guides", ui[1])}</article></div>${loadingDialog}`,
       "quiz",
     );
@@ -518,7 +518,7 @@ ${body}</body></html>`,
     const {ads, rewards} = publisherInfo(lang, {
       guideAccess: `One completed ad opens the article collection and its linked guides. Individual campaign links and optional question versions also require a completed ad unless already unlocked in this tab. Access lasts for the tab when browser storage is available. You can read the guides directly from the Guides page without watching ads.`,
     });
-    const quizTerms = `<h3>${title} · ${nasa.title}</h3>${rewards}<h3>${fish.intro[0]}</h3><p>${fish.intro[4]}</p>`;
+    const quizTerms = `<h3>${title}</h3>${rewards}<h3>${nasa.title}</h3><p>${nasa.adInfo}</p><h3>${fish.intro[0]}</h3><p>${fish.intro[4]}</p>`;
     page(
       k,
       policy[i],
@@ -531,7 +531,7 @@ ${body}</body></html>`,
             ${lang === "en" ? "<p>The fishing quiz reports QuizStart when the first results ad opens. When a rewarded ad starts on the article portal or a participating guide, we use Meta Pixel to report a QuizStart event. This records the ad start, not completion of the ad or a quiz.</p>" : ""}
             <h2>${policy[1]}</h2><p>${translate("Cloudflare processes web requests to deliver the site. If you email us, we receive your address and the details you send so we can reply. Do not include passwords or other sensitive information.")}</p>` : k === "terms" ? quizTerms : "") +
           (k === "about" ? `<p>${translate("The cover and guide images are AI-generated illustrations. They are not photographs of real events. To check a solution, compare each step with the question and report any missing assumptions.")}</p>` : "") +
-          (k === "about" ? `<h2>${about[0]}</h2><p>${description}</p>${rewards}${next("intelligence", ui[5])}<h2>${nasa.about}</h2><p>${nasa.description}</p>${next("nasa", nasa.title)}<h2>${fish.intro[0]}</h2><p>${fish.intro[4]}</p>${next("fishing", fish.title)}<h2>${policy[1]}</h2>` : "") +
+          (k === "about" ? `<h2>${about[0]}</h2><p>${description}</p>${rewards}${next("intelligence", ui[5])}<h2>${nasa.about}</h2><p>${nasa.description}</p><p>${nasa.adInfo}</p>${next("nasa", nasa.title)}<h2>${fish.intro[0]}</h2><p>${fish.intro[4]}</p>${next("fishing", fish.title)}<h2>${policy[1]}</h2>` : "") +
           (k === "contact" ? `<h2>${policy[2]}</h2><p>${policy[10]}</p>${next("privacy", policy[2])}<h2>${policy[1]}</h2>` : "") +
           (i === 1
             ? '<a href="mailto:contact@therainbowhub.com">contact@therainbowhub.com</a>'
