@@ -515,12 +515,22 @@ try {
   assert.deepEqual(await p.evaluate(() => [adRequests, metric.meta, inlineSlots]), [0, 0, 0]);
   console.log("Article collection: one reward, five links, campaign slides, reload and direct access passed");
   for (const quiz of ["intelligence", "nasa"]) for (const l of ["", "/pt", "/fr", "/de", "/es", "/it"]) {
-    await go(l + "/" + quiz + "?utm_source=test");
+    await go(l + "/" + quiz + "?utm_source=test&delayed");
     await p.waitForLoadState("networkidle");
     assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, metric.meta]), [0, 0, 0]);
     assert(!(await p.isVisible("header")));
     const tap = async (sel, n) => {
       await p.click(sel);
+      await p.waitForFunction((n) => adRequests === n, n);
+      if (quiz === "nasa") {
+        assert.equal(await p.locator("dialog").count(), 0);
+        const button = p.locator(sel);
+        assert(await button.isDisabled());
+        assert.equal(await button.textContent(), await p.evaluate(() =>
+          JSON.parse(document.getElementById("quiz-copy").textContent).labels["Loading.."]));
+        assert.equal(await button.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(185, 191, 193)");
+      } else assert(await p.isVisible("dialog[open]"));
+      await p.evaluate(() => releaseAd());
       await p.waitForFunction((n) => metric.starts === n, n);
     };
     const finish = () =>
@@ -529,10 +539,13 @@ try {
         closeAd();
       });
     await checkCard("#exam .cover");
+    const initial = await p.textContent(".start");
     await tap(".start", 1);
     assert.deepEqual(await p.evaluate(() => [adRequests, metric.meta]), [1, 1]);
     await p.evaluate(() => closeAd());
     assert(await p.isVisible(".landing"));
+    assert(await p.isEnabled(".start"));
+    assert.equal(await p.textContent(".start"), initial);
     await tap(".start", 2);
     await finish();
     for (let i = 0; i < 10; i++) {
@@ -577,10 +590,12 @@ try {
     assert.equal(await p.evaluate(() => adRequests), 5);
     console.log(quiz, l || "en", "passed");
   }
-  await go("/intelligence?no-fill");
-  await p.click(".start");
-  await p.waitForSelector(".choices");
-  assert.equal(await p.evaluate(() => metric.meta), 0);
+  for (const quiz of ["intelligence", "nasa"]) {
+    await go("/" + quiz + "?no-fill");
+    await p.click(".start");
+    await p.waitForSelector(".choices");
+    assert.equal(await p.evaluate(() => metric.meta), 0);
+  }
   console.log("no fill OK");
   await Promise.all(["", "/pt", "/fr", "/de", "/es", "/it"].map(async (prefix, i) => {
     const tab = await browser.newPage({ hasTouch: true });

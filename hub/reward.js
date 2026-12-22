@@ -6,7 +6,8 @@ export function preloadReward({ requireClose = false } = {}) {
   const gpt = (window.googletag ||= { cmd: [] });
   const handlers = {};
   let service, slot, ready, dialog, poll, timer, resolve, onStart;
-  let granted = false,
+  let requested = false,
+    granted = false,
     showing = false,
     done = false;
   const result = new Promise((r) => {
@@ -49,20 +50,22 @@ export function preloadReward({ requireClose = false } = {}) {
 
   // A tap can arrive before or after GPT reports that the ad is ready.
   function show(target, started) {
-    if (!done && !dialog) {
+    if (!done && !requested) {
+      requested = true;
       dialog = target;
       onStart = started;
-      dialog.addEventListener("close", cancel);
+      dialog?.addEventListener("close", cancel);
       timeout(12000);
       showIfReady();
     }
     return result;
   }
   function showIfReady() {
-    if (done || showing || !ready || !dialog?.open) return;
+    // Inline loading has no dialog. A preloaded slot still needs an explicit show().
+    if (done || showing || !requested || !ready || (dialog && !dialog.open)) return;
     showing = true;
-    dialog.removeEventListener("close", cancel);
-    dialog.close();
+    dialog?.removeEventListener("close", cancel);
+    dialog?.close();
     timeout(180000);
     try {
       if (ready.makeRewardedVisible() !== true) return finish(null);
@@ -124,7 +127,7 @@ export function preloadReward({ requireClose = false } = {}) {
         if (ready) return;
         ready = event;
         // Discard unused inventory; a later tap can request a fresh slot.
-        if (!dialog) timeout(90000);
+        if (!requested) timeout(90000);
         showIfReady();
       });
       gpt.display(slot);
@@ -137,7 +140,7 @@ export function preloadReward({ requireClose = false } = {}) {
 }
 
 export async function reward(dialog, onStart, options) {
-  if (!dialog.open) return "cancelled";
+  if (dialog && !dialog.open) return "cancelled";
   const value = await preloadReward(options).show(dialog, onStart);
   if (value === null) return "unavailable";
   return value ? "granted" : "cancelled";

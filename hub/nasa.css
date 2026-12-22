@@ -31,20 +31,18 @@ body.site.quiz {
   outline: 2px solid var(--blue);
   outline-offset: 4px;
 }
-.card, .reading, dialog {
+.card, .reading {
   border: var(--edge);
   box-shadow: none;
   border-radius: 18px;
 }
-.reading :is(h2,h3), .play :is(h1,h2,h3), .cover h1, dialog h2 {
+.reading :is(h2,h3), .play :is(h1,h2,h3), .cover h1 {
   font-family: var(--serif);
   font-weight: 700;
   line-height: 1.13;
   letter-spacing: -.015em;
 }
 .reading h2:first-child { margin-top: 0; }
-dialog::backdrop { background: rgb(10 25 28 / 78%); }
-.loader { border-color: var(--blue); border-top-color: var(--orange); }
 
 /* Opposite cropped rings and five-column dot fields, drawn without image requests. */
 #exam {
@@ -162,6 +160,14 @@ dialog::backdrop { background: rgb(10 25 28 / 78%); }
   .primary:hover, .site header .btn:hover, .site .foot-base .locale:hover { background: #70C8F6; }
 }
 .primary:active, .site header .btn:active, .site .foot-base .locale:active { background: #55B9EE; }
+.site .primary:disabled {
+  background: #b9bfc1;
+  color: #303638;
+  opacity: 1;
+  text-transform: none;
+  cursor: wait;
+  animation: none;
+}
 @media (max-width: 740px) {
   #exam.play::before, #exam.play::after { height: calc(3 * var(--pitch)); }
 }

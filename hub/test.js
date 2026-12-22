@@ -16,7 +16,7 @@ const exam = document.querySelector("#exam");
 const direct = exam.hasAttribute("data-direct");
 let selectedChoice = null;
 let slideFrame;
-const modal = document.querySelector("dialog");
+const modal = document.querySelector("main > dialog");
 let landing = exam.innerHTML;
 const restart = () =>
   `<button class="minor" data-action="restart">${t("Restart the quiz")}</button>`;
@@ -215,16 +215,21 @@ function result() {
 async function unlock(button) {
   pending = true;
   const action = button.dataset.action;
-  modal.querySelector("h2").textContent =
-    action === "grade"
-      ? t("Loading ad %n of 2…", resultAdsCompleted + 1)
-      : t("Loading ad…");
+  const original = button.textContent;
   let outcome;
   try {
     if (!canRequestAds()) outcome = "unavailable";
     else {
-      modal.showModal();
-      const { reward } = await import("./reward.js?v=12");
+      if (modal) {
+        modal.querySelector("h2").textContent = action === "grade"
+          ? t("Loading ad %n of 2…", resultAdsCompleted + 1)
+          : t("Loading ad…");
+        modal.showModal();
+      } else {
+        button.disabled = true;
+        button.textContent = t("Loading..");
+      }
+      const { reward } = await import("./reward.js?v=13");
       outcome = await reward(
         modal,
         action === "start" || (direct && action === "grade") ? trackFirstStart : undefined,
@@ -233,9 +238,13 @@ async function unlock(button) {
     }
   } catch (error) {
     console.warn("[RewardedAd] Could not load ad.", error);
-    outcome = !window.googletag || modal.open ? "unavailable" : "cancelled";
+    outcome = !window.googletag || !modal || modal.open ? "unavailable" : "cancelled";
   } finally {
-    if (modal.open) modal.close();
+    if (modal?.open) modal.close();
+    if (!modal) {
+      button.textContent = original;
+      button.disabled = false;
+    }
     pending = false;
   }
 
