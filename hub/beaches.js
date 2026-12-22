@@ -177,8 +177,7 @@ function showSecondStep() {
   const card = gate.querySelector("#beach-unlock");
   const button = card.querySelector("button");
   button.textContent = "Continue";
-  button.insertAdjacentHTML("beforebegin", '<div class="meter halfway" aria-hidden="true"><i></i></div>');
-  card.querySelector("#note").textContent = "1 of 2 complete. Watch one more short ad to unlock the guide.";
+  button.insertAdjacentHTML("beforebegin", '<div class="meter halfway" role="progressbar" aria-label="Ads completed" aria-valuenow="1" aria-valuemax="2"><i></i></div>');
 }
 
 // One handler per card: native button clicks bubble here too.

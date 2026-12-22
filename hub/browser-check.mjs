@@ -237,12 +237,13 @@ try {
     assert(!(await p.isVisible("#beach-gate")));
     assert.equal(await p.evaluate(() => adRequests), 0);
   }
-  const beachesNote = "Watch two short ads to unlock the guide.";
+  const beachesNote = "View short ads to continue.";
   const halfway = async () => {
     await p.waitForSelector("#beach-unlock .halfway");
     assert(!(await p.isVisible("#beach-guide")));
     assert(!(await p.isVisible("#beach-question")));
     assert.equal(await p.innerText(".start"), "CONTINUE");
+    assert.equal(await p.innerText("#note"), beachesNote);
     assert.equal(await p.evaluate(() => sessionStorage.getItem("hub:beaches:v1")), "1");
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   };

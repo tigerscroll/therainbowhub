@@ -492,7 +492,7 @@ ${body}</body></html>`,
       const gate = gateTemplate.replace("{{key}}", guide.key)
         .replace("{{adCount}}", guide.twoAds ? "2" : "1")
         .replace("{{poll}}", poll)
-        .replaceAll("{{notice}}", guide.twoAds ? "Watch two short ads to unlock the guide." : "One short ad first, then start.")
+        .replaceAll("{{notice}}", guide.twoAds ? "View short ads to continue." : "One short ad first, then start.")
         .replace("{{headline}}", guide.name.replace("Adults-Only", "<span>Adults-Only</span>"));
       if (guide === directory) {
         const tiles = galleryGuides.map(({ key, name, desc }) =>
