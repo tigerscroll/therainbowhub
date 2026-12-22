@@ -71,6 +71,7 @@ try {
     window.metric = { starts: 0, destroyed: 0, meta: 0, google: 0 };
     window.adRequests = 0;
     window.interstitial = { slots: 0, displays: 0, refreshes: 0 };
+    window.articleAd = { slots: 0, displays: 0, refreshes: 0 };
     window.fbq = (method, event) => {
       if (method === "trackCustom" && event === "QuizStart") metric.meta++;
     };
@@ -78,6 +79,7 @@ try {
     const service = {
       isInitialLoadDisabled: () => location.search.includes("manual"),
       refresh([slot]) {
+        if (slot.format === 3) return articleAd.refreshes++;
         if (slot.format !== 2) throw Error("Unexpected refresh");
         interstitial.refreshes++;
       },
@@ -89,6 +91,15 @@ try {
       cmd: { push: (f) => f() },
       pubads: () => service,
       enums: { OutOfPageFormat: { REWARDED: 1, INTERSTITIAL: 2 } },
+      defineSlot(path, sizes, id) {
+        const box = document.getElementById(id);
+        articleAd.slots++;
+        if (path !== "/22677279144/display" || box.nextElementSibling.id !== "beach-guide") throw Error("Unexpected article placement");
+        if (sizes.some(([w,h]) => w > 336 || h > 280)) throw Error("Oversized ad");
+        if (box.clientWidth !== Math.min(336, innerWidth)) throw Error("Unexpected width");
+        if (!sizes.some(([w,h]) => w === 336 && h === 280)) throw Error("Missing large rectangle");
+        return { format: 3, box, sizes, addService() {} };
+      },
       defineOutOfPageSlot(path, format) {
         if (path === "/22677279144/display" && format === 2) {
           interstitial.slots++;
@@ -102,6 +113,13 @@ try {
       },
       destroySlots: () => metric.destroyed++,
       display(slot) {
+        if (slot.format === 3) {
+          articleAd.displays++;
+          const [w,h] = slot.sizes[0];
+          slot.box.innerHTML = `<div style="width:${w}px;height:${h}px"></div>`;
+          listeners.slotRenderEnded.forEach(fn => fn({ slot, isEmpty: location.search.includes("empty") }));
+          return;
+        }
         if (slot.format === 2) {
           interstitial.displays++;
           return;
@@ -136,8 +154,36 @@ try {
     assert.equal(await p.evaluate(() => adRequests), before, selector);
     assert(!(await p.isVisible("dialog")));
   };
-  const checkReading = async () => {
+  const guideNote = "Tap anywhere on this card to watch one short ad and unlock the guide.";
+  const checkGuideCard = async () => {
+    const card = p.locator("#beach-gate .cover:visible");
+    await p.mouse.click(5, 5);
+    assert.equal(await p.evaluate(() => adRequests), 0);
+    assert.equal(await card.evaluate(el => getComputedStyle(el).cursor), "pointer");
+    for (const item of [card, ...await card.locator("h2, p:visible").all()]) {
+      const before = await p.evaluate(() => adRequests);
+      await item.tap(item === card ? { position: { x: 12, y: 18 } } : {});
+      await p.waitForFunction(n => adRequests === n + 1, before);
+      await card.evaluate(el => el.click());
+      assert.equal(await p.evaluate(() => adRequests), before + 1);
+      await p.evaluate(() => closeAd());
+      await p.waitForSelector("#beach-gate .cover:visible button:enabled");
+      assert(!(await p.isVisible("#beach-guide")));
+    }
+  };
+  const checkReading = async (fresh = false) => {
     const url = new URL(p.url());
+    assert.deepEqual(await p.evaluate(() => articleAd), {
+      slots: Number(fresh), displays: Number(fresh), refreshes: Number(fresh && url.search.includes("manual")),
+    });
+    const visible = fresh && !url.search.includes("empty");
+    assert.equal(await p.locator("#guide-display").count(), Number(visible));
+    if (visible) {
+      const bounds = await p.locator("#guide-display").boundingBox();
+      assert.equal(bounds.x * 2 + bounds.width, p.viewportSize().width);
+      assert.equal(await p.locator("#guide-display").evaluate(el => el.scrollWidth), 336);
+      assert.equal((await p.locator("#guide-display > div").boundingBox()).height, 280);
+    }
     const link = p.locator(".guide-continue");
     const hasUTM = /utm/i.test(url.search);
     assert.equal(await link.count(), hasUTM ? 1 : 0);
@@ -154,7 +200,7 @@ try {
     await p.waitForURL(base + url.pathname + "#guide-rest");
     await p.waitForSelector("#guide-rest");
     assert.equal(await link.count(), 0);
-    assert.deepEqual(await p.evaluate(() => [adRequests, interstitial.slots]), [0, 0]);
+    assert.deepEqual(await p.evaluate(() => [adRequests, interstitial.slots, articleAd.slots]), [0, 0, 0]);
   };
   for (const query of ["", "?fbclid=only", "?ref=direct", "?flow=20"]) {
     await go("/beaches" + query);
@@ -168,11 +214,11 @@ try {
     await go("/beaches" + query);
     await p.waitForLoadState("networkidle");
     assert.equal(await p.innerText("#beach-prompt"), "Do You Know What Really Happens At Adults-Only Beaches?");
-    assert.equal(await p.innerText("#poll-note"), "Either answer starts one short ad to unlock the guide.");
+    assert.equal(await p.innerText("#poll-note"), guideNote);
     assert(!(await p.isVisible("#beach-unlock")));
     assert(!(await p.isVisible("#beach-guide")));
     const choice = p.getByRole("button", { name: answer, exact: true });
-    await checkCard("#beach-question");
+    await p.mouse.click(5, 5);
     assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts]), [0, 0]);
     await choice.click();
     await p.evaluate(() => document.querySelectorAll(".beach-options button").forEach(b => b.click()));
@@ -194,7 +240,7 @@ try {
     await p.waitForSelector("#beach-guide");
     assert.equal(await p.locator("#beach-gate").count(), 0);
     assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts]), [3, 2]);
-    await checkReading();
+    await checkReading(true);
     await p.evaluate(() => sessionStorage.removeItem("hub:beaches:v1"));
   }
   await go("/beaches?utm_source=test");
@@ -207,7 +253,7 @@ try {
   assert.equal(await p.innerText(".start"), "SEE NOW");
   assert.equal(await p.locator("#beach-gate progress").count(), 0);
   assert(!(await p.isVisible("#count")));
-  assert.equal(await p.innerText("#note"), "Watch one short ad to unlock the guide.");
+  assert.equal(await p.innerText("#note"), guideNote);
   const tapButton = async (sel, twice = false) => {
     const box = await p.locator(sel).boundingBox();
     const x = box.x + box.width / 2;
@@ -247,16 +293,23 @@ try {
     await p.evaluate(() => grant());
     assert(!(await p.isVisible("#beach-guide")));
     assert.equal(await p.evaluate(() => interstitial.slots), 0);
+    assert.equal(await p.evaluate(() => articleAd.slots), 0);
     await p.evaluate(() => closeAd());
     await p.waitForSelector("#beach-guide");
     assert.equal(await p.locator("#beach-gate").count(), 0);
     assert.equal(await p.evaluate(() => adRequests), before + 1);
-    await checkReading();
+    await checkReading(true);
   };
-  await checkCard("#beach-unlock");
-  await unlockOnce(".start");
+  await unlockOnce("#beach-unlock h2");
   assert.equal(await p.locator("#beach-guide a").count(), 10);
   assert(!(await p.isVisible(".start")));
+  for (const [width, query] of [[320, "manual"], [390, "empty"]]) {
+    await p.setViewportSize({ width, height: 780 });
+    await p.evaluate(() => sessionStorage.removeItem("hub:beaches:v1"));
+    await go("/beaches?utm=" + query);
+    await unlockOnce(".start");
+  }
+  await p.setViewportSize({ width: 375, height: 780 });
   for (const query of ["?UTM=unsupported", "?utm=manual"]) {
     await go("/beaches" + query);
     await p.waitForSelector(".guide-continue");
@@ -292,7 +345,7 @@ try {
         assert.equal(await p.innerText("#beach-prompt"), key === "streaming" ? "Have You Seen These Adults-Only Shows?" : `Do You Know What Really Happens At Adults-Only ${subject}?`);
         assert.deepEqual(await p.locator(".beach-options button").allTextContents(), ["Yes", "No"]);
       }
-      await checkCard("#beach-gate .cover:visible");
+      await checkGuideCard();
       await unlockOnce(first);
       assert.equal(await article.innerText(), articleText);
       assert(await article.isVisible());
@@ -326,8 +379,7 @@ try {
     assert.equal(await p.textContent("#count"), path === "/apartments" ? "No Deposit Needed" : "");
     assert.equal(await p.innerText(".start"), cta);
     assert.equal(await p.locator(".start").evaluate(el => getComputedStyle(el).backgroundColor), colour);
-    await checkCard("#beach-unlock");
-    assert.equal(await p.evaluate(() => adRequests), 0);
+    await checkGuideCard();
     await unlockOnce(".start");
     await go(path + "?utm");
     await p.waitForSelector("#beach-guide");

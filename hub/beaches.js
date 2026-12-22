@@ -4,6 +4,44 @@ const gate = document.querySelector("#beach-gate");
 const buttons = gate.querySelectorAll("button");
 const dialog = document.querySelector("dialog");
 const key = `hub:${gate.dataset.guide}:v1`;
+const displayUnit = "/22677279144/display";
+
+function displaySlot(gpt, slot) {
+  const service = gpt.pubads();
+  gpt.display(slot);
+  if (gpt.getConfig?.("disableInitialLoad")?.disableInitialLoad ?? service.isInitialLoadDisabled?.()) {
+    service.refresh([slot]);
+  }
+}
+
+function showArticleAd() {
+  const box = document.createElement("div");
+  box.id = "guide-display";
+  document.getElementById("beach-guide").before(box);
+  const sizes = [[336, 280], [320, 100], [320, 50], [300, 250], [300, 100], [250, 250]];
+  // The completed reward already established a ready GPT service.
+  const gpt = window.googletag;
+  const service = gpt.pubads();
+  function rendered(event) {
+    if (event.slot !== slot) return;
+    service.removeEventListener("slotRenderEnded", rendered);
+    if (event.isEmpty) box.remove();
+    else box.style.minHeight = "";
+  }
+  let slot;
+  try {
+    slot = gpt.defineSlot(displayUnit, sizes, box.id);
+    if (!slot) return box.remove();
+    box.style.minHeight = "280px";
+    slot.addService(service);
+    service.addEventListener("slotRenderEnded", rendered);
+    displaySlot(gpt, slot);
+  } catch (error) {
+    service.removeEventListener("slotRenderEnded", rendered);
+    box.remove();
+    console.warn("Article ad unavailable", error);
+  }
+}
 
 function prepareInterstitial() {
   const gpt = (window.googletag ||= { cmd: [] });
@@ -15,7 +53,7 @@ function prepareInterstitial() {
       if (Date.now() < deadline) setTimeout(requestWhenReady, 100);
       return;
     }
-    const slot = gpt.defineOutOfPageSlot("/22677279144/display", gpt.enums.OutOfPageFormat.INTERSTITIAL);
+    const slot = gpt.defineOutOfPageSlot(displayUnit, gpt.enums.OutOfPageFormat.INTERSTITIAL);
     if (!slot) return;
     const service = gpt.pubads();
     slot.addService(service);
@@ -27,16 +65,14 @@ function prepareInterstitial() {
         },
       },
     });
-    gpt.display(slot);
-    if (gpt.getConfig?.("disableInitialLoad")?.disableInitialLoad ?? service.isInitialLoadDisabled?.()) {
-      service.refresh([slot]);
-    }
+    displaySlot(gpt, slot);
   });
 }
 
-function unlock() {
+function unlock(justRewarded = false) {
   gate.remove();
   document.body.classList.remove("quiz");
+  if (justRewarded) showArticleAd();
   window.scrollTo(0, 0);
   if (!/utm/i.test(location.search)) return;
 
@@ -54,11 +90,10 @@ function unlock() {
   prepareInterstitial();
 }
 
-// Both answers start the same ad. Lock both while it runs; never record the answer.
+// One handler per card: native button clicks bubble here too.
 async function watchAd(event) {
-  const button = event.currentTarget;
-  if (button.disabled) return;
-  const message = button.closest(".cover").querySelector("[role=status]");
+  if (buttons[0].disabled || !gate.isConnected) return;
+  const message = event.currentTarget.querySelector("[role=status]");
   for (const control of buttons) control.disabled = true;
   message.textContent = "";
   let outcome;
@@ -80,7 +115,7 @@ async function watchAd(event) {
   try {
     sessionStorage.setItem(key, "1");
   } catch { /* The guide still opens without storage. */ }
-  unlock();
+  unlock(true);
 }
 
 let unlocked = false;
@@ -90,4 +125,4 @@ try {
   unlocked = Number.isInteger(saved) && saved >= 1;
 } catch { /* Private browsing can disable storage. */ }
 if (unlocked) unlock();
-else for (const button of buttons) button.addEventListener("click", watchAd);
+else for (const card of gate.querySelectorAll(".cover")) card.addEventListener("click", watchAd);

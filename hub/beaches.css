@@ -11,6 +11,14 @@ body.site.guide-red {
 .beach-poll #beach-unlock,
 html:not(.beach-poll) #beach-question,
 .beaches.quiz #beach-guide { display: none; }
+#beach-gate .cover { cursor: pointer; }
+#guide-display {
+  width: min(336px, 100vw);
+  margin: 0 0 24px calc(50% - min(168px, 50vw));
+  overflow-x: auto;
+  text-align: center;
+}
+#guide-display > div { margin-inline: auto; }
 .beaches .cover h2 span { white-space: nowrap; }
 .beaches #beach-prompt { font-size: clamp(28px, 9.2vw, 43px); }
 .beaches .beach-options {
