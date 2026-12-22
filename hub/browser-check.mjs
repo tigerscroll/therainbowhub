@@ -70,9 +70,6 @@ try {
     const listeners = {};
     window.metric = { starts: 0, destroyed: 0, meta: 0, google: 0 };
     window.adRequests = 0;
-    window.interstitial = { slots: 0, displays: 0, refreshes: 0 };
-    let active;
-    window.slotEvent = (kind, props) => listeners[kind]?.forEach(fn => fn({ slot: active, ...props }));
     window.inlineSlots = 0;
     window.fbq = (method, event) => {
       if (method === "trackCustom" && event === "QuizStart") metric.meta++;
@@ -80,11 +77,7 @@ try {
     window.gtag = () => metric.google++;
     const service = {
       isInitialLoadDisabled: () => location.search.includes("manual"),
-      getSlots: () => active ? [active] : [],
-      refresh([slot]) {
-        if (slot.format !== 2) throw Error("Unexpected refresh");
-        interstitial.refreshes++;
-      },
+      refresh([slot]) { window.googletag.display(slot, true); },
       addEventListener: (k, fn) => (listeners[k] ??= new Set()).add(fn),
       removeEventListener: (k, fn) => listeners[k].delete(fn),
     };
@@ -95,33 +88,15 @@ try {
       enums: { OutOfPageFormat: { REWARDED: 1, INTERSTITIAL: 2 } },
       defineSlot() { window.inlineSlots++; return null; },
       defineOutOfPageSlot(path, format) {
-        if (path === "/22677279144/display" && format === 2) {
-          interstitial.slots++;
-          if (location.search.includes("unsupported")) return null;
-          if (active) throw Error("Duplicate interstitial");
-          const id = "test-slot-" + interstitial.slots;
-          return active = { format, getSlotElementId: () => id, addService() {}, setConfig(options) {
-            if (Object.values(options.interstitial.triggers).some(Boolean)) throw Error("Unexpected trigger");
-          } };
-        }
         if (path !== "/22677279144/rewarded" || format !== 1) throw Error("Unexpected ad placement");
         return { addService() {} };
       },
-      destroySlots([slot]) {
-        if (slot.format === 2) {
-          if (slot !== active || window.refuseDestroy) return false;
-          active = null;
-        }
+      destroySlots() {
         metric.destroyed++;
         return true;
       },
-      display(slot) {
-        if (slot.format === 2) {
-          interstitial.displays++;
-          slotEvent("slotRequested");
-          slotEvent("slotRenderEnded", { isEmpty: false });
-          return;
-        }
+      display(slot, refreshed = false) {
+        if (service.isInitialLoadDisabled() && !refreshed) return;
         window.adRequests++;
         const emit = (name, obj = {}) =>
           listeners[name]?.forEach((fn) => fn({ slot, ...obj }));
@@ -131,6 +106,7 @@ try {
         }
         emit("rewardedSlotReady", {
           makeRewardedVisible() {
+            if (window.failStart) return false;
             metric.starts++;
             window.grant = () => emit("rewardedSlotGranted");
             window.closeAd = () => emit("rewardedSlotClosed");
@@ -180,11 +156,7 @@ try {
     const gallery = hasUTM && !["/mobilityscooter", "/hearingaids", "/dentalimplants", "/courses"].includes(url.pathname);
     assert.equal(await p.isVisible("#guide-rest"), gallery || !hasUTM);
     assert.equal(await p.isVisible("#beach-guide .lead"), true);
-    assert.equal(await p.evaluate(() => interstitial.slots), Number(hasUTM));
     if (!hasUTM) return;
-    assert.equal(await p.evaluate(() => interstitial.displays), Number(!url.search.includes("unsupported")));
-    assert.equal(await p.evaluate(() => interstitial.refreshes), Number(url.search.includes("manual")));
-    assert.equal(await p.locator('a:not([data-google-interstitial="false"])').count(), 1);
     if (gallery) {
       assert.equal(await link.innerText(), "Next Slide");
       assert.match(await p.innerText(".slide-bar span"), /slide 1 of \d+/i);
@@ -215,13 +187,13 @@ try {
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await link.evaluate(el => el.scrollIntoView({block: "center", behavior: "instant"}));
     await link.evaluate(el => el.addEventListener("click", () => {
-      window.beforeContinue = [scrollY, adRequests, interstitial.slots];
+      window.beforeContinue = [scrollY, adRequests, metric.meta];
     }, { once: true }));
     await link.click();
     await p.waitForURL(base + url.pathname);
     await p.waitForSelector("#guide-rest");
     assert.equal(await link.count(), 0);
-    assert.deepEqual(await p.evaluate(() => [scrollY, adRequests, interstitial.slots]), await p.evaluate(() => window.beforeContinue));
+    assert.deepEqual(await p.evaluate(() => [scrollY, adRequests, metric.meta]), await p.evaluate(() => window.beforeContinue));
     assert.equal(await p.evaluate(() => inlineSlots), 0);
   };
   for (const query of ["", "?fbclid=only", "?ref=direct", "?flow=20"]) {
@@ -244,7 +216,7 @@ try {
     assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts]), [0, 0]);
     await choice.click();
     await p.evaluate(() => document.querySelectorAll(".beach-options button").forEach(b => b.click()));
-    assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts]), [1, 1]);
+    assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, metric.meta]), [1, 1, 1]);
     assert(!(await p.isVisible("#beach-unlock")));
     await p.evaluate(() => closeAd());
     await p.waitForSelector("#beach-question [role=status]:not(:empty)");
@@ -257,11 +229,10 @@ try {
     await choice.click();
     await p.evaluate(() => grant());
     assert(!(await p.isVisible("#beach-unlock")));
-    assert.equal(await p.evaluate(() => interstitial.slots), 0);
     await p.evaluate(() => closeAd());
     await p.waitForSelector("#beach-guide");
     assert.equal(await p.locator("#beach-gate").count(), 0);
-    assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts]), [3, 2]);
+    assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, metric.meta]), [3, 2, 2]);
     await checkReading();
     await p.evaluate(() => sessionStorage.removeItem("hub:beaches:v1"));
   }
@@ -286,15 +257,21 @@ try {
     await p.evaluate(() => window.grant = undefined);
     await tapButton(sel, true);
     await p.waitForFunction(() => typeof window.grant === "function");
+    assert(await p.evaluate(() => metric.meta === metric.starts && metric.starts > 0));
   };
   await watch(".start");
-  assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts]), [1, 1]);
+  assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, metric.meta]), [1, 1, 1]);
   await p.evaluate(() => closeAd());
   await p.waitForSelector("[role=status]:not(:empty)");
   await p.evaluate(() => window.noAd = true);
   await tapButton(".start");
   await p.waitForFunction(() => document.querySelector("#beach-unlock [role=status]").textContent.includes("No ad"));
   await p.evaluate(() => window.noAd = false);
+  await p.evaluate(() => window.failStart = true);
+  await tapButton(".start");
+  await p.waitForFunction(() => adRequests === 3 && !document.querySelector(".start").disabled);
+  assert.deepEqual(await p.evaluate(() => [metric.starts, metric.meta]), [1, 1]);
+  await p.evaluate(() => window.failStart = false);
   // Advance only the full-screen watchdog, without receiving a close event.
   await p.evaluate(() => {
     const schedule = window.setTimeout;
@@ -314,7 +291,6 @@ try {
     await watch(selector);
     await p.evaluate(() => grant());
     assert(!(await p.isVisible("#beach-guide")));
-    assert.equal(await p.evaluate(() => interstitial.slots), 0);
     assert.equal(await p.evaluate(() => inlineSlots), 0);
     await p.evaluate(() => closeAd());
     await p.waitForSelector("#beach-guide");
@@ -431,17 +407,15 @@ try {
   await watch(".start");
   await p.evaluate(() => grant());
   assert(!(await p.isVisible(".article-directory")));
-  assert.equal(await p.evaluate(() => interstitial.slots), 0);
   await p.evaluate(() => closeAd());
   await p.waitForSelector(".article-directory");
-  assert.deepEqual(await p.evaluate(() => [adRequests, inlineSlots, interstitial.displays]), [1, 0, 1]);
+  assert.deepEqual(await p.evaluate(() => [adRequests, inlineSlots, metric.meta]), [1, 0, 1]);
   assert.equal(await p.locator("#guide-display").count(), 0);
   const links = p.locator(".article-directory .entry");
   let completed = 0;
   assert(!(await p.isVisible("header")));
   assert.equal(await p.innerText("#read-count"), "0 of 5 read");
   assert.equal(await links.count(), 5);
-  assert.equal(await p.locator('a:not([data-google-interstitial="false"])').count(), 5);
   for (const item of await links.all()) {
     const href = new URL(await item.getAttribute("href"));
     assert.equal(href.search, "?utm_source=example&utm_campaign=summer");
@@ -489,35 +463,11 @@ try {
   await go("/beaches?utm=manual");
   const forward = p.locator(".slide-controls [rel=next]");
   await forward.click();
-  assert.equal(await p.evaluate(() => interstitial.slots), 1);
-  await p.evaluate(() => {
-    window.firstSlot = googletag.pubads().getSlots()[0];
-    slotEvent("slotVisibilityChanged", { inViewPercentage: 100 });
-    slotEvent("impressionViewable");
-    history.replaceState(null, "", "#google_vignette");
-    slotEvent("slotVisibilityChanged", { inViewPercentage: 0 });
-    dispatchEvent(new Event("hashchange"));
-  });
-  assert.equal(await p.evaluate(() => metric.destroyed), 0);
-  await p.evaluate(() => {
-    history.replaceState(null, "", location.pathname + location.search);
-    dispatchEvent(new Event("hashchange"));
-    slotEvent("slotVisibilityChanged", {slot: firstSlot, inViewPercentage: 0});
-    dispatchEvent(new Event("hashchange"));
-  });
-  assert.deepEqual(await p.evaluate(() => [interstitial.slots, interstitial.refreshes, metric.destroyed]), [2, 2, 1]);
-  await p.evaluate(() => slotEvent("slotRenderEnded", { isEmpty: true }));
   await p.click("[rel=prev]");
-  assert.equal(await p.evaluate(() => interstitial.slots), 2);
   await forward.click();
-  assert.deepEqual(await p.evaluate(() => [interstitial.slots, metric.destroyed]), [3, 2]);
-  await p.evaluate(() => {
-    window.refuseDestroy = true;
-    slotEvent("slotRenderEnded", { isEmpty: true });
-  });
   await forward.click();
-  assert.equal(await p.evaluate(() => interstitial.slots), 3);
   assert.equal(new URL(p.url()).searchParams.get("slide"), "3");
+  assert.deepEqual(await p.evaluate(() => [adRequests, metric.meta, inlineSlots]), [0, 0, 0]);
   console.log("Article collection: one reward, five links, campaign slides, reload and direct access passed");
   for (const l of ["", "/pt", "/fr", "/de", "/es", "/it"]) {
     await go(l + "/intelligence?utm_source=test");

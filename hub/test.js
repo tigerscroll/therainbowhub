@@ -26,12 +26,7 @@ const canRequestAds = () =>
 function trackFirstStart() {
   if (trackedStart) return;
   trackedStart = true;
-  try {
-    window.fbq("trackCustom", "QuizStart");
-    console.log("[QuizStart] First rewarded ad started; Meta event queued.");
-  } catch (error) {
-    console.warn("[QuizStart] Meta tracking failed.", error);
-  }
+  window.trackQuizStart();
 }
 
 function render(html, screen = "play") {

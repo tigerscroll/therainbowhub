@@ -9,6 +9,9 @@ const urls = new Set(
 );
 const quizzes = [],
   graph = new Map();
+for (const file of fs.readdirSync("out/assets").filter(file => file.endsWith(".js"))) {
+  assert.doesNotMatch(read("assets/" + file), /\/22677279144\/display|\.defineSlot\(|OutOfPageFormat\.(?!REWARDED)/, file);
+}
 const campaignGuides = ["/beaches", "/events", "/hotels", "/streaming", "/mobilityscooter", "/hearingaids", "/dentalimplants", "/courses", "/perfectly"];
 for (const key of ["photos", "marry", "soulmate", "future", "apartments"]) {
   assert(!urls.has("/" + key) && !fs.existsSync("out/" + key + ".html"), key);
@@ -58,6 +61,7 @@ for (const url of urls) {
   }
   graph.set(url, links);
   const quiz = page.match(/id="quiz-copy">(.+?)<\/script>/);
+  assert.equal(page.includes('window.fbq("trackCustom", "QuizStart")'), !!quiz || campaignGuide || url === "/article", url);
   if (quiz) {
     quizzes.push(url);
     const { questions, skills, labels } = JSON.parse(quiz[1]);
@@ -74,7 +78,7 @@ for (const url of urls) {
     }
     for (const [k, v] of Object.entries(labels))
       if (k.includes("%n")) assert(v.includes("%n"), k + " " + v);
-  } else assert(!page.includes("fbq("), url);
+  } else assert(!page.includes('window.fbq("track", "PageView")'), url);
   assertShell(page, url, { singleLanguage: campaignGuide || url === "/article" });
 }
 assertShell(read("404.html"), "404");

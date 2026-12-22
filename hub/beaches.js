@@ -4,93 +4,10 @@ const gate = document.querySelector("#beach-gate");
 const buttons = gate.querySelectorAll("button");
 const dialog = document.querySelector("dialog");
 const key = `hub:${gate.dataset.guide}:v1`;
-const displayUnit = "/22677279144/display";
 const directory = gate.dataset.guide === "article";
 const inCollection = document.body.classList.contains("gallery-guide");
 const directoryKey = "hub:article:v1";
 let collectionOpen = false;
-
-function prepareInterstitial() {
-  const gpt = (window.googletag ||= { cmd: [] });
-  let slot, service, phase = "waiting";
-
-  function arm() {
-    phase = "defined";
-    slot = gpt.defineOutOfPageSlot(displayUnit, gpt.enums.OutOfPageFormat.INTERSTITIAL);
-    if (!slot) return;
-    slot.addService(service);
-    slot.setConfig({
-      interstitial: {
-        triggers: {
-          navBar: false, unhideWindow: false, inactivity: false,
-          endOfArticle: false, continueReading: false, backward: false,
-        },
-      },
-    });
-    gpt.display(slot);
-    if (gpt.getConfig?.("disableInitialLoad")?.disableInitialLoad ?? service.isInitialLoadDisabled?.()) {
-      service.refresh([slot]);
-    }
-  }
-
-  function reset(afterNavigation = false) {
-    // Never discard a usable ad or a request in flight. A capped slot may
-    // receive no request at all; retry that or a no-fill only on a new slide.
-    if (phase !== "closed" && !(afterNavigation && (phase === "empty" || phase === "defined"))) return;
-    if (document.hidden || location.hash === "#google_vignette") return;
-    try {
-      if (slot) {
-        const box = document.getElementById(slot.getSlotElementId());
-        if (box?.offsetWidth && box.offsetHeight) return;
-        if (service.getSlots().includes(slot) && !gpt.destroySlots([slot])) return;
-        slot = null;
-      }
-      arm();
-    } catch (error) {
-      console.warn("Interstitial unavailable", error);
-    }
-  }
-
-  // AY enables PubAds separately. Bind listeners once per document, not per slot.
-  const deadline = Date.now() + 10000;
-  gpt.cmd.push(function requestWhenReady() {
-    if (!gpt.pubadsReady) {
-      if (Date.now() < deadline) setTimeout(requestWhenReady, 100);
-      return;
-    }
-    service = gpt.pubads();
-    service.addEventListener("slotRequested", event => {
-      if (event.slot === slot) phase = "loading";
-    });
-    service.addEventListener("slotRenderEnded", event => {
-      if (event.slot === slot) phase = event.isEmpty ? "empty" : "ready";
-    });
-    service.addEventListener("slotVisibilityChanged", event => {
-      if (event.slot !== slot) return;
-      if (event.inViewPercentage > 0) phase = "visible";
-      else if (phase === "visible" && event.inViewPercentage === 0) {
-        phase = "closed";
-        requestAnimationFrame(checkClosed);
-      }
-    });
-    const checkClosed = () => reset();
-    window.addEventListener("hashchange", checkClosed);
-    window.addEventListener("popstate", checkClosed);
-    document.addEventListener("visibilitychange", checkClosed);
-    window.addEventListener("pageshow", event => {
-      if (event.persisted) reset(true);
-    });
-    arm();
-  });
-  return () => reset(true);
-}
-
-function allowInterstitialOn(selector) {
-  for (const a of document.links) {
-    if (!a.matches(selector)) a.setAttribute("data-google-interstitial", "false");
-  }
-  return prepareInterstitial();
-}
 
 // Forward campaign fields, not the popup variant, ad IDs or slide number.
 function campaignLink(path) {
@@ -117,7 +34,6 @@ function showDirectory() {
   }
   updateReadCount();
   window.addEventListener("pageshow", updateReadCount);
-  allowInterstitialOn(".article-directory .entry");
 }
 
 function finishArticle() {
@@ -189,10 +105,9 @@ function showGallery() {
     next.textContent = current === slides.length ? "Back to Articles" : "Next Slide";
     next.classList.toggle("portal-return", current === slides.length);
   }
-  function advance(forward) {
+  function advance() {
     render();
     article.scrollIntoView({ block: "start", behavior: "instant" });
-    if (forward) retryInterstitial();
   }
   // Keep interactive state while paging.
   if (window.navigation && window.NavigateEvent?.prototype.intercept) {
@@ -200,8 +115,7 @@ function showGallery() {
       if (!event.canIntercept || !["push", "replace"].includes(event.navigationType)) return;
       const url = new URL(event.destination.url);
       if (url.pathname !== location.pathname || ![prev.href, next.href].includes(url.href)) return;
-      const forward = url.href === next.href;
-      event.intercept({ scroll: "manual", handler: () => advance(forward) });
+      event.intercept({ scroll: "manual", handler: advance });
     });
   } else {
     controls.addEventListener("click", event => {
@@ -210,12 +124,11 @@ function showGallery() {
           event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
       event.preventDefault();
       history.pushState(null, "", link.href);
-      advance(link === next);
+      advance();
     });
   }
   window.addEventListener("popstate", render);
   render();
-  const retryInterstitial = allowInterstitialOn(".slide-controls [rel=next]");
 }
 
 function unlock() {
@@ -229,7 +142,6 @@ function unlock() {
   }
   if (inCollection) return showGallery();
 
-  // Keep the link eligible for GPT, but handle its destination in this document.
   const rest = document.getElementById("guide-rest");
   const link = document.createElement("a");
   link.className = "btn guide-continue";
@@ -256,7 +168,6 @@ function unlock() {
       reveal();
     });
   }
-  allowInterstitialOn(".guide-continue");
 }
 
 // One handler per card: native button clicks bubble here too.
@@ -268,7 +179,7 @@ async function watchAd(event) {
   let outcome;
   try {
     dialog.showModal();
-    outcome = await reward(dialog, undefined, { requireClose: true });
+    outcome = await reward(dialog, window.trackQuizStart, { requireClose: true });
   } catch (error) {
     console.warn("Guide ad unavailable", error);
   } finally {

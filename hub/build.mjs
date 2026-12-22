@@ -75,6 +75,7 @@ const slug = (s) =>
     .replace(/[’']/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/-$/, "");
+const pixel = `<script>${read("meta.js")}</script>`;
 const head = read("head.html").replace("/assets/test.js", asset("test.js"));
 const gateTemplate = read("guide-gate.html");
 const questionTemplate = read("guide-question.html");
@@ -210,7 +211,7 @@ for (const lang of Object.keys(languages)) {
       `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name} | The Rainbow Hub</title>
 <meta name="description" content="${desc}"><link rel="canonical" href="${origin + url}">${alt}
 <link rel="icon" href="/assets/art/logo.svg">${stylesheets}
-${scripts}</head>
+${isQuiz || campaignGuide ? pixel : ""}${scripts}</head>
 ${body}</body></html>`,
     );
   }
@@ -484,7 +485,9 @@ ${body}</body></html>`,
         lead(policy[i], "") +
           parts.map((n) => `<p>${policy[n]}</p>`).join("") +
           (k === "privacy" ? `<h2>${ui[28]}</h2><p>${translate("Your saved pages stay in this browser under the key rainbow-bookmarks. They do not sync between devices. To remove one, open it from Saved and select Remove. Reloading the quiz clears the current attempt.")}</p>${next("saved", ui[4])}
-            <h2>Google · Assertive Yield · Meta</h2>${ads}<h2>${policy[1]}</h2><p>${translate("Cloudflare processes web requests to deliver the site. If you email us, we receive your address and the details you send so we can reply. Do not include passwords or other sensitive information.")}</p>` : k === "terms" ? rewards : "") +
+            <h2>Google · Assertive Yield · Meta</h2>${ads}
+            ${lang === "en" ? "<p>When a rewarded ad starts on the article portal or a participating guide, we use Meta Pixel to report a QuizStart event. This records the ad start, not completion of the ad or a quiz.</p>" : ""}
+            <h2>${policy[1]}</h2><p>${translate("Cloudflare processes web requests to deliver the site. If you email us, we receive your address and the details you send so we can reply. Do not include passwords or other sensitive information.")}</p>` : k === "terms" ? rewards : "") +
           (k === "about" ? `<p>${translate("The cover and guide images are AI-generated illustrations. They are not photographs of real events. To check a solution, compare each step with the question and report any missing assumptions.")}</p>` : "") +
           (k === "about" ? `<h2>${about[0]}</h2><p>${description}</p>${rewards}${next("intelligence", ui[5])}<h2>${policy[1]}</h2>` : "") +
           (k === "contact" ? `<h2>${policy[2]}</h2><p>${policy[10]}</p>${next("privacy", policy[2])}<h2>${policy[1]}</h2>` : "") +

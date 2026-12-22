@@ -1,24 +1,8 @@
 <script>if (/utm/i.test(location.search)) document.documentElement.classList.add("quiz-campaign");</script>
   <!-- Meta Pixel -->
   <script>
-    (function () {
-      if (window.fbq) return;
-      const fbq = window.fbq = function () {
-        if (fbq.callMethod) fbq.callMethod.apply(fbq, arguments);
-        else fbq.queue.push(arguments);
-      };
-      window._fbq ||= fbq;
-      fbq.push = fbq;
-      fbq.loaded = true;
-      fbq.version = "2.0";
-      fbq.queue = [];
-      const script = document.createElement("script");
-      script.async = true;
-      script.src = "https://connect.facebook.net/en_US/fbevents.js";
-      document.head.appendChild(script);
-    })();
-    fbq("init", "843363384736830");
-    fbq("track", "PageView");
+    initMetaPixel();
+    window.fbq("track", "PageView");
   </script>
   <script async src="https://www.googletagmanager.com/gtm.js?id=AW-18146485081"></script>
   <script>
