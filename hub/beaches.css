@@ -39,27 +39,6 @@ html:not(.beach-poll) #beach-question,
   font-weight: 450;
   text-wrap: balance;
 }
-.beaches progress {
-  display: block;
-  width: 100%;
-  height: 12px;
-  margin: 10px auto 0;
-  /* Repeat one segment per ad, with a gap only between segments. */
-  mask: linear-gradient(to right, #000 calc(100% - 4px), transparent 0)
-    0 0 / calc((100% + 4px) / var(--ad-count)) 100% repeat-x;
-  appearance: none;
-  background: var(--track, var(--line));
-  border: none;
-  border-radius: 10px;
-  overflow: hidden;
-}
-.beaches progress::-webkit-progress-bar { background: transparent; }
-.beaches progress::-webkit-progress-value { background: var(--blue); border-radius: 10px; }
-.beaches progress::-moz-progress-bar { background: var(--blue); border-radius: 10px; }
-@media (prefers-reduced-motion: no-preference) {
-  .beaches progress::-webkit-progress-value { transition: width .35s ease-out; }
-  .beaches progress::-moz-progress-bar { transition: width .35s ease-out; }
-}
 .beaches #count:empty,
 .beaches [role=status]:empty { display: none; }
 .beaches [role=status] { color: var(--accent); font-weight: 700; }

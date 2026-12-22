@@ -76,8 +76,7 @@ const slug = (s) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/-$/, "");
 const head = read("head.html").replace("/assets/test.js", asset("test.js"));
-const guideAdCount = 2;
-const gateTemplate = read("guide-gate.html").replace("{{adCount}}", String(guideAdCount));
+const gateTemplate = read("guide-gate.html");
 const questionTemplate = read("guide-question.html");
 const campaignGuides = [
   {
@@ -481,7 +480,7 @@ ${body}</body></html>`,
   legal.forEach((k, i) => {
     const parts = [[7, 8], [9], [10], [12, 13]][i];
     const {ads, rewards} = publisherInfo(lang, {
-      guideAccess: `The ${new Intl.ListFormat("en").format(campaignGuides.map(guide => guide.name))} guides each require ${guideAdCount} completed ads when opened through a campaign link or, where available, the optional question version. Progress is saved separately for each guide in this tab when browser storage is available. You can read these guides directly from the Guides page without watching ads.`,
+      guideAccess: `The ${new Intl.ListFormat("en").format(campaignGuides.map(guide => guide.name))} guides each require one completed ad when opened through a campaign link or, where available, the optional question version. Each guide stays unlocked in this tab when browser storage is available. You can read these guides directly from the Guides page without watching ads.`,
     });
     page(
       k,

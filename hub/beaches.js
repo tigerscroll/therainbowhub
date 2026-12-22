@@ -2,40 +2,12 @@ import { reward } from "./reward.js?v=12";
 
 const gate = document.querySelector("#beach-gate");
 const buttons = gate.querySelectorAll("button");
-const label = gate.querySelector(".start");
-const meter = gate.querySelector("progress");
-const counter = gate.querySelector(".subtitle");
 const dialog = document.querySelector("dialog");
 const key = `hub:${gate.dataset.guide}:v1`;
-let completed = 0;
-try {
-  const saved = Number(sessionStorage.getItem(key));
-  // Honour progress from the previous, longer unlock flow.
-  if (Number.isInteger(saved) && saved >= 0) completed = Math.min(saved, meter.max);
-} catch { /* Private browsing can disable storage. */ }
-
-function render({ animate = false } = {}) {
-  if (completed === meter.max) {
-    gate.remove();
-    document.body.classList.remove("quiz");
-    window.scrollTo(0, 0);
-    return;
-  }
-  if (completed) {
-    document.documentElement.classList.remove("beach-poll");
-    meter.style.setProperty("--ad-count", meter.max);
-    meter.hidden = false;
-    if (animate && completed === 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      // Paint the empty track before animating to halfway.
-      requestAnimationFrame(() => requestAnimationFrame(() => {
-        meter.value = completed;
-      }));
-    } else {
-      meter.value = completed;
-    }
-    counter.textContent = `${completed} of ${meter.max} ads complete`;
-    label.textContent = "Continue";
-  }
+function unlock() {
+  gate.remove();
+  document.body.classList.remove("quiz");
+  window.scrollTo(0, 0);
 }
 
 // Both answers start the same ad. Lock both while it runs; never record the answer.
@@ -57,15 +29,21 @@ async function watchAd(event) {
   }
   if (outcome !== "granted") {
     message.textContent = outcome === "cancelled"
-      ? "Ad not completed. Your progress is unchanged."
+      ? "Ad not completed. Please try again."
       : "No ad available right now. Please try again later.";
     return;
   }
-  completed++;
   try {
-    sessionStorage.setItem(key, String(completed));
-  } catch { /* Continue in memory. */ }
-  render({ animate: true });
+    sessionStorage.setItem(key, "1");
+  } catch { /* The guide still opens without storage. */ }
+  unlock();
 }
-for (const button of buttons) button.addEventListener("click", watchAd);
-render();
+
+let unlocked = false;
+try {
+  // Previous multi-ad flows also stored the number of completed ads.
+  const saved = Number(sessionStorage.getItem(key));
+  unlocked = Number.isInteger(saved) && saved >= 1;
+} catch { /* Private browsing can disable storage. */ }
+if (unlocked) unlock();
+else for (const button of buttons) button.addEventListener("click", watchAd);

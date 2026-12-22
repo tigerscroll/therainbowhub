@@ -130,7 +130,7 @@ try {
     await go("/beaches" + query);
     await p.waitForLoadState("networkidle");
     assert.equal(await p.innerText("#beach-prompt"), "Do You Know What Really Happens At Adults-Only Beaches?");
-    assert.equal(await p.innerText(".beach-options + #poll-note"), await p.textContent("#note"));
+    assert.equal(await p.innerText("#poll-note"), "Either answer starts one short ad to unlock the guide.");
     assert(!(await p.isVisible("#beach-unlock")));
     assert(!(await p.isVisible("#beach-guide")));
     const choice = p.getByRole("button", { name: answer, exact: true });
@@ -152,9 +152,8 @@ try {
     await p.evaluate(() => grant());
     assert(!(await p.isVisible("#beach-unlock")));
     await p.evaluate(() => closeAd());
-    await p.waitForFunction(() => document.querySelector("progress").value === 1);
-    assert(!(await p.isVisible("#beach-question")));
-    assert.equal(await p.innerText(".start"), "CONTINUE");
+    await p.waitForSelector("#beach-guide");
+    assert.equal(await p.locator("#beach-gate").count(), 0);
     assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts]), [3, 2]);
     await p.evaluate(() => sessionStorage.removeItem("hub:beaches:v1"));
   }
@@ -166,9 +165,9 @@ try {
   await p.mouse.click(10, 10);
   assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts]), [0, 0]);
   assert.equal(await p.innerText(".start"), "SEE NOW");
-  assert(!(await p.isVisible("progress")));
+  assert.equal(await p.locator("#beach-gate progress").count(), 0);
   assert(!(await p.isVisible("#count")));
-  assert.equal(await p.innerText("#note"), "Complete short ads to continue.");
+  assert.equal(await p.innerText("#note"), "Watch one short ad to unlock the guide.");
   const tapButton = async (sel, twice = false) => {
     const box = await p.locator(sel).boundingBox();
     const x = box.x + box.width / 2;
@@ -201,60 +200,32 @@ try {
   await watch(".start");
   await p.evaluate(() => { grant(); timeoutAd(); });
   await p.waitForSelector(".start:enabled");
-  assert(!(await p.isVisible("progress")));
-  assert.equal(await p.locator("progress").evaluate(el => el.max), 2);
-  for (let i = 0; i < 2; i++) {
-    assert.equal(await p.locator("progress").evaluate(el => el.value), i);
-    assert.equal(await p.isVisible("progress"), i > 0);
-    assert.equal(await p.isVisible("#count"), i > 0);
-    if (i) assert.equal(await p.textContent("#count"), "1 of 2 ads complete");
-    assert.equal(await p.innerText(".start"), i ? "CONTINUE" : "SEE NOW");
-    assert.equal(await p.innerText("#note"), "Complete short ads to continue.");
-    const requestsBeforeTap = await p.evaluate(() => adRequests);
-    await checkCard("#beach-unlock");
-    await watch(".start");
-    assert.equal(await p.evaluate(() => adRequests), requestsBeforeTap + 1);
+  assert(!(await p.isVisible("#beach-guide")));
+  const unlockOnce = async (selector) => {
+    const before = await p.evaluate(() => adRequests);
+    await watch(selector);
     await p.evaluate(() => grant());
-    assert.equal(await p.locator("progress").evaluate(el => el.value), i);
-    assert.equal(await p.isVisible("progress"), i > 0);
     assert(!(await p.isVisible("#beach-guide")));
-    if (i === 0) {
-      const firstFrame = await p.evaluate(() => {
-        closeAd();
-        return new Promise(resolve => requestAnimationFrame(() => {
-          const bar = document.querySelector("progress");
-          resolve([bar.hidden, bar.value]);
-        }));
-      });
-      assert.deepEqual(firstFrame, [false, 0]);
-    } else {
-      await p.evaluate(() => closeAd());
-    }
-    await p.waitForFunction(n => (document.querySelector("progress")?.value ?? 2) === n, i + 1);
-    assert.equal(await p.evaluate(() => adRequests), requestsBeforeTap + 1);
-    if (i === 0) {
-      await go("/beaches?flow=2");
-      await p.waitForFunction(() => document.querySelector("progress")?.value === 1);
-      const mask = await p.locator("progress").evaluate(el => getComputedStyle(el).maskSize);
-      assert.match(mask, /50%/, "The progress bar should have two equal segments");
-      assert(!(await p.isVisible("#beach-question")));
-      assert.equal(await p.evaluate(() => adRequests), 0);
-    }
-  }
-  assert(await p.isVisible("#beach-guide"));
-  assert.equal(await p.evaluate(() => adRequests), 1);
+    await p.evaluate(() => closeAd());
+    await p.waitForSelector("#beach-guide");
+    assert.equal(await p.locator("#beach-gate").count(), 0);
+    assert.equal(await p.evaluate(() => adRequests), before + 1);
+  };
+  await checkCard("#beach-unlock");
+  await unlockOnce(".start");
   assert.equal(await p.locator("#beach-guide a").count(), 10);
   assert.equal(await p.locator(".start").count(), 0);
   await p.reload();
   await p.waitForSelector("#beach-guide");
   assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
   assert.equal(await p.evaluate(() => adRequests), 0);
-  await p.evaluate(() => sessionStorage.setItem("hub:beaches:v1", "5"));
-  await p.reload();
-  await p.waitForSelector("#beach-guide");
-  assert.equal(await p.evaluate(() => adRequests), 0);
-  await p.evaluate(() => sessionStorage.setItem("hub:beaches:v1", "2"));
-  console.log("Beaches: two grants, no fill, cancellation, double click, reload and legacy progress passed");
+  for (const saved of ["5", "2"]) {
+    await p.evaluate(n => sessionStorage.setItem("hub:beaches:v1", n), saved);
+    await go("/beaches?flow=2");
+    await p.waitForSelector("#beach-guide");
+    assert.equal(await p.evaluate(() => adRequests), 0);
+  }
+  console.log("Beaches: single ad, no fill, cancellation, double click, reload and legacy unlock passed");
   for (const subject of ["Events", "Hotels", "Streaming"]) {
     const key = subject.toLowerCase();
     await go("/" + key);
@@ -274,18 +245,10 @@ try {
         assert.deepEqual(await p.locator(".beach-options button").allTextContents(), ["Yes", "No"]);
       }
       await checkCard("#beach-gate .cover:visible");
-      for (let i = 0; i < 2; i++) {
-        if (i) assert.equal(await p.innerText(".start"), "CONTINUE");
-        await watch(i ? ".start" : first);
-        await p.evaluate(() => grant());
-        assert.equal(await p.locator("progress").evaluate(el => el.value), i);
-        assert(!(await article.isVisible()));
-        await p.evaluate(() => closeAd());
-        if (!i) await p.waitForFunction(() => document.querySelector("progress").value === 1);
-      }
+      await unlockOnce(first);
       assert.equal(await article.innerText(), articleText);
       assert(await article.isVisible());
-      assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, sessionStorage.getItem("hub:beaches:v1")]), [2, 2, "2"]);
+      assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, sessionStorage.getItem("hub:beaches:v1")]), [1, 1, "2"]);
       await p.evaluate(k => sessionStorage.removeItem(`hub:${k}:v1`), key);
     }
     console.log(subject, "direct, SEE NOW, Yes and No paths and independent progress passed");
@@ -317,18 +280,10 @@ try {
     assert.equal(await p.locator(".start").evaluate(el => getComputedStyle(el).backgroundColor), colour);
     await checkCard("#beach-unlock");
     assert.equal(await p.evaluate(() => adRequests), 0);
-    for (let i = 0; i < 2; i++) {
-      if (i === 1) await go(path + "?utm");
-      if (i) await p.waitForFunction(n => document.querySelector("progress").value === n, i);
-      if (i) assert.equal(await p.textContent("#count"), "1 of 2 ads complete");
-      assert.equal(await p.innerText(".start"), i ? "CONTINUE" : cta);
-      await watch(".start");
-      await p.evaluate(() => grant());
-      assert(!(await p.isVisible("#beach-guide")));
-      assert.equal(await p.locator("progress").evaluate(el => el.value), i);
-      await p.evaluate(() => closeAd());
-    }
+    await unlockOnce(".start");
+    await go(path + "?utm");
     await p.waitForSelector("#beach-guide");
+    assert.equal(await p.evaluate(() => adRequests), 0);
     if (path === "/future") {
       const requests = await p.evaluate(() => adRequests);
       await p.tap('#portrait-options [value="curls"]');
@@ -369,8 +324,8 @@ try {
         }));
       }
     }
-    assert.equal(await p.evaluate(key => sessionStorage.getItem(key), "hub:" + path.slice(1) + ":v1"), "2");
-    console.log(headline, "direct, no poll, CTA colour, two grants and reload passed");
+    assert.equal(await p.evaluate(key => sessionStorage.getItem(key), "hub:" + path.slice(1) + ":v1"), "1");
+    console.log(headline, "direct, no poll, CTA colour, single ad and reload passed");
   }
   const requestsAtUnlock = await p.evaluate(() => adRequests);
   for (const [choices, expected] of [
