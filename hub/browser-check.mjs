@@ -380,6 +380,7 @@ try {
   await tapButton(".start", true);
   await p.waitForFunction(() => typeof window.releaseAd === "function");
   await p.waitForSelector("dialog[open]");
+  assert.equal(await p.innerText("dialog[open] #loading"), "Loading...");
   assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, metric.meta]), [1, 0, 0]);
   await p.evaluate(() => releaseAd());
   assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, metric.meta]), [1, 1, 1]);
