@@ -237,17 +237,7 @@ try {
     assert(!(await p.isVisible("#beach-gate")));
     assert.equal(await p.evaluate(() => adRequests), 0);
   }
-  const beachesNote = "View short ads to continue.";
-  const halfway = async () => {
-    await p.waitForSelector("#beach-unlock .halfway");
-    assert.equal(await p.innerText("#beach-unlock .halfway-label"), "50% unlock complete");
-    assert(!(await p.isVisible("#beach-guide")));
-    assert(!(await p.isVisible("#beach-question")));
-    assert.equal(await p.innerText(".start"), "CONTINUE");
-    assert.equal(await p.innerText("#note"), beachesNote);
-    assert.equal(await p.evaluate(() => sessionStorage.getItem("hub:beaches:v1")), "1");
-    assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  };
+  const beachesNote = "One short ad first, then start.";
   for (const [query, answer] of [["?flow=2", "Yes"], ["?utm_source=test&flow=2", "No"]]) {
     await go("/beaches" + query);
     await p.waitForLoadState("networkidle");
@@ -274,18 +264,9 @@ try {
     await p.evaluate(() => grant());
     assert(!(await p.isVisible("#beach-unlock")));
     await p.evaluate(() => closeAd());
-    await halfway();
-    await p.click(".start");
-    await p.evaluate(() => closeAd());
-    await p.waitForSelector("#beach-unlock [role=status]:not(:empty)");
-    await halfway();
-    await p.click(".start");
-    await p.evaluate(() => grant());
-    await halfway();
-    await p.evaluate(() => closeAd());
     await p.waitForSelector("#beach-guide");
     assert.equal(await p.locator("#beach-gate").count(), 0);
-    assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, metric.meta]), [5, 4, 4]);
+    assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, metric.meta]), [3, 2, 2]);
     await checkReading();
     await p.evaluate(() => sessionStorage.removeItem("hub:beaches:v1"));
   }
@@ -351,27 +332,11 @@ try {
     assert.equal(await p.evaluate(() => adRequests), before + 1);
     await checkReading();
   };
-  const completeFirst = async (selector) => {
-    const before = await p.evaluate(() => adRequests);
-    await watch(selector);
-    await p.evaluate(() => grant());
-    assert(!(await p.isVisible(".halfway")));
-    assert(!(await p.isVisible(".halfway-label")));
-    await p.evaluate(() => closeAd());
-    await halfway();
-    assert.equal(await p.evaluate(() => adRequests), before + 1);
-  };
-  await completeFirst("#beach-unlock h2");
+  await unlockOnce("#beach-unlock h2");
+  assert.equal(await p.evaluate(() => sessionStorage.getItem("hub:beaches:v1")), "1");
   await p.reload();
-  await halfway();
+  await p.waitForSelector("#beach-guide");
   assert.equal(await p.evaluate(() => adRequests), 0);
-  await p.evaluate(() => window.noAd = true);
-  await tapButton(".start");
-  await p.waitForSelector("#beach-unlock [role=status]:not(:empty)");
-  await halfway();
-  await p.evaluate(() => window.noAd = false);
-  await unlockOnce(".start");
-  assert.equal(await p.evaluate(() => sessionStorage.getItem("hub:beaches:v1")), "2");
   assert.equal(await p.locator("#guide-rest a").count(), 10);
   assert(!(await p.isVisible(".start")));
   await p.evaluate(() => sessionStorage.removeItem("hub:beaches:v1"));
@@ -390,7 +355,6 @@ try {
     await p.evaluate(() => sessionStorage.removeItem("hub:beaches:v1"));
     await go("/beaches?utm=" + query);
     assert.equal(await p.evaluate(() => adRequests), 0);
-    await completeFirst(".start");
     await unlockOnce(".start");
   }
   await p.setViewportSize({ width: 375, height: 780 });
@@ -410,7 +374,7 @@ try {
     await p.waitForSelector("#beach-guide");
     assert.equal(await p.evaluate(() => adRequests), 0);
   }
-  console.log("Beaches: two ads, no fill, cancellation, double click, reload and legacy unlock passed");
+  console.log("Beaches: single ad, no fill, cancellation, double click, reload and legacy unlock passed");
   for (const subject of ["Events", "Hotels", "Streaming"]) {
     const key = subject.toLowerCase();
     await go("/" + key);

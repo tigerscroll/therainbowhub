@@ -86,7 +86,7 @@ const gateTemplate = read("guide-gate.html");
 const questionTemplate = read("guide-question.html");
 const campaignGuides = [
   {
-    key: "beaches", name: "Adults-Only Beaches", twoAds: true,
+    key: "beaches", name: "Adults-Only Beaches",
     pollSubject: "Beaches", theme: "red",
     desc: "Compare 10 beach destinations and their access rules.",
     title: "Adults-Only Beaches: 10 Destinations Compared",
