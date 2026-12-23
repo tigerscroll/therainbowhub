@@ -86,7 +86,7 @@ const gateTemplate = read("guide-gate.html");
 const questionTemplate = read("guide-question.html");
 const campaignGuides = [
   {
-    key: "beaches", name: "Adults-Only Beaches",
+    key: "beaches", name: "Adults-Only Beaches", loading: "Loading...",
     pollSubject: "Beaches", theme: "red",
     desc: "Compare 10 beach destinations and their access rules.",
     title: "Adults-Only Beaches: 10 Destinations Compared",
@@ -145,7 +145,7 @@ const campaignGuides = [
   },
 ];
 const directory = {
-  key: "article", name: "Content Is Ready", theme: "red",
+  key: "article", name: "Content Is Ready", theme: "red", loading: "Loading content...",
   title: "Your Articles", description: "Explore adults-only beaches, events, hotels and streaming picks, plus 50 perfectly timed photos.",
 };
 const galleryGuides = campaignGuides.filter(({ key }) =>
@@ -491,7 +491,7 @@ ${body}</body></html>`,
       const poll = prompt ? questionTemplate.replace("{{prompt}}", prompt.replace("Adults-Only", "<span>Adults-Only</span>")) : "";
       const gate = gateTemplate.replace("{{key}}", guide.key)
         .replace("{{adCount}}", guide.twoAds ? "2" : "1")
-        .replace("{{loading}}", guide.key === "beaches" ? "Loading..." : "Loading ad…")
+        .replace("{{loading}}", guide.loading ?? "Loading ad…")
         .replace("{{poll}}", poll)
         .replaceAll("{{notice}}", guide.twoAds ? "View short ads to continue." : "One short ad first, then start.")
         .replace("{{headline}}", guide.name.replace("Adults-Only", "<span>Adults-Only</span>"));
