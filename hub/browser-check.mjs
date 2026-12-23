@@ -451,7 +451,7 @@ try {
   }
   await p.evaluate(() => sessionStorage.clear());
   await go("/article?utm_source=example&utm_campaign=summer&flow=2&fbclid=example");
-  assert.equal(await p.innerText("#beach-unlock h2"), "Your Content Is Ready");
+  assert.equal(await p.innerText("#beach-unlock h2"), "Content Is Ready");
   assert.equal(await p.locator(".start").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(197, 20, 54)");
   assert(!(await p.isVisible(".article-directory")));
   await watch(".start");

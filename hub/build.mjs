@@ -145,7 +145,7 @@ const campaignGuides = [
   },
 ];
 const directory = {
-  key: "article", name: "Your Content Is Ready", theme: "red",
+  key: "article", name: "Content Is Ready", theme: "red",
   title: "Your Articles", description: "Explore adults-only beaches, events, hotels and streaming picks, plus 50 perfectly timed photos.",
 };
 const galleryGuides = campaignGuides.filter(({ key }) =>

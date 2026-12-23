@@ -30,7 +30,7 @@ for (const url of urls) {
   assert.equal(page.includes("/assets/nasa."), url.endsWith("/nasa"), url);
   const campaignGuide = campaignGuides.includes(url);
   if (url === "/article") {
-    assert(page.includes('data-guide="article"') && page.includes("<h2>Your Content Is Ready</h2>"));
+    assert(page.includes('data-guide="article"') && page.includes("<h2>Content Is Ready</h2>"));
     assert.deepEqual(Array.from(page.matchAll(/class="entry" data-item="[^"]+" href="([^"]+)"/g), m => m[1]),
       campaignGuides.filter(key => !["/courses", "/dentalimplants", "/mobilityscooter", "/hearingaids"].includes(key)));
   }
