@@ -175,6 +175,65 @@ body.site.quiz {
   .start:not(:active) { animation: none; }
 }
 
+/* Keep the prompt and all four choices together. Let the page grow for zoomed text. */
+@media (max-width: 960px), (max-height: 600px) {
+  .site.quiz:has(#exam.testing) > header { display: none; }
+  #exam.testing {
+    --top: clamp(12px, 3svh, 32px);
+    --bottom: max(16px, env(safe-area-inset-bottom));
+    padding: var(--top) max(12px, (100% - 570px) / 2) 36px;
+  }
+  #exam.testing::before { display: none; }
+  .testing .question {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    min-height: min(810px, calc(100svh - var(--top) - var(--bottom)));
+  }
+  .testing .dots { margin-top: 5px; }
+  .testing .dots .current { width: 20px; height: 20px; }
+  .testing .prompt { align-self: center; }
+  .testing .tag { margin: 8px auto 4px; padding: 0; }
+  .testing h1 {
+    font-size: clamp(16px, min(6.2vw, 3.6svh - 4px), 26px);
+    line-height: 1.18;
+    margin: 6px auto 14px;
+    text-wrap: pretty;
+  }
+  .testing .choices {
+    display: grid;
+    gap: clamp(6px, 1.15svh, 12px);
+  }
+  .testing .choices button {
+    min-height: clamp(48px, 8.6svh, 74px);
+    margin: 0;
+    padding: 6px 12px;
+    gap: 10px;
+  }
+  .testing .choices b { width: 32px; height: 32px; font-size: 16px; }
+}
+@media (max-height: 560px) and (max-width: 539px) {
+  .testing .progress { flex-wrap: nowrap; gap: 12px; }
+  .testing .progress strong { display: none; }
+  .testing .progress > span { flex: none; }
+  .testing .dots { margin: 0; width: auto; flex: 1; }
+  .testing .dots i { width: 10px; height: 10px; }
+  .testing .dots .current { width: 16px; height: 16px; }
+  .testing h1 { margin-block: 4px 8px; }
+  .testing .choices button { min-height: 44px; padding-block: 4px; font-size: 16px; }
+  .testing .choices b { width: 28px; height: 28px; }
+}
+@media (max-height: 560px) and (min-width: 540px) {
+  #exam.testing { padding-inline: max(12px, (100% - 880px) / 2); }
+  .testing .question {
+    grid-template-columns: 56fr 44fr;
+    grid-template-rows: auto 1fr;
+    column-gap: 16px;
+  }
+  .testing .choices { grid-area: 1 / 2 / 3 / 3; align-self: center; }
+  .testing .choices button { padding: 5px 8px; font-size: 16px; min-height: clamp(46px, 17svh, 66px); }
+  .testing h1 { font-size: clamp(16px, 2.6vw, 20px); margin-bottom: 0; }
+}
+
 /* Checking, unlock, score and review */
 .ready .seal, .grade {
   background: var(--blue);

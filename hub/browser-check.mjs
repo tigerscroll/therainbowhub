@@ -573,6 +573,16 @@ try {
         ),
         l + " " + i,
       );
+      if (quiz === "nasa") {
+        await p.waitForFunction(() => window.scrollY === 0);
+        assert(await p.evaluate(() => {
+          const choices = document.querySelectorAll(".choices [data-choice]");
+          return choices.length === 4 && [...choices].every(button => {
+            const rect = button.getBoundingClientRect();
+            return rect.top >= 0 && rect.bottom <= innerHeight && rect.height >= 44;
+          }) && document.querySelector(".prompt h1").getBoundingClientRect().top >= 0;
+        }), `NASA ${l || "en"} question ${i + 1} must fit without scrolling`);
+      }
       await p.click('[data-choice="0"]');
     }
     assert.equal(await p.evaluate(() => adRequests), 2); // One cancelled, one completed.
