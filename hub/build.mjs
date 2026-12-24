@@ -146,6 +146,8 @@ const campaignGuides = [
 ];
 const directory = {
   key: "article", name: "Content Is Ready", theme: "red", loading: "Loading content...",
+  notice: "Watch one short ad to continue.",
+  arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>',
   title: "Your Articles", description: "Explore adults-only beaches, events, hotels and streaming picks, plus 50 perfectly timed photos.",
 };
 const galleryGuides = campaignGuides.filter(({ key }) =>
@@ -186,7 +188,7 @@ for (const lang of Object.keys(languages)) {
     const url = href(key),
       isQuiz = mode === "quiz", campaignGuide = key === directory.key ? directory : campaignGuides.find(guide => guide.key === key);
     const scripts = campaignGuide
-      ? `<link rel="stylesheet" href="${asset("beaches.css")}">
+      ? `<link rel="stylesheet" href="${asset("beaches.css")}">${campaignGuide === directory ? `<link rel="stylesheet" href="${asset("portal.css")}">` : ""}
 <script>
   const hasUtm = /utm/i.test(location.search);
   if (hasUtm) document.documentElement.classList.add("has-utm");
@@ -493,7 +495,8 @@ ${body}</body></html>`,
         .replace("{{adCount}}", guide.twoAds ? "2" : "1")
         .replace("{{loading}}", guide.loading ?? "Loading ad…")
         .replace("{{poll}}", poll)
-        .replaceAll("{{notice}}", guide.twoAds ? "View short ads to continue." : "One short ad first, then start.")
+        .replace("{{arrow}}", guide.arrow ?? "")
+        .replaceAll("{{notice}}", guide.notice ?? (guide.twoAds ? "View short ads to continue." : "One short ad first, then start."))
         .replace("{{headline}}", guide.name.replace("Adults-Only", "<span>Adults-Only</span>"));
       if (guide === directory) {
         const tiles = galleryGuides.map(({ key, name, desc }) =>

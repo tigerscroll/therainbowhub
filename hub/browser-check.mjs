@@ -452,7 +452,12 @@ try {
   await p.evaluate(() => sessionStorage.clear());
   await go("/article?utm_source=example&utm_campaign=summer&flow=2&fbclid=example");
   assert.equal(await p.innerText("#beach-unlock h2"), "Content Is Ready");
-  assert.equal(await p.locator(".start").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(197, 20, 54)");
+  assert.equal(await p.locator("body").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(255, 255, 255)");
+  assert.equal(await p.locator("#beach-unlock h2").evaluate(el => getComputedStyle(el).color), "rgb(0, 0, 0)");
+  assert.equal(await p.innerText("#note"), "Watch one short ad to continue.");
+  assert.equal(await p.locator("#note").evaluate(el => innerHeight - el.getBoundingClientRect().bottom), 18);
+  assert.equal(await p.locator(".start svg").count(), 1);
+  assert.match(await p.locator(".start").evaluate(el => getComputedStyle(el).backgroundImage), /rgb\(237, 18, 59\)/);
   assert(!(await p.isVisible(".article-directory")));
   await watch(".start");
   await p.evaluate(() => grant());

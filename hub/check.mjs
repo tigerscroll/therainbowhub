@@ -28,6 +28,7 @@ for (const url of urls) {
   assert(!page.includes("/assets/footer-ad."), url);
   assert.equal(page.includes("/assets/fishing-ads."), url.endsWith("/fishing"), url);
   assert.equal(page.includes("/assets/nasa."), url.endsWith("/nasa"), url);
+  assert.equal(page.includes("/assets/portal."), url === "/article", url);
   const campaignGuide = campaignGuides.includes(url);
   if (url === "/article") {
     assert(page.includes('data-guide="article"') && page.includes("<h2>Content Is Ready</h2>"));

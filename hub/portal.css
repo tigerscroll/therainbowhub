@@ -1,0 +1,67 @@
+/* Only loaded by /article. The quiz class is removed on unlock. */
+body.site.quiz.guide-red {
+  --ink:#000;
+  --blue:#e20b32;
+  --paper:#fff;
+  --cream:#fff;
+  --line:#e5e5e5;
+  --accent:#000;
+  font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  background:#fff;
+}
+#beach-gate[data-guide=article] {
+  padding-inline:max(15px,env(safe-area-inset-left)) max(15px,env(safe-area-inset-right));
+  grid-template-rows:.9fr auto 1.1fr;
+  padding-block:max(60px,env(safe-area-inset-top)) calc(60px + env(safe-area-inset-bottom));
+}
+#beach-unlock {
+  grid-row:2;
+  width:min(100%,504px);
+  padding:0;
+  margin:0;
+  background:none;
+  box-shadow:none;
+  border:none;
+}
+#beach-unlock h2 {
+  font:850 clamp(26px,9.65vw,52px)/1.1 -apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+  color:var(--ink);
+  letter-spacing:-.045em;
+}
+#beach-unlock .start {
+  display:inline-flex;
+  gap:.54em;
+  min-height:clamp(76px,11dvh,88px);
+  margin:clamp(22px,3.6dvh,32px) 0 0;
+  border:0;
+  border-radius:15px;
+  color:#fff;
+  font-size:clamp(23px,6.5vw,28px);
+  font-weight:850;
+  letter-spacing:.015em;
+  background:linear-gradient(175deg,#ed123b,#c90023);
+  box-shadow:inset 0 1px 0 #ffffff38,0 4px 0 #8c001d,0 12px 34px #d200292e;
+  animation:none;
+}
+#beach-unlock .start svg { width:1.12em; height:1.12em; }
+@media (prefers-reduced-motion:no-preference) {
+  #beach-unlock .start:enabled:not(:active) { animation:cta-pulse 2.4s ease-in-out infinite; }
+}
+@keyframes cta-pulse {
+  0%,68%,100% { transform:scale(1); }
+  34% { transform:scale(1.021); filter:brightness(1.07); }
+}
+#beach-unlock .start:active { transform:translateY(3px); box-shadow:0 1px 0 #8c001d; }
+#beach-unlock #note {
+  position:absolute;
+  inset-inline:12px;
+  bottom:calc(18px + env(safe-area-inset-bottom));
+  margin:0;
+  color:var(--ink);
+  font-size:13px;
+  font-weight:450;
+  line-height:1.5;
+  pointer-events:none;
+}
+.guide-red.quiz dialog { border:0; box-shadow:0 10px 30px #10020655; padding:28px 36px; width:auto; }
+.guide-red.quiz dialog::backdrop { background:#12040999; }
