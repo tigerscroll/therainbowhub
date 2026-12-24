@@ -27,43 +27,6 @@ let pending = false,
 const canRequestAds = () =>
   !!window.googletag || /^(www\.)?therainbowhub\.com$/.test(location.hostname);
 
-// Only the NASA quiz gates both ads at entry. Keep partial progress until play begins.
-const halfwayKey = "hub:nasa:halfway";
-let halfway = false;
-if (entry) {
-  try { halfway = sessionStorage.getItem(halfwayKey) === "1"; } catch {}
-  if (halfway) {
-    trackedStart = true;
-    showHalfway();
-  }
-}
-
-function showHalfway() {
-  const label = exam.querySelector(".subtitle");
-  label.textContent = entry.halfway;
-  label.insertAdjacentHTML("afterend", '<div class="meter halfway" aria-hidden="true"><i></i></div>');
-  exam.querySelector(".start").textContent = entry.next;
-  window.scrollTo(0, 0);
-}
-
-function advanceEntry(outcome) {
-  if (outcome !== "granted") {
-    const message = document.createElement("p");
-    message.className = "entry-status";
-    message.setAttribute("role", "status");
-    message.textContent = outcome === "cancelled" ? entry.cancelled : entry.unavailable;
-    exam.querySelector(".cover").append(message);
-    return;
-  }
-  halfway = !halfway;
-  try {
-    if (halfway) sessionStorage.setItem(halfwayKey, "1");
-    else sessionStorage.removeItem(halfwayKey);
-  } catch { /* In-memory progress still works without storage. */ }
-  if (halfway) showHalfway();
-  else question();
-}
-
 function trackFirstStart() {
   if (trackedStart) return;
   trackedStart = true;
@@ -187,7 +150,7 @@ function markPaper() {
       checked,
     );
     if (checked < total) setTimeout(checkNext, 180);
-    else setTimeout(entry ? result : ready, 500);
+    else setTimeout(ready, 500);
   }
   checkNext();
 }
@@ -228,7 +191,7 @@ function result() {
   const grade = ["F", "F", "F", "F", "F", "E", "D", "C", "B", "A", "A+"][n];
   const pass = n >= 7;
   const missed = paper.length - n;
-  const key = missed && !entry && !direct
+  const key = missed && !direct
     ? `<section class="card key">
     <small>${t("Answer review")}</small>
     <h2>${missed === 1 ? t("One question to review") : t("%n questions to review", missed)}</h2>
@@ -247,7 +210,7 @@ function result() {
   ${missed ? key : `<section class="card"><h2>${t("Perfect score!")}</h2><p>${t("You got every question right.")}</p></section>`}
   <a href="${document.querySelector('header nav a[href$="/guides"]').pathname}" class="leave">${t("Explore the guides →")}</a>
   <button class="minor" data-action="restart">${t("Take the quiz again")}</button>`);
-  if ((direct || entry) && missed) review(false);
+  if (direct && missed) review(false);
 }
 
 async function unlock(button) {
@@ -288,7 +251,14 @@ async function unlock(button) {
     pending = false;
   }
 
-  if (entry && requestAds) return advanceEntry(outcome);
+  if (entry && requestAds && outcome !== "granted") {
+    const message = document.createElement("p");
+    message.className = "entry-status";
+    message.setAttribute("role", "status");
+    message.textContent = outcome === "cancelled" ? entry.cancelled : entry.unavailable;
+    button.after(message);
+    return;
+  }
   if (outcome === "cancelled") return;
   if (action === "start") question();
   else if (action === "key") review();
@@ -354,13 +324,12 @@ window.translateQuiz = (next, target) => {
   history.replaceState(history.state, "", target);
   if (exam.classList.contains("landing")) {
     render(landing, "landing");
-    if (halfway) showHalfway();
   } else if (answers.length < total) {
     if (!direct) exam.replaceChildren();
     question(true);
   } else if (exam.querySelector(".result")) {
     const reviewed = !!exam.querySelector(".key section");
     result();
-    if (reviewed && !direct && !entry) review();
+    if (reviewed && !direct) review();
   } else ready();
 };

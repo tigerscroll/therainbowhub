@@ -554,21 +554,10 @@ try {
     await tap(".start", 2);
     if (quiz === "nasa") {
       await p.evaluate(() => grant());
-      assert(!(await p.isVisible(".halfway")));
-      await p.evaluate(() => closeAd());
-      await p.waitForSelector(".cover .halfway");
-      assert(await p.locator(".cover .halfway").evaluate(el => el.getBoundingClientRect().top >= 0));
-      const entry = await p.evaluate(() => JSON.parse(document.getElementById("quiz-copy").textContent).entry);
-      assert.equal(await p.textContent(".subtitle"), entry.halfway);
-      assert.equal(await p.textContent(".start"), entry.next);
-      assert.equal(await p.textContent("#note"), entry.notice);
-      await tap(".start", 3);
-      await p.evaluate(() => closeAd());
-      assert(await p.isVisible(".cover .halfway"));
-      await tap(".start", 4);
-      await p.evaluate(() => grant());
       assert(!(await p.isVisible(".question")));
       await p.evaluate(() => closeAd());
+      await p.waitForSelector(".question");
+      assert.equal(await p.locator(".halfway").count(), 0);
     } else await finish();
     for (let i = 0; i < 10; i++) {
       await p.waitForSelector("[data-choice]:not([disabled])");
@@ -586,18 +575,7 @@ try {
       );
       await p.click('[data-choice="0"]');
     }
-    if (quiz === "nasa") {
-      await p.waitForSelector(".result");
-      assert.equal(await p.locator("[data-action=grade], [data-action=key], #review-note").count(), 0);
-      assert.equal(await p.locator(".key section").count(), 8);
-      assert.equal(await p.evaluate(() => adRequests), 4);
-      assert.deepEqual(await p.evaluate(() => metric), { starts: 4, destroyed: 4, meta: 1, google: 4 });
-      await p.click("[data-action=restart]");
-      await p.waitForSelector(".landing");
-      assert.equal(await p.locator(".halfway").count(), 0);
-      console.log(quiz, l || "en", "passed");
-      continue;
-    }
+    assert.equal(await p.evaluate(() => adRequests), 2); // One cancelled, one completed.
     await p.waitForSelector("[data-action=grade]");
     await checkCard("#exam .ready");
     await tap("[data-action=grade]", 3);
@@ -607,11 +585,17 @@ try {
     await p.waitForSelector(".halfway");
     await checkCard("#exam .ready");
     await tap("[data-action=grade]", 4);
-    await finish();
+    await p.evaluate(() => grant());
+    assert(!(await p.isVisible(".result")));
+    await p.evaluate(() => closeAd());
     await p.waitForSelector(".result");
     await checkCard("#exam .key");
+    assert.equal(await p.locator(".key section").count(), 0);
     await tap("[data-action=key]", 5);
-    await finish();
+    await p.evaluate(() => grant());
+    assert.equal(await p.locator(".key section").count(), 0);
+    await p.evaluate(() => closeAd());
+    await p.waitForSelector(".key section");
     assert.equal(await p.locator(".key section").count(), 8);
     assert.deepEqual(await p.evaluate(() => metric), {
       starts: 5,
