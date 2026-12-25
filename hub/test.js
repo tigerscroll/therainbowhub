@@ -95,7 +95,7 @@ function question(translating = false) {
       `<section class="question">
       <div class="progress">
         <strong>${t("Your Progress")}</strong><span><span class="counter"></span> / ${total}</span>
-        <div class="dots"></div>
+        ${direct ? `<progress class="fishing-progress" max="${total}"></progress>` : '<div class="dots"></div>'}
       </div>
       <div class="card prompt"></div>
       <div class="choices"></div>
@@ -105,14 +105,17 @@ function question(translating = false) {
   }
   const [prompt, choices] = paper[n];
   exam.querySelector(".counter").textContent = t("Question %n", n + 1);
-  const position = direct ? n % perSkill : n;
-  exam.querySelector(".dots").innerHTML = (direct ? paper.slice(0, perSkill) : paper)
-    .map(
-      (_, i) => `<i class="${i < position ? "past" : i === position ? "current" : ""}"></i>`,
-    )
-    .join("");
+  if (direct) {
+    const bar = exam.querySelector(".fishing-progress");
+    bar.value = n + 1;
+    bar.setAttribute("aria-label", t("Your Progress"));
+  } else {
+    exam.querySelector(".dots").innerHTML = paper
+      .map((_, i) => `<i class="${i < n ? "past" : i === n ? "current" : ""}"></i>`)
+      .join("");
+  }
   exam.querySelector(".prompt").innerHTML = `
-    <span class="tag">${direct ? `${skillIndex(n)+1} / ${skills.length} · ` : ""}${skills[skillIndex(n)]}</span>
+    <span class="tag">${skills[skillIndex(n)]}</span>
     <h1>${prompt}</h1>${direct ? illustration(paper[n]) : ""}`;
   exam.querySelector(".choices").innerHTML = choices
     .map(

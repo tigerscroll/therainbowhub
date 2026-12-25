@@ -1,15 +1,31 @@
+.fishing-progress {
+  appearance: none;
+  width: 100%;
+  height: 12px;
+  margin-top: 10px;
+  border: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--line);
+}
+.fishing-progress::-webkit-progress-bar { background: var(--line); }
+.fishing-progress::-webkit-progress-value { background: var(--blue); border-radius: 12px; }
+.fishing-progress::-moz-progress-bar { background: var(--blue); border-radius: 12px; }
 .question [data-action="next"] {
   width: calc(100% - 28px);
-  margin: 32px auto 0;
+  margin: calc(32px + var(--ad-overhang, 0px)) auto 0;
+  scroll-margin-bottom: 160px;
   border-radius: 60px;
   box-shadow: 4px 4px var(--ink);
   text-align: center;
 }
 .fishing-ad:not([hidden]) {
+  margin: 28px auto 0;
+}
+#fish-next {
   display: grid;
   place-items: center;
   min-height: 280px;
-  margin: 28px auto;
 }
 @media (max-width: 299px) {
   .fishing-ad:not([hidden]) { display: none; }
@@ -37,7 +53,7 @@
   #exam[data-direct] .picked { animation: none; }
 }
 #exam[data-direct] .question {
-  margin-bottom: max(140px, 55svh);
+  margin-bottom: calc(50svh + 80px);
 }
 .site .profile {
   text-decoration: none;

@@ -88,7 +88,8 @@ for (const url of urls) {
     else {
       assert(page.includes("data-direct") && !page.includes('data-action="start"'), url);
       assert.equal(page.match(/data-choice="/g)?.length, 3, url);
-      assert.equal(page.match(/<i(?: class="current")?><\/i>/g)?.length, 10, url);
+      assert(page.includes('<progress class="fishing-progress" max="30" value="1"'), url);
+      assert(!page.includes('class="tag">1 / 3'), url);
     }
     const { questions, skills, labels } = JSON.parse(quiz[1]);
     assert.equal(questions.length, fishing ? 30 : 10);

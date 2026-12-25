@@ -707,16 +707,23 @@ try {
     const click = () => tab.click('[data-action="grade"]');
     const counters = () => tab.evaluate(() => [adRequests, metric.meta, metric.starts]);
     const questions = await tab.evaluate(() => JSON.parse(document.querySelector("#quiz-copy").textContent).questions);
+    const checkProgress = async n => assert(await tab.evaluate(n => {
+      const { skills, labels } = JSON.parse(document.querySelector("#quiz-copy").textContent);
+      const bar = document.querySelector(".fishing-progress");
+      return bar.value === n + 1 && bar.max === 30 &&
+        bar.getAttribute("aria-label") === labels["Your Progress"] &&
+        document.querySelector(".counter").textContent === labels["Question %n"].replace("%n", n + 1) &&
+        document.querySelector(".prompt .tag").textContent === skills[Math.floor(n / 10)];
+    }, n), prefix + " fishing progress at " + (n + 1));
     for (let n = 0; n < 30; n++) {
       await tab.waitForSelector("[data-choice]:enabled");
-      assert.equal(await tab.locator(".past").count(), n % 10);
+      await checkProgress(n);
       assert.equal(await tab.locator(".choices button").count(), 3);
       assert.equal(await tab.evaluate(() => inlineSlots), 1);
       assert.equal(await tab.evaluate(() => adRequests), 0);
-      assert((await tab.innerText(".prompt .tag")).startsWith((1+Math.floor(n/10))+" / 3"));
       if (n < 20) await tab.locator(".catch-photo").evaluate(img => img.decode());
       assert.equal(await tab.evaluate(() => anchorRequests), i === 5 ? 0 : n + 1);
-      assert.equal(await tab.locator(".prompt + .choices + #fish-next").count(), 1);
+      assert.equal(await tab.locator(".prompt + .choices + .fishing-ad > #fish-next").count(), 1);
       if (i === 1) assert.equal(await tab.locator(".fishing-ad[hidden]").count(), n === 3 ? 1 : 0);
       assert.equal(await tab.locator('[data-action="next"]').count(), 0);
       assert(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -725,21 +732,32 @@ try {
       if (!i && n === 2) {
         await tab.selectOption(".locale select", "/pt/fishing");
         await tab.waitForSelector("html[lang=pt] .question");
-        assert.equal(await tab.locator(".past").count(), 2);
       }
       assert.equal(await tab.locator(".picked").count(), 1);
       assert.equal(await tab.locator(".right, .wrong, .scores, .key, .result, #streak").count(), 0);
       assert.equal(await tab.evaluate(() => anchorRequests), i === 5 ? 0 : n + 1);
-      assert.equal(await tab.locator(".past").count(), n % 10);
+      await checkProgress(n);
       assert.deepEqual(await tab.evaluate(() => displayRequests), Array(n+1).fill("fish-next"));
-      assert.equal(await tab.locator('#fish-next + [data-action="next"]').count(), 1);
+      assert.equal(await tab.locator('.fishing-ad + [data-action="next"]').count(), 1);
       if (i === 1) await tab.evaluate(empty => { window.emptyDisplay = empty; }, n === 2);
-      if (!i && n === 1) {
-        await tab.waitForFunction(() => {
+      if (!i && n <= 1) {
+        const clearOfAds = () => tab.waitForFunction(() => {
           const box = document.querySelector('[data-action="next"]').getBoundingClientRect();
           const restart = document.querySelector('[data-action="restart"]').getBoundingClientRect();
-          return box.top >= 0 && box.bottom <= innerHeight - 120 && restart.top >= innerHeight;
+          const ad = document.querySelector("#fish-next > div").getBoundingClientRect();
+          return box.top >= ad.bottom + 32 && box.top >= 0 && box.bottom <= innerHeight - 160 && restart.top >= innerHeight;
         });
+        await clearOfAds();
+        await tab.locator("#fish-next > div").evaluate(ad => {
+          ad.style.transformOrigin = "top center";
+          ad.style.transform = "scale(" + innerWidth / ad.offsetWidth + ")";
+        });
+        await clearOfAds();
+        await tab.locator("#fish-next > div").evaluate(ad => {
+          ad.style.transform = "none";
+          ad.style.height = "600px";
+        });
+        await clearOfAds();
       }
       await tab.click('[data-action="next"]');
     }
@@ -783,7 +801,7 @@ try {
     await tab.click('[data-action="restart"]');
     assert.equal(await tab.evaluate(() => activeAnchors), i === 5 ? 0 : 1);
     assert.equal(await tab.evaluate(() => anchorRequests), i === 5 ? 0 : 31);
-    assert.equal(await tab.locator(".past").count(), 0);
+    await checkProgress(0);
     assert.equal(await tab.locator(".choices button").count(), 3);
     await tab.close();
   }));

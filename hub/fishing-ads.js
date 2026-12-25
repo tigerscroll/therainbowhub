@@ -1,14 +1,49 @@
 (() => {
   const path = "/22677279144/display";
-  let anchor, inline, box, service, timer, screen;
+  let anchor, inline, box, slotBox, service, timer, screen;
+  let resize, mutations, frame, lastHeight;
+
+  function scheduleLayout() {
+    if (!frame) frame = requestAnimationFrame(updateLayout);
+  }
+
+  function updateLayout() {
+    frame = null;
+    // Expanded creatives can extend past both the reported size and the slot's layout box.
+    const bounds = box.getBoundingClientRect();
+    let bottom = bounds.bottom;
+    if (bounds.height) {
+      for (const element of box.querySelectorAll("*"))
+        bottom = Math.max(bottom, element.getBoundingClientRect().bottom);
+    }
+    const extra = Math.ceil(bottom - bounds.bottom);
+    const height = Math.round(bounds.height) + extra;
+    screen.style.setProperty("--ad-overhang", extra + "px");
+    // Do not pull a reader back to Next for unrelated creative mutations.
+    if (height === lastHeight) return;
+    lastHeight = height;
+    const next = screen.querySelector('[data-action="next"]');
+    if (!next) return;
+    const rect = next.getBoundingClientRect();
+    const viewport = window.visualViewport;
+    const top = viewport?.offsetTop || 0;
+    const limit = top + (viewport?.height || innerHeight) - 160;
+    if (rect.bottom > limit || rect.top < top)
+      next.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  }
+
+  function observeCreative() {
+    resize.disconnect();
+    resize.observe(box);
+    for (const element of box.querySelectorAll("*")) resize.observe(element);
+    scheduleLayout();
+  }
 
   function rendered({ slot, isEmpty, size }) {
     if (!inline || slot !== inline) return;
     box.hidden = isEmpty;
-    if (size?.[1]) box.style.minHeight = size[1] + "px";
-    const next = screen.querySelector('[data-action="next"]');
-    if (next && next.getBoundingClientRect().bottom > innerHeight - 120)
-      next.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+    if (size?.[1]) slotBox.style.minHeight = size[1] + "px";
+    scheduleLayout();
   }
 
   function display(slots, refresh = []) {
@@ -49,8 +84,19 @@
         if (inline) {
           box = document.createElement("div");
           box.className = "fishing-ad";
-          box.id = "fish-next";
+          slotBox = document.createElement("div");
+          slotBox.id = "fish-next";
+          box.append(slotBox);
           current.querySelector(".choices").after(box);
+          resize = new ResizeObserver(scheduleLayout);
+          mutations = new MutationObserver(changes => {
+            if (changes.some(change => change.type === "childList")) observeCreative();
+            else scheduleLayout();
+          });
+          mutations.observe(box, { subtree: true, childList: true, attributes: true,
+            attributeFilter: ["class", "style", "width", "height", "hidden"] });
+          box.addEventListener("transitionend", scheduleLayout);
+          observeCreative();
         }
       }
       const slots = [anchor, inline].filter(Boolean);
@@ -61,13 +107,17 @@
 
   function clear() {
     clearTimeout(timer);
+    mutations?.disconnect();
+    resize?.disconnect();
+    cancelAnimationFrame(frame);
+    mutations = resize = frame = lastHeight = null;
     screen = null;
     if (!service) return;
     service.removeEventListener("slotRenderEnded", rendered);
     const slots = [anchor, inline].filter(Boolean);
     if (slots.length) window.googletag.destroySlots(slots);
     box?.remove();
-    service = anchor = inline = box = null;
+    service = anchor = inline = box = slotBox = null;
   }
 
   window.fishingAds = { start, advance, clear };

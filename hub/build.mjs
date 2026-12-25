@@ -400,9 +400,9 @@ ${body}</body></html>`,
         <div class="progress">
           <strong>${labels["Your Progress"]}</strong>
           <span><span class="counter">${labels["Question %n"].replace("%n", 1)}</span> / ${fish.questions.length}</span>
-          <div class="dots">${fish.questions.slice(0,10).map((_,i) => i ? "<i></i>" : '<i class="current"></i>').join("")}</div>
+          <progress class="fishing-progress" max="${fish.questions.length}" value="1" aria-label="${labels["Your Progress"]}"></progress>
         </div>
-        <div class="card prompt"><span class="tag">1 / 3 · ${fish.skills[0]}</span><h1>${firstPrompt}</h1><img class="catch-photo" src="/assets/art/fishing/${firstPhoto}.webp" alt="" width="560" height="280"></div>
+        <div class="card prompt"><span class="tag">${fish.skills[0]}</span><h1>${firstPrompt}</h1><img class="catch-photo" src="/assets/art/fishing/${firstPhoto}.webp" alt="" width="560" height="280"></div>
         <div class="choices">${firstChoices.map((choice,i) => `<button data-choice="${i}"><b>${"ABCD"[i]}</b>${choice}</button>`).join("")}</div>
       </section>
       <button class="minor" data-action="restart">${labels["Restart the quiz"]}</button>
