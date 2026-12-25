@@ -50,6 +50,7 @@ for (const asset of [
   "art/logo.svg",
   "art/photos",
   "art/perfectly",
+  "art/fishing",
 ])
   fs.cpSync("hub/" + asset, stage + "/assets/" + asset, { recursive: true });
 write("ads.txt", read("ads.txt") + "\n");
@@ -67,6 +68,10 @@ write(
 );
 const [quiz, ...questions] = rows("questions");
 const fishing = JSON.parse(read("fishing.json"));
+const photoCredits = Object.values(JSON.parse(read("fishing-credits.json")))
+  .map(({title, url, author, license, lic}) =>
+    `<li><a href="${url}">${title}</a> · ${author ? author + " · " : ""}${license ? `<a href="${license}">${lic}</a>` : lic}</li>`)
+  .join("");
 const spaceQuiz = JSON.parse(read("nasa.json"));
 // Guide title | related examples | one original follow-up per language.
 const notes = new Map(rows("lesson-notes").map(([title, names, ...copy]) => {
@@ -379,8 +384,13 @@ ${body}</body></html>`,
     translate(why),
   ]);
   const labels = Object.fromEntries(actionKeys.map((k) => [k, translate(k)]));
-  const [firstPrompt, firstChoices] = fish.questions[0];
-  const fishingLabels = { ...labels, next: fish.next, finish: fish.finish, "Quiz score": fish.score, "Checking your answers…": fish.checking };
+  const [firstPrompt, firstChoices, , , firstPhoto] = fish.questions[0];
+  const fishingLabels = {
+    ...labels, next: fish.next, finish: fish.finish, "Quiz score": fish.score,
+    "Checking your answers…": fish.checking, "Pass mark: 7/10.": fish.pass,
+  };
+  for (const key of ["Answers checked: %n/10", "All 10 answered", "Correct answers: %n/10."])
+    fishingLabels[key] = labels[key].replaceAll("10", String(fish.questions.length));
   const fishingCopy = JSON.stringify({skills: fish.skills, questions: fish.questions, labels: fishingLabels}).replaceAll("<", "\\u003c");
   page(
     "fishing", fish.title, fish.description,
@@ -390,9 +400,9 @@ ${body}</body></html>`,
         <div class="progress">
           <strong>${labels["Your Progress"]}</strong>
           <span><span class="counter">${labels["Question %n"].replace("%n", 1)}</span> / ${fish.questions.length}</span>
-          <div class="dots">${fish.questions.map((_,i) => i ? "<i></i>" : '<i class="current"></i>').join("")}</div>
+          <div class="dots">${fish.questions.slice(0,10).map((_,i) => i ? "<i></i>" : '<i class="current"></i>').join("")}</div>
         </div>
-        <div class="card prompt"><span class="tag">${fish.skills[0]}</span><h1>${firstPrompt}</h1></div>
+        <div class="card prompt"><span class="tag">1 / 3 · ${fish.skills[0]}</span><h1>${firstPrompt}</h1><img class="catch-photo" src="/assets/art/fishing/${firstPhoto}.webp" alt="" width="560" height="280"></div>
         <div class="choices">${firstChoices.map((choice,i) => `<button data-choice="${i}"><b>${"ABCD"[i]}</b>${choice}</button>`).join("")}</div>
       </section>
       <button class="minor" data-action="restart">${labels["Restart the quiz"]}</button>
@@ -402,6 +412,7 @@ ${body}</body></html>`,
       <h3>${fish.intro[2]}</h3><p>${fish.intro[3]}</p><p>${fish.intro[4]}</p>
       <h3>${fish.intro[5]}</h3><p>${fish.intro[6]}</p>
       <h3>${fish.intro[7]}</h3><p>${fish.intro[8]}</p><p>${fish.intro[9]}</p>
+      <details><summary>${fish.credits}</summary><ul>${photoCredits}</ul></details>
     </article></div><dialog><div class="loader"></div><h2></h2></dialog>`,
     "quiz",
   );

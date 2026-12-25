@@ -9,7 +9,8 @@ function t(key, n) {
   return (labels[key] ?? key).replace("%n", n);
 }
 const total = paper.length;
-const skillIndex = (i) => Math.floor(i / 2);
+const perSkill = total / skills.length;
+const skillIndex = (i) => Math.floor(i / perSkill);
 const answers = [];
 const skillScores = [];
 const correct = (i) => answers[i] === paper[i][2];
@@ -76,6 +77,13 @@ function showChoice(button) {
   });
 }
 
+function illustration([, , , why, photo, detail], review = false) {
+  if (detail) return `<p class="fish-clue">${detail}</p>`;
+  if (!photo) return "";
+  const alt = !review && skillIndex(answers.length) === 1 ? why.replaceAll('"', "&quot;") : "";
+  return `<img class="catch-photo" src="/assets/art/fishing/${photo}.webp" alt="${alt}" width="560" height="280" ${review ? "loading=lazy" : ""}>`;
+}
+
 function question(translating = false) {
   const n = answers.length;
   exam.querySelector('[data-action="next"]')?.remove();
@@ -97,14 +105,15 @@ function question(translating = false) {
   }
   const [prompt, choices] = paper[n];
   exam.querySelector(".counter").textContent = t("Question %n", n + 1);
-  exam.querySelector(".dots").innerHTML = paper
+  const position = direct ? n % perSkill : n;
+  exam.querySelector(".dots").innerHTML = (direct ? paper.slice(0, perSkill) : paper)
     .map(
-      (_, i) => `<i class="${i < n ? "past" : i === n ? "current" : ""}"></i>`,
+      (_, i) => `<i class="${i < position ? "past" : i === position ? "current" : ""}"></i>`,
     )
     .join("");
   exam.querySelector(".prompt").innerHTML = `
-    <span class="tag">${skills[skillIndex(n)]}</span>
-    <h1>${prompt}</h1>`;
+    <span class="tag">${direct ? `${skillIndex(n)+1} / ${skills.length} · ` : ""}${skills[skillIndex(n)]}</span>
+    <h1>${prompt}</h1>${direct ? illustration(paper[n]) : ""}`;
   exam.querySelector(".choices").innerHTML = choices
     .map(
       (choice, i) =>
@@ -145,11 +154,8 @@ function markPaper() {
     panel.querySelector("strong").textContent = skills[skill];
     checked++;
     panel.querySelector(".meter i").style.width = (checked / total) * 100 + "%";
-    panel.querySelector(".inset span").textContent = t(
-      "Answers checked: %n/10",
-      checked,
-    );
-    if (checked < total) setTimeout(checkNext, 180);
+    panel.querySelector(".inset span").textContent = t("Answers checked: %n/10", checked);
+    if (checked < total) setTimeout(checkNext, 1800 / total);
     else setTimeout(ready, 500);
   }
   checkNext();
@@ -177,7 +183,8 @@ function review(scroll = true) {
         correct(i)
           ? ""
           : `<section>
-      <small>${i + 1}. ${skills[Math.floor(i / 2)]}</small><h3>${prompt}</h3>
+      <small>${i + 1}. ${skills[skillIndex(i)]}</small><h3>${prompt}</h3>
+      ${direct ? illustration(paper[i], true) : ""}
       <p class="wrong">✕ ${t("Your answer:")} ${choices[answers[i]]}</p>
       <p class="right">✓ ${t("Correct answer:")} ${choices[answer]}</p>
       <p>${why}</p></section>`,
@@ -188,8 +195,8 @@ function review(scroll = true) {
 
 function result() {
   const n = skillScores.reduce((sum, score) => sum + score, 0);
-  const grade = ["F", "F", "F", "F", "F", "E", "D", "C", "B", "A", "A+"][n];
-  const pass = n >= 7;
+  const grade = ["F", "F", "F", "F", "F", "E", "D", "C", "B", "A", "A+"][Math.floor(n * 10 / total)];
+  const pass = n * 10 >= 7 * total;
   const missed = paper.length - n;
   const key = missed && !direct
     ? `<section class="card key">
@@ -205,7 +212,7 @@ function result() {
     <p><strong>${t("Correct answers: %n/10.", n)}</strong> ${t("Pass mark: 7/10.")}</p></div>
   </section>
   <section class="card scores"><small>${t("Skill by skill")}</small><h2>${t("Your Scores")}</h2>
-    ${skills.map((skill, i) => `<div>${skill}<b>${skillScores[i]}/2</b></div>`).join("")}
+    ${skills.map((skill, i) => `<div>${skill}<b>${skillScores[i]}/${perSkill}</b></div>`).join("")}
   </section>
   ${missed ? key : `<section class="card"><h2>${t("Perfect score!")}</h2><p>${t("You got every question right.")}</p></section>`}
   <a href="${document.querySelector('header nav a[href$="/guides"]').pathname}" class="leave">${t("Explore the guides →")}</a>

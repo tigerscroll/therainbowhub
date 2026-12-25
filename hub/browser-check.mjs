@@ -90,7 +90,8 @@ try {
       pubads: () => service,
       enums: { OutOfPageFormat: { REWARDED: 1, INTERSTITIAL: 2, BOTTOM_ANCHOR: 3 } },
       defineSlot(path, sizes, id) {
-        if (path !== "/22677279144/display" || JSON.stringify(sizes) !== "[[336,280]]" || innerWidth < 336)
+        const expected = [[336,280],[300,250],[300,600]].filter(([w]) => w <= document.querySelector(".question").clientWidth);
+        if (path !== "/22677279144/display" || id !== "fish-next" || JSON.stringify(sizes) !== JSON.stringify(expected))
           throw Error("Unexpected display placement");
         window.inlineSlots++;
         return { id, sizes, addService() {} };
@@ -122,11 +123,11 @@ try {
         if (slot.id) {
           displayRequests.push(slot.id);
           const box = document.getElementById(slot.id);
-          const [width, height] = slot.sizes[0];
+          const [width, height] = displayRequests.length % 2 ? slot.sizes[0] : slot.sizes.at(-1);
           const ad = document.createElement("div");
           ad.style.cssText = `width:${width}px;height:${height}px;background:#ccc`;
           box.replaceChildren(ad);
-          listeners.slotRenderEnded.forEach(fn => fn({ slot, isEmpty: window.emptyDisplay }));
+          listeners.slotRenderEnded.forEach(fn => fn({ slot, isEmpty: window.emptyDisplay, size:[width, height] }));
           return;
         }
         window.adRequests++;
@@ -705,28 +706,33 @@ try {
     assert.equal(await tab.locator(".start, header .btn").count(), 0);
     const click = () => tab.click('[data-action="grade"]');
     const counters = () => tab.evaluate(() => [adRequests, metric.meta, metric.starts]);
-    for (let n = 0; n < 10; n++) {
+    const questions = await tab.evaluate(() => JSON.parse(document.querySelector("#quiz-copy").textContent).questions);
+    for (let n = 0; n < 30; n++) {
       await tab.waitForSelector("[data-choice]:enabled");
-      assert.equal(await tab.locator(".past").count(), n);
-      assert.equal(await tab.locator(".choices button").count(), 4);
-      const fits = tab.viewportSize().width >= 336;
-      assert.equal(await tab.evaluate(() => inlineSlots), n && fits ? 3 : 0);
+      assert.equal(await tab.locator(".past").count(), n % 10);
+      assert.equal(await tab.locator(".choices button").count(), 3);
+      assert.equal(await tab.evaluate(() => inlineSlots), 1);
+      assert.equal(await tab.evaluate(() => adRequests), 0);
+      assert((await tab.innerText(".prompt .tag")).startsWith((1+Math.floor(n/10))+" / 3"));
+      if (n < 20) await tab.locator(".catch-photo").evaluate(img => img.decode());
       assert.equal(await tab.evaluate(() => anchorRequests), i === 5 ? 0 : n + 1);
-      if (n && fits) assert.equal(await tab.locator("#fish-above + .prompt + #fish-below + .choices + #fish-next").count(), 1);
-      if (i === 1) assert.equal(await tab.locator(".fishing-ad[hidden]").count(), n === 3 ? 3 : 0);
+      assert.equal(await tab.locator(".prompt + .choices + #fish-next").count(), 1);
+      if (i === 1) assert.equal(await tab.locator(".fishing-ad[hidden]").count(), n === 3 ? 1 : 0);
       assert.equal(await tab.locator('[data-action="next"]').count(), 0);
       assert(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-      await tab.click('[data-choice="0"]');
+      const chosen = (questions[n][2] + Number(n >= 21)) % 3;
+      await tab.click('[data-choice="' + chosen + '"]');
       if (!i && n === 2) {
         await tab.selectOption(".locale select", "/pt/fishing");
         await tab.waitForSelector("html[lang=pt] .question");
         assert.equal(await tab.locator(".past").count(), 2);
       }
       assert.equal(await tab.locator(".picked").count(), 1);
+      assert.equal(await tab.locator(".right, .wrong, .scores, .key, .result, #streak").count(), 0);
       assert.equal(await tab.evaluate(() => anchorRequests), i === 5 ? 0 : n + 1);
-      assert.equal(await tab.locator(".past").count(), n);
-      assert.deepEqual(await tab.evaluate(() => displayRequests), Array(fits ? n : 0).fill(["fish-above","fish-below","fish-next"]).flat());
-      if (n && fits) assert.equal(await tab.locator('#fish-next + [data-action="next"]').count(), 1);
+      assert.equal(await tab.locator(".past").count(), n % 10);
+      assert.deepEqual(await tab.evaluate(() => displayRequests), Array(n+1).fill("fish-next"));
+      assert.equal(await tab.locator('#fish-next + [data-action="next"]').count(), 1);
       if (i === 1) await tab.evaluate(empty => { window.emptyDisplay = empty; }, n === 2);
       if (!i && n === 1) {
         await tab.waitForFunction(() => {
@@ -740,7 +746,7 @@ try {
     await tab.waitForSelector('[data-action="grade"]');
     assert.equal(await tab.evaluate(() => inlineSlots), 0);
     assert.equal(await tab.evaluate(() => activeAnchors), 0);
-    assert.equal(await tab.evaluate(() => anchorRequests), i === 5 ? 0 : 10);
+    assert.equal(await tab.evaluate(() => anchorRequests), i === 5 ? 0 : 30);
     assert.deepEqual(await counters(), [0,0,0]);
     if (i === 5) {
       await tab.evaluate(() => window.noAd = true);
@@ -770,16 +776,18 @@ try {
       await tab.waitForSelector(".result");
       assert.deepEqual(await counters(), i ? [2,1,2] : [3,1,3]);
     }
-    assert.equal(await tab.locator(".key section").count(), 8);
-    assert.equal(await tab.locator(".scores div").count(), 5);
+    assert.equal(await tab.locator(".key section").count(), 9);
+    assert.equal(await tab.locator(".key button").count(), 0);
+    assert.deepEqual(await tab.locator(".scores div b").allTextContents(), ["10/10","10/10","1/10"]);
+    assert.match(await tab.innerText(".result.pass"), /21.*30/);
     await tab.click('[data-action="restart"]');
     assert.equal(await tab.evaluate(() => activeAnchors), i === 5 ? 0 : 1);
-    assert.equal(await tab.evaluate(() => anchorRequests), i === 5 ? 0 : 11);
+    assert.equal(await tab.evaluate(() => anchorRequests), i === 5 ? 0 : 31);
     assert.equal(await tab.locator(".past").count(), 0);
-    assert.equal(await tab.locator(".choices button").count(), 4);
+    assert.equal(await tab.locator(".choices button").count(), 3);
     await tab.close();
   }));
-  console.log("Fishing: footer from Q1, three 336x280 requests per Q2–10 where space allows, Next, two rewards, QuizStart, review and restart passed");
+  console.log("Fishing: 3 x 10, single display and footer, Next, two results rewards, QuizStart, review and restart passed");
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

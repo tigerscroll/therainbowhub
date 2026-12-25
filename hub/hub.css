@@ -11,8 +11,30 @@
   min-height: 280px;
   margin: 28px auto;
 }
-@media (max-width: 335px) {
+@media (max-width: 299px) {
   .fishing-ad:not([hidden]) { display: none; }
+}
+.catch-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 2;
+  object-fit: contain;
+  background: var(--paper);
+  border-radius: 12px;
+  margin: 14px auto;
+}
+.fish-clue {
+  font-size: 17px;
+  line-height: 1.45;
+  margin: 12px 0 16px;
+}
+#exam[data-direct] .prompt { text-align: center; }
+#exam[data-direct] .tag { max-width: 100%; }
+#exam[data-direct] .picked { animation: fish-pick .23s ease-out; }
+@keyframes fish-pick { 50% { transform: scale(.985); } }
+@media (prefers-reduced-motion: reduce) {
+  #exam[data-direct] .picked { animation: none; }
 }
 #exam[data-direct] .question {
   margin-bottom: max(140px, 55svh);

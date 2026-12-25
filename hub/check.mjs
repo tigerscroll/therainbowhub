@@ -87,21 +87,27 @@ for (const url of urls) {
     } else if (!fishing) quizzes.push(url);
     else {
       assert(page.includes("data-direct") && !page.includes('data-action="start"'), url);
-      assert.equal(page.match(/data-choice="/g)?.length, 4, url);
+      assert.equal(page.match(/data-choice="/g)?.length, 3, url);
       assert.equal(page.match(/<i(?: class="current")?><\/i>/g)?.length, 10, url);
     }
     const { questions, skills, labels } = JSON.parse(quiz[1]);
-    assert.equal(questions.length, 10);
-    assert.equal(skills.length, 5);
-    assert.equal(new Set(questions.map((q) => q[0])).size, 10);
+    assert.equal(questions.length, fishing ? 30 : 10);
+    assert.equal(skills.length, fishing ? 3 : 5);
+    assert.equal(new Set(questions.map(([prompt,,,,photo,detail]) => prompt + (photo || detail || ""))).size, questions.length);
+    if (fishing) {
+      assert.equal(new Set(questions.slice(0,20).map(q => q[4])).size, 20);
+      for (const [,,,,photo] of questions.slice(0,20)) assert(fs.existsSync("out/assets/art/fishing/" + photo + ".webp"));
+      assert(questions.slice(20).every(q => q[5]));
+      assert(labels["All 10 answered"].includes("30"));
+    }
     assert.deepEqual(
       questions.map((q) => q[2]),
       nasa ? [1, 3, 0, 2, 0, 2, 3, 1, 2, 1] :
-        fishing ? [2, 0, 3, 1, 1, 3, 0, 2, 1, 3] : [2, 0, 3, 1, 0, 2, 1, 3, 1, 2],
+        fishing ? [2, 0, 1, 1, 0, 2, 0, 2, 1, 2, 1, 2, 0, 2, 1, 0, 1, 0, 2, 1, 0, 2, 0, 1, 2, 0, 1, 1, 0, 2] : [2, 0, 3, 1, 0, 2, 1, 3, 1, 2],
     );
     for (const [q, choices, index, why] of questions) {
       assert(why && q && choices[index], q);
-      assert.equal(new Set(choices).size, 4, q);
+      assert.equal(new Set(choices).size, fishing ? 3 : 4, q);
     }
     for (const [k, v] of Object.entries(labels))
       if (k.includes("%n")) assert(v.includes("%n"), k + " " + v);

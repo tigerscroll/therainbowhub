@@ -1,11 +1,14 @@
 (() => {
   const path = "/22677279144/display";
-  const placements = new Map();
-  let anchor, service, timer, screen;
+  let anchor, inline, box, service, timer, screen;
 
-  function rendered({ slot, isEmpty }) {
-    const box = placements.get(slot);
-    if (box) box.hidden = isEmpty;
+  function rendered({ slot, isEmpty, size }) {
+    if (!inline || slot !== inline) return;
+    box.hidden = isEmpty;
+    if (size?.[1]) box.style.minHeight = size[1] + "px";
+    const next = screen.querySelector('[data-action="next"]');
+    if (next && next.getBoundingClientRect().bottom > innerHeight - 120)
+      next.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   }
 
   function display(slots, refresh = []) {
@@ -17,31 +20,11 @@
     if (refresh.length) service.refresh(refresh);
   }
 
-  function advance(refreshFooter = true) {
+  function advance() {
     if (!service || !screen) return;
-    const refresh = refreshFooter && anchor ? [anchor] : [];
-    const fits = screen.clientWidth >= 336;
-    if (placements.size || !fits) {
-      for (const box of placements.values()) box.hidden = !fits;
-      if (fits) refresh.push(...placements.keys());
-      if (refresh.length) service.refresh(refresh);
-      return;
-    }
-    const prompt = screen.querySelector(".prompt");
-    const choices = screen.querySelector(".choices");
-    for (const position of ["above", "below", "next"]) {
-      const box = document.createElement("div");
-      box.className = "fishing-ad";
-      box.id = "fish-" + position;
-      const slot = window.googletag.defineSlot(path, [[336, 280]], box.id);
-      if (!slot) continue;
-      if (position === "above") prompt.before(box);
-      else if (position === "below") prompt.after(box);
-      else choices.after(box);
-      slot.addService(service);
-      placements.set(slot, box);
-    }
-    display([...placements.keys()], refresh);
+    if (box) box.hidden = false;
+    const slots = [inline, anchor].filter(Boolean);
+    if (slots.length) service.refresh(slots);
   }
 
   function start() {
@@ -60,12 +43,19 @@
       service = gpt.pubads();
       service.addEventListener("slotRenderEnded", rendered);
       anchor = gpt.defineOutOfPageSlot(path, gpt.enums.OutOfPageFormat.BOTTOM_ANCHOR);
-      if (anchor) {
-        anchor.addService(service);
-        display([anchor]);
+      const sizes = [[336, 280], [300, 250], [300, 600]].filter(([width]) => width <= current.clientWidth);
+      if (sizes.length) {
+        inline = gpt.defineSlot(path, sizes, "fish-next");
+        if (inline) {
+          box = document.createElement("div");
+          box.className = "fishing-ad";
+          box.id = "fish-next";
+          current.querySelector(".choices").after(box);
+        }
       }
-      // A fast player may already have moved past question one.
-      if (current.querySelector(".past")) advance(false);
+      const slots = [anchor, inline].filter(Boolean);
+      for (const slot of slots) slot.addService(service);
+      display(slots);
     });
   }
 
@@ -74,11 +64,10 @@
     screen = null;
     if (!service) return;
     service.removeEventListener("slotRenderEnded", rendered);
-    const slots = [...placements.keys()];
-    if (anchor) slots.push(anchor);
+    const slots = [anchor, inline].filter(Boolean);
     if (slots.length) window.googletag.destroySlots(slots);
-    placements.clear();
-    service = anchor = null;
+    box?.remove();
+    service = anchor = inline = box = null;
   }
 
   window.fishingAds = { start, advance, clear };
