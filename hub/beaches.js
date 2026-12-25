@@ -8,7 +8,6 @@ const required = Number(gate.dataset.ads || 1);
 let completed = 0;
 const directory = gate.dataset.guide === "article";
 const inCollection = document.body.classList.contains("gallery-guide");
-const directoryKey = "hub:article:v1";
 let collectionOpen = false;
 
 // Forward campaign fields, not the popup variant, ad IDs or slide number.
@@ -41,8 +40,6 @@ function showDirectory() {
 function finishArticle() {
   try {
     sessionStorage.setItem("hub:read:" + gate.dataset.guide, "1");
-    // A reader who unlocked a standalone campaign can enter the portal too.
-    sessionStorage.setItem(directoryKey, "1");
   } catch { /* Storage is optional. */ }
 }
 
@@ -73,9 +70,6 @@ function showGallery() {
   const indexLink = bar.querySelector("a");
   indexLink.href = campaignLink("/article");
   indexLink.textContent = "All articles";
-  indexLink.addEventListener("click", () => {
-    try { sessionStorage.setItem(directoryKey, "1"); } catch {}
-  });
   article.prepend(bar);
   const controls = document.createElement("nav");
   controls.className = "slide-controls";
@@ -177,6 +171,7 @@ function showSecondStep() {
   const card = gate.querySelector("#beach-unlock");
   const button = card.querySelector("button");
   button.textContent = "Continue";
+  card.querySelector("#note").textContent = "Watch one more short ad to continue.";
   button.insertAdjacentHTML("beforebegin", `
     <strong class="halfway-label">50% unlock complete</strong>
     <div class="meter halfway" role="progressbar" aria-label="Ads completed" aria-valuenow="1" aria-valuemax="2"><i></i></div>
@@ -216,7 +211,7 @@ async function watchAd(event) {
 try {
   // Previous multi-ad flows also stored the number of completed ads.
   const saved = Number(sessionStorage.getItem(key));
-  collectionOpen = inCollection && sessionStorage.getItem(directoryKey) === "1";
+  collectionOpen = inCollection && document.documentElement.classList.contains("portal-open");
   if (Number.isInteger(saved) && saved > 0) completed = saved;
 } catch {
   // Same-origin directory links stay usable when tab storage is disabled.

@@ -146,7 +146,7 @@ const campaignGuides = [
 ];
 const directory = {
   key: "article", name: "Content Is Ready", theme: "red", loading: "Loading content...",
-  notice: "Watch one short ad to continue.",
+  twoAds: true, notice: "Watch two short ads to continue.",
   arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>',
   title: "Your Articles", description: "Explore adults-only beaches, events, hotels and streaming picks, plus 50 perfectly timed photos.",
 };
@@ -196,7 +196,7 @@ for (const lang of Object.keys(languages)) {
   ${campaignGuide === directory ? "" : "if (beachPoll || hasUtm) "}document.documentElement.classList.add("quiz-campaign");
   if (beachPoll) document.documentElement.classList.add("beach-poll");
   ${campaignGuide === directory || galleryGuides.includes(campaignGuide) ? `try {
-    if (sessionStorage.getItem("hub:article:v1") === "1") document.documentElement.classList.add("portal-open");
+    if (sessionStorage.getItem("hub:article:v1") === "${directory.twoAds ? 2 : 1}") document.documentElement.classList.add("portal-open");
   } catch {}` : ""}
 </script>
 <script type="module">if (document.documentElement.matches(".quiz-campaign, .portal-open")) import("${asset("beaches.js")}");</script>`
@@ -402,7 +402,7 @@ ${body}</body></html>`,
       ? [...items, ...campaignGuides.map(guide => ({ ...guide, i: topics.indexOf("world") }))]
       : items;
     const collection = key === "guides" && lang === "en"
-      ? '<p><a class="more" href="/article">Explore the article collection →</a> · One short ad</p>' : "";
+      ? '<p><a class="more" href="/article">Explore the article collection →</a> · Two short ads</p>' : "";
     page(key, label, desc, lead(label, desc) + filter + entries(list) + collection);
   }
   page("tools", ui[35], info[3], lead(ui[35], info[3]) + toolsGrid(utilities));
@@ -519,7 +519,7 @@ ${body}</body></html>`,
   legal.forEach((k, i) => {
     const parts = [[7, 8], [9], [10], [12, 13]][i];
     const {ads, rewards} = publisherInfo(lang, {
-      guideAccess: `One completed ad opens the article collection and its linked guides. Individual campaign links and optional question versions also require a completed ad unless already unlocked in this tab. Access lasts for the tab when browser storage is available. You can read the guides directly from the Guides page without watching ads.`,
+      guideAccess: `Two completed ads open the article collection and its linked guides. Individual campaign links and optional question versions require one completed ad unless already unlocked in this tab. Access lasts for the tab when browser storage is available. You can read the guides directly from the Guides page without watching ads.`,
     });
     const quizTerms = `<h3>${title}</h3>${rewards}<h3>${nasa.title}</h3><p>${nasa.adInfo}</p><h3>${fish.intro[0]}</h3><p>${fish.intro[4]}</p>`;
     page(

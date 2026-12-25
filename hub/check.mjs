@@ -31,14 +31,15 @@ for (const url of urls) {
   assert.equal(page.includes("/assets/portal."), url === "/article", url);
   const campaignGuide = campaignGuides.includes(url);
   if (url === "/article") {
-    assert(page.includes('data-guide="article"') && page.includes("<h2>Content Is Ready</h2>"));
+    assert(page.includes('data-guide="article" data-ads="2"') && page.includes("<h2>Content Is Ready</h2>"));
+    assert(page.includes("Watch two short ads to continue."));
     assert(page.includes('<h2 id="loading">Loading content...</h2>'));
     assert.deepEqual(Array.from(page.matchAll(/class="entry" data-item="[^"]+" href="([^"]+)"/g), m => m[1]),
       campaignGuides.filter(key => !["/courses", "/dentalimplants", "/mobilityscooter", "/hearingaids"].includes(key)));
   }
   if (campaignGuide) {
     assert(!page.includes('hreflang=') && page.includes('id="beach-guide"'));
-    assert(page.includes(`data-guide="${url.slice(1)}"`));
+    assert(page.includes(`data-guide="${url.slice(1)}" data-ads="1"`));
     assert.match(page, /<div class="lead">\s*<h1>.*?<\/h1>\s*<p>.*?<\/p>\s*<\/div>\s*<div id="guide-rest">\s*<\w/, url);
     assert.equal(page.includes('id="beach-question"'), ["/beaches", "/events", "/hotels", "/streaming"].includes(url));
     assert(!page.includes("{{"));
