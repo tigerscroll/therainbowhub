@@ -1,15 +1,9 @@
-// Only accept a handoff for this tab's pending first reward.
+// The reward belongs to this article's history entry, not future portal visits.
 if (/^#selected=[a-f0-9-]{36}$/.test(location.hash)) {
-  const ticket = location.hash.slice(10);
-  history.replaceState(history.state, "", location.pathname + location.search);
-  try {
-    if (sessionStorage.getItem("hub:article:v1") === "1" &&
-        sessionStorage.getItem("hub:article:pending") === ticket) {
-      sessionStorage.setItem("hub:article:v1", "2");
-      sessionStorage.removeItem("hub:article:pending");
-    }
-  } catch {
-    if (document.referrer.startsWith("https://archersfishing.com/"))
-      document.documentElement.classList.add("portal-open");
-  }
+  // Some browsers omit the referrer on a cross-site return.
+  const fromPicker = !document.referrer || document.referrer.startsWith("https://archersfishing.com/");
+  const state = fromPicker ? { ...history.state, pickedArticle: location.pathname } : history.state;
+  history.replaceState(state, "", location.pathname + location.search);
 }
+if (history.state?.pickedArticle === location.pathname)
+  document.documentElement.classList.add("portal-open");

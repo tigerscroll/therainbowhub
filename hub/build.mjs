@@ -130,9 +130,6 @@ for (const lang of Object.keys(languages)) {
   ${campaignGuide === directory ? "" : "if (beachPoll || hasUtm) "}document.documentElement.classList.add("quiz-campaign");
   if (beachPoll) document.documentElement.classList.add("beach-poll");
   ${galleryGuides.includes(campaignGuide) ? read("article-return.js") : ""}
-  ${campaignGuide === directory || galleryGuides.includes(campaignGuide) ? `try {
-    if (sessionStorage.getItem("hub:article:v1") === "${directory.twoAds ? 2 : 1}") document.documentElement.classList.add("portal-open");
-  } catch {}` : ""}
 </script>
 <script type="module">if (document.documentElement.matches(".quiz-campaign, .portal-open")) import("${asset("beaches.js")}");</script>`
       : key === "fishing" ? fishingHead : key === "nasa" ? nasaHead : isQuiz ? head : '<script defer src="/assets/tools.js"></script>';
@@ -454,7 +451,7 @@ ${body}</body></html>`,
   legal.forEach((k, i) => {
     const parts = [[7, 8], [9], [10], [12, 13]][i];
     const {ads, rewards} = publisherInfo(lang, {
-      guideAccess: `The first short ad opens the article directory on Archersfishing. Choosing an article there starts the second ad, which unlocks the collection on The Rainbow Hub. Campaign parameters follow you between the sites. Individual campaign links and optional question versions require one completed ad unless already unlocked in this tab. Access lasts for the tab when browser storage is available. You can read the guides directly from the Guides page without watching ads.`,
+      guideAccess: `The first short ad opens the article directory on Archersfishing. Each selection there starts a short ad to open the chosen article on The Rainbow Hub, even if you have read it before. URL parameters other than flow and slide follow you between the sites. Individual campaign links and optional question versions require one completed ad unless already unlocked in this tab. You can read the guides directly from the Guides page without watching ads.`,
     });
     const quizTerms = `<h3>${title}</h3>${rewards}<h3>${nasa.title}</h3><p>${nasa.adInfo}</p><h3>${fish.intro[0]}</h3><p>${fish.intro[4]}</p>`;
     page(

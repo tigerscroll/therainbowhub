@@ -4,51 +4,30 @@ const gate = document.querySelector("#beach-gate");
 const buttons = gate.querySelectorAll("button");
 const dialog = document.querySelector("dialog");
 const key = `hub:${gate.dataset.guide}:v1`;
-const required = Number(gate.dataset.ads || 1);
-let completed = 0;
 const directory = gate.dataset.guide === "article";
 const inCollection = document.body.classList.contains("gallery-guide");
-let collectionOpen = false;
+const collectionOpen = inCollection && document.documentElement.classList.contains("portal-open");
 
-// Forward campaign fields, not the popup variant, ad IDs or slide number.
+// Keep attribution and custom parameters; only the popup and slide are local.
 function campaignLink(path) {
   const url = new URL(path, location.origin);
   for (const [name, value] of new URLSearchParams(location.search)) {
-    if (/^utm/i.test(name)) url.searchParams.append(name, value);
+    if (!/^(flow|slide)$/i.test(name)) url.searchParams.append(name, value);
   }
   return url;
 }
 
-function showDirectory() {
-  const entries = document.querySelectorAll(".article-directory .entry");
-  for (const entry of entries) entry.href = campaignLink(entry.href);
-  function updateReadCount() {
-    let count = 0;
-    for (const entry of entries) {
-      let read = false;
-      try { read = sessionStorage.getItem("hub:read:" + entry.dataset.item) === "1"; } catch {}
-      if (read) count++;
-      entry.classList.toggle("read", read);
-      entry.querySelector("b").textContent = read ? "✓" : "→";
-    }
-    document.getElementById("read-count").textContent = `${count} of ${entries.length} read`;
-  }
-  updateReadCount();
-  window.addEventListener("pageshow", updateReadCount);
-}
-
-function finishArticle() {
-  try {
-    sessionStorage.setItem("hub:read:" + gate.dataset.guide, "1");
-  } catch { /* Storage is optional. */ }
+function directoryLink() {
+  const target = campaignLink("https://archersfishing.com/article");
+  target.hash = "pick=" + crypto.randomUUID();
+  return target;
 }
 
 function addPortalReturn() {
   const link = document.createElement("a");
-  link.href = campaignLink("/article");
+  link.href = directoryLink();
   link.className = "btn portal-return";
   link.textContent = "Back to Articles";
-  link.addEventListener("click", finishArticle);
   document.getElementById("beach-guide").append(link);
 }
 
@@ -68,7 +47,7 @@ function showGallery() {
   bar.className = "slide-bar";
   bar.innerHTML = '<span class="label" aria-live="polite"></span><a class="more"></a>';
   const indexLink = bar.querySelector("a");
-  indexLink.href = campaignLink("/article");
+  indexLink.href = collectionOpen ? directoryLink() : campaignLink("/article");
   indexLink.textContent = "All articles";
   article.prepend(bar);
   const controls = document.createElement("nav");
@@ -76,9 +55,6 @@ function showGallery() {
   controls.setAttribute("aria-label", "Article slides");
   controls.innerHTML = '<a class="more" rel="prev">← Previous</a><a class="btn guide-continue" rel="next">Next Slide</a>';
   const [prev, next] = controls.children;
-  next.addEventListener("click", () => {
-    if (next.href === indexLink.href) finishArticle();
-  });
   article.append(controls);
 
   function slideUrl(number) {
@@ -102,6 +78,7 @@ function showGallery() {
     next.classList.toggle("portal-return", current === slides.length);
   }
   function advance() {
+    if (collectionOpen) history.replaceState({ ...history.state, pickedArticle: location.pathname }, "");
     render();
     article.scrollIntoView({ block: "start", behavior: "instant" });
   }
@@ -110,7 +87,8 @@ function showGallery() {
     window.navigation.addEventListener("navigate", event => {
       if (!event.canIntercept || !["push", "replace"].includes(event.navigationType)) return;
       const url = new URL(event.destination.url);
-      if (url.pathname !== location.pathname || ![prev.href, next.href].includes(url.href)) return;
+      if (url.href === location.href || url.pathname !== location.pathname ||
+          ![prev.href, next.href].includes(url.href)) return;
       event.intercept({ scroll: "manual", handler: advance });
     });
   } else {
@@ -131,7 +109,6 @@ function unlock() {
   gate.remove();
   document.body.classList.remove("quiz");
   window.scrollTo(0, 0);
-  if (directory) return showDirectory();
   if (!/utm/i.test(location.search)) {
     if (collectionOpen) addPortalReturn();
     return;
@@ -166,15 +143,6 @@ function unlock() {
   }
 }
 
-function showSecondStep() {
-  const target = campaignLink("https://archersfishing.com/article");
-  const ticket = crypto.randomUUID();
-  try { sessionStorage.setItem("hub:article:pending", ticket); } catch {}
-  target.hash = "pick=" + ticket;
-  location.replace(target);
-}
-
-// One handler per card: native button clicks bubble here too.
 async function watchAd(event) {
   if (buttons[0].disabled || !gate.isConnected) return;
   const message = event.currentTarget.closest(".cover").querySelector("[role=status]");
@@ -196,26 +164,21 @@ async function watchAd(event) {
       : "No ad available right now. Please try again later.";
     return;
   }
-  completed++;
-  try {
-    sessionStorage.setItem(key, String(completed));
-  } catch { /* Keep progress in memory when storage is unavailable. */ }
-  if (completed < required) showSecondStep();
-  else unlock();
+  if (directory) {
+    buttons[0].disabled = true;
+    location.replace(directoryLink());
+    return;
+  }
+  try { sessionStorage.setItem(key, "1"); } catch {}
+  unlock();
 }
 
-try {
-  // Previous multi-ad flows also stored the number of completed ads.
-  const saved = Number(sessionStorage.getItem(key));
-  collectionOpen = inCollection && document.documentElement.classList.contains("portal-open");
-  if (Number.isInteger(saved) && saved > 0) completed = saved;
-} catch {
-  // Same-origin directory links stay usable when tab storage is disabled.
-  const source = document.referrer && new URL(document.referrer);
-  collectionOpen = inCollection && source && source.origin === location.origin && source.pathname === "/article";
+// Only standalone guides remember an unlock. A new portal visit always starts here.
+let standaloneOpen = false;
+if (!directory && !collectionOpen) {
+  try { standaloneOpen = Number(sessionStorage.getItem(key)) >= 1; } catch {}
 }
-if (completed >= required || collectionOpen) unlock();
-else if (completed) showSecondStep();
+if (collectionOpen || standaloneOpen) unlock();
 else {
   const targets = gate.querySelectorAll(directory ? ".start" : ".cover");
   for (const target of targets) target.addEventListener("click", watchAd);

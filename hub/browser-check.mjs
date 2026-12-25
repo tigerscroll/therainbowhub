@@ -453,7 +453,7 @@ try {
   // Run the two domains against local builds only. No requests to live ad servers.
   const archers = "https://archersfishing.com";
   const picker = archers + "/article";
-  const campaign = "?utm_source=example&utm_campaign=summer";
+  const campaign = "?utm_source=example&utm_campaign=summer&fbclid=abc%2B123&gclid=demo&subid=one&subid=two&empty=&flow_id=9";
   await p.route(archers + "/**", async route => {
     const path = new URL(route.request().url()).pathname;
     if (path !== "/article" && !/^\/(article\/|fishing\/)?[a-z0-9.]+$/.test(path)) return route.abort();
@@ -465,11 +465,11 @@ try {
       body: data.replaceAll("https://therainbowhub.com/article", base + "/article")
     });
   });
-  await go("/article" + campaign + "&flow=2&fbclid=example");
+  await go("/article" + campaign + "&flow=2&slide=4&FLOW=1&Slide=1");
   assert.equal(await p.innerText("#beach-unlock h2"), "Content Is Ready");
   assert.equal(await p.locator("body").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(255, 255, 255)");
   assert.equal(await p.locator("#beach-unlock h2").evaluate(el => getComputedStyle(el).color), "rgb(0, 0, 0)");
-  assert.match(await p.innerText("#note"), /Watch two short ads/);
+  assert.equal(await p.innerText("#note"), "One short ad, then continue.");
   assert.equal(await p.locator("#note").evaluate(el => innerHeight - el.getBoundingClientRect().bottom), 18);
   assert.equal(await p.locator(".start svg").count(), 1);
   assert.match(await p.locator(".start").evaluate(el => getComputedStyle(el).backgroundImage), /rgb\(237, 18, 59\)/);
@@ -480,6 +480,7 @@ try {
   assert.deepEqual(await p.evaluate(() => [adRequests, inlineSlots, metric.meta]), [1, 0, 1]);
   await p.evaluate(() => closeAd());
   await p.waitForURL(picker + campaign);
+  await p.evaluate(() => history.replaceState(history.state, "", location.href + "&flow=2&slide=4"));
   await p.reload();
   const choice = 'button[data-item="events"]';
   await p.waitForSelector(choice + ":enabled");
@@ -490,33 +491,31 @@ try {
   await watch(choice);
   await p.evaluate(() => closeAd());
   await p.waitForSelector(".pick-bottom [role=status]:not(:empty)");
-  assert.equal(p.url(), picker + campaign);
+  assert.equal(p.url(), picker + campaign + "&flow=2&slide=4");
   await watch(choice);
   await p.evaluate(() => grant());
-  assert.equal(p.url(), picker + campaign);
+  assert.equal(p.url(), picker + campaign + "&flow=2&slide=4");
   assert.deepEqual(await p.evaluate(() => [adRequests, inlineSlots, metric.meta]), [2, 0, 2]);
   await p.evaluate(() => closeAd());
   await p.waitForURL(base + "/events" + campaign);
   await p.waitForSelector(".slide-controls");
   assert.equal(await p.evaluate(() => adRequests), 0);
   await p.click(".slide-bar a");
-  await p.waitForURL(base + "/article" + campaign);
-  await p.waitForSelector(".article-directory");
-  assert.equal(await p.locator("#guide-display").count(), 0);
-  const links = p.locator(".article-directory .entry");
-  let completed = 0;
-  assert(!(await p.isVisible("header")));
-  assert.equal(await p.innerText("#read-count"), "0 of 5 read");
-  assert.equal(await links.count(), 5);
-  for (const item of await links.all()) {
-    const href = new URL(await item.getAttribute("href"));
-    assert.equal(href.search, "?utm_source=example&utm_campaign=summer");
-    await item.click();
-    await p.waitForURL(href.href);
+  await p.waitForURL(picker + campaign);
+  const cards = p.locator(".portal-grid button");
+  for (const key of ["events", "events", "beaches", "hotels", "streaming", "perfectly"]) {
+    const card = p.locator('button[data-item="' + key + '"]');
+    await card.waitFor();
+    assert.equal(await cards.count(), 5);
+    assert.equal(await p.evaluate(() => adRequests), 0);
+    await card.click();
+    await p.waitForFunction(() => typeof grant === "function");
+    assert.equal(await p.evaluate(() => adRequests), 1);
+    await p.evaluate(() => { grant(); closeAd(); });
+    await p.waitForURL(base + "/" + key + campaign);
     await p.waitForSelector(".slide-controls");
     assert.equal(await p.evaluate(() => adRequests), 0);
     assert(!(await p.isVisible("header")));
-    assert.equal(await p.innerText(".slide-bar a"), "All articles");
     await p.click(".slide-controls [rel=next]");
     await p.waitForSelector(".slide-controls [rel=prev]:visible");
     await p.goBack();
@@ -526,40 +525,39 @@ try {
     await p.reload();
     await p.waitForSelector(".slide-controls [rel=prev]:visible");
     assert.match(await p.innerText(".slide-bar span"), /slide 2 of /i);
-    const total = Number((await p.innerText(".slide-bar span")).split(" ").at(-1));
-    if (total > 2) await p.goto(href.href + "&slide=" + total);
+    // Jump to the final slide in the same history entry.
+    await p.evaluate(() => {
+      const url = new URL(location.href);
+      url.searchParams.set("slide", document.querySelector(".slide-bar span").textContent.split(" ").at(-1));
+      history.replaceState(history.state, "", url);
+      window.dispatchEvent(new PopStateEvent("popstate"));
+    });
     await p.waitForSelector(".portal-return");
-    assert.equal(await p.innerText(".portal-return"), "Back to Articles");
     await p.click(".portal-return");
-    await p.waitForSelector("#read-count:not(:empty)");
-    assert(!(await p.isVisible("header")));
-    assert.equal(await p.innerText("#read-count"), ++completed + " of 5 read");
-    assert(await item.evaluate(el => el.classList.contains("read")));
-    assert.equal(new URL(p.url()).search, href.search);
+    await p.waitForURL(picker + campaign);
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    assert.equal(await p.evaluate(() => adRequests), 0);
   }
   await go("/courses?utm");
   assert(await p.isVisible("#beach-gate"));
   await go("/article");
-  await p.waitForSelector("#read-count:not(:empty)");
-  assert(await p.isVisible("header"));
-  await links.first().click();
-  await p.waitForURL(base + "/beaches");
-  assert.equal(await p.locator(".slide-controls").count(), 0);
-  assert(await p.isVisible("#guide-rest h2:last-of-type"));
-  await p.click(".portal-return");
-  await p.waitForURL(base + "/article");
-  await p.waitForSelector(".article-directory");
+  await p.waitForSelector("#beach-gate");
+  await p.evaluate(() => sessionStorage.setItem("hub:article:v1", "2"));
+  await p.reload();
+  await p.waitForSelector("#beach-gate");
+  assert.equal(p.url(), base + "/article");
   assert.equal(await p.evaluate(() => adRequests), 0);
-  await go("/beaches?utm=manual");
-  const forward = p.locator(".slide-controls [rel=next]");
-  await forward.click();
-  await p.click("[rel=prev]");
-  await forward.click();
-  await forward.click();
-  assert.equal(new URL(p.url()).searchParams.get("slide"), "3");
-  assert.deepEqual(await p.evaluate(() => [adRequests, metric.meta, inlineSlots]), [0, 0, 0]);
+  await watch(".start");
+  await p.evaluate(() => { grant(); closeAd(); });
+  await p.waitForURL(picker);
+  await p.click("button[data-item=beaches]");
+  await p.waitForFunction(() => typeof grant === "function");
+  await p.evaluate(() => { grant(); closeAd(); });
+  await p.waitForURL(base + "/beaches");
+  await p.waitForSelector(".portal-return");
+  assert.equal(await p.locator(".slide-controls").count(), 0);
+  await p.click(".portal-return");
+  await p.waitForURL(picker);
+  assert.equal(await p.evaluate(() => adRequests), 0);
   await p.evaluate(() => sessionStorage.clear());
   await go("/beaches?utm=manual");
   await watch(".start");
@@ -569,7 +567,7 @@ try {
   await p.waitForSelector("#beach-gate");
   assert(!(await p.isVisible(".article-directory")));
   assert(!(await p.isVisible(".halfway")));
-  console.log("Article collection: two rewards, cancellation, reload, five links and standalone access passed");
+  console.log("Article collection: all five cards, repeat selections, campaign fields, cancellation, reload and fresh entry passed");
   for (const quiz of ["intelligence", "nasa"]) for (const l of ["", "/pt", "/fr", "/de", "/es", "/it"]) {
     await go(l + "/" + quiz + "?utm_source=test&delayed");
     await p.waitForLoadState("networkidle");
