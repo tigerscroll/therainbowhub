@@ -5,6 +5,10 @@ const buttons = gate.querySelectorAll("button");
 const dialog = document.querySelector("dialog");
 const key = `hub:${gate.dataset.guide}:v1`;
 const directory = gate.dataset.guide === "article";
+// History restores a reload, but a full-screen ad can replace it mid-flow.
+// This page's own count is authoritative until the next navigation.
+const savedAds = directory ? history.state?.directoryAds : 0;
+let directoryAds = savedAds === 1 || savedAds === 2 ? savedAds : 0;
 const inCollection = document.body.classList.contains("gallery-guide");
 const collectionOpen = inCollection && document.documentElement.classList.contains("portal-open");
 
@@ -145,6 +149,7 @@ function unlock() {
 }
 
 function showHalfway() {
+  if (gate.querySelector(".halfway")) return;
   const button = buttons[0];
   button.firstChild.textContent = "Continue";
   gate.querySelector("#note").textContent = "One more quick ad to open the directory.";
@@ -200,12 +205,17 @@ async function watchAd(event) {
   for (const control of buttons) control.disabled = true;
   const granted = await watch(message);
   for (const control of buttons) control.disabled = false;
-  if (!granted) return;
   if (directory) {
-    const directoryAds = history.state?.directoryAds === 1 ? 2 : 1;
-    history.replaceState({ ...history.state, directoryAds }, "", campaignLink("/article"));
+    if (granted) directoryAds++;
+    if (directoryAds) {
+      try {
+        history.replaceState({ ...history.state, directoryAds }, "", campaignLink("/article"));
+      } catch { /* A blocked history write must not cost a completed reward. */ }
+    }
+    if (!granted) return;
     return directoryAds === 1 ? showHalfway() : unlock();
   }
+  if (!granted) return;
   try { sessionStorage.setItem(key, "1"); } catch {}
   unlock();
 }
@@ -215,9 +225,9 @@ let standaloneOpen = false;
 if (!directory && !collectionOpen) {
   try { standaloneOpen = Number(sessionStorage.getItem(key)) >= 1; } catch {}
 }
-if (collectionOpen || standaloneOpen || (directory && history.state?.directoryAds === 2)) unlock();
+if (collectionOpen || standaloneOpen || directoryAds === 2) unlock();
 else {
-  if (directory && history.state?.directoryAds === 1) showHalfway();
+  if (directoryAds === 1) showHalfway();
   const targets = gate.querySelectorAll(directory ? ".start" : ".cover");
   for (const target of targets) target.addEventListener("click", watchAd);
 }

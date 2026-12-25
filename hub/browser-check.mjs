@@ -477,9 +477,11 @@ try {
   await p.waitForSelector(".halfway-label");
   await p.waitForSelector(".start:enabled");
   await watch(".start");
-  await p.evaluate(() => closeAd());
+  await p.evaluate(() => { history.replaceState(null, ""); closeAd(); });
   await p.waitForSelector("#beach-gate [role=status]:not(:empty)");
   assert(!(await p.isVisible(".article-directory")));
+  assert.equal(await p.locator(".halfway").count(), 1);
+  assert.equal(await p.evaluate(() => history.state?.directoryAds), 1);
   await watch(".start");
   await p.evaluate(() => grant());
   assert(!(await p.isVisible(".article-directory")));
@@ -555,7 +557,13 @@ try {
   await p.evaluate(() => { grant(); closeAd(); });
   await p.waitForSelector(".halfway-label");
   await watch(".start");
-  await p.evaluate(() => { grant(); closeAd(); });
+  // The ad can replace the current history entry between grant and close.
+  await p.evaluate(() => { grant(); history.replaceState(null, ""); });
+  assert.equal(await p.locator(".halfway").count(), 1);
+  assert(!(await p.isVisible(".article-directory")));
+  await p.evaluate(() => closeAd());
+  assert.equal(await p.locator(".halfway, .halfway-label").count(), 0);
+  assert(await p.isVisible(".article-directory"));
   assert.deepEqual(await p.evaluate(() => [adRequests, metric.meta]), [2, 2]);
   await p.click("button[data-item=beaches]");
   await p.waitForFunction(() => typeof grant === "function");
