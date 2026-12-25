@@ -17,9 +17,9 @@ function campaignLink(path) {
   return url;
 }
 
-function directoryLink(step = "pick") {
-  const target = campaignLink("https://archersfishing.com/article");
-  target.hash = step + "=" + crypto.randomUUID();
+function directoryLink() {
+  const target = campaignLink("/article");
+  target.hash = "pick=" + crypto.randomUUID();
   return target;
 }
 
@@ -109,6 +109,7 @@ function unlock() {
   gate.remove();
   document.body.classList.remove("quiz");
   window.scrollTo(0, 0);
+  if (directory) return showDirectory();
   if (!/utm/i.test(location.search)) {
     if (collectionOpen) addPortalReturn();
     return;
@@ -143,10 +144,37 @@ function unlock() {
   }
 }
 
-async function watchAd(event) {
-  if (buttons[0].disabled || !gate.isConnected) return;
-  const message = event.currentTarget.closest(".cover").querySelector("[role=status]");
-  for (const control of buttons) control.disabled = true;
+function showHalfway() {
+  const button = buttons[0];
+  button.firstChild.textContent = "Continue";
+  gate.querySelector("#note").textContent = "One more quick ad to open the directory.";
+  button.insertAdjacentHTML("beforebegin", `
+    <strong class="halfway-label">50% unlock complete</strong>
+    <div class="meter halfway" role="progressbar" aria-label="Opening ads completed" aria-valuenow="1" aria-valuemin="0" aria-valuemax="2"><i></i></div>
+  `);
+}
+
+function showDirectory() {
+  document.documentElement.classList.remove("quiz-campaign");
+  const grid = document.querySelector(".portal-grid");
+  const choices = grid.querySelectorAll("button");
+  const enable = () => choices.forEach(button => button.disabled = false);
+  enable();
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) enable();
+  });
+  grid.addEventListener("click", async event => {
+    const button = event.target.closest("button");
+    if (!button || button.disabled) return;
+    choices.forEach(choice => choice.disabled = true);
+    if (!await watch(document.querySelector(".pick-bottom [role=status]"))) return enable();
+    const target = campaignLink("/" + button.dataset.item);
+    target.hash = "selected=" + crypto.randomUUID();
+    location.assign(target);
+  });
+}
+
+async function watch(message) {
   message.textContent = "";
   let outcome;
   try {
@@ -156,18 +184,27 @@ async function watchAd(event) {
     console.warn("Guide ad unavailable", error);
   } finally {
     if (dialog.open) dialog.close();
-    for (const control of buttons) control.disabled = false;
   }
   if (outcome !== "granted") {
     message.textContent = outcome === "cancelled"
       ? "Ad not completed. Please try again."
       : "No ad available right now. Please try again later.";
-    return;
+    return false;
   }
+  return true;
+}
+
+async function watchAd(event) {
+  if (buttons[0].disabled || !gate.isConnected) return;
+  const message = event.currentTarget.closest(".cover").querySelector("[role=status]");
+  for (const control of buttons) control.disabled = true;
+  const granted = await watch(message);
+  for (const control of buttons) control.disabled = false;
+  if (!granted) return;
   if (directory) {
-    buttons[0].disabled = true;
-    location.replace(directoryLink("second"));
-    return;
+    const directoryAds = history.state?.directoryAds === 1 ? 2 : 1;
+    history.replaceState({ ...history.state, directoryAds }, "", campaignLink("/article"));
+    return directoryAds === 1 ? showHalfway() : unlock();
   }
   try { sessionStorage.setItem(key, "1"); } catch {}
   unlock();
@@ -178,8 +215,9 @@ let standaloneOpen = false;
 if (!directory && !collectionOpen) {
   try { standaloneOpen = Number(sessionStorage.getItem(key)) >= 1; } catch {}
 }
-if (collectionOpen || standaloneOpen) unlock();
+if (collectionOpen || standaloneOpen || (directory && history.state?.directoryAds === 2)) unlock();
 else {
+  if (directory && history.state?.directoryAds === 1) showHalfway();
   const targets = gate.querySelectorAll(directory ? ".start" : ".cover");
   for (const target of targets) target.addEventListener("click", watchAd);
 }

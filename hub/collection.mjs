@@ -60,7 +60,7 @@ export const campaignGuides = [
 ];
 export const directory = {
   key: "article", name: "Content Is Ready", theme: "red", loading: "Loading content...",
-  notice: "2 quick ads, then continue.",
+  twoAds: true, notice: "2 quick ads, then continue.",
   arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>',
   title: "Your Articles", description: "Explore adults-only beaches, events, hotels and streaming picks, plus 50 perfectly timed photos.",
 };

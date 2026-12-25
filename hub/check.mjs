@@ -11,6 +11,7 @@ const quizzes = [],
   graph = new Map();
 for (const file of fs.readdirSync("out/assets").filter(file => file.endsWith(".js"))) {
   const js = read("assets/" + file);
+  assert(!js.includes("archersfishing.com"), file);
   if (file.startsWith("fishing-ads.")) {
     assert.doesNotMatch(js, /OutOfPageFormat\.(?!BOTTOM_ANCHOR)/, file);
   } else {
@@ -31,10 +32,10 @@ for (const url of urls) {
   assert.equal(page.includes("/assets/portal."), url === "/article", url);
   const campaignGuide = campaignGuides.includes(url);
   if (url === "/article") {
-    assert(page.includes('data-guide="article" data-ads="1"') && page.includes("<h2>Content Is Ready</h2>"));
+    assert(page.includes('data-guide="article" data-ads="2"') && page.includes("<h2>Content Is Ready</h2>"));
     assert(page.includes("2 quick ads, then continue."));
     assert(page.includes('<h2 id="loading">Loading content...</h2>'));
-    assert.deepEqual(Array.from(page.matchAll(/class="entry" data-item="[^"]+" href="([^"]+)"/g), m => m[1]),
+    assert.deepEqual(Array.from(page.matchAll(/<button type="button" class="entry" data-item="([^"]+)"/g), m => "/" + m[1]),
       campaignGuides.filter(key => !["/courses", "/dentalimplants", "/mobilityscooter", "/hearingaids"].includes(key)));
   }
   if (campaignGuide) {
@@ -44,7 +45,7 @@ for (const url of urls) {
     assert.equal(page.includes('id="beach-question"'), ["/beaches", "/events", "/hotels", "/streaming"].includes(url));
     assert(!page.includes("{{"));
   }
-  assert(!page.includes("undefined") && !page.replace('document.referrer.startsWith("https://archersfishing.com/")', "").includes("archersfishing"), url);
+  assert(!page.includes("undefined") && !page.toLowerCase().includes("archersfishing"), url);
   if (url === "/perfectly") {
     const photos = [...page.matchAll(/<figure class="field">([\s\S]*?)<\/figure>/g)];
     assert.equal(photos.length, 50);

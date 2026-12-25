@@ -129,7 +129,7 @@ for (const lang of Object.keys(languages)) {
   const beachPoll = ${campaignGuide.pollSubject || campaignGuide.pollPrompt ? 'new URLSearchParams(location.search).get("flow") === "2"' : "false"};
   ${campaignGuide === directory ? "" : "if (beachPoll || hasUtm) "}document.documentElement.classList.add("quiz-campaign");
   if (beachPoll) document.documentElement.classList.add("beach-poll");
-  ${galleryGuides.includes(campaignGuide) ? read("article-return.js") : ""}
+  ${campaignGuide === directory || galleryGuides.includes(campaignGuide) ? read("article-return.js") : ""}
 </script>
 <script type="module">if (document.documentElement.matches(".quiz-campaign, .portal-open")) import("${asset("beaches.js")}");</script>`
       : key === "fishing" ? fishingHead : key === "nasa" ? nasaHead : isQuiz ? head : '<script defer src="/assets/tools.js"></script>';
@@ -432,13 +432,14 @@ ${body}</body></html>`,
         .replace("{{headline}}", guide.name.replace("Adults-Only", "<span>Adults-Only</span>"));
       if (guide === directory) {
         const tiles = galleryGuides.map(({ key, name, desc }) =>
-          `<a class="entry" data-item="${key}" href="/${key}"><div><h2>${name.replace("Adults-Only", "<span>Adults-Only</span>")}</h2><p>${desc}</p></div><b aria-hidden="true">→</b></a>`
+          `<button type="button" class="entry" data-item="${key}" aria-describedby="pick-note" disabled><span><strong>${name}</strong><span>${desc}</span></span><b aria-hidden="true">→</b></button>`
         ).join("");
         const index = `<section id="beach-guide" class="article-directory">
-          <div class="portal-heading"><h1>${guide.title}</h1><span id="read-count" role="status"></span></div>
+          <div class="portal-heading"><h1>${guide.title}</h1></div>
           <div class="portal-grid">${tiles}</div>
+          <div class="pick-bottom"><div role="status"></div><p id="pick-note">Each time you select an article, watch one short ad to open it.</p></div>
         </section>`;
-        page(guide.key, guide.title, guide.description, gate + index, "beaches guide-" + guide.theme);
+        page(guide.key, guide.title, guide.description, gate + index, "beaches guide-" + guide.theme + " picker");
         continue;
       }
       const article = read(guide.key + ".html")
@@ -451,7 +452,7 @@ ${body}</body></html>`,
   legal.forEach((k, i) => {
     const parts = [[7, 8], [9], [10], [12, 13]][i];
     const {ads, rewards} = publisherInfo(lang, {
-      guideAccess: `Two short ads open the directory: one on The Rainbow Hub and one on Archersfishing. Each selection there starts a short ad to open the chosen article on The Rainbow Hub, even if you have read it before. URL parameters other than flow and slide follow you between the sites. Individual campaign links and optional question versions require one completed ad unless already unlocked in this tab. You can read the guides directly from the Guides page without watching ads.`,
+      guideAccess: `Two short ads open the directory. Each selection there starts a short ad to open the chosen article, even if you have read it before. Individual campaign links and optional question versions require one completed ad unless already unlocked in this tab. You can read the guides directly from the Guides page without watching ads.`,
     });
     const quizTerms = `<h3>${title}</h3>${rewards}<h3>${nasa.title}</h3><p>${nasa.adInfo}</p><h3>${fish.intro[0]}</h3><p>${fish.intro[4]}</p>`;
     page(

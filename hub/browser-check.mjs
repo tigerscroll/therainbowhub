@@ -450,21 +450,8 @@ try {
     console.log(headline, "direct, no poll, CTA colour, single ad and reload passed");
   }
   await p.evaluate(() => sessionStorage.clear());
-  // Run the two domains against local builds only. No requests to live ad servers.
-  const archers = "https://archersfishing.com";
-  const picker = archers + "/article";
+  const picker = base + "/article";
   const campaign = "?utm_source=example&utm_campaign=summer&fbclid=abc%2B123&gclid=demo&subid=one&subid=two&empty=&flow_id=9";
-  await p.route(archers + "/**", async route => {
-    const path = new URL(route.request().url()).pathname;
-    if (path !== "/article" && !/^\/(article\/|fishing\/)?[a-z0-9.]+$/.test(path)) return route.abort();
-    const file = path === "/article" ? "/article/index.html" : path;
-    const source = await import("node:fs");
-    const data = source.readFileSync((process.env.ARCHERS_DIST || "../archers-fishing/dist") + file, "utf8");
-    await route.fulfill({
-      contentType: file.endsWith(".js") ? "application/javascript" : file.endsWith(".css") ? "text/css" : "text/html",
-      body: data.replaceAll("https://therainbowhub.com/article", base + "/article")
-    });
-  });
   await go("/article" + campaign + "&flow=2&slide=4&FLOW=1&Slide=1");
   assert.equal(await p.innerText("#beach-unlock h2"), "Content Is Ready");
   assert.equal(await p.locator("body").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(255, 255, 255)");
@@ -477,15 +464,17 @@ try {
   await watch(".start");
   await p.evaluate(() => grant());
   assert.equal(new URL(p.url()).origin, base);
+  assert(!(await p.isVisible(".halfway-label")));
   assert.deepEqual(await p.evaluate(() => [adRequests, inlineSlots, metric.meta]), [1, 0, 1]);
   await p.evaluate(() => closeAd());
   await p.waitForURL(picker + campaign);
   await p.waitForSelector(".start:enabled");
   assert.equal(await p.innerText(".halfway-label"), "50% unlock complete");
   assert(!(await p.isVisible(".article-directory")));
-  assert.equal(await p.evaluate(() => adRequests), 0);
+  assert.equal(await p.evaluate(() => adRequests), 1);
   await p.evaluate(() => history.replaceState(history.state, "", location.href + "&flow=2&slide=4"));
   await p.reload();
+  await p.waitForSelector(".halfway-label");
   await p.waitForSelector(".start:enabled");
   await watch(".start");
   await p.evaluate(() => closeAd());
@@ -507,10 +496,10 @@ try {
   await watch(choice);
   await p.evaluate(() => closeAd());
   await p.waitForSelector(".pick-bottom [role=status]:not(:empty)");
-  assert.equal(p.url(), picker + campaign + "&flow=2&slide=4");
+  assert.equal(p.url(), picker + campaign);
   await watch(choice);
   await p.evaluate(() => grant());
-  assert.equal(p.url(), picker + campaign + "&flow=2&slide=4");
+  assert.equal(p.url(), picker + campaign);
   assert.deepEqual(await p.evaluate(() => [adRequests, inlineSlots, metric.meta]), [2, 0, 2]);
   await p.evaluate(() => closeAd());
   await p.waitForURL(base + "/events" + campaign);
@@ -564,10 +553,10 @@ try {
   assert.equal(await p.evaluate(() => adRequests), 0);
   await watch(".start");
   await p.evaluate(() => { grant(); closeAd(); });
-  await p.waitForURL(picker);
-  await p.waitForSelector(".start:enabled");
+  await p.waitForSelector(".halfway-label");
   await watch(".start");
   await p.evaluate(() => { grant(); closeAd(); });
+  assert.deepEqual(await p.evaluate(() => [adRequests, metric.meta]), [2, 2]);
   await p.click("button[data-item=beaches]");
   await p.waitForFunction(() => typeof grant === "function");
   await p.evaluate(() => { grant(); closeAd(); });
