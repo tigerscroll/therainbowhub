@@ -17,9 +17,9 @@ function campaignLink(path) {
   return url;
 }
 
-function directoryLink() {
+function directoryLink(step = "pick") {
   const target = campaignLink("https://archersfishing.com/article");
-  target.hash = "pick=" + crypto.randomUUID();
+  target.hash = step + "=" + crypto.randomUUID();
   return target;
 }
 
@@ -166,7 +166,7 @@ async function watchAd(event) {
   }
   if (directory) {
     buttons[0].disabled = true;
-    location.replace(directoryLink());
+    location.replace(directoryLink("second"));
     return;
   }
   try { sessionStorage.setItem(key, "1"); } catch {}
