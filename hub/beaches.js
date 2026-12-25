@@ -5,10 +5,11 @@ const buttons = gate.querySelectorAll("button");
 const dialog = document.querySelector("dialog");
 const key = `hub:${gate.dataset.guide}:v1`;
 const directory = gate.dataset.guide === "article";
+const requiredAds = Number(gate.dataset.ads);
 // History restores a reload, but a full-screen ad can replace it mid-flow.
 // This page's own count is authoritative until the next navigation.
 const savedAds = directory ? history.state?.directoryAds : 0;
-let directoryAds = savedAds === 1 || savedAds === 2 ? savedAds : 0;
+let directoryAds = Number.isInteger(savedAds) && savedAds > 0 && savedAds <= requiredAds ? savedAds : 0;
 const inCollection = document.body.classList.contains("gallery-guide");
 const collectionOpen = inCollection && document.documentElement.classList.contains("portal-open");
 
@@ -148,15 +149,24 @@ function unlock() {
   }
 }
 
-function showHalfway() {
-  if (gate.querySelector(".halfway")) return;
+function showProgress() {
   const button = buttons[0];
   button.firstChild.textContent = "Continue";
-  gate.querySelector("#note").textContent = "One more quick ad to open the directory.";
-  button.insertAdjacentHTML("beforebegin", `
-    <strong class="halfway-label">50% unlock complete</strong>
-    <div class="meter halfway" role="progressbar" aria-label="Opening ads completed" aria-valuenow="1" aria-valuemin="0" aria-valuemax="2"><i></i></div>
-  `);
+  const remaining = requiredAds - directoryAds;
+  gate.querySelector("#note").textContent = remaining === 1
+    ? "One more quick ad to open the directory."
+    : `${remaining} more quick ads to open the directory.`;
+  if (!gate.querySelector(".unlock-meter")) {
+    button.insertAdjacentHTML("beforebegin", `
+      <strong class="unlock-label"></strong>
+      <div class="meter unlock-meter" role="progressbar" aria-label="Opening ads completed" aria-valuemin="0" aria-valuemax="${requiredAds}"><i></i></div>
+    `);
+  }
+  const meter = gate.querySelector(".unlock-meter");
+  const percent = directoryAds / requiredAds * 100;
+  gate.querySelector(".unlock-label").textContent = `${Math.round(percent)}% unlock complete`;
+  meter.setAttribute("aria-valuenow", directoryAds);
+  meter.firstElementChild.style.width = percent + "%";
 }
 
 function showDirectory() {
@@ -213,7 +223,7 @@ async function watchAd(event) {
       } catch { /* A blocked history write must not cost a completed reward. */ }
     }
     if (!granted) return;
-    return directoryAds === 1 ? showHalfway() : unlock();
+    return directoryAds < requiredAds ? showProgress() : unlock();
   }
   if (!granted) return;
   try { sessionStorage.setItem(key, "1"); } catch {}
@@ -225,9 +235,9 @@ let standaloneOpen = false;
 if (!directory && !collectionOpen) {
   try { standaloneOpen = Number(sessionStorage.getItem(key)) >= 1; } catch {}
 }
-if (collectionOpen || standaloneOpen || directoryAds === 2) unlock();
+if (collectionOpen || standaloneOpen || directoryAds === requiredAds) unlock();
 else {
-  if (directoryAds === 1) showHalfway();
+  if (directoryAds) showProgress();
   const targets = gate.querySelectorAll(directory ? ".start" : ".cover");
   for (const target of targets) target.addEventListener("click", watchAd);
 }

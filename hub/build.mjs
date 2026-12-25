@@ -134,7 +134,7 @@ for (const lang of Object.keys(languages)) {
   const beachPoll = ${campaignGuide.pollSubject || campaignGuide.pollPrompt ? 'new URLSearchParams(location.search).get("flow") === "2"' : "false"};
   ${campaignGuide === directory ? "" : "if (beachPoll || hasUtm) "}document.documentElement.classList.add("quiz-campaign");
   if (beachPoll) document.documentElement.classList.add("beach-poll");
-  ${campaignGuide === directory || galleryGuides.includes(campaignGuide) ? read("article-return.js") : ""}
+  ${campaignGuide === directory || galleryGuides.includes(campaignGuide) ? read("article-return.js").replace("{{adCount}}", directory.adCount) : ""}
 </script>
 <script type="module">if (document.documentElement.matches(".quiz-campaign, .portal-open")) import("${asset("beaches.js")}");</script>`
       : key === "fishing" ? fishingHead : key === "nasa" ? nasaHead : isQuiz ? head : '<script defer src="/assets/tools.js"></script>';
@@ -339,7 +339,7 @@ ${body}</body></html>`,
       ? [...items, ...campaignGuides.map(guide => ({ ...guide, i: topics.indexOf("world") }))]
       : items;
     const collection = key === "guides" && lang === "en"
-      ? '<p><a class="more" href="/article">Explore the article collection →</a> · Two short ads</p>' : "";
+      ? '<p><a class="more" href="/article">Explore the article collection →</a> · Three short ads</p>' : "";
     page(key, label, desc, lead(label, desc) + filter + entries(list) + collection);
   }
   page("tools", ui[35], info[3], lead(ui[35], info[3]) + toolsGrid(utilities));
@@ -435,11 +435,11 @@ ${body}</body></html>`,
       const prompt = guide.pollPrompt || (guide.pollSubject && `Do You Know What Really Happens At Adults-Only ${guide.pollSubject}?`);
       const poll = prompt ? questionTemplate.replace("{{prompt}}", prompt.replace("Adults-Only", "<span>Adults-Only</span>")) : "";
       const gate = gateTemplate.replace("{{key}}", guide.key)
-        .replace("{{adCount}}", guide.twoAds ? "2" : "1")
+        .replace("{{adCount}}", guide.adCount ?? 1)
         .replace("{{loading}}", guide.loading ?? "Loading ad…")
         .replace("{{poll}}", poll)
         .replace("{{arrow}}", guide.arrow ?? "")
-        .replaceAll("{{notice}}", guide.notice ?? (guide.twoAds ? "View short ads to continue." : "One short ad first, then start."))
+        .replaceAll("{{notice}}", guide.notice ?? (guide === directory ? `${guide.adCount} quick ads, then continue.` : "One short ad first, then start."))
         .replace("{{headline}}", guide.name.replace("Adults-Only", "<span>Adults-Only</span>"));
       if (guide === directory) {
         const tiles = galleryGuides.map(({ key, name, desc }) =>
@@ -463,7 +463,7 @@ ${body}</body></html>`,
   legal.forEach((k, i) => {
     const parts = [[7, 8], [9], [10], [12, 13]][i];
     const {ads, rewards} = publisherInfo(lang, {
-      guideAccess: `Two short ads open the directory. Each selection there starts a short ad to open the chosen article, even if you have read it before. Individual campaign links and optional question versions require one completed ad unless already unlocked in this tab. You can read the guides directly from the Guides page without watching ads.`,
+      guideAccess: `Three short ads open the directory. Each selection there starts a short ad to open the chosen article, even if you have read it before. Individual campaign links and optional question versions require one completed ad unless already unlocked in this tab. You can read the guides directly from the Guides page without watching ads.`,
     });
     const quizTerms = `<h3>${title}</h3>${rewards}<h3>${nasa.title}</h3><p>${nasa.adInfo}</p><h3>${fish.intro[0]}</h3><p>${fish.intro[4]}</p>`;
     page(
