@@ -1,4 +1,5 @@
 import { createShell, shellAssets, versionedAsset, languages } from "../shell/index.mjs";
+import { campaignGuides, directory, galleryGuides } from "./collection.mjs";
 import fs from "node:fs";
 import { publisherInfo } from "../shell/publisher.mjs";
 import { nasaGuide } from "./nasa-guide.mjs";
@@ -84,74 +85,7 @@ const fishingHead = head + `<script defer src="${asset("fishing-ads.js")}"></scr
 const nasaHead = `<link rel="stylesheet" href="${asset("nasa.css")}">` + head;
 const gateTemplate = read("guide-gate.html");
 const questionTemplate = read("guide-question.html");
-const campaignGuides = [
-  {
-    key: "beaches", name: "Adults-Only Beaches", loading: "Loading...",
-    pollSubject: "Beaches", theme: "red",
-    desc: "Compare 10 beach destinations and their access rules.",
-    title: "Adults-Only Beaches: 10 Destinations Compared",
-    description: "From private islands to beach clubs, compare ten popular escapes for adults and find out which beaches actually have an age limit.",
-  },
-  {
-    key: "events", name: "Adults-Only Events",
-    pollSubject: "Events", theme: "red",
-    desc: "Compare 10 adults-only events, from museum sleepovers to festival weekends.",
-    title: "Adults-Only Events: 10 Unusual Nights and Days Out",
-    description: "Discover ten adults-only events around the world, what happens at each one, who can attend and what to check before buying tickets.",
-  },
-  {
-    key: "hotels", name: "Adults-Only Hotels",
-    pollSubject: "Hotels", theme: "red",
-    desc: "Compare 10 stays, from a clifftop spa to a hotel overlooking a concert stage.",
-    title: "Adults-Only Hotels: 10 Stays and Their Age Rules",
-    description: "Compare ten adults-only hotels around the world. Check the minimum age, what the room rate covers and which stays suit quiet breaks or big nights out.",
-  },
-  {
-    key: "streaming", name: "Adults-Only Streaming", theme: "red",
-    pollPrompt: "Have You Seen These Adults-Only Shows?",
-    desc: "Pick a series for tonight, from dark comedies to crime thrillers and slow-burning mysteries.",
-    title: "Adults-Only Streaming: 10 Series to Watch Tonight",
-    description: "Find a series for your mood with ten spoiler-free picks for adults, viewing tips and direct links to Netflix, Apple TV and Prime Video.",
-  },
-  {
-    key: "mobilityscooter", name: "Free Mobility Scooter", theme: "blue",
-    desc: "Find local funding, donated scooters and free loans, and check what you would pay.",
-    title: "How to Get a Free Mobility Scooter: A Step-by-Step Guide",
-    description: "Find out where to ask about a free mobility scooter, how to apply for funding, and how to compare grants, donated equipment and loans in your area.",
-  },
-  {
-    key: "hearingaids", name: "Free Hearing Aids", theme: "blue",
-    desc: "Find funded hearing aids and check the costs of tests, fitting, batteries and repairs.",
-    title: "How to Get Free Hearing Aids: A Step-by-Step Guide",
-    description: "Learn where to apply for free hearing aids, how to find an approved hearing clinic and what to ask about fitting, follow-up care and repairs.",
-  },
-  {
-    key: "dentalimplants", name: "Free Dental Implants", theme: "blue",
-    desc: "Check eligibility for implant funding and find out whether the final teeth are included.",
-    title: "How to Get Free Dental Implants: A Step-by-Step Guide",
-    description: "Find out when dental implants may be fully funded, where to ask for a referral and how to compare itemised quotes and lower-cost alternatives.",
-  },
-  {
-    key: "courses", name: "Fully Funded Courses", theme: "blue",
-    desc: "Compare paid apprenticeships, tuition-free courses and scholarships across 20 career paths.",
-    title: "Fully Funded Courses: 20 Career Paths and How to Apply",
-    description: "Explore funding for paramedic, chef, social work, teaching, dentistry and pilot training, plus 14 other fields. Check eligibility, costs and how to apply.",
-  },
-  {
-    key: "perfectly", name: "Perfectly Timed Photos", theme: "red",
-    desc: "Catch 50 split-second mishaps, from a roller derby pile-up to a runaway wedding cake.",
-    title: "Perfectly Timed Photos",
-    description: "See 50 perfectly timed photos of funny fails, sporting mishaps and near misses, from a downhill cheese race to a spectacular surfing wipeout.",
-  },
-];
-const directory = {
-  key: "article", name: "Content Is Ready", theme: "red", loading: "Loading content...",
-  twoAds: true, notice: "Watch two short ads to continue.",
-  arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>',
-  title: "Your Articles", description: "Explore adults-only beaches, events, hotels and streaming picks, plus 50 perfectly timed photos.",
-};
-const galleryGuides = campaignGuides.filter(({ key }) =>
-  !["mobilityscooter", "hearingaids", "dentalimplants", "courses"].includes(key));
+
 const actionKeys = [...read("test.js").matchAll(/\bt\("([^"]+)"/g)].map(
   (m) => m[1],
 );
@@ -195,6 +129,7 @@ for (const lang of Object.keys(languages)) {
   const beachPoll = ${campaignGuide.pollSubject || campaignGuide.pollPrompt ? 'new URLSearchParams(location.search).get("flow") === "2"' : "false"};
   ${campaignGuide === directory ? "" : "if (beachPoll || hasUtm) "}document.documentElement.classList.add("quiz-campaign");
   if (beachPoll) document.documentElement.classList.add("beach-poll");
+  ${galleryGuides.includes(campaignGuide) ? read("article-return.js") : ""}
   ${campaignGuide === directory || galleryGuides.includes(campaignGuide) ? `try {
     if (sessionStorage.getItem("hub:article:v1") === "${directory.twoAds ? 2 : 1}") document.documentElement.classList.add("portal-open");
   } catch {}` : ""}
@@ -519,7 +454,7 @@ ${body}</body></html>`,
   legal.forEach((k, i) => {
     const parts = [[7, 8], [9], [10], [12, 13]][i];
     const {ads, rewards} = publisherInfo(lang, {
-      guideAccess: `Two completed ads open the article collection and its linked guides. Individual campaign links and optional question versions require one completed ad unless already unlocked in this tab. Access lasts for the tab when browser storage is available. You can read the guides directly from the Guides page without watching ads.`,
+      guideAccess: `The first short ad opens the article directory on Archersfishing. Choosing an article there starts the second ad, which unlocks the collection on The Rainbow Hub. Campaign parameters follow you between the sites. Individual campaign links and optional question versions require one completed ad unless already unlocked in this tab. Access lasts for the tab when browser storage is available. You can read the guides directly from the Guides page without watching ads.`,
     });
     const quizTerms = `<h3>${title}</h3>${rewards}<h3>${nasa.title}</h3><p>${nasa.adInfo}</p><h3>${fish.intro[0]}</h3><p>${fish.intro[4]}</p>`;
     page(

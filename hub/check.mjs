@@ -32,7 +32,7 @@ for (const url of urls) {
   const campaignGuide = campaignGuides.includes(url);
   if (url === "/article") {
     assert(page.includes('data-guide="article" data-ads="2"') && page.includes("<h2>Content Is Ready</h2>"));
-    assert(page.includes("Watch two short ads to continue."));
+    assert(page.includes("Watch two short ads to unlock all five articles."));
     assert(page.includes('<h2 id="loading">Loading content...</h2>'));
     assert.deepEqual(Array.from(page.matchAll(/class="entry" data-item="[^"]+" href="([^"]+)"/g), m => m[1]),
       campaignGuides.filter(key => !["/courses", "/dentalimplants", "/mobilityscooter", "/hearingaids"].includes(key)));
@@ -44,7 +44,7 @@ for (const url of urls) {
     assert.equal(page.includes('id="beach-question"'), ["/beaches", "/events", "/hotels", "/streaming"].includes(url));
     assert(!page.includes("{{"));
   }
-  assert(!page.includes("undefined") && !page.includes("archersfishing"), url);
+  assert(!page.includes("undefined") && !page.replace('document.referrer.startsWith("https://archersfishing.com/")', "").includes("archersfishing"), url);
   if (url === "/perfectly") {
     const photos = [...page.matchAll(/<figure class="field">([\s\S]*?)<\/figure>/g)];
     assert.equal(photos.length, 50);

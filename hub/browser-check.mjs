@@ -450,38 +450,58 @@ try {
     console.log(headline, "direct, no poll, CTA colour, single ad and reload passed");
   }
   await p.evaluate(() => sessionStorage.clear());
-  await go("/article?utm_source=example&utm_campaign=summer&flow=2&fbclid=example");
+  // Run the two domains against local builds only. No requests to live ad servers.
+  const archers = "https://archersfishing.com";
+  const picker = archers + "/article";
+  const campaign = "?utm_source=example&utm_campaign=summer";
+  await p.route(archers + "/**", async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path !== "/article" && !/^\/(article\/|fishing\/)?[a-z0-9.]+$/.test(path)) return route.abort();
+    const file = path === "/article" ? "/article/index.html" : path;
+    const source = await import("node:fs");
+    const data = source.readFileSync((process.env.ARCHERS_DIST || "../archers-fishing/dist") + file, "utf8");
+    await route.fulfill({
+      contentType: file.endsWith(".js") ? "application/javascript" : file.endsWith(".css") ? "text/css" : "text/html",
+      body: data.replaceAll("https://therainbowhub.com/article", base + "/article")
+    });
+  });
+  await go("/article" + campaign + "&flow=2&fbclid=example");
   assert.equal(await p.innerText("#beach-unlock h2"), "Content Is Ready");
   assert.equal(await p.locator("body").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(255, 255, 255)");
   assert.equal(await p.locator("#beach-unlock h2").evaluate(el => getComputedStyle(el).color), "rgb(0, 0, 0)");
-  assert.equal(await p.innerText("#note"), "Watch two short ads to continue.");
+  assert.match(await p.innerText("#note"), /Watch two short ads/);
   assert.equal(await p.locator("#note").evaluate(el => innerHeight - el.getBoundingClientRect().bottom), 18);
   assert.equal(await p.locator(".start svg").count(), 1);
   assert.match(await p.locator(".start").evaluate(el => getComputedStyle(el).backgroundImage), /rgb\(237, 18, 59\)/);
   assert(!(await p.isVisible(".article-directory")));
   await watch(".start");
   await p.evaluate(() => grant());
-  assert(!(await p.isVisible(".halfway")));
-  assert(!(await p.isVisible(".article-directory")));
-  await p.evaluate(() => closeAd());
-  await p.waitForSelector(".halfway");
+  assert.equal(new URL(p.url()).origin, base);
   assert.deepEqual(await p.evaluate(() => [adRequests, inlineSlots, metric.meta]), [1, 0, 1]);
+  await p.evaluate(() => closeAd());
+  await p.waitForURL(picker + campaign);
   await p.reload();
-  await p.waitForSelector(".halfway");
-  assert.equal(await p.innerText(".halfway-label"), "50% unlock complete");
-  assert.equal(await p.locator(".start").textContent(), "Continue");
-  assert.equal(await p.innerText("#note"), "Watch one more short ad to continue.");
-  assert(!(await p.isVisible(".article-directory")));
-  await watch(".start");
+  const choice = 'button[data-item="events"]';
+  await p.waitForSelector(choice + ":enabled");
+  assert.equal(await p.locator(".portal-grid button").count(), 5);
+  assert.equal(await p.evaluate(() => adRequests), 0);
+  assert.equal(await p.locator(".halfway, .start").count(), 0);
+  assert(await p.isVisible("#pick-note"));
+  await watch(choice);
   await p.evaluate(() => closeAd());
-  await p.waitForSelector("#beach-unlock [role=status]:not(:empty)");
-  assert(await p.isVisible(".halfway"));
-  await watch(".start");
+  await p.waitForSelector(".pick-bottom [role=status]:not(:empty)");
+  assert.equal(p.url(), picker + campaign);
+  await watch(choice);
   await p.evaluate(() => grant());
-  assert(!(await p.isVisible(".article-directory")));
-  await p.evaluate(() => closeAd());
-  await p.waitForSelector(".article-directory");
+  assert.equal(p.url(), picker + campaign);
   assert.deepEqual(await p.evaluate(() => [adRequests, inlineSlots, metric.meta]), [2, 0, 2]);
+  await p.evaluate(() => closeAd());
+  await p.waitForURL(base + "/events" + campaign);
+  await p.waitForSelector(".slide-controls");
+  assert.equal(await p.evaluate(() => adRequests), 0);
+  await p.click(".slide-bar a");
+  await p.waitForURL(base + "/article" + campaign);
+  await p.waitForSelector(".article-directory");
   assert.equal(await p.locator("#guide-display").count(), 0);
   const links = p.locator(".article-directory .entry");
   let completed = 0;

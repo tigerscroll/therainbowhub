@@ -167,21 +167,17 @@ function unlock() {
 }
 
 function showSecondStep() {
-  document.documentElement.classList.remove("beach-poll");
-  const card = gate.querySelector("#beach-unlock");
-  const button = card.querySelector("button");
-  button.textContent = "Continue";
-  card.querySelector("#note").textContent = "Watch one more short ad to continue.";
-  button.insertAdjacentHTML("beforebegin", `
-    <strong class="halfway-label">50% unlock complete</strong>
-    <div class="meter halfway" role="progressbar" aria-label="Ads completed" aria-valuenow="1" aria-valuemax="2"><i></i></div>
-  `);
+  const target = campaignLink("https://archersfishing.com/article");
+  const ticket = crypto.randomUUID();
+  try { sessionStorage.setItem("hub:article:pending", ticket); } catch {}
+  target.hash = "pick=" + ticket;
+  location.replace(target);
 }
 
 // One handler per card: native button clicks bubble here too.
 async function watchAd(event) {
   if (buttons[0].disabled || !gate.isConnected) return;
-  const message = event.currentTarget.querySelector("[role=status]");
+  const message = event.currentTarget.closest(".cover").querySelector("[role=status]");
   for (const control of buttons) control.disabled = true;
   message.textContent = "";
   let outcome;
@@ -219,7 +215,8 @@ try {
   collectionOpen = inCollection && source && source.origin === location.origin && source.pathname === "/article";
 }
 if (completed >= required || collectionOpen) unlock();
+else if (completed) showSecondStep();
 else {
-  if (completed) showSecondStep();
-  for (const card of gate.querySelectorAll(".cover")) card.addEventListener("click", watchAd);
+  const targets = gate.querySelectorAll(directory ? ".start" : ".cover");
+  for (const target of targets) target.addEventListener("click", watchAd);
 }
