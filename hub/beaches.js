@@ -151,22 +151,29 @@ function unlock() {
 
 function showProgress() {
   const button = buttons[0];
-  button.firstChild.textContent = "Continue";
+  const title = gate.querySelector("h2");
+  const note = gate.querySelector("#note");
   const remaining = requiredAds - directoryAds;
-  gate.querySelector("#note").textContent = remaining === 1
-    ? "One more quick ad to open the directory."
-    : `${remaining} more quick ads to open the directory.`;
+  const last = remaining === 1;
+  title.textContent = last ? "Almost There!" : "Great Start!";
+  button.firstChild.textContent = last ? "Watch Final Ad" : "Watch Next Ad";
+  note.textContent = last
+    ? "One last short ad to open the article list."
+    : `${remaining} more short ads to open the article list.`;
   if (!gate.querySelector(".unlock-meter")) {
+    title.after(note);
+    button.parentElement.classList.add("unlocking");
     button.insertAdjacentHTML("beforebegin", `
-      <strong class="unlock-label"></strong>
-      <div class="meter unlock-meter" role="progressbar" aria-label="Opening ads completed" aria-valuemin="0" aria-valuemax="${requiredAds}"><i></i></div>
+      <div class="unlock-label" aria-live="polite"><strong></strong><span></span></div>
+      <div class="unlock-meter" role="progressbar" aria-label="Opening ads completed" aria-valuemin="0" aria-valuemax="${requiredAds}">${"<i></i>".repeat(requiredAds)}</div>
     `);
   }
   const meter = gate.querySelector(".unlock-meter");
-  const percent = directoryAds / requiredAds * 100;
-  gate.querySelector(".unlock-label").textContent = `${Math.round(percent)}% unlock complete`;
+  gate.querySelector(".unlock-label strong").textContent = `${directoryAds} of ${requiredAds} ads complete`;
+  gate.querySelector(".unlock-label span").textContent = Math.round(directoryAds / requiredAds * 100) + "%";
   meter.setAttribute("aria-valuenow", directoryAds);
-  meter.firstElementChild.style.width = percent + "%";
+  Array.from(meter.children).forEach((step, i) => step.classList.toggle("complete", i < directoryAds));
+  gate.scrollIntoView({ block: "start", behavior: "instant" });
 }
 
 function showDirectory() {

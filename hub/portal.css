@@ -63,6 +63,42 @@ body.site.quiz.guide-red {
   line-height:1.5;
   pointer-events:none;
 }
+#beach-unlock.unlocking #note {
+  position:static;
+  margin:12px auto 0;
+  font-size:clamp(15px,4.2vw,18px);
+  color:#414148;
+  text-wrap:balance;
+}
+.picker .unlock-label {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin:26px 0 9px;
+  font-size:clamp(14px,4vw,17px);
+  font-weight:800;
+}
+.picker .unlock-label span { color:#c90023; font-variant-numeric:tabular-nums; }
+.picker .unlock-meter { display:flex; gap:6px; }
+.picker .unlock-meter i {
+  flex:1;
+  height:12px;
+  border-radius:8px;
+  background:#f5dce1;
+  overflow:hidden;
+}
+.picker .unlock-meter .complete::before {
+  content:"";
+  display:block;
+  height:100%;
+  border-radius:inherit;
+  background:var(--blue);
+  transform-origin:left;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .picker .unlock-meter .complete::before { animation:unlock-fill .38s ease-out; }
+}
+@keyframes unlock-fill { from { transform:scaleX(0); } }
 .guide-red.quiz dialog { border:0; box-shadow:0 10px 30px #10020655; padding:28px 36px; width:auto; }
 .guide-red.quiz dialog::backdrop { background:#12040999; }
 .picker #beach-gate .cover { cursor:default; }

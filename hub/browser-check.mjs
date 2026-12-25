@@ -460,11 +460,20 @@ try {
   assert.equal(await p.locator("#beach-unlock h2").evaluate(el => getComputedStyle(el).color), "rgb(0, 0, 0)");
   assert.equal(await p.innerText("#note"), "3 quick ads, then continue.");
   const checkOpening = async n => {
-    assert.equal(await p.innerText(".unlock-label"), (n === 1 ? "33" : "67") + "% unlock complete");
+    assert.equal(await p.innerText("#beach-unlock h2"), n === 1 ? "Great Start!" : "Almost There!");
+    assert.equal(await p.innerText(".unlock-label strong"), n + " of 3 ads complete");
+    assert.equal(await p.innerText(".unlock-label span"), n === 1 ? "33%" : "67%");
+    assert.equal(await p.locator(".start").textContent(), n === 1 ? "Watch Next Ad" : "Watch Final Ad");
+    assert.equal(await p.locator(".unlock-meter i").count(), 3);
+    assert.equal(await p.locator(".unlock-meter .complete").count(), n);
     assert.equal(await p.locator(".unlock-meter").count(), 1);
     assert.equal(await p.getAttribute(".unlock-meter", "aria-valuenow"), String(n));
     assert.equal(await p.getAttribute(".unlock-meter", "aria-valuemax"), "3");
-    assert.equal(await p.innerText("#note"), n === 1 ? "2 more quick ads to open the directory." : "One more quick ad to open the directory.");
+    assert.equal(await p.innerText("#note"), n === 1 ? "2 more short ads to open the article list." : "One last short ad to open the article list.");
+    assert(await p.evaluate(() => {
+      const bounds = document.querySelector("#beach-unlock").getBoundingClientRect();
+      return bounds.top >= 0 && bounds.bottom <= innerHeight;
+    }));
     assert(!(await p.isVisible(".article-directory")));
   };
   assert.equal(await p.locator("#note").evaluate(el => innerHeight - el.getBoundingClientRect().bottom), 18);
@@ -476,6 +485,7 @@ try {
   assert.equal(new URL(p.url()).origin, base);
   assert(!(await p.isVisible(".unlock-label")));
   assert.deepEqual(await p.evaluate(() => [adRequests, inlineSlots, metric.meta]), [1, 0, 1]);
+  await p.evaluate(() => window.scrollTo(0, 300));
   await p.evaluate(() => closeAd());
   await p.waitForURL(picker + campaign);
   await p.waitForSelector(".start:enabled");
