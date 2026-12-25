@@ -1,5 +1,5 @@
 (() => {
-  const path = "/22677279144/display";
+  const path = document.querySelector("#exam[data-direct]").dataset.adUnit;
   let anchor, inline, box, slotBox, service, timer, screen;
   let resize, mutations, frame, lastHeight;
 

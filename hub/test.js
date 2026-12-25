@@ -242,11 +242,11 @@ async function unlock(button) {
         button.disabled = true;
         button.textContent = t("Loading..");
       }
-      const { reward } = await import("./reward.js?v=13");
+      const { reward } = await import("./reward.js?v=14");
       outcome = await reward(
         modal,
         action === "start" || (direct && action === "grade") ? trackFirstStart : undefined,
-        { requireClose: direct || !!entry },
+        { requireClose: direct || !!entry, adUnit: exam.dataset.adUnit },
       );
     }
   } catch (error) {

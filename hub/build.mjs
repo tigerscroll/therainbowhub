@@ -395,7 +395,7 @@ ${body}</body></html>`,
   page(
     "fishing", fish.title, fish.description,
     `<script type="application/json" id="quiz-copy">${fishingCopy}</script>
-    <section id="exam" class="play testing" data-direct>
+    <section id="exam" class="play testing" data-direct data-ad-unit="/22677279144/display">
       <section class="question">
         <div class="progress">
           <strong>${labels["Your Progress"]}</strong>

@@ -102,7 +102,8 @@ try {
           window.activeAnchors++;
           return { anchor: true, addService() {} };
         }
-        if (path !== "/22677279144/rewarded" || format !== 1) throw Error("Unexpected ad placement");
+        const expected = location.pathname.endsWith("/fishing") ? "/22677279144/display" : "/22677279144/rewarded";
+        if (path !== expected || format !== 1) throw Error("Unexpected ad placement");
         return { addService() {} };
       },
       destroySlots(slots) {

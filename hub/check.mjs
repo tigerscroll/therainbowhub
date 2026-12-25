@@ -28,6 +28,7 @@ for (const url of urls) {
   assert.equal((page.match(/<h1>/g) || []).length, 1, url);
   assert(!page.includes("/assets/footer-ad."), url);
   assert.equal(page.includes("/assets/fishing-ads."), url.endsWith("/fishing"), url);
+  assert.equal(page.includes('data-ad-unit="/22677279144/display"'), url.endsWith("/fishing"), url);
   assert.equal(page.includes("/assets/nasa."), url.endsWith("/nasa"), url);
   assert.equal(page.includes("/assets/portal."), url === "/article", url);
   const campaignGuide = campaignGuides.includes(url);

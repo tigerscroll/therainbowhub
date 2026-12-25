@@ -1,7 +1,7 @@
 // Only one full-page slot can be pending or visible, including during a double tap.
 let active;
 
-export function preloadReward({ requireClose = false } = {}) {
+export function preloadReward({ requireClose = false, adUnit = "/22677279144/rewarded" } = {}) {
   if (active) return active;
   const gpt = (window.googletag ||= { cmd: [] });
   const handlers = {};
@@ -111,7 +111,7 @@ export function preloadReward({ requireClose = false } = {}) {
         gpt.getConfig?.("disableInitialLoad")?.disableInitialLoad ??
         service.isInitialLoadDisabled?.();
       slot = gpt.defineOutOfPageSlot(
-        "/22677279144/rewarded",
+        adUnit,
         gpt.enums.OutOfPageFormat.REWARDED,
       );
       if (!slot) return finish(null);
