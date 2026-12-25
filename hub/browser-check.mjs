@@ -460,7 +460,7 @@ try {
   assert.equal(await p.locator("#beach-unlock h2").evaluate(el => getComputedStyle(el).color), "rgb(0, 0, 0)");
   assert.equal(await p.innerText("#note"), "3 quick ads, then continue.");
   const checkOpening = async n => {
-    assert.equal(await p.innerText("#beach-unlock h2"), n === 1 ? "Great Start!" : "Almost There!");
+    assert.equal(await p.innerText("#beach-unlock h2"), n === 1 ? "2 Ads to Go" : "1 Ad to Go");
     assert.equal(await p.innerText(".unlock-label strong"), n + " of 3 ads complete");
     assert.equal(await p.innerText(".unlock-label span"), n === 1 ? "33%" : "67%");
     assert.equal(await p.locator(".start").textContent(), n === 1 ? "Watch Next Ad" : "Watch Final Ad");
@@ -469,7 +469,7 @@ try {
     assert.equal(await p.locator(".unlock-meter").count(), 1);
     assert.equal(await p.getAttribute(".unlock-meter", "aria-valuenow"), String(n));
     assert.equal(await p.getAttribute(".unlock-meter", "aria-valuemax"), "3");
-    assert.equal(await p.innerText("#note"), n === 1 ? "2 more short ads to open the article list." : "One last short ad to open the article list.");
+    assert.equal(await p.innerText("#note"), "Then choose the content you want to see.");
     assert(await p.evaluate(() => {
       const bounds = document.querySelector("#beach-unlock").getBoundingClientRect();
       return bounds.top >= 0 && bounds.bottom <= innerHeight;

@@ -155,11 +155,9 @@ function showProgress() {
   const note = gate.querySelector("#note");
   const remaining = requiredAds - directoryAds;
   const last = remaining === 1;
-  title.textContent = last ? "Almost There!" : "Great Start!";
+  title.textContent = last ? "1 Ad to Go" : `${remaining} Ads to Go`;
   button.firstChild.textContent = last ? "Watch Final Ad" : "Watch Next Ad";
-  note.textContent = last
-    ? "One last short ad to open the article list."
-    : `${remaining} more short ads to open the article list.`;
+  note.textContent = "Then choose the content you want to see.";
   if (!gate.querySelector(".unlock-meter")) {
     title.after(note);
     button.parentElement.classList.add("unlocking");
