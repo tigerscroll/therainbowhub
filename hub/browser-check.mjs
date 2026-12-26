@@ -736,23 +736,23 @@ try {
   for (let i = 0; i < bank.length; i++) {
     await p.waitForSelector("[data-choice]:enabled");
     const [prompt, , index] = bank[i];
-    const stage = Math.floor(i / 20);
+    const stage = Math.floor(i / 10);
     assert.equal(await p.textContent(".prompt h1"), prompt);
-    assert.equal(await p.textContent(".tag"), stages[stage][0] + " · Question " + (i % 20 + 1) + " / 20");
+    assert.equal(await p.textContent(".tag"), stages[stage][0] + " · Question " + (i % 10 + 1) + " / 10");
     assert.deepEqual(await p.evaluate(() => [anchorRequests, inlineSlots]), [0, 0]);
     assert(await p.evaluate(() => {
       const buttons = [...document.querySelectorAll(".choices button")];
       return buttons.length === 4 && buttons.every(b => b.offsetHeight >= 64)
         && document.documentElement.scrollWidth <= innerWidth;
     }), "Check answer layout on question " + (i + 1));
-    await p.click('[data-choice="' + (index + Number(i % 4 === 0)) % 4 + '"]');
-    if ((i + 1) % 20) continue;
+    await p.click('[data-choice="' + (index + Number(i % 5 === 0)) % 4 + '"]');
+    if ((i + 1) % 10) continue;
     await p.waitForSelector(".stage-card");
     if (!stage) await p.reload();
-    assert.equal(await p.locator(".answer-map .miss").count(), 5);
-    assert.equal(await p.textContent(".stage-score"), "15 / 20 correct");
+    assert.equal(await p.locator(".answer-map .miss").count(), 2);
+    assert.equal(await p.textContent(".stage-score"), "8 / 10 correct");
     await p.click(".miss");
-    assert((await p.innerText(".recap")).includes(bank[i - 19][3]));
+    assert((await p.innerText(".recap")).includes(bank[i - 9][3]));
     await p.click(".miss");
     assert.equal(await p.textContent(".recap"), "");
     if (stage < 9) assert.equal(await p.textContent(".up-next h2"), stages[stage + 1][0]);
@@ -775,10 +775,10 @@ try {
     }
   }
   await p.waitForSelector(".result");
-  assert.match(await p.innerText(".result"), /150\/200/);
-  assert.equal(await p.locator(".key section").count(), 50);
+  assert.match(await p.innerText(".result"), /80\/100/);
+  assert.equal(await p.locator(".key section").count(), 20);
   assert.equal(shown, 12); // 11 unlocks and one intentionally cancelled attempt.
-  assert.deepEqual(await p.locator(".scores b").allTextContents(), Array(5).fill("30/40"));
+  assert.deepEqual(await p.locator(".scores b").allTextContents(), Array(5).fill("16/20"));
   assert.deepEqual(await p.evaluate(() => [adRequests, metric.meta, anchorRequests, inlineSlots]), [9,0,0,0]);
   await p.click("[data-action=restart]");
   await p.reload();

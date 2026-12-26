@@ -68,25 +68,24 @@ write(
 );
 const [quiz, ...questions] = rows("questions");
 // Rows are grouped by skill: prompt | answer | three alternatives | explanation.
-// Each skill has 40 questions. Pick 20 for its opening test and use the rest
-// for its second, more specialised challenge. Indices start at zero.
+// Each skill has two themed rounds. Indices 0 and 1 refer to its original
+// questions; 2–39 follow the corresponding section in intelligence.txt.
 const tests = [
   ["Number trails", "Follow the jumps between numbers.", "Codes & cycles", "Look for repeats, reversals and hidden rules.",
-    [0,2,4,7,8,10,11,12,14,16,17,19,21,22,24,25,26,28,31,36]],
+    [2,0,7,8,10,11,14,19,24,31], [1,3,5,9,13,20,27,30,32,37]],
   ["Detective logic", "Decide what the clues actually prove.", "Puzzle lab", "Count the possibilities before you choose.",
-    [0,1,3,4,6,9,10,11,15,16,17,18,21,22,26,27,33,36,37,38]],
-  ["Word links", "Find the connection between two ideas.", "Reading between the lines", "Small details in the wording can change the answer.",
-    [0,2,3,4,5,6,8,9,10,11,14,15,16,17,18,19,23,26,29,38]],
+    [0,1,4,6,15,17,18,22,36,37], [2,5,12,19,23,25,29,31,34,39]],
+  ["Word links", "Find the connection between two ideas.", "Close reading", "Small details in the wording can change the answer.",
+    [0,2,3,4,9,11,15,19,29,38], [1,7,13,22,24,30,32,35,37,39]],
   ["Mental maps", "Track turns, reflections and changes of direction.", "Shape builder", "Picture the folds, cuts and hidden faces.",
-    [0,2,4,8,9,12,13,16,19,21,23,25,26,28,32,34,36,37,38,39]],
+    [0,4,8,9,12,16,21,26,34,39], [1,5,6,7,10,15,20,27,30,35]],
   ["Everyday maths", "Work out prices, times and rates.", "Number showdown", "Finish with probability, fractions and algebra.",
-    [0,1,2,5,6,7,9,10,12,18,21,22,24,25,27,28,29,30,36,39]],
+    [0,1,2,9,10,18,21,27,28,39], [3,8,11,15,16,19,23,32,35,38]],
 ];
 function extendedTest(original) {
   const groups = read("intelligence.txt").split(/^# .+$/m).slice(1);
-  // Fill each answer position equally, accounting for the original ten.
-  const positions = [0, 1, 2, 3].flatMap(index =>
-    Array(50 - original.filter(q => q[2] === index).length).fill(index));
+  // Use each answer position exactly 25 times, with a stable order on reload.
+  const positions = Array.from({length: 100}, (_, i) => i % 4);
   let seed = 173;
   for (let i = positions.length - 1; i > 0; i--) {
     seed = (seed * 16807) % 2147483647;
@@ -97,14 +96,17 @@ function extendedTest(original) {
     ...original.slice(skill * 2, skill * 2 + 2),
     ...group.trim().split("\n").map(row => {
       const [prompt, answer, b, c, d, why] = row.split("|");
-      const choices = [b, c, d];
-      const position = positions.pop();
-      choices.splice(position, 0, answer);
-      return [prompt, choices, position, why];
+      return [prompt, [answer, b, c, d], 0, why];
     }),
   ]);
-  return [true, false].flatMap(first => bank.flatMap((group, skill) =>
-    group.filter((_, i) => tests[skill][4].includes(i) === first)));
+  return [4, 5].flatMap(round => tests.flatMap((test, skill) =>
+    test[round].map(index => {
+      const [prompt, options, correct, why] = bank[skill][index];
+      const position = positions.pop();
+      const choices = options.filter((_, i) => i !== correct);
+      choices.splice(position, 0, options[correct]);
+      return [prompt, choices, position, why];
+    })));
 }
 const fishing = JSON.parse(read("fishing.json"));
 const photoCredits = Object.values(JSON.parse(read("fishing-credits.json")))
@@ -475,15 +477,15 @@ ${body}</body></html>`,
     }).replaceAll("<", "\\u003c");
     page(
       key, title, description,
-      `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"><div class="card cover"><h1>${popup}</h1><p class="subtitle">${staged ? "20 questions per stage" : about[1]}</p><button class="primary start" data-action="start" aria-describedby="note">${ui[6]}</button><p id="note">${entry?.notice ?? about[2]}</p></div></section><noscript>${about[9]}</noscript>
+      `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"><div class="card cover"><h1>${popup}</h1><p class="subtitle">${staged ? "10 rounds · 10 questions each" : about[1]}</p><button class="primary start" data-action="start" aria-describedby="note">${ui[6]}</button><p id="note">${entry?.notice ?? about[2]}</p></div></section><noscript>${about[9]}</noscript>
  <div class="wrap"><article id="about" class="panel reading"><h2>${heading}</h2><p>${description}</p>${guide}${next("guides", ui[1])}</article></div>${loadingDialog}`,
       "quiz",
     );
   }
   if (extended) {
-    about[4] = "Choose one of four answers. Each stage has 20 questions and there’s no timer. A short ad opens the test. At each checkpoint, tap a question number to check the reasoning, then watch one short ad to continue. Changing languages opens a different test.";
+    about[4] = "Choose one of four answers. Each round has 10 questions and there’s no timer. A short ad opens the test. At each checkpoint, tap a question number to check the reasoning, then watch one short ad to continue. Changing languages opens a different test.";
     about[6] = "Each correct answer earns one point. A score of 70% or more is a pass. Your results show each skill separately. This is a practice activity, not a standardised IQ test.";
-    about[8] = "The last checkpoint shows your stage score. Watch one short ad to reveal your overall result, five skill scores and explanations for any missed questions. There’s no separate ad for the review. If an ad is unavailable, the test continues.";
+    about[8] = "The last checkpoint shows your round score. Watch one short ad to reveal your overall result, five skill scores and explanations for any missed questions. There’s no separate ad for the review. If an ad is unavailable, the test continues.";
   }
   quizPage("intelligence", { title, description, skills, questions: extended ? extendedTest(paper) : paper, about: about[0], popup: translate("Ready To Begin?") },
     [3, 5, 7, 10].map((i) => `<h3>${about[i]}</h3><p>${about[i + 1]}</p>`).join(""));

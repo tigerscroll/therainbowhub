@@ -96,7 +96,7 @@ for (const url of urls) {
     }
     const { questions, skills, labels } = JSON.parse(quiz[1]);
     const extended = url === "/intelligence";
-    assert.equal(questions.length, extended ? 200 : fishing ? 30 : 10);
+    assert.equal(questions.length, extended ? 100 : fishing ? 30 : 10);
     assert.equal(skills.length, fishing ? 3 : 5);
     assert.equal(new Set(questions.map(([prompt,,,,photo,detail]) => prompt + (photo || detail || ""))).size, questions.length);
     if (fishing) {
@@ -112,7 +112,7 @@ for (const url of urls) {
       assert.equal(new Set(stages.map(([name]) => name)).size, 10);
       assert(!page.includes("10 questions · instant result"));
       assert(questions.every(q => q[1].length === 4 && q[1].every(Boolean)));
-      for (let i = 0; i < 4; i++) assert.equal(questions.filter(q => q[2] === i).length, 50);
+      for (let i = 0; i < 4; i++) assert.equal(questions.filter(q => q[2] === i).length, 25);
     } else assert.deepEqual(
       questions.map((q) => q[2]),
       nasa ? [1, 3, 0, 2, 0, 2, 3, 1, 2, 1] :

@@ -144,7 +144,7 @@ function question(translating = false) {
   }
   exam.querySelector(".prompt").innerHTML = `
     <span class="tag">${stages ? stages[Math.floor(n / stageSize)][0] + " · " + t("Question %n", n % stageSize + 1) + " / " + stageSize : skills[skillIndex(n)]}</span>
-    ${stages ? `<progress class="stage-progress" aria-label="Stage progress" value="${n % stageSize + 1}" max="${stageSize}"></progress>` : ""}
+    ${stages ? `<progress class="stage-progress" aria-label="Round progress" value="${n % stageSize + 1}" max="${stageSize}"></progress>` : ""}
     <h1>${prompt}</h1>${direct ? illustration(paper[n]) : ""}`;
   exam.querySelector(".choices").innerHTML = choices
     .map(
@@ -165,9 +165,9 @@ function checkpoint() {
   const next = stages[stage + 1];
   const score = answers.slice(start).filter((_, i) => correct(start + i)).length;
   const title = score === stageSize ? "Perfect round!" : score >= stageSize * .9 ? "On fire!" :
-    score >= stageSize * .7 ? "Nicely done!" : "Stage complete!";
+    score >= stageSize * .7 ? "Nicely done!" : "Round complete!";
   render(`<section class="card ready stage-card">
-    <small>Stage ${stage + 1} · ${stages[stage][0]}</small>
+    <small>Round ${stage + 1} · ${stages[stage][0]}</small>
     <h1>${title}</h1>
     <div class="stage-score"><strong>${score}</strong> / ${stageSize} correct</div>
     <div class="answer-map">${answers.slice(start).map((_, i) => {
@@ -177,12 +177,12 @@ function checkpoint() {
     }).join("")}</div>
     <p class="hint">Tap a number to check your answer.</p>
     <div class="recap" aria-live="polite"></div>
-    <div class="up-next"><small>${next ? "Up next" : "All stages complete"}</small>
+    <div class="up-next"><small>${next ? "Up next" : "All rounds complete"}</small>
       <h2>${next ? next[0] : "Your results are ready"}</h2>
       <p>${next ? next[1] : "See your total score, strongest skills and missed answers."}</p>
     </div>
-    <button class="primary" data-action="continue" aria-describedby="stage-note">${next ? "Next Stage" : "See My Results"} →</button>
-    <p id="stage-note">Watch one short ad to ${next ? "start the next stage" : "unlock your results"}.</p>
+    <button class="primary" data-action="continue" aria-describedby="stage-note">${next ? "Next Round" : "See My Results"} →</button>
+    <p id="stage-note">Watch one short ad to ${next ? "start the next round" : "unlock your results"}.</p>
   </section>${restart()}`, "play checkpoint");
 }
 
