@@ -138,3 +138,9 @@
   #exam[data-stages] .question { grid-template-rows: 1fr; }
   #exam[data-stages] .choices { grid-row: 1; }
 }
+
+#about details + details { margin-top: 12px; }
+#about details[open] summary { margin-bottom: 12px; }
+#about details p:last-child { margin-bottom: 0; }
+#about li { color: #354e6b; line-height: 1.65; }
+#about summary { overflow-wrap: anywhere; }

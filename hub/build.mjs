@@ -482,13 +482,8 @@ ${body}</body></html>`,
       "quiz",
     );
   }
-  if (extended) {
-    about[4] = "Choose one of four answers. Each round has 10 questions and there’s no timer. A short ad opens the test. At each checkpoint, tap a question number to check the reasoning, then watch one short ad to continue. Changing languages opens a different test.";
-    about[6] = "Each correct answer earns one point. A score of 70% or more is a pass. Your results show each skill separately. This is a practice activity, not a standardised IQ test.";
-    about[8] = "The last checkpoint shows your round score. Watch one short ad to reveal your overall result, five skill scores and explanations for any missed questions. There’s no separate ad for the review. If an ad is unavailable, the test continues.";
-  }
   quizPage("intelligence", { title, description, skills, questions: extended ? extendedTest(paper) : paper, about: about[0], popup: translate("Ready To Begin?") },
-    [3, 5, 7, 10].map((i) => `<h3>${about[i]}</h3><p>${about[i + 1]}</p>`).join(""));
+    extended ? read("intelligence-guide.html") : [3, 5, 7, 10].map((i) => `<h3>${about[i]}</h3><p>${about[i + 1]}</p>`).join(""));
   quizPage("nasa", nasa, nasaGuide[lang]);
   if (lang === "en") {
     for (const guide of [directory, ...campaignGuides]) {
