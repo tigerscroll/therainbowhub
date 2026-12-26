@@ -1,10 +1,13 @@
 (() => {
   const root = document.getElementById("exam");
   const fishing = root.hasAttribute("data-direct");
+  const bidderUrl = document.currentScript.dataset.bidder;
   const path = "/22677279144/display";
   let generation = 0;
   let anchor, inline, box, slotBox, service, timer, screen;
   let resize, mutations, frame, lastHeight;
+  let auctionId = 0, displayed = false;
+  let placements = [];
 
   function scheduleLayout() {
     if (!frame) frame = requestAnimationFrame(updateLayout);
@@ -52,6 +55,7 @@
     if (!inline || slot !== inline) return;
     box.hidden = isEmpty;
     if (size?.[1]) slotBox.style.minHeight = size[1] + "px";
+    if (!fishing) root.dispatchEvent(new Event("anchorresize"));
     scheduleLayout();
   }
 
@@ -60,19 +64,52 @@
     for (const slot of slots) gpt.display(slot);
     const manual = gpt.getConfig?.("disableInitialLoad")?.disableInitialLoad
       ?? service.isInitialLoadDisabled?.();
-    if (manual) refresh.push(...slots);
+    // AY's display wrapper issues the initial request itself in automatic mode.
+    if (manual && (fishing || gpt._wasInitialLoadDisabled !== false)) refresh.push(...slots);
     if (refresh.length) service.refresh(refresh);
   }
 
+  async function requestQuizAds() {
+    const id = ++auctionId;
+    const slots = placements.map(p => p.slot);
+    if (!slots.length) return;
+    let deadline;
+    let target;
+    try {
+      target = await Promise.race([
+        import(bidderUrl).then(({ auction }) => id === auctionId && auction(placements)),
+        new Promise(resolve => { deadline = setTimeout(resolve, 2500); }),
+      ]);
+    } catch (err) {
+      console.warn("[Quiz] Ogury unavailable; using Google demand.", err);
+    } finally {
+      clearTimeout(deadline);
+    }
+    if (id !== auctionId) return;
+    // Never reuse a previous question's bid on a timeout or no-fill.
+    for (const slot of slots) {
+      const keys = Object.keys(slot.getConfig("targeting").targeting || {}).filter(k => k.startsWith("hb_"));
+      if (keys.length) slot.setConfig({ targeting: Object.fromEntries(keys.map(k => [k, null])) });
+    }
+    try { target?.(); } catch (err) { console.warn("[Quiz] Prebid targeting failed.", err); }
+    if (displayed) service.refresh(slots);
+    else {
+      displayed = true;
+      display(slots);
+    }
+  }
+
   function advance() {
-    if (!service || !screen) return;
+    if (!screen) return start();
+    if (!service) return;
     if (box) box.hidden = false;
+    if (!fishing) return requestQuizAds();
     const slots = [inline, anchor].filter(Boolean);
     if (slots.length) service.refresh(slots);
   }
 
   function start() {
-    const current = fishing ? root.querySelector(".question") : root;
+    const current = root.querySelector(".question");
     if (!current || screen) return;
     const run = ++generation;
     screen = current;
@@ -88,16 +125,23 @@
       service = gpt.pubads();
       service.addEventListener("slotRenderEnded", rendered);
       anchor = gpt.defineOutOfPageSlot(path, gpt.enums.OutOfPageFormat.BOTTOM_ANCHOR);
-      const sizes = [[336, 280], [300, 250], [300, 600]].filter(([width]) => width <= current.clientWidth);
-      if (fishing && sizes.length) {
-        inline = gpt.defineSlot(path, sizes, "fish-next");
+      const sizes = fishing
+        ? [[336, 280], [300, 250], [300, 600]].filter(([width]) => width <= current.clientWidth)
+        : current.clientWidth >= 336 ? [[336, 280]] : current.clientWidth >= 300 ? [[300, 250]] : [];
+      if (sizes.length) {
+        const slotId = fishing ? "fish-next" : "intelligence-inline";
+        inline = gpt.defineSlot(path, sizes, slotId);
         if (inline) {
           box = document.createElement("div");
-          box.className = "fishing-ad";
+          box.className = fishing ? "fishing-ad" : "intelligence-ad";
           slotBox = document.createElement("div");
-          slotBox.id = "fish-next";
+          slotBox.id = slotId;
           box.append(slotBox);
-          current.querySelector(".choices").after(box);
+          current.querySelector(fishing ? ".choices" : ".prompt").after(box);
+          if (!fishing) {
+            slotBox.style.minHeight = sizes[0][1] + "px";
+            root.dispatchEvent(new Event("anchorresize"));
+          }
           resize = new ResizeObserver(scheduleLayout);
           mutations = new MutationObserver(changes => {
             if (changes.some(change => change.type === "childList")) observeCreative();
@@ -111,12 +155,22 @@
       }
       const slots = [anchor, inline].filter(Boolean);
       for (const slot of slots) slot.addService(service);
-      display(slots);
+      if (fishing) return display(slots);
+      if (inline) placements.push({ slot: inline, sizes });
+      if (anchor) {
+        const formats = (anchor.getSizes?.() || []).map(s => [s.getWidth?.(), s.getHeight?.()])
+          .filter(([w, h]) => w >= 300 && w <= innerWidth && h >= 50 && h <= 100);
+        placements.push({ slot: anchor, footer: true, sizes: formats.length ? formats : [[320, 50]] });
+      }
+      requestQuizAds();
     });
   }
 
   function clear() {
     generation++;
+    auctionId++;
+    displayed = false;
+    placements = [];
     root.style.removeProperty("--anchor-height");
     clearTimeout(timer);
     mutations?.disconnect();

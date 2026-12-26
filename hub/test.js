@@ -108,6 +108,7 @@ function fitPrompt() {
 if (continuous) {
   exam.setAttribute("data-continuous", "");
   window.addEventListener("resize", fitPrompt);
+  exam.addEventListener("anchorresize", fitPrompt);
 }
 
 function question(translating = false) {
@@ -150,11 +151,11 @@ function question(translating = false) {
         `<button data-choice="${i}"><b>${"ABCD"[i]}</b>${choice}</button>`,
     )
     .join("");
-  if (continuous) fitPrompt();
-  if (direct && !translating) {
+  if ((continuous || direct) && !translating) {
     if (n) window.quizAds?.advance();
     else window.quizAds?.start();
   }
+  if (continuous) fitPrompt();
   if (selectedChoice !== null) showChoice(exam.querySelector(`[data-choice="${selectedChoice}"]`));
   else if (n) slideToQuestion();
 }
@@ -339,10 +340,7 @@ exam.addEventListener("click", (event) => {
     pending = true;
     answers.push(Number(choice));
     setTimeout(() => {
-      if (continuous && saveAttempt()) {
-        location.reload();
-        return;
-      }
+      if (continuous) saveAttempt();
       if (answers.length === total) markPaper();
       else question();
       pending = false;
@@ -391,9 +389,8 @@ function saveAttempt() {
   try {
     history.scrollRestoration = "manual";
     history.replaceState({ ...history.state, intelligence: answers.join("") }, "");
-    return true;
   } catch {
-    return false; // Continue in place if this browser disallows history writes.
+    // The in-page quiz still works if this browser disallows history writes.
   }
 }
 

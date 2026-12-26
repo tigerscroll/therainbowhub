@@ -1,0 +1,42 @@
+import pb from "prebid.js";
+import "prebid.js/modules/consentManagementTcf";
+import "prebid.js/modules/tcfControl";
+import "prebid.js/modules/consentManagementGpp";
+import "prebid.js/modules/gppControl_usnat";
+import "prebid.js/modules/gppControl_usstates";
+import "prebid.js/modules/storageControl";
+import "prebid.js/metadata/oguryBidAdapter";
+import "prebid.js/modules/oguryBidAdapter";
+
+pb.processQueue();
+let configured = false;
+
+export async function auction(placements) {
+  if (!configured) {
+    const geo = window.ayManagerEnv?.geoInfo;
+    // Wait for the applicable privacy API. Google can still serve independently.
+    if (geo?.isEEAOrUK !== false && !window.__tcfapi) return;
+    if (geo?.country === "US" && !window.__gpp) return;
+    const consentManagement = {};
+    if (window.__tcfapi) consentManagement.gdpr = { cmpApi: "iab", timeout: 800, defaultGdprScope: true };
+    if (window.__gpp) consentManagement.gpp = { cmpApi: "iab", timeout: 800 };
+    pb.setConfig({
+      bidderTimeout: 1200, useBidCache: false, priceGranularity: "medium",
+      ...(Object.keys(consentManagement).length ? { consentManagement } : {}),
+    });
+    configured = true;
+  }
+  const adUnits = placements.map(({ slot, sizes, footer }) => ({
+    code: slot.getSlotElementId(),
+    mediaTypes: { banner: { sizes } },
+    bids: [{
+      bidder: "ogury",
+      params: {
+        assetKey: "OGY-23DA3DFD891C",
+        adUnitId: footer ? "wm-hb-foot-therai-thera-4ae9f2ea5a67" : "wm-hb-iart-therai-thera-6bce397fe36a",
+      },
+    }],
+  }));
+  await pb.requestBids({ adUnits });
+  return () => pb.setTargetingForGPTAsync(adUnits.map(unit => unit.code));
+}

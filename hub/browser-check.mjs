@@ -74,33 +74,51 @@ try {
     window.displayRequests = [];
     window.anchorRequests = 0;
     window.activeAnchors = 0;
+    window.ayManagerEnv = { geoInfo: { isEEAOrUK: false, country: "AU" } };
+    window.pbjs = { existing: true };
+    window.auctions = [];
+    const slots = [];
+    function mockSlot(code, spec) {
+      const targeting = {};
+      const slot = { ...spec, addService() {}, getSlotElementId: () => code,
+        getAdUnitPath: () => "/22677279144/display",
+        getConfig: () => ({ targeting }),
+        setConfig(config) { Object.assign(targeting, config.targeting); },
+      };
+      slots.push(slot);
+      return slot;
+    }
     window.fbq = (method, event) => {
       if (method === "trackCustom" && event === "QuizStart") metric.meta++;
     };
     window.gtag = () => metric.google++;
     const service = {
+      getSlots: () => slots,
       isInitialLoadDisabled: () => location.search.includes("manual"),
       refresh(slots) { slots.forEach(slot => window.googletag.display(slot, true)); },
       addEventListener: (k, fn) => (listeners[k] ??= new Set()).add(fn),
       removeEventListener: (k, fn) => listeners[k].delete(fn),
     };
     window.googletag = {
+      getConfig: () => ({}),
       pubadsReady: true,
       cmd: { push: (f) => f() },
       pubads: () => service,
       enums: { OutOfPageFormat: { REWARDED: 1, INTERSTITIAL: 2, BOTTOM_ANCHOR: 3 } },
       defineSlot(path, sizes, id) {
-        const expected = [[336,280],[300,250],[300,600]].filter(([w]) => w <= document.querySelector(".question").clientWidth);
-        if (path !== "/22677279144/display" || id !== "fish-next" || JSON.stringify(sizes) !== JSON.stringify(expected))
+        const quiz = location.pathname === "/intelligence";
+        const expected = quiz ? (innerWidth >= 336 ? [[336,280]] : [[300,250]])
+          : [[336,280],[300,250],[300,600]].filter(([w]) => w <= document.querySelector(".question").clientWidth);
+        if (path !== "/22677279144/display" || id !== (quiz ? "intelligence-inline" : "fish-next") || JSON.stringify(sizes) !== JSON.stringify(expected))
           throw Error("Unexpected display placement");
         window.inlineSlots++;
-        return { id, sizes, addService() {} };
+        return mockSlot(id, { id, sizes });
       },
       defineOutOfPageSlot(path, format) {
         if (path === "/22677279144/display" && format === 3) {
           if (innerWidth === 1280) return null;
           window.activeAnchors++;
-          return { anchor: true, addService() {} };
+          return mockSlot("google-anchor", { anchor: true });
         }
         const expected = location.pathname.endsWith("/fishing") ? "/22677279144/display" : "/22677279144/rewarded";
         if (path !== expected || format !== 1) throw Error("Unexpected ad placement");
@@ -117,6 +135,7 @@ try {
       },
       display(slot, refreshed = false) {
         if (service.isInitialLoadDisabled() && !refreshed) return;
+        if (slot.anchor || slot.id) auctions.push({ id: slot.getSlotElementId(), ...slot.getConfig().targeting });
         if (slot.anchor) {
           window.anchorRequests++;
           return;
@@ -752,6 +771,18 @@ try {
   }
   console.log("no fill OK");
   await p.setViewportSize({ width: 375, height: 667 });
+  const oguryRequests = [];
+  await p.route("https://mweb-hb.presage.io/**", async route => {
+    const request = route.request().postDataJSON();
+    oguryRequests.push(request);
+    await route.fulfill({ json: {
+      id: request.id, cur: "USD",
+      seatbid: [{ seat: "ogury", bid: oguryRequests.length === 2 ? [] : request.imp.map((imp, j) => ({
+        id: "bid" + j, mtype: 1, impid: imp.id, price: 1.56 + j, adm: "<p>Test</p>",
+        ...imp.banner.format[0], crid: "test" + j, adomain: ["example.org"],
+      })) }],
+    } });
+  });
   await go("/intelligence?utm_source=test&manual");
   assert.equal(await p.evaluate(() => anchorRequests), 0);
   await p.click(".start");
@@ -759,35 +790,45 @@ try {
   await p.evaluate(() => { grant(); closeAd(); });
   await p.waitForSelector(".choices");
   const bank = await p.evaluate(() => JSON.parse(document.querySelector("#quiz-copy").textContent).questions);
+  const ids = new Set();
   for (let i = 0; i < bank.length; i++) {
-    await p.waitForSelector(".choices");
+    await p.waitForFunction(n => anchorRequests === n && displayRequests.length === n, i + 1);
     const [prompt, , index] = bank[i];
     assert.equal(await p.textContent(".prompt h1"), prompt);
-    if (i === 1) {
-      await p.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length);
-      const paints = await p.evaluate(() => performance.getEntriesByType("paint").map(entry => entry.startTime));
-      assert.equal(paints[0], paints[1], "Reload painted a blank frame before the question");
+    assert.equal(oguryRequests.length, i + 1);
+    const req = oguryRequests[i];
+    assert.equal(req.site.id, "OGY-23DA3DFD891C");
+    assert.deepEqual(req.imp.map(imp => [imp.tagid, imp.ext.adUnitId, imp.banner.format[0].w, imp.banner.format[0].h]), [
+      ["intelligence-inline","wm-hb-iart-therai-thera-6bce397fe36a",336,280],
+      ["google-anchor","wm-hb-foot-therai-thera-4ae9f2ea5a67",320,50],
+    ]);
+    for (const bid of await p.evaluate(() => auctions.slice(-2))) {
+      if (i === 1) assert(!bid.hb_bidder && !bid.hb_adid && !bid.hb_pb);
+      else {
+        assert.equal(bid.hb_bidder, "ogury");
+        assert.equal(bid.hb_pb, bid.id === "google-anchor" ? "2.50" : "1.50");
+        assert(bid.hb_adid && !ids.has(bid.hb_adid));
+        ids.add(bid.hb_adid);
+      }
     }
-    assert.deepEqual(await p.evaluate(() => [anchorRequests, activeAnchors, adRequests, scrollY]),
-      [0, 0, Number(i === 0), 0]);
+    assert.deepEqual(await p.evaluate(() => [activeAnchors, inlineSlots, adRequests, pbjs.existing]), [1, 1, 1, true]);
+    assert.equal(await p.locator(".prompt + .intelligence-ad + .choices").count(), 1);
     assert.equal(await p.locator(".progress, .dots, .landing").count(), 0);
     assert(await p.evaluate(() => {
-      const gap = innerHeight - document.querySelector(".choices button:last-child").getBoundingClientRect().bottom;
-      return gap >= 147 && gap <= 150;
+      const ad = document.querySelector("#intelligence-inline").getBoundingClientRect();
+      const choices = document.querySelector(".choices").getBoundingClientRect();
+      return choices.top >= ad.bottom + 16 && ad.width === 336 && ad.height === 280 && document.documentElement.scrollWidth <= innerWidth;
     }), "Check answer layout on question " + (i + 1));
     const choice = (index + Number(i % 4 === 0)) % 4;
-    await Promise.all([
-      p.waitForEvent("domcontentloaded"),
-      p.click(`[data-choice="${choice}"]`),
-    ]);
+    await p.click(`[data-choice="${choice}"]`);
   }
   await p.waitForSelector(".result");
   assert.match(await p.innerText(".result"), /150\/200/);
   assert.equal(await p.locator(".key section").count(), 50);
-  assert.deepEqual(await p.evaluate(() => [adRequests, anchorRequests]), [0, 0]);
+  assert.deepEqual(await p.evaluate(() => [adRequests, anchorRequests, activeAnchors, inlineSlots]), [1, 200, 0, 0]);
   await p.click("[data-action=restart]");
   await p.waitForSelector(".landing");
-  console.log("English Intelligence: 200 full reloads, results and free review passed");
+  console.log("English Intelligence: 200 in-page auctions, results and free review passed");
   await Promise.all(["", "/pt", "/fr", "/de", "/es", "/it"].map(async (prefix, i) => {
     const tab = await browser.newPage({ hasTouch: true });
     tab.on("pageerror", error => errors.push(error.message));

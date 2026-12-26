@@ -61,9 +61,9 @@
   .testing .choices button { font-size: 17px; padding-block: 6px; }
 }
 
-/* Reserve space for the Presage footer only while answering questions. */
+/* Reserve space for the anchor only while answering questions. */
 #exam[data-continuous].testing {
-  --footer-space: calc(148px + env(safe-area-inset-bottom));
+  --footer-space: calc(max(100px, var(--anchor-height, 0px)) + 48px + env(safe-area-inset-bottom));
   --edge-space: clamp(6px, 1.2svh, 14px);
 }
 #exam[data-continuous] .question {
@@ -89,6 +89,49 @@
   gap: clamp(6px, 3dvh - 13px, 15px);
 }
 #exam[data-continuous] .choices button { margin-top: 0; }
+.intelligence-ad:not([hidden]) {
+  display: grid;
+  justify-items: center;
+  margin-bottom: calc(20px + var(--ad-overhang, 0px));
+}
+#exam[data-continuous] .question:has(.intelligence-ad:not([hidden])) {
+  grid-template-rows: 1fr auto auto;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-height: 960px) {
+  #exam[data-continuous] .intelligence-ad:not([hidden]) + .choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-area: auto;
+    gap: 10px;
+  }
+  #exam[data-continuous] .intelligence-ad:not([hidden]) + .choices button {
+    padding: 6px;
+    justify-content: center;
+    text-align: center;
+    min-height: clamp(50px, 8svh, 70px);
+    font-size: 16px;
+  }
+  #exam[data-continuous] .intelligence-ad:not([hidden]) + .choices b { display: none; }
+}
+@media (max-height: 700px) {
+  #exam[data-continuous] .question:has(.intelligence-ad:not([hidden])) .prompt {
+    margin: 0 6px 14px;
+    padding-inline: 6px;
+  }
+  #exam[data-continuous] .question:has(.intelligence-ad:not([hidden])) h1 {
+    margin: 4px 0 6px;
+    font-size: 16px;
+  }
+  #exam[data-continuous] .intelligence-ad:not([hidden]) + .choices {
+    gap: 8px;
+    margin-inline: 6px;
+  }
+  #exam[data-continuous] .intelligence-ad:not([hidden]) + .choices button {
+    min-height: 46px;
+    padding: 3px 4px;
+    line-height: 1.1;
+  }
+}
 @media (max-height: 640px) {
   #exam[data-continuous] .choices button {
     min-height: clamp(46px, 9.8svh, 64px);
