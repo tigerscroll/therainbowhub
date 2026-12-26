@@ -109,7 +109,7 @@ for (const url of urls) {
       const { resultAds, stages } = JSON.parse(quiz[1]);
       assert.equal(resultAds, 0); // Checkpoint 10 already unlocks results.
       assert.equal(stages.length, 10);
-      assert.equal(new Set(stages.map(([name]) => name)).size, 10);
+      assert.equal(new Set(stages).size, 10);
       assert.match(page, /class="subtitle">Quick questions · instant feedback<\/p>/);
       assert.match(page, /There are ten rounds of ten questions\./);
       assert(questions.every(q => q[1].length === 4 && q[1].every(Boolean)));

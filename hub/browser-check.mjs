@@ -739,7 +739,7 @@ try {
     const [prompt, , index] = bank[i];
     const stage = Math.floor(i / 10);
     assert.equal(await p.textContent(".prompt h1"), prompt);
-    assert.equal(await p.textContent(".tag"), stages[stage][0] + " · Question " + (i % 10 + 1) + " of 10");
+    assert.equal(await p.textContent(".tag"), stages[stage] + " · Question " + (i % 10 + 1) + " of 10");
     assert.deepEqual(await p.evaluate(() => [anchorRequests, inlineSlots]), [0, 0]);
     assert(await p.evaluate(() => {
       const buttons = [...document.querySelectorAll(".choices button")];
@@ -750,13 +750,9 @@ try {
     if ((i + 1) % 10) continue;
     await p.waitForSelector(".stage-card");
     if (!stage) await p.reload();
-    assert.equal(await p.locator(".answer-map .miss").count(), 2);
-    assert.equal(await p.textContent(".stage-score"), "8 / 10 correct");
-    await p.click(".miss");
-    assert((await p.innerText(".recap")).includes(bank[i - 9][3]));
-    await p.click(".miss");
-    assert.equal(await p.textContent(".recap"), "");
-    if (stage < 9) assert.equal(await p.textContent(".up-next h2"), stages[stage + 1][0]);
+    assert.equal(await p.locator(".answer-map, .recap, [data-peek], .key").count(), 0);
+    assert.equal(await p.textContent(".stage-score"), "8 / 10");
+    assert.equal(await p.textContent(".up-next"), stage < 9 ? "Up next: " + stages[stage + 1] : "Your results are ready");
     const nextStage = async () => {
       await p.click('[data-action="continue"]');
       await p.waitForFunction(() => metric.starts > metric.destroyed);

@@ -143,7 +143,7 @@ function question(translating = false) {
       .join("");
   }
   exam.querySelector(".prompt").innerHTML = `
-    <span class="tag">${stages ? stages[Math.floor(n / stageSize)][0] + " · " + t("Question %n", n % stageSize + 1) + " of " + stageSize : skills[skillIndex(n)]}</span>
+    <span class="tag">${stages ? stages[Math.floor(n / stageSize)] + " · " + t("Question %n", n % stageSize + 1) + " of " + stageSize : skills[skillIndex(n)]}</span>
     ${stages ? `<progress class="stage-progress" aria-label="Round progress" value="${n % stageSize + 1}" max="${stageSize}"></progress>` : ""}
     <h1>${prompt}</h1>${direct ? illustration(paper[n]) : ""}`;
   exam.querySelector(".choices").innerHTML = choices
@@ -164,40 +164,13 @@ function checkpoint() {
   const stage = start / stageSize;
   const next = stages[stage + 1];
   const score = answers.slice(start).filter((_, i) => correct(start + i)).length;
-  const title = score === stageSize ? "Perfect round!" : score >= stageSize * .9 ? "On fire!" :
-    score >= stageSize * .7 ? "Nicely done!" : "Round complete!";
   render(`<section class="card ready stage-card">
-    <small>Round ${stage + 1} · ${stages[stage][0]}</small>
-    <h1>${title}</h1>
-    <div class="stage-score"><strong>${score}</strong> / ${stageSize} correct</div>
-    <div class="answer-map">${answers.slice(start).map((_, i) => {
-      const right = correct(start + i);
-      return `<button class="${right ? "hit" : "miss"}" data-peek="${start + i}" aria-pressed="false"
-        aria-label="Question ${i+1}, ${right ? "correct" : "incorrect"}">${i+1}</button>`;
-    }).join("")}</div>
-    <p class="hint">Tap a number to check your answer.</p>
-    <div class="recap" aria-live="polite"></div>
-    <div class="up-next"><small>${next ? "Up next" : "All rounds complete"}</small>
-      <h2>${next ? next[0] : "Your results are ready"}</h2>
-      <p>${next ? next[1] : "See your total score, strongest skills and missed answers."}</p>
-    </div>
+    <small>Round ${stage + 1} · ${stages[stage]}</small>
+    <h1 class="stage-score" aria-label="${score} out of ${stageSize} correct"><strong>${score}</strong> / ${stageSize}</h1>
+    <p class="up-next">${next ? `Up next: <strong>${next}</strong>` : "Your results are ready"}</p>
     <button class="primary" data-action="continue" aria-describedby="stage-note">${next ? "Next Round" : "See My Results"} →</button>
-    <p id="stage-note">Watch one short ad to ${next ? "start the next round" : "unlock your results"}.</p>
+    <p id="stage-note">Watch one short ad to ${next ? "continue" : "see your results"}.</p>
   </section>${restart()}`, "play checkpoint");
-}
-
-function peek(button) {
-  const active = exam.querySelector('[data-peek][aria-pressed="true"]');
-  active?.setAttribute("aria-pressed", "false");
-  const recap = exam.querySelector(".recap");
-  recap.replaceChildren();
-  if (active === button) return;
-  button.setAttribute("aria-pressed", "true");
-  const i = Number(button.dataset.peek);
-  const [prompt, choices, answer, why] = paper[i];
-  recap.innerHTML = `<strong>${prompt}</strong>
-    <p>${correct(i) ? "Correct!" : "You chose " + choices[answers[i]] + ". Correct answer:"} <b>${choices[answer]}</b></p>
-    <p>${why}</p>`;
 }
 
 function markPaper() {
@@ -355,8 +328,7 @@ exam.addEventListener("click", (event) => {
   const button = event.target.closest("button");
   if (!button || button.disabled || pending) return;
   const { action, choice } = button.dataset;
-  if (button.dataset.peek !== undefined) peek(button);
-  else if (["start", "grade", "key", "continue"].includes(action)) unlock(button);
+  if (["start", "grade", "key", "continue"].includes(action)) unlock(button);
   else if (action === "restart") {
     if (stages) history.replaceState({ ...history.state, intelligence: null }, "");
     selectedChoice = null;

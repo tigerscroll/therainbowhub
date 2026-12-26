@@ -71,15 +71,15 @@ const [quiz, ...questions] = rows("questions");
 // Each skill has two themed rounds. Indices 0 and 1 refer to its original
 // questions; 2–39 follow the corresponding section in intelligence.txt.
 const tests = [
-  ["Number trails", "Follow the jumps between numbers.", "Codes & cycles", "Look for repeats, reversals and hidden rules.",
+  ["Number trails", "Codes & cycles",
     [2,0,7,8,10,11,14,19,24,31], [1,3,5,9,13,20,27,30,32,37]],
-  ["Detective logic", "Decide what the clues actually prove.", "Puzzle lab", "Count the possibilities before you choose.",
+  ["Detective logic", "Puzzle lab",
     [0,1,4,6,15,17,18,22,36,37], [2,5,12,19,23,25,29,31,34,39]],
-  ["Word links", "Find the connection between two ideas.", "Close reading", "Small details in the wording can change the answer.",
+  ["Word links", "Close reading",
     [0,2,3,4,9,11,15,19,29,38], [1,7,13,22,24,30,32,35,37,39]],
-  ["Mental maps", "Track turns, reflections and changes of direction.", "Shape builder", "Picture the folds, cuts and hidden faces.",
+  ["Mental maps", "Shape builder",
     [0,4,8,9,12,16,21,26,34,39], [1,5,6,7,10,15,20,27,30,35]],
-  ["Everyday maths", "Work out prices, times and rates.", "Number showdown", "Finish with probability, fractions and algebra.",
+  ["Everyday maths", "Number showdown",
     [0,1,2,9,10,18,21,27,28,39], [3,8,11,15,16,19,23,32,35,38]],
 ];
 function extendedTest(original) {
@@ -99,7 +99,7 @@ function extendedTest(original) {
       return [prompt, [answer, b, c, d], 0, why];
     }),
   ]);
-  return [4, 5].flatMap(round => tests.flatMap((test, skill) =>
+  return [2, 3].flatMap(round => tests.flatMap((test, skill) =>
     test[round].map(index => {
       const [prompt, options, correct, why] = bank[skill][index];
       const position = positions.pop();
@@ -472,7 +472,7 @@ ${body}</body></html>`,
     const loadingDialog = key === "nasa" ? "" : '<dialog><div class="loader"></div><h2></h2></dialog>';
     const copy = JSON.stringify({
       skills, questions, labels, entry,
-      stages: staged ? [0, 2].flatMap(offset => tests.map(test => test.slice(offset, offset + 2))) : undefined,
+      stages: staged ? [0, 1].flatMap(round => tests.map(test => test[round])) : undefined,
       resultAds: staged ? 0 : key === "intelligence" ? 1 : 2, reviewAd: key === "nasa",
     }).replaceAll("<", "\\u003c");
     page(
