@@ -13,22 +13,10 @@
 .fishing-progress::-moz-progress-bar { background: var(--blue); border-radius: 12px; }
 .question [data-action="next"] {
   width: calc(100% - 28px);
-  margin: calc(32px + var(--ad-overhang, 0px)) auto 0;
-  scroll-margin-bottom: 160px;
+  margin: 24px auto 0;
   border-radius: 60px;
   box-shadow: 4px 4px var(--ink);
   text-align: center;
-}
-.fishing-ad:not([hidden]) {
-  margin: 28px auto 0;
-}
-#fish-next {
-  display: grid;
-  place-items: center;
-  min-height: 280px;
-}
-@media (max-width: 299px) {
-  .fishing-ad:not([hidden]) { display: none; }
 }
 .catch-photo {
   display: block;
@@ -51,9 +39,6 @@
 @keyframes fish-pick { 50% { transform: scale(.985); } }
 @media (prefers-reduced-motion: reduce) {
   #exam[data-direct] .picked { animation: none; }
-}
-#exam[data-direct] .question {
-  margin-bottom: calc(50svh + 80px);
 }
 .site .profile {
   text-decoration: none;

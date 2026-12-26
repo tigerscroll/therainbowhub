@@ -4,7 +4,7 @@ let {
   questions: paper,
   labels,
   entry,
-  continuous = false,
+  stages,
   resultAds = 2,
   reviewAd = false,
 } = JSON.parse(document.getElementById("quiz-copy").textContent);
@@ -13,7 +13,8 @@ function t(key, n) {
 }
 const total = paper.length;
 const perSkill = total / skills.length;
-const skillIndex = (i) => continuous ? i % skills.length : Math.floor(i / perSkill);
+const stageSize = stages && total / stages.length;
+const skillIndex = (i) => stages ? Math.floor(i / stageSize) % skills.length : Math.floor(i / perSkill);
 const answers = [];
 const skillScores = [];
 const correct = (i) => answers[i] === paper[i][2];
@@ -105,10 +106,9 @@ function fitPrompt() {
   }
   title.style.fontSize = best > base ? best + "px" : "";
 }
-if (continuous) {
-  exam.setAttribute("data-continuous", "");
+if (stages) {
+  exam.setAttribute("data-stages", "");
   window.addEventListener("resize", fitPrompt);
-  exam.addEventListener("anchorresize", fitPrompt);
 }
 
 function question(translating = false) {
@@ -120,7 +120,7 @@ function question(translating = false) {
   } else if (!n || !exam.querySelector(".question")) {
     render(
       `<section class="question">
-      ${continuous ? "" : `<div class="progress">
+      ${stages ? "" : `<div class="progress">
         <strong>${t("Your Progress")}</strong><span><span class="counter"></span> / ${total}</span>
         ${direct ? `<progress class="fishing-progress" max="${total}"></progress>` : '<div class="dots"></div>'}
       </div>`}
@@ -132,18 +132,19 @@ function question(translating = false) {
   }
   const [prompt, choices] = paper[n];
   const number = t("Question %n", n + 1);
-  if (!continuous) exam.querySelector(".counter").textContent = number;
+  if (!stages) exam.querySelector(".counter").textContent = number;
   if (direct) {
     const bar = exam.querySelector(".fishing-progress");
     bar.value = n + 1;
     bar.setAttribute("aria-label", t("Your Progress"));
-  } else if (!continuous) {
+  } else if (!stages) {
     exam.querySelector(".dots").innerHTML = paper
       .map((_, i) => `<i class="${i < n ? "past" : i === n ? "current" : ""}"></i>`)
       .join("");
   }
   exam.querySelector(".prompt").innerHTML = `
-    <span class="tag">${continuous ? number + " · " : ""}${skills[skillIndex(n)]}</span>
+    <span class="tag">${stages ? stages[Math.floor(n / stageSize)][0] + " · " + t("Question %n", n % stageSize + 1) + " / " + stageSize : skills[skillIndex(n)]}</span>
+    ${stages ? `<progress class="stage-progress" aria-label="Stage progress" value="${n % stageSize + 1}" max="${stageSize}"></progress>` : ""}
     <h1>${prompt}</h1>${direct ? illustration(paper[n]) : ""}`;
   exam.querySelector(".choices").innerHTML = choices
     .map(
@@ -151,17 +152,55 @@ function question(translating = false) {
         `<button data-choice="${i}"><b>${"ABCD"[i]}</b>${choice}</button>`,
     )
     .join("");
-  if ((continuous || direct) && !translating) {
-    if (n) window.quizAds?.advance();
-    else window.quizAds?.start();
-  }
-  if (continuous) fitPrompt();
+
+  if (stages) fitPrompt();
   if (selectedChoice !== null) showChoice(exam.querySelector(`[data-choice="${selectedChoice}"]`));
   else if (n) slideToQuestion();
 }
 
+function checkpoint() {
+  const end = answers.length;
+  const start = end - stageSize;
+  const stage = start / stageSize;
+  const next = stages[stage + 1];
+  const score = answers.slice(start).filter((_, i) => correct(start + i)).length;
+  const title = score === stageSize ? "Perfect round!" : score >= stageSize * .9 ? "On fire!" :
+    score >= stageSize * .7 ? "Nicely done!" : "Stage complete!";
+  render(`<section class="card ready stage-card">
+    <small>Stage ${stage + 1} · ${stages[stage][0]}</small>
+    <h1>${title}</h1>
+    <div class="stage-score"><strong>${score}</strong> / ${stageSize} correct</div>
+    <div class="answer-map">${answers.slice(start).map((_, i) => {
+      const right = correct(start + i);
+      return `<button class="${right ? "hit" : "miss"}" data-peek="${start + i}" aria-pressed="false"
+        aria-label="Question ${i+1}, ${right ? "correct" : "incorrect"}">${i+1}</button>`;
+    }).join("")}</div>
+    <p class="hint">Tap a number to check your answer.</p>
+    <div class="recap" aria-live="polite"></div>
+    <div class="up-next"><small>${next ? "Up next" : "All stages complete"}</small>
+      <h2>${next ? next[0] : "Your results are ready"}</h2>
+      <p>${next ? next[1] : "See your total score, strongest skills and missed answers."}</p>
+    </div>
+    <button class="primary" data-action="continue" aria-describedby="stage-note">${next ? "Next Stage" : "See My Results"} →</button>
+    <p id="stage-note">Watch one short ad to ${next ? "start the next stage" : "unlock your results"}.</p>
+  </section>${restart()}`, "play checkpoint");
+}
+
+function peek(button) {
+  const active = exam.querySelector('[data-peek][aria-pressed="true"]');
+  active?.setAttribute("aria-pressed", "false");
+  const recap = exam.querySelector(".recap");
+  recap.replaceChildren();
+  if (active === button) return;
+  button.setAttribute("aria-pressed", "true");
+  const i = Number(button.dataset.peek);
+  const [prompt, choices, answer, why] = paper[i];
+  recap.innerHTML = `<strong>${prompt}</strong>
+    <p>${correct(i) ? "Correct!" : "You chose " + choices[answers[i]] + ". Correct answer:"} <b>${choices[answer]}</b></p>
+    <p>${why}</p>`;
+}
+
 function markPaper() {
-  window.quizAds?.clear();
   render(
     `<section class="card ready marking">
     <div class="seal">${direct ? "🎣" : `
@@ -187,7 +226,7 @@ function markPaper() {
     panel.querySelector("strong").textContent = skills[skill];
     checked++;
     panel.querySelector(".meter i").style.width = (checked / total) * 100 + "%";
-    panel.querySelector(".inset span").textContent = continuous ? "" : t("Answers checked: %n/10", checked);
+    panel.querySelector(".inset span").textContent = stages ? "" : t("Answers checked: %n/10", checked);
     if (checked < total) setTimeout(checkNext, 1800 / total);
     else setTimeout(resultAds ? ready : result, 500);
   }
@@ -244,7 +283,7 @@ function result() {
   render(`<section class="card result ${pass ? "pass" : ""}">
     <div class="grade">${grade}<small>${t("Grade")}</small></div>
     <div><small>${t("Quiz score")}</small><h1>${pass ? t("Pass") : t("Not yet")}</h1>
-    <p><strong>${continuous ? `Correct answers: ${n}/${total}.` : t("Correct answers: %n/10.", n)}</strong> ${continuous ? "Pass mark: 70%." : t("Pass mark: 7/10.")}</p></div>
+    <p><strong>${stages ? `Correct answers: ${n}/${total}.` : t("Correct answers: %n/10.", n)}</strong> ${stages ? "Pass mark: 70%." : t("Pass mark: 7/10.")}</p></div>
   </section>
   <section class="card scores"><small>${t("Skill by skill")}</small><h2>${t("Your Scores")}</h2>
     ${skills.map((skill, i) => `<div>${skill}<b>${skillScores[i]}/${perSkill}</b></div>`).join("")}
@@ -302,9 +341,10 @@ async function unlock(button) {
     return;
   }
   if (outcome === "cancelled") return;
-  if (action === "start") {
-    if (continuous) saveAttempt();
-    question();
+  if (action === "start" || action === "continue") {
+    if (stages) saveAttempt();
+    if (answers.length === total) markPaper();
+    else question();
   }
   else if (action === "key") review();
   else if (outcome === "unavailable" || ++resultAdsCompleted === resultAds) result();
@@ -315,10 +355,10 @@ exam.addEventListener("click", (event) => {
   const button = event.target.closest("button");
   if (!button || button.disabled || pending) return;
   const { action, choice } = button.dataset;
-  if (["start", "grade", "key"].includes(action)) unlock(button);
+  if (button.dataset.peek !== undefined) peek(button);
+  else if (["start", "grade", "key", "continue"].includes(action)) unlock(button);
   else if (action === "restart") {
-    window.quizAds?.clear();
-    if (continuous) history.replaceState({ ...history.state, intelligence: null }, "");
+    if (stages) history.replaceState({ ...history.state, intelligence: null }, "");
     selectedChoice = null;
     answers.length = 0;
     trackedStart = false;
@@ -326,7 +366,6 @@ exam.addEventListener("click", (event) => {
     if (direct) question();
     else {
       render(landing, "landing");
-      if (continuous) window.quizAds?.start();
     }
   } else if (direct && action === "next" && selectedChoice !== null) {
     answers.push(selectedChoice);
@@ -343,8 +382,10 @@ exam.addEventListener("click", (event) => {
     pending = true;
     answers.push(Number(choice));
     setTimeout(() => {
-      if (continuous) saveAttempt();
-      if (answers.length === total) markPaper();
+      const atCheckpoint = stages && answers.length % stageSize === 0;
+      if (stages) saveAttempt(atCheckpoint);
+      if (atCheckpoint) checkpoint();
+      else if (answers.length === total) markPaper();
       else question();
       pending = false;
     }, 300);
@@ -387,11 +428,11 @@ window.translateQuiz = (next, target) => {
   } else ready();
 };
 
-// Store only the choices in this history entry. A fresh link starts a fresh test.
-function saveAttempt() {
+// Store choices and checkpoint status in this history entry. A fresh link starts a fresh test.
+function saveAttempt(atCheckpoint = false) {
   try {
     history.scrollRestoration = "manual";
-    history.replaceState({ ...history.state, intelligence: answers.join("") }, "");
+    history.replaceState({ ...history.state, intelligence: { version: 2, choices: answers.join(""), atCheckpoint } }, "");
   } catch {
     // The in-page quiz still works if this browser disallows history writes.
   }
@@ -399,16 +440,19 @@ function saveAttempt() {
 
 async function resumeAttempt() {
   try {
-    const saved = history.state?.intelligence;
+    const attempt = history.state?.intelligence;
+    if (attempt?.version !== 2) return;
+    const saved = attempt.choices;
     if (typeof saved !== "string" || saved.length > total || !/^[0-3]*$/.test(saved)) return;
     // The inline face can still be decoding when the deferred script runs.
     await document.fonts?.load("900 24px Fraunces").catch(() => {});
     answers.push(...Array.from(saved, Number));
     trackedStart = true;
-    if (answers.length === total) markPaper();
+    if (attempt.atCheckpoint && saved.length && !(saved.length % stageSize)) checkpoint();
+    else if (answers.length === total) markPaper();
     else question();
   } finally {
     document.documentElement.classList.remove("resuming");
   }
 }
-if (continuous) resumeAttempt();
+if (stages) resumeAttempt();

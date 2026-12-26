@@ -71,30 +71,13 @@ try {
     window.metric = { starts: 0, destroyed: 0, meta: 0, google: 0 };
     window.adRequests = 0;
     window.inlineSlots = 0;
-    window.displayRequests = [];
     window.anchorRequests = 0;
     window.activeAnchors = 0;
-    window.ayManagerEnv = { geoInfo: location.search.includes("ukcmp")
-      ? { isEEAOrUK: true, country: "GB" } : { isEEAOrUK: false, country: "AU" } };
-    window.pbjs = { existing: true };
-    window.auctions = [];
-    const slots = [];
-    function mockSlot(code, spec) {
-      const targeting = {};
-      const slot = { ...spec, addService() {}, getSlotElementId: () => code,
-        getAdUnitPath: () => "/22677279144/display",
-        getConfig: () => ({ targeting }),
-        setConfig(config) { Object.assign(targeting, config.targeting); },
-      };
-      slots.push(slot);
-      return slot;
-    }
     window.fbq = (method, event) => {
       if (method === "trackCustom" && event === "QuizStart") metric.meta++;
     };
     window.gtag = () => metric.google++;
     const service = {
-      getSlots: () => slots,
       isInitialLoadDisabled: () => location.search.includes("manual"),
       refresh(slots) { slots.forEach(slot => window.googletag.display(slot, true)); },
       addEventListener: (k, fn) => (listeners[k] ??= new Set()).add(fn),
@@ -106,51 +89,19 @@ try {
       cmd: { push: (f) => f() },
       pubads: () => service,
       enums: { OutOfPageFormat: { REWARDED: 1, INTERSTITIAL: 2, BOTTOM_ANCHOR: 3 } },
-      defineSlot(path, sizes, id) {
-        const quiz = location.pathname === "/intelligence";
-        const expected = quiz ? (innerWidth >= 336 ? [[336,280]] : [[300,250]])
-          : [[336,280],[300,250],[300,600]].filter(([w]) => w <= document.querySelector(".question").clientWidth);
-        if (path !== "/22677279144/display" || id !== (quiz ? "intelligence-inline" : "fish-next") || JSON.stringify(sizes) !== JSON.stringify(expected))
-          throw Error("Unexpected display placement");
-        window.inlineSlots++;
-        return mockSlot(id, { id, sizes });
-      },
+      defineSlot() { window.inlineSlots++; throw Error("Unexpected display placement"); },
       defineOutOfPageSlot(path, format) {
-        if (path === "/22677279144/display" && format === 3) {
-          if (innerWidth === 1280) return null;
-          window.activeAnchors++;
-          return mockSlot("google-anchor", { anchor: true });
-        }
+        if (format === 3) window.anchorRequests++;
         const expected = location.pathname.endsWith("/fishing") ? "/22677279144/display" : "/22677279144/rewarded";
         if (path !== expected || format !== 1) throw Error("Unexpected ad placement");
         return { addService() {} };
       },
-      destroySlots(slots) {
-        if (slots?.[0]?.id || slots?.[0]?.anchor) {
-          window.inlineSlots -= slots.filter(s => s.id).length;
-          window.activeAnchors -= slots.filter(s => s.anchor).length;
-          return true;
-        }
+      destroySlots() {
         metric.destroyed++;
         return true;
       },
       display(slot, refreshed = false) {
         if (service.isInitialLoadDisabled() && !refreshed) return;
-        if (slot.anchor || slot.id) auctions.push({ id: slot.getSlotElementId(), ...slot.getConfig().targeting });
-        if (slot.anchor) {
-          window.anchorRequests++;
-          return;
-        }
-        if (slot.id) {
-          displayRequests.push(slot.id);
-          const box = document.getElementById(slot.id);
-          const [width, height] = displayRequests.length % 2 ? slot.sizes[0] : slot.sizes.at(-1);
-          const ad = document.createElement("div");
-          ad.style.cssText = `width:${width}px;height:${height}px;background:#ccc`;
-          box.replaceChildren(ad);
-          listeners.slotRenderEnded.forEach(fn => fn({ slot, isEmpty: window.emptyDisplay, size:[width, height] }));
-          return;
-        }
         window.adRequests++;
         const emit = (name, obj = {}) =>
           listeners[name]?.forEach((fn) => fn({ slot, ...obj }));
@@ -772,197 +723,67 @@ try {
   }
   console.log("no fill OK");
   await p.setViewportSize({ width: 375, height: 667 });
-  const oguryRequests = [];
-  const gumgumRequests = [];
-  await p.route("https://g2.gumgum.com/hbid/imp**", async route => {
-    const params = new URL(route.request().url()).searchParams;
-    gumgumRequests.push(params);
-    await route.fulfill({ json: params.get("gdprApplies") === "1" ? {
-      ad: { id: 781, price: 4, width: 320, height: 50, markup: "<p>Test</p>" },
-      meta: { adomain: ["example.org"] },
-    } : {} });
-  });
-  await p.route("https://mweb-hb.presage.io/**", async route => {
-    const request = route.request().postDataJSON();
-    oguryRequests.push(request);
-    await route.fulfill({ json: {
-      id: request.id, cur: "USD",
-      seatbid: [{ seat: "ogury", bid: oguryRequests.length === 3 ? [] : request.imp.map((imp, j) => ({
-        id: "bid" + j, mtype: 1, impid: imp.id, price: 1.56 + j, adm: "<p>Test</p>",
-        ...imp.banner.format[0], crid: "test" + j, adomain: ["example.org"],
-      })) }],
-    } });
-  });
   await go("/intelligence?utm_source=test&manual");
-  await p.waitForFunction(() => anchorRequests === 1);
-  assert.deepEqual(await p.evaluate(() => [activeAnchors, inlineSlots, adRequests]), [1, 0, 0]);
-  assert.deepEqual(oguryRequests[0].imp.map(imp => imp.ext.adUnitId), ["wm-hb-foot-therai-thera-4ae9f2ea5a67"]);
-  assert.equal(gumgumRequests.length, 1);
-  assert.equal(gumgumRequests[0].get("t"), "r17tdxya");
-  assert.equal(gumgumRequests[0].get("pi"), "2");
-  assert.equal(await p.evaluate(() => auctions[0].hb_pb), "1.48");
-  assert.deepEqual(await p.evaluate(() => rainbowPbjs.adUnits.map(u => u.code)), ["google-anchor"]);
-  const modules = await p.evaluate(() => rainbowPbjs.installedModules);
-  for (const name of ["consentManagementGpp", "consentManagementTcf", "gppControl_usnat",
-    "gppControl_usstates", "gptPreAuction", "storageControl", "tcfControl", "gumgumBidAdapter", "oguryBidAdapter"])
-    assert(modules.includes(name), "Missing Prebid module: " + name);
-  assert.equal(oguryRequests[0].imp[0].ext.gpid, "/22677279144/display");
-  assert.equal(await p.evaluate(() => rainbowPbjs.getConfig("storageControl.enforcement")), "strict");
-  assert.equal(await p.evaluate(() => rainbowPbjs.getConfig("userSync.usePoliteSync")), true);
-  assert(await p.evaluate(() => document.querySelector("#note").getBoundingClientRect().bottom <= innerHeight - 100));
+  const { questions: bank, stages } = await p.evaluate(() =>
+    JSON.parse(document.querySelector("#quiz-copy").textContent));
+  let shown = 0;
+  p.on("console", msg => { if (msg.text().startsWith("[RewardedAd] Ad started; Google Ads conversion queued.")) shown++; });
+  const finishAd = () => p.evaluate(() => { grant(); closeAd(); });
+  assert.equal(await p.evaluate(() => adRequests), 0);
   await p.click(".start");
   await p.waitForFunction(() => metric.starts === 1);
-  await p.evaluate(() => { grant(); closeAd(); });
-  await p.waitForSelector(".choices");
-  const bank = await p.evaluate(() => JSON.parse(document.querySelector("#quiz-copy").textContent).questions);
-  const ids = new Set();
+  await finishAd();
   for (let i = 0; i < bank.length; i++) {
-    await p.waitForFunction(n => anchorRequests === n + 1 && displayRequests.length === n, i + 1);
+    await p.waitForSelector("[data-choice]:enabled");
     const [prompt, , index] = bank[i];
+    const stage = Math.floor(i / 20);
     assert.equal(await p.textContent(".prompt h1"), prompt);
-    assert.equal(oguryRequests.length, i + 2);
-    assert.equal(gumgumRequests.length, i + 2);
-    assert.deepEqual(await p.evaluate(() => rainbowPbjs.adUnits.map(u => u.bids.map(b => b.bidder))),
-      [["ogury"], ["ogury", "gumgum"]]);
-    assert.deepEqual(await p.evaluate(() => rainbowPbjs.adUnits.map(u => u.code)), ["intelligence-inline", "google-anchor"]);
-    const req = oguryRequests[i + 1];
-    assert.deepEqual(req.imp.map(imp => imp.ext.gpid), [
-      "/22677279144/display#intelligence-inline", "/22677279144/display#google-anchor",
-    ]);
-    assert.equal(req.site.id, "OGY-23DA3DFD891C");
-    assert.deepEqual(req.imp.map(imp => [imp.tagid, imp.ext.adUnitId, imp.banner.format[0].w, imp.banner.format[0].h]), [
-      ["intelligence-inline","wm-hb-iart-therai-thera-6bce397fe36a",336,280],
-      ["google-anchor","wm-hb-foot-therai-thera-4ae9f2ea5a67",320,50],
-    ]);
-    for (const bid of await p.evaluate(() => auctions.slice(-2))) {
-      if (i === 1) assert(!bid.hb_bidder && !bid.hb_adid && !bid.hb_pb);
-      else {
-        assert.equal(bid.hb_bidder, "ogury");
-        assert.equal(bid.hb_pb, bid.id === "google-anchor" ? "2.43" : "1.48");
-        assert(bid.hb_adid && !ids.has(bid.hb_adid));
-        ids.add(bid.hb_adid);
-      }
-    }
-    assert.deepEqual(await p.evaluate(() => [activeAnchors, inlineSlots, adRequests, pbjs.existing]), [1, 1, 1, true]);
-    assert.equal(await p.locator(".prompt + .intelligence-ad + .choices").count(), 1);
-    assert.equal(await p.locator(".progress, .dots, .landing").count(), 0);
+    assert.equal(await p.textContent(".tag"), stages[stage][0] + " · Question " + (i % 20 + 1) + " / 20");
+    assert.deepEqual(await p.evaluate(() => [anchorRequests, inlineSlots]), [0, 0]);
     assert(await p.evaluate(() => {
-      const ad = document.querySelector("#intelligence-inline").getBoundingClientRect();
-      const choices = document.querySelector(".choices").getBoundingClientRect();
-      const buttons = Array.from(document.querySelectorAll(".choices button"), b => b.getBoundingClientRect());
-      return choices.top >= ad.bottom + 16 && ad.width === 336 && ad.height === 280
-        && document.querySelector(".prompt").offsetHeight >= 168
-        && buttons.every((b, j) => b.width === choices.width && b.height >= 65 && (!j || b.top > buttons[j-1].bottom))
+      const buttons = [...document.querySelectorAll(".choices button")];
+      return buttons.length === 4 && buttons.every(b => b.offsetHeight >= 64)
         && document.documentElement.scrollWidth <= innerWidth;
     }), "Check answer layout on question " + (i + 1));
-    const choice = (index + Number(i % 4 === 0)) % 4;
-    await p.click(`[data-choice="${choice}"]`);
+    await p.click('[data-choice="' + (index + Number(i % 4 === 0)) % 4 + '"]');
+    if ((i + 1) % 20) continue;
+    await p.waitForSelector(".stage-card");
+    if (!stage) await p.reload();
+    assert.equal(await p.locator(".answer-map .miss").count(), 5);
+    assert.equal(await p.textContent(".stage-score"), "15 / 20 correct");
+    await p.click(".miss");
+    assert((await p.innerText(".recap")).includes(bank[i - 19][3]));
+    await p.click(".miss");
+    assert.equal(await p.textContent(".recap"), "");
+    if (stage < 9) assert.equal(await p.textContent(".up-next h2"), stages[stage + 1][0]);
+    const nextStage = async () => {
+      await p.click('[data-action="continue"]');
+      await p.waitForFunction(() => metric.starts > metric.destroyed);
+    };
+    if (!stage) {
+      await nextStage();
+      await p.evaluate(() => closeAd());
+      assert(await p.isVisible(".stage-card"));
+    }
+    await nextStage();
+    await p.evaluate(() => grant());
+    assert(await p.isVisible(".stage-card"));
+    await p.evaluate(() => closeAd());
+    if (!stage) {
+      await p.waitForSelector(".choices");
+      await p.reload();
+    }
   }
   await p.waitForSelector(".result");
   assert.match(await p.innerText(".result"), /150\/200/);
   assert.equal(await p.locator(".key section").count(), 50);
-  assert.deepEqual(await p.evaluate(() => [adRequests, anchorRequests, activeAnchors, inlineSlots]), [1, 201, 0, 0]);
-  assert.equal(await p.evaluate(() => rainbowPbjs.adUnits.length), 0);
+  assert.equal(shown, 12); // 11 unlocks and one intentionally cancelled attempt.
+  assert.deepEqual(await p.locator(".scores b").allTextContents(), Array(5).fill("30/40"));
+  assert.deepEqual(await p.evaluate(() => [adRequests, metric.meta, anchorRequests, inlineSlots]), [9,0,0,0]);
   await p.click("[data-action=restart]");
+  await p.reload();
   await p.waitForSelector(".landing");
-  await p.waitForFunction(() => anchorRequests === 202);
-  assert.deepEqual(await p.evaluate(() => [activeAnchors, inlineSlots]), [1, 0]);
-  console.log("English Intelligence: 200 in-page auctions, results and free review passed");
-  // Simulate a late UK CMP, without ever contacting a live ad endpoint.
-  await p.addInitScript(() => {
-    if (!location.search.includes("ukcmp")) return;
-    window.installCMP = () => {
-      let callback;
-      window.decide = (eventStatus, allow, gumgum = allow) => callback({
-        cmpStatus: "loaded", listenerId: 1, eventStatus, gdprApplies: true,
-        tcString: allow ? "simulated-approved" : "simulated-rejected",
-        vendor: { consents: { 31: allow, 61: gumgum } },
-        purpose: { consents: { 1: true, 2: true, 3: true, 4: true, 7: true, 9: true, 10: true } },
-      }, true);
-      window.__tcfapi = (command, version, fn) => {
-        if (command === "removeEventListener") return fn(true);
-        callback = fn;
-        window.listening = true;
-        window.decide("cmpuishown", false);
-      };
-    };
-  });
-  const beforeUK = oguryRequests.length;
-  const beforeGum = gumgumRequests.length;
-  await go("/intelligence?ukcmp&manual");
-  await p.waitForFunction(() => activeAnchors === 1);
-  await p.evaluate(() => installCMP());
-  await p.waitForFunction(() => window.listening);
-  await p.waitForTimeout(12500); // Longer than both the old CMP and ad timers.
-  assert.equal(oguryRequests.length, beforeUK);
-  assert.equal(gumgumRequests.length, beforeGum);
-  assert.equal(await p.evaluate(() => anchorRequests), 0);
-  await p.evaluate(() => decide("useractioncomplete", true));
-  await p.waitForFunction(() => anchorRequests === 1);
-  assert.equal(oguryRequests.length, beforeUK + 1);
-  const firstUK = oguryRequests.at(-1);
-  assert.equal(firstUK.regs.ext.gdpr, 1);
-  assert.equal(firstUK.user.ext.consent, "simulated-approved");
-  assert.deepEqual(firstUK.imp.map(i => i.ext.adUnitId), ["wm-hb-foot-therai-thera-4ae9f2ea5a67"]);
-  assert.equal(gumgumRequests.length, beforeGum + 1);
-  assert.equal(gumgumRequests.at(-1).get("gdprConsent"), "simulated-approved");
-  assert.equal(await p.evaluate(() => auctions[0].hb_bidder), "gumgum");
-  assert.equal(await p.evaluate(() => auctions[0].hb_pb), "3.80");
-  assert.equal(await p.evaluate(() => rainbowPbjs.getConfig("consentManagement.strictStorageEnforcement")), true);
-  await p.evaluate(() => decide("useractioncomplete", false));
-  assert.equal(await p.evaluate(() => rainbowPbjs.getConfig("deviceAccess")), false);
-  await p.click(".start");
-  await p.waitForFunction(() => metric.starts === 1);
-  await p.evaluate(() => { grant(); closeAd(); });
-  await p.waitForFunction(() => anchorRequests === 2);
-  assert.equal(oguryRequests.length, beforeUK + 1);
-  assert.equal(gumgumRequests.length, beforeGum + 1);
-  assert(await p.evaluate(() => auctions.slice(-2).every(b => !b.hb_bidder && !b.hb_pb)));
-  await go("/intelligence?ukcmp&decline");
-  await p.evaluate(() => installCMP());
-  await p.waitForFunction(() => window.listening);
-  await p.evaluate(() => decide("tcloaded", false));
-  await p.waitForFunction(() => anchorRequests === 1);
-  assert.equal(oguryRequests.length, beforeUK + 1);
-  assert.equal(gumgumRequests.length, beforeGum + 1);
-  for (const oguryOnly of [true, false]) {
-    await go("/intelligence?ukcmp&oguryOnly=" + oguryOnly);
-    await p.evaluate(() => installCMP());
-    await p.waitForFunction(() => window.listening);
-    await p.evaluate(allow => decide("tcloaded", allow, !allow), oguryOnly);
-    await p.waitForFunction(() => anchorRequests === 1);
-    assert.equal(await p.evaluate(() => auctions[0].hb_bidder), oguryOnly ? "ogury" : "gumgum");
-    assert.deepEqual(await p.evaluate(() => ["ogury", "gumgum"].map(name => rainbowPbjs.bidderSettings[name].storageAllowed)),
-      oguryOnly ? [["cookie"], false] : [false, ["cookie"]]);
-  }
-  assert.equal(oguryRequests.length, beforeUK + 2);
-  assert.equal(gumgumRequests.length, beforeGum + 2);
-  console.log("UK consent: late CMP, delayed approval, revocation and saved refusal passed");
-  await p.addInitScript(() => {
-    const sid = Number(new URLSearchParams(location.search).get("gppTest"));
-    if (!sid) return;
-    window.ayManagerEnv = { geoInfo: { country: "US", isEEAOrUK: false } };
-    const pingData = {
-      cmpStatus: "loaded", signalStatus: "ready", gppVersion: "1.1",
-      applicableSections: [sid], gppString: "test-gpp-" + sid,
-      parsedSections: { [sid === 7 ? "usnat" : "usca"]: [{
-        Version: 1, Gpc: 0, KnownChildSensitiveDataConsents: [0, 0], SensitiveDataProcessing: Array(12).fill(0),
-      }] },
-    };
-    window.__gpp = (cmd, callback) => {
-      if (cmd === "ping") callback(pingData, true);
-      if (cmd === "addEventListener") callback({ eventName: "listenerRegistered", pingData, listenerId: 1 }, true);
-    };
-  });
-  for (const sid of [7, 8]) {
-    await go("/intelligence?gppTest=" + sid);
-    await p.waitForFunction(() => anchorRequests === 1);
-    assert.equal(oguryRequests.at(-1).regs.gpp, "test-gpp-" + sid);
-    assert.deepEqual(oguryRequests.at(-1).regs.gpp_sid, [sid]);
-    assert.equal(gumgumRequests.at(-1).get("gppString"), "test-gpp-" + sid);
-    assert.equal(gumgumRequests.at(-1).get("gppSid"), String(sid));
-  }
-  console.log("US national and state GPP signals reached both adapters");
+  console.log("Intelligence: ten checkpoints, answer review, retries, resume and restart passed");
   await Promise.all(["", "/pt", "/fr", "/de", "/es", "/it"].map(async (prefix, i) => {
     const tab = await browser.newPage({ hasTouch: true });
     tab.on("pageerror", error => errors.push(error.message));
@@ -987,12 +808,10 @@ try {
       await tab.waitForSelector("[data-choice]:enabled");
       await checkProgress(n);
       assert.equal(await tab.locator(".choices button").count(), 3);
-      assert.equal(await tab.evaluate(() => inlineSlots), 1);
+      assert.equal(await tab.evaluate(() => inlineSlots), 0);
       assert.equal(await tab.evaluate(() => adRequests), 0);
       if (n < 20) await tab.locator(".catch-photo").evaluate(img => img.decode());
-      assert.equal(await tab.evaluate(() => anchorRequests), i === 5 ? 0 : n + 1);
-      assert.equal(await tab.locator(".prompt + .choices + .fishing-ad > #fish-next").count(), 1);
-      if (i === 1) assert.equal(await tab.locator(".fishing-ad[hidden]").count(), n === 3 ? 1 : 0);
+      assert.equal(await tab.evaluate(() => anchorRequests), 0);
       assert.equal(await tab.locator('[data-action="next"]').count(), 0);
       assert(await tab.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       const chosen = (questions[n][2] + Number(n >= 21)) % 3;
@@ -1003,36 +822,14 @@ try {
       }
       assert.equal(await tab.locator(".picked").count(), 1);
       assert.equal(await tab.locator(".right, .wrong, .scores, .key, .result, #streak").count(), 0);
-      assert.equal(await tab.evaluate(() => anchorRequests), i === 5 ? 0 : n + 1);
       await checkProgress(n);
-      assert.deepEqual(await tab.evaluate(() => displayRequests), Array(n+1).fill("fish-next"));
-      assert.equal(await tab.locator('.fishing-ad + [data-action="next"]').count(), 1);
-      if (i === 1) await tab.evaluate(empty => { window.emptyDisplay = empty; }, n === 2);
-      if (!i && n <= 1) {
-        const clearOfAds = () => tab.waitForFunction(() => {
-          const box = document.querySelector('[data-action="next"]').getBoundingClientRect();
-          const restart = document.querySelector('[data-action="restart"]').getBoundingClientRect();
-          const ad = document.querySelector("#fish-next > div").getBoundingClientRect();
-          return box.top >= ad.bottom + 32 && box.top >= 0 && box.bottom <= innerHeight - 160 && restart.top >= innerHeight;
-        });
-        await clearOfAds();
-        await tab.locator("#fish-next > div").evaluate(ad => {
-          ad.style.transformOrigin = "top center";
-          ad.style.transform = "scale(" + innerWidth / ad.offsetWidth + ")";
-        });
-        await clearOfAds();
-        await tab.locator("#fish-next > div").evaluate(ad => {
-          ad.style.transform = "none";
-          ad.style.height = "600px";
-        });
-        await clearOfAds();
-      }
+      assert.equal(await tab.locator('.choices + [data-action="next"]').count(), 1);
       await tab.click('[data-action="next"]');
     }
     await tab.waitForSelector('[data-action="grade"]');
     assert.equal(await tab.evaluate(() => inlineSlots), 0);
     assert.equal(await tab.evaluate(() => activeAnchors), 0);
-    assert.equal(await tab.evaluate(() => anchorRequests), i === 5 ? 0 : 30);
+    assert.equal(await tab.evaluate(() => anchorRequests), 0);
     assert.deepEqual(await counters(), [0,0,0]);
     if (i === 5) {
       await tab.evaluate(() => window.noAd = true);
@@ -1067,13 +864,13 @@ try {
     assert.deepEqual(await tab.locator(".scores div b").allTextContents(), ["10/10","10/10","1/10"]);
     assert.match(await tab.innerText(".result.pass"), /21.*30/);
     await tab.click('[data-action="restart"]');
-    assert.equal(await tab.evaluate(() => activeAnchors), i === 5 ? 0 : 1);
-    assert.equal(await tab.evaluate(() => anchorRequests), i === 5 ? 0 : 31);
+    assert.equal(await tab.evaluate(() => activeAnchors), 0);
+    assert.equal(await tab.evaluate(() => anchorRequests), 0);
     await checkProgress(0);
     assert.equal(await tab.locator(".choices button").count(), 3);
     await tab.close();
   }));
-  console.log("Fishing: 3 x 10, single display and footer, Next, two results rewards, QuizStart, review and restart passed");
+  console.log("Fishing: 3 x 10, no display or footer, Next, two results rewards, QuizStart, review and restart passed");
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

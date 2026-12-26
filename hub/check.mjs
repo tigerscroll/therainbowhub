@@ -12,11 +12,8 @@ const quizzes = [],
 for (const file of fs.readdirSync("out/assets").filter(file => file.endsWith(".js"))) {
   const js = read("assets/" + file);
   assert(!js.includes("archersfishing.com"), file);
-  if (file.startsWith("quiz-ads.")) {
-    assert.doesNotMatch(js, /OutOfPageFormat\.(?!BOTTOM_ANCHOR)/, file);
-  } else {
-    assert.doesNotMatch(js, /\/22677279144\/display|\.defineSlot\(|OutOfPageFormat\.(?!REWARDED)/, file);
-  }
+  assert.doesNotMatch(file, /^(quiz-ads|ogury)\./);
+  assert.doesNotMatch(js, /\.defineSlot\(|OutOfPageFormat\.(?!REWARDED)/, file);
 }
 const campaignGuides = ["/beaches", "/events", "/hotels", "/streaming", "/mobilityscooter", "/hearingaids", "/dentalimplants", "/courses", "/perfectly"];
 for (const key of ["photos", "marry", "soulmate", "future", "apartments"]) {
@@ -27,8 +24,7 @@ for (const url of urls) {
   const page = read(url === "/" ? "index.html" : url.slice(1) + ".html");
   assert.equal((page.match(/<h1>/g) || []).length, 1, url);
   assert(!page.includes("/assets/footer-ad."), url);
-  assert.equal(page.includes("/assets/quiz-ads."), url.endsWith("/fishing") || url === "/intelligence", url);
-  assert.equal(page.includes('data-bidder="/assets/ogury.'), url === "/intelligence", url);
+  assert.doesNotMatch(page, /quiz-ads\.|data-bidder=|intelligence-inline|fish-next/, url);
   assert(!page.includes("mwtw.presage.io/v1/tag.js"), url);
   if (url === "/intelligence") {
     assert.match(page, /<script defer blocking="render" src="\/assets\/test\./);
@@ -110,7 +106,10 @@ for (const url of urls) {
       assert(labels["All 10 answered"].includes("30"));
     }
     if (extended) {
-      assert.equal(JSON.parse(quiz[1]).resultAds, 0);
+      const { resultAds, stages } = JSON.parse(quiz[1]);
+      assert.equal(resultAds, 0); // Checkpoint 10 already unlocks results.
+      assert.equal(stages.length, 10);
+      assert.equal(new Set(stages.map(([name]) => name)).size, 10);
       assert(!page.includes("10 questions · instant result"));
       assert(questions.every(q => q[1].length === 4 && q[1].every(Boolean)));
       for (let i = 0; i < 4; i++) assert.equal(questions.filter(q => q[2] === i).length, 50);

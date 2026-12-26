@@ -9,6 +9,6 @@ Static, multilingual learning site. Node 22+; npm ci installs the browser test d
 - In another terminal run PORT=4280 node hub/browser-check.mjs with Chrome installed to test the interface with simulated ad events.
 - npm run build creates the production export. Serve only out/, with clean extensionless URLs, index.html at / and 404.html for missing routes. Do not use a catch-all SPA rewrite.
 
-The only scored quiz is /intelligence and its language equivalents. Content is in hub/*.txt. Language dictionaries in hub/lang use English text as keys. Add translations before building. The footer selector keeps the equivalent path. Guide and example bookmarks use local storage. Quiz progress and tool input are not persisted.
+The English /intelligence quiz runs ten stages of 20 questions. It requests a rewarded ad on start and at each checkpoint, including results. The translated shorter tests, /nasa and /fishing have their own reward flows. There are no inline or sticky display slots. Content is in hub/*.txt. Language dictionaries in hub/lang use English text as keys. Add translations before building. The footer selector keeps the equivalent path. Guide and example bookmarks use local storage. The English intelligence test keeps answers and checkpoint state in the current history entry; a fresh link starts a new attempt.
 
 Review the contact mailbox, translations, privacy copy and ad configuration before publishing. Artwork prompts are in hub/art/README.md.

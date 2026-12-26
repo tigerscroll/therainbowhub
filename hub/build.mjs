@@ -4,8 +4,6 @@ import fs from "node:fs";
 import { publisherInfo } from "../shell/publisher.mjs";
 import { nasaGuide } from "./nasa-guide.mjs";
 import path from "node:path";
-import { build } from "esbuild";
-import { renderBuildOptionsVirtualModule } from "prebid.js/customize/virtualBuildOptions";
 
 const read = (file) => fs.readFileSync("hub/" + file, "utf8").trim();
 const rows = (name) =>
@@ -70,7 +68,20 @@ write(
 );
 const [quiz, ...questions] = rows("questions");
 // Rows are grouped by skill: prompt | answer | three alternatives | explanation.
-// Mix the skills, keeping the same answer order on every page load.
+// Each skill has 40 questions. Pick 20 for its opening test and use the rest
+// for its second, more specialised challenge. Indices start at zero.
+const tests = [
+  ["Number trails", "Follow the jumps between numbers.", "Codes & cycles", "Look for repeats, reversals and hidden rules.",
+    [0,2,4,7,8,10,11,12,14,16,17,19,21,22,24,25,26,28,31,36]],
+  ["Detective logic", "Decide what the clues actually prove.", "Puzzle lab", "Count the possibilities before you choose.",
+    [0,1,3,4,6,9,10,11,15,16,17,18,21,22,26,27,33,36,37,38]],
+  ["Word links", "Find the connection between two ideas.", "Reading between the lines", "Small details in the wording can change the answer.",
+    [0,2,3,4,5,6,8,9,10,11,14,15,16,17,18,19,23,26,29,38]],
+  ["Mental maps", "Track turns, reflections and changes of direction.", "Shape builder", "Picture the folds, cuts and hidden faces.",
+    [0,2,4,8,9,12,13,16,19,21,23,25,26,28,32,34,36,37,38,39]],
+  ["Everyday maths", "Work out prices, times and rates.", "Number showdown", "Finish with probability, fractions and algebra.",
+    [0,1,2,5,6,7,9,10,12,18,21,22,24,25,27,28,29,30,36,39]],
+];
 function extendedTest(original) {
   const groups = read("intelligence.txt").split(/^# .+$/m).slice(1);
   // Fill each answer position equally, accounting for the original ten.
@@ -92,7 +103,8 @@ function extendedTest(original) {
       return [prompt, choices, position, why];
     }),
   ]);
-  return Array.from({ length: 40 }, (_, i) => bank.map(group => group[i])).flat();
+  return [true, false].flatMap(first => bank.flatMap((group, skill) =>
+    group.filter((_, i) => tests[skill][4].includes(i) === first)));
 }
 const fishing = JSON.parse(read("fishing.json"));
 const photoCredits = Object.values(JSON.parse(read("fishing-credits.json")))
@@ -113,26 +125,12 @@ const slug = (s) =>
     .replace(/-$/, "");
 const pixel = `<script>${read("meta.js")}</script>`;
 const head = read("head.html").replace("/assets/test.js", asset("test.js"));
-const quizAds = asset("quiz-ads.js");
-const anchoredHead = head + `<script defer src="${quizAds}"></script>`;
-// Keep our bidder separate from Assertive Yield's window.pbjs instance.
-const bundle = await build({
-  entryPoints: ["hub/ogury.js"], bundle: true, format: "esm", minify: true, write: false,
-  plugins: [{ name: "quiz-prebid", setup(ctx) {
-    ctx.onLoad({ filter: /prebid\.js\/dist\/src\/buildOptions\.mjs$/ }, async () => ({
-      contents: await renderBuildOptionsVirtualModule({ globalVarName: "rainbowPbjs" }),
-    }));
-  }}],
-});
-const bidder = versionedAsset(write, "assets/ogury.js", bundle.outputFiles[0].contents);
-write("assets/prebid-LICENSE.txt", fs.readFileSync("node_modules/prebid.js/LICENSE"));
 const intelligenceStyle = `<link rel="stylesheet" href="${asset("intelligence.css")}">`;
-const resumeHead = `<script>if (typeof history.state?.intelligence === "string") {
+const resumeHead = `<script>if (history.state?.intelligence?.version === 2) {
   history.scrollRestoration = "manual";
   document.fonts?.load("900 24px Fraunces").catch(() => {});
   document.documentElement.classList.add("resuming");
-}</script>` + head.replace('<script defer src=', '<script defer blocking="render" src=')
-  + `<script defer src="${quizAds}" data-bidder="${bidder}"></script>`;
+}</script>` + head.replace('<script defer src=', '<script defer blocking="render" src=');
 const nasaHead = `<link rel="stylesheet" href="${asset("nasa.css")}">` + head;
 const gateTemplate = read("guide-gate.html");
 const questionTemplate = read("guide-question.html");
@@ -185,7 +183,7 @@ for (const lang of Object.keys(languages)) {
   ${campaignGuide === directory || galleryGuides.includes(campaignGuide) ? read("article-return.js").replace("{{adCount}}", directory.adCount) : ""}
 </script>
 <script type="module">if (document.documentElement.matches(".quiz-campaign, .portal-open")) import("${asset("beaches.js")}");</script>`
-      : key === "fishing" ? anchoredHead : key === "nasa" ? nasaHead
+      : key === "fishing" ? head : key === "nasa" ? nasaHead
       : isQuiz ? intelligenceStyle + (extended ? resumeHead : head)
       : '<script defer src="/assets/tools.js"></script>';
     if (key !== "404") routes.push(url);
@@ -468,23 +466,24 @@ ${body}</body></html>`,
   );
   const nasa = spaceQuiz[lang];
   function quizPage(key, { title, description, skills, questions, about: heading, entry, popup = title }, guide) {
-    const continuous = key === "intelligence" && extended;
+    const staged = key === "intelligence" && extended;
     const loadingDialog = key === "nasa" ? "" : '<dialog><div class="loader"></div><h2></h2></dialog>';
     const copy = JSON.stringify({
-      skills, questions, labels, entry, continuous,
-      resultAds: continuous ? 0 : key === "intelligence" ? 1 : 2, reviewAd: key === "nasa",
+      skills, questions, labels, entry,
+      stages: staged ? [0, 2].flatMap(offset => tests.map(test => test.slice(offset, offset + 2))) : undefined,
+      resultAds: staged ? 0 : key === "intelligence" ? 1 : 2, reviewAd: key === "nasa",
     }).replaceAll("<", "\\u003c");
     page(
       key, title, description,
-      `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"><div class="card cover"><h1>${popup}</h1><p class="subtitle">${continuous ? "Quick questions · instant results" : about[1]}</p><button class="primary start" data-action="start" aria-describedby="note">${ui[6]}</button><p id="note">${entry?.notice ?? about[2]}</p></div></section><noscript>${about[9]}</noscript>
+      `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"><div class="card cover"><h1>${popup}</h1><p class="subtitle">${staged ? "20 questions per stage" : about[1]}</p><button class="primary start" data-action="start" aria-describedby="note">${ui[6]}</button><p id="note">${entry?.notice ?? about[2]}</p></div></section><noscript>${about[9]}</noscript>
  <div class="wrap"><article id="about" class="panel reading"><h2>${heading}</h2><p>${description}</p>${guide}${next("guides", ui[1])}</article></div>${loadingDialog}`,
       "quiz",
     );
   }
   if (extended) {
-    about[4] = "Select one of four answers to move on. There is no timer. Each new question appears on the same page. You can restart below the questions. Changing languages opens a different version of the quiz.";
+    about[4] = "Choose one of four answers. Each stage has 20 questions and there’s no timer. A short ad opens the test. At each checkpoint, tap a question number to check the reasoning, then watch one short ad to continue. Changing languages opens a different test.";
     about[6] = "Each correct answer earns one point. A score of 70% or more is a pass. Your results show each skill separately. This is a practice activity, not a standardised IQ test.";
-    about[8] = "Your score, skill breakdown and explanations for any missed questions appear automatically. No additional ad is needed.";
+    about[8] = "The last checkpoint shows your stage score. Watch one short ad to reveal your overall result, five skill scores and explanations for any missed questions. There’s no separate ad for the review. If an ad is unavailable, the test continues.";
   }
   quizPage("intelligence", { title, description, skills, questions: extended ? extendedTest(paper) : paper, about: about[0], popup: translate("Ready To Begin?") },
     [3, 5, 7, 10].map((i) => `<h3>${about[i]}</h3><p>${about[i + 1]}</p>`).join(""));
@@ -534,7 +533,6 @@ ${body}</body></html>`,
           parts.map((n) => `<p>${policy[n]}</p>`).join("") +
           (k === "privacy" ? `<h2>${ui[28]}</h2><p>${extended ? "Saved pages stay in this browser under rainbow-bookmarks. To remove one, open Saved and select Remove. The English intelligence test keeps your choices in the current tab’s history so you can continue through page reloads. Restarting clears the attempt. A fresh link starts a new attempt." : translate("Your saved pages stay in this browser under the key rainbow-bookmarks. They do not sync between devices. To remove one, open it from Saved and select Remove. Reloading the quiz clears the current attempt.")}</p>${next("saved", ui[4])}
             <h2>Google · Assertive Yield · Meta</h2>${ads}
-            ${extended ? "<p>During the English intelligence test, Ogury can bid through Prebid for the ad below the question and the sticky footer. These ads refresh when you move to a new question. Your answers are not sent to Ogury.</p>" : ""}
             ${lang === "en" ? "<p>The fishing quiz reports QuizStart when the first results ad opens. When a rewarded ad starts on the article portal or a participating guide, we use Meta Pixel to report a QuizStart event. This records the ad start, not completion of the ad or a quiz.</p>" : ""}
             <h2>${policy[1]}</h2><p>${translate("Cloudflare processes web requests to deliver the site. If you email us, we receive your address and the details you send so we can reply. Do not include passwords or other sensitive information.")}</p>` : k === "terms" ? quizTerms : "") +
           (k === "about" ? `<p>${translate("The cover and guide images are AI-generated illustrations. They are not photographs of real events. To check a solution, compare each step with the question and report any missing assumptions.")}</p>` : "") +
@@ -579,5 +577,5 @@ try {
   if (fs.existsSync(previous)) fs.renameSync(previous, "out");
   throw err;
 }
-if (fs.existsSync(previous)) fs.rmSync(previous, { recursive: true });
+if (fs.existsSync(previous)) fs.rmSync(previous, { recursive: true, maxRetries: 3 });
 console.log(`${routes.length} pages across ${Object.keys(languages).length} languages.`);
