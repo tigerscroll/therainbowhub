@@ -27,7 +27,12 @@ for (const url of urls) {
   const page = read(url === "/" ? "index.html" : url.slice(1) + ".html");
   assert.equal((page.match(/<h1>/g) || []).length, 1, url);
   assert(!page.includes("/assets/footer-ad."), url);
-  assert.equal(page.includes("/assets/quiz-ads."), url.endsWith("/fishing") || url === "/intelligence", url);
+  assert.equal(page.includes("/assets/quiz-ads."), url.endsWith("/fishing"), url);
+  assert.equal(page.split("mwtw.presage.io/v1/tag.js").length - 1, Number(url === "/intelligence"), url);
+  if (url === "/intelligence") {
+    assert.match(page, /<script defer blocking="render" src="\/assets\/test\./);
+    assert.match(page, /<\/footer>[\s\S]*data-ccid="CC-EF4723FCDA85" src="https:\/\/mwtw.presage.io\/v1\/tag.js"/);
+  }
   assert.equal(page.includes("/assets/intelligence."), url.endsWith("/intelligence"), url);
   assert.equal(page.includes('data-ad-unit="/22677279144/display"'), url.endsWith("/fishing"), url);
   assert.equal(page.includes("/assets/nasa."), url.endsWith("/nasa"), url);

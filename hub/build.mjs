@@ -113,10 +113,14 @@ const pixel = `<script>${read("meta.js")}</script>`;
 const head = read("head.html").replace("/assets/test.js", asset("test.js"));
 const anchoredHead = head + `<script defer src="${asset("quiz-ads.js")}"></script>`;
 const intelligenceStyle = `<link rel="stylesheet" href="${asset("intelligence.css")}">`;
+const presage = `<!-- publisher tags -->
+<script defer type="text/javascript" data-ccid="CC-EF4723FCDA85" src="https://mwtw.presage.io/v1/tag.js"></script>
+<!-- /publisher tags -->`;
 const resumeHead = `<script>if (typeof history.state?.intelligence === "string") {
   history.scrollRestoration = "manual";
+  document.fonts?.load("900 24px Fraunces").catch(() => {});
   document.documentElement.classList.add("resuming");
-}</script>`;
+}</script>` + head.replace('<script defer src=', '<script defer blocking="render" src=');
 const nasaHead = `<link rel="stylesheet" href="${asset("nasa.css")}">` + head;
 const gateTemplate = read("guide-gate.html");
 const questionTemplate = read("guide-question.html");
@@ -170,7 +174,7 @@ for (const lang of Object.keys(languages)) {
 </script>
 <script type="module">if (document.documentElement.matches(".quiz-campaign, .portal-open")) import("${asset("beaches.js")}");</script>`
       : key === "fishing" ? anchoredHead : key === "nasa" ? nasaHead
-      : isQuiz ? intelligenceStyle + (extended ? resumeHead + anchoredHead : head)
+      : isQuiz ? intelligenceStyle + (extended ? resumeHead : head)
       : '<script defer src="/assets/tools.js"></script>';
     if (key !== "404") routes.push(url);
     const body = frame({
@@ -191,7 +195,7 @@ for (const lang of Object.keys(languages)) {
 <meta name="description" content="${desc}"><link rel="canonical" href="${origin + url}">${alt}
 <link rel="icon" href="/assets/art/logo.svg">${stylesheets}
 ${isQuiz || campaignGuide ? pixel : ""}${scripts}</head>
-${body}</body></html>`,
+${body}${url === "/intelligence" ? presage : ""}</body></html>`,
     );
   }
   const lead = (name, desc, tag = "") =>
@@ -518,6 +522,7 @@ ${body}</body></html>`,
           parts.map((n) => `<p>${policy[n]}</p>`).join("") +
           (k === "privacy" ? `<h2>${ui[28]}</h2><p>${extended ? "Saved pages stay in this browser under rainbow-bookmarks. To remove one, open Saved and select Remove. The English intelligence test keeps your choices in the current tab’s history so you can continue through page reloads. Restarting clears the attempt. A fresh link starts a new attempt." : translate("Your saved pages stay in this browser under the key rainbow-bookmarks. They do not sync between devices. To remove one, open it from Saved and select Remove. Reloading the quiz clears the current attempt.")}</p>${next("saved", ui[4])}
             <h2>Google · Assertive Yield · Meta</h2>${ads}
+            ${extended ? "<p>The English intelligence test also loads the Ogury (Presage) advertising tag on each page load.</p>" : ""}
             ${lang === "en" ? "<p>The fishing quiz reports QuizStart when the first results ad opens. When a rewarded ad starts on the article portal or a participating guide, we use Meta Pixel to report a QuizStart event. This records the ad start, not completion of the ad or a quiz.</p>" : ""}
             <h2>${policy[1]}</h2><p>${translate("Cloudflare processes web requests to deliver the site. If you email us, we receive your address and the details you send so we can reply. Do not include passwords or other sensitive information.")}</p>` : k === "terms" ? quizTerms : "") +
           (k === "about" ? `<p>${translate("The cover and guide images are AI-generated illustrations. They are not photographs of real events. To check a solution, compare each step with the question and report any missing assumptions.")}</p>` : "") +

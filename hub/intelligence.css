@@ -61,56 +61,21 @@
   .testing .choices button { font-size: 17px; padding-block: 6px; }
 }
 
-/* The English test keeps the same space for the anchor through every reload. */
-#exam[data-question-footer].testing {
-  --edge-space: clamp(6px, 1.2svh, 14px);
-  --footer: calc(max(100px, var(--anchor-height, 0px)) + 48px + env(safe-area-inset-bottom));
-}
-#exam[data-question-footer] .question {
+/* There is no progress row in the continuous English test. */
+#exam[data-continuous] .question {
   grid-template-rows: 1fr auto;
-  min-height: min(800px, 100dvh - var(--edge-space) - var(--footer));
-  margin-bottom: var(--footer);
+  min-height: min(900px, 100dvh - 2 * var(--edge-space) - 8px - env(safe-area-inset-bottom));
 }
-#exam[data-question-footer] .prompt {
-  display: flex;
-  flex-direction: column;
-  margin-bottom: clamp(14px, 2.5dvh, 24px);
-}
-#exam[data-question-footer] .tag { margin-block: 0; }
-#exam[data-question-footer] .question h1 {
-  --fit-prompt: 1;
+#exam[data-continuous] .prompt { display: flex; flex-direction: column; }
+#exam[data-continuous] .tag { margin-block: 0; }
+#exam[data-continuous] .question h1 {
   display: grid;
   align-content: center;
   flex: 1;
   font-size: 17px;
   text-wrap: balance;
 }
-#exam[data-question-footer] .choices {
-  display: grid;
-  gap: clamp(6px, 3dvh - 13px, 15px);
-}
-#exam[data-question-footer] .choices button { margin-top: 0; }
-@media (max-height: 640px) {
-  #exam[data-question-footer] .choices button {
-    min-height: clamp(46px, 9.8svh, 64px);
-    padding-block: 4px;
-  }
-}
 @media (orientation: landscape) and (max-height: 560px) {
-  #exam[data-question-footer] .question { grid-template-rows: 1fr; }
-  #exam[data-question-footer] .prompt { margin-bottom: 4px; }
-  #exam[data-question-footer] .choices { grid-area: 1 / 2; }
-}
-@media (orientation: landscape) and (max-height: 435px) {
-  #exam[data-question-footer] .choices {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-content: stretch;
-  }
-  #exam[data-question-footer] .choices button {
-    font-size: 16px;
-    padding-inline: 6px;
-    justify-content: center;
-    text-align: center;
-  }
-  #exam[data-question-footer] .choices b { display: none; }
+  #exam[data-continuous] .question { grid-template-rows: 1fr; }
+  #exam[data-continuous] .choices { grid-area: 1 / 2; }
 }

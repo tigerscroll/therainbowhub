@@ -93,7 +93,6 @@ function fitPrompt() {
   if (!title) return;
   title.style.removeProperty("font-size");
   const style = getComputedStyle(title);
-  if (!style.getPropertyValue("--fit-prompt")) return;
   const height = title.offsetHeight;
   const base = parseFloat(style.fontSize);
   let best = Math.floor(base);
@@ -107,9 +106,8 @@ function fitPrompt() {
   title.style.fontSize = best > base ? best + "px" : "";
 }
 if (continuous) {
-  exam.setAttribute("data-question-footer", "");
+  exam.setAttribute("data-continuous", "");
   window.addEventListener("resize", fitPrompt);
-  exam.addEventListener("anchorresize", fitPrompt);
 }
 
 function question(translating = false) {
@@ -152,10 +150,7 @@ function question(translating = false) {
         `<button data-choice="${i}"><b>${"ABCD"[i]}</b>${choice}</button>`,
     )
     .join("");
-  if (continuous) {
-    fitPrompt();
-    window.quizAds?.start();
-  }
+  if (continuous) fitPrompt();
   if (direct && !translating) {
     if (n) window.quizAds?.advance();
     else window.quizAds?.start();

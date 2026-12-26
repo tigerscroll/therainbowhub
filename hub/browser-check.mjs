@@ -763,12 +763,18 @@ try {
     await p.waitForSelector(".choices");
     const [prompt, , index] = bank[i];
     assert.equal(await p.textContent(".prompt h1"), prompt);
+    if (i === 1) {
+      await p.waitForFunction(() => performance.getEntriesByName("first-contentful-paint").length);
+      const paints = await p.evaluate(() => performance.getEntriesByType("paint").map(entry => entry.startTime));
+      assert.equal(paints[0], paints[1], "Reload painted a blank frame before the question");
+    }
     assert.deepEqual(await p.evaluate(() => [anchorRequests, activeAnchors, adRequests, scrollY]),
-      [1, 1, Number(i === 0), 0]);
+      [0, 0, Number(i === 0), 0]);
     assert.equal(await p.locator(".progress, .dots, .landing").count(), 0);
-    assert(await p.evaluate(() =>
-      document.querySelector(".choices button:last-child").getBoundingClientRect().bottom <= innerHeight - 148),
-      "Check anchor clearance on question " + (i + 1));
+    assert(await p.evaluate(() => {
+      const gap = innerHeight - document.querySelector(".choices button:last-child").getBoundingClientRect().bottom;
+      return gap >= 5 && gap <= 40;
+    }), "Check answer layout on question " + (i + 1));
     const choice = (index + Number(i % 4 === 0)) % 4;
     await Promise.all([
       p.waitForEvent("domcontentloaded"),

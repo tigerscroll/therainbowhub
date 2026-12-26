@@ -36,9 +36,9 @@ http
       res.end(
         bytes
           .toString()
-          .replace(/<!-- publisher tags -->[\s\S]*?<!-- \/publisher tags -->/, "")
+          .replace(/<!-- publisher tags -->[\s\S]*?<!-- \/publisher tags -->/g, "")
           .replace(
-            /<!-- Meta Pixel -->[\s\S]*?(?=<script defer src="\/assets\/test\.)/,
+            /<!-- Meta Pixel -->[\s\S]*?(?=<script defer (?:blocking="render" )?src="\/assets\/test\.)/,
             "",
           ),
       );
