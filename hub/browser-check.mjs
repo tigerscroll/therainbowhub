@@ -723,7 +723,7 @@ try {
   }
   console.log("no fill OK");
   await p.setViewportSize({ width: 375, height: 667 });
-  await go("/intelligence?utm_source=test&manual");
+  await go("/intelligence?utm_source=test&manual&delayed");
   assert.equal(await p.innerText(".cover .subtitle"), "QUICK QUESTIONS · INSTANT FEEDBACK");
   const coverBox = await p.locator(".cover").boundingBox();
   const { questions: bank, stages } = await p.evaluate(() =>
@@ -731,9 +731,16 @@ try {
   let shown = 0;
   p.on("console", msg => { if (msg.text().startsWith("[RewardedAd] Ad started; Google Ads conversion queued.")) shown++; });
   const finishAd = () => p.evaluate(() => { grant(); closeAd(); });
+  const startQuickAd = async selector => {
+    await p.click(selector);
+    await p.waitForFunction(() => !!window.releaseAd);
+    assert.equal(await p.innerText("dialog[open] h2"), "Quick ad\n(Close it top right)");
+    await p.evaluate(() => { releaseAd(); delete window.releaseAd; });
+    await p.waitForFunction(() => metric.starts > metric.destroyed);
+    assert(!(await p.isVisible("dialog[open]")));
+  };
   assert.equal(await p.evaluate(() => adRequests), 0);
-  await p.click(".start");
-  await p.waitForFunction(() => metric.starts === 1);
+  await startQuickAd(".start");
   await finishAd();
   for (let i = 0; i < bank.length; i++) {
     await p.waitForSelector("[data-choice]:enabled");
@@ -766,10 +773,7 @@ try {
     assert.equal(await p.locator(".answer-map, .recap, [data-peek], .key").count(), 0);
     assert.equal(await p.textContent(".stage-score"), "8 / 10");
     assert.equal(await p.textContent(".up-next"), stage < 9 ? "Up next: " + stages[stage + 1] : "Your results are ready");
-    const nextStage = async () => {
-      await p.click('[data-action="continue"]');
-      await p.waitForFunction(() => metric.starts > metric.destroyed);
-    };
+    const nextStage = () => startQuickAd('[data-action="continue"]');
     if (!stage) {
       await nextStage();
       await p.evaluate(() => closeAd());
