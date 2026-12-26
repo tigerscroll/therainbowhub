@@ -14,22 +14,48 @@
   font-size: clamp(18px, min(6vw, 3svh), 27px);
   text-wrap: pretty;
 }
+@media (max-width: 600px), (max-height: 560px) {
+  .testing .question {
+    min-height: calc(100dvh - 2 * var(--edge-space) - 8px - env(safe-area-inset-bottom));
+    grid-template-rows: auto 1fr auto;
+  }
+  .testing .question .prompt {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: clamp(16px, 3.8dvh, 36px);
+  }
+  .testing .question .tag { margin-block: 0; }
+  .testing .question h1 {
+    display: grid;
+    align-content: center;
+    flex: 1;
+    font-size: clamp(18px, min(7vw, 3.3svh), 29px);
+    text-wrap: balance;
+  }
+  .testing .choices {
+    display: grid;
+    gap: clamp(8px, 4dvh - 16px, 20px);
+  }
+  .testing .choices button { margin-top: 0; }
+}
+@media (max-width: 600px) and (min-height: 691px) {
+  .testing .progress { margin-bottom: clamp(16px, 2.8dvh, 28px); }
+}
 @media (max-height: 690px) {
   .testing .progress { padding: 8px 12px; margin-bottom: 10px; }
   .testing .progress strong { display: none; }
   .testing .dots { width: auto; flex: 1; }
   .testing .dots i { width: 13px; height: 13px; }
-  .testing .question h1 { margin: 6px 0 9px; }
-  .testing .question .prompt { margin-bottom: 10px; }
+  .testing .question h1 { font-size: clamp(17px, 3svh, 20px); margin: 6px 0 9px; }
+  .testing .question .prompt { margin-bottom: 16px; }
 }
 @media (orientation: landscape) and (max-height: 560px) {
   #exam.testing { width: min(100%, 940px); }
   .testing .question {
     grid-template-columns: 1fr 1fr;
     grid-template-rows: auto 1fr;
-    align-items: center;
   }
-  .testing .prompt { align-self: center; }
-  .testing .choices { grid-area: 1 / 2 / 3 / 3; }
-  .testing .choices button { font-size: 17px; margin-top: 6px; padding-block: 6px; }
+  .testing .question .prompt { margin-bottom: 6px; }
+  .testing .choices { grid-area: 1 / 2 / 3 / 3; align-content: space-between; }
+  .testing .choices button { font-size: 17px; padding-block: 6px; }
 }

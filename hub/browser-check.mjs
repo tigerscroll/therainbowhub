@@ -674,6 +674,8 @@ try {
         assert.deepEqual(await p.evaluate(() => [anchorRequests, activeAnchors, inlineSlots]), [0, 0, 0]);
         assert(await p.evaluate(() => {
           const answers = [...document.querySelectorAll(".choices button")];
+          const bottomGap = innerHeight - answers.at(-1).getBoundingClientRect().bottom;
+          if (innerWidth <= 600 && (bottomGap < 5 || bottomGap > 40)) return false;
           return answers.length === 4 && answers.every(el => {
             const rect = el.getBoundingClientRect();
             return rect.height >= 64 && rect.height <= 78 && rect.top >= 0 && rect.bottom <= innerHeight;
