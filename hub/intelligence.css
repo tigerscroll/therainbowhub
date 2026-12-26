@@ -1,3 +1,10 @@
+@media (max-width: 374px) {
+  #exam[data-stages] .cover .subtitle {
+    font-size: clamp(11px, 3.4vw, 13px);
+    letter-spacing: .02em;
+  }
+}
+
 /* Keep all four answers in view. Allow the document to grow for enlarged text. */
 .site.quiz:has(#exam.testing) > header { display: none; }
 .resuming .site.quiz { visibility: hidden; }

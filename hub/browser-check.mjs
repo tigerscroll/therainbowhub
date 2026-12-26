@@ -724,6 +724,7 @@ try {
   console.log("no fill OK");
   await p.setViewportSize({ width: 375, height: 667 });
   await go("/intelligence?utm_source=test&manual");
+  assert.equal(await p.innerText(".cover .subtitle"), "QUICK QUESTIONS · INSTANT FEEDBACK");
   const { questions: bank, stages } = await p.evaluate(() =>
     JSON.parse(document.querySelector("#quiz-copy").textContent));
   let shown = 0;
@@ -738,7 +739,7 @@ try {
     const [prompt, , index] = bank[i];
     const stage = Math.floor(i / 10);
     assert.equal(await p.textContent(".prompt h1"), prompt);
-    assert.equal(await p.textContent(".tag"), stages[stage][0] + " · Question " + (i % 10 + 1) + " / 10");
+    assert.equal(await p.textContent(".tag"), stages[stage][0] + " · Question " + (i % 10 + 1) + " of 10");
     assert.deepEqual(await p.evaluate(() => [anchorRequests, inlineSlots]), [0, 0]);
     assert(await p.evaluate(() => {
       const buttons = [...document.querySelectorAll(".choices button")];

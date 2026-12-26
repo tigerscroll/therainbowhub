@@ -143,7 +143,7 @@ function question(translating = false) {
       .join("");
   }
   exam.querySelector(".prompt").innerHTML = `
-    <span class="tag">${stages ? stages[Math.floor(n / stageSize)][0] + " · " + t("Question %n", n % stageSize + 1) + " / " + stageSize : skills[skillIndex(n)]}</span>
+    <span class="tag">${stages ? stages[Math.floor(n / stageSize)][0] + " · " + t("Question %n", n % stageSize + 1) + " of " + stageSize : skills[skillIndex(n)]}</span>
     ${stages ? `<progress class="stage-progress" aria-label="Round progress" value="${n % stageSize + 1}" max="${stageSize}"></progress>` : ""}
     <h1>${prompt}</h1>${direct ? illustration(paper[n]) : ""}`;
   exam.querySelector(".choices").innerHTML = choices

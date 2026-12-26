@@ -110,7 +110,8 @@ for (const url of urls) {
       assert.equal(resultAds, 0); // Checkpoint 10 already unlocks results.
       assert.equal(stages.length, 10);
       assert.equal(new Set(stages.map(([name]) => name)).size, 10);
-      assert(!page.includes("10 questions · instant result"));
+      assert.match(page, /class="subtitle">Quick questions · instant feedback<\/p>/);
+      assert.match(page, /There are ten rounds of ten questions\./);
       assert(questions.every(q => q[1].length === 4 && q[1].every(Boolean)));
       for (let i = 0; i < 4; i++) assert.equal(questions.filter(q => q[2] === i).length, 25);
     } else assert.deepEqual(
