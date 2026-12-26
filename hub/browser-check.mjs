@@ -777,14 +777,19 @@ try {
     oguryRequests.push(request);
     await route.fulfill({ json: {
       id: request.id, cur: "USD",
-      seatbid: [{ seat: "ogury", bid: oguryRequests.length === 2 ? [] : request.imp.map((imp, j) => ({
+      seatbid: [{ seat: "ogury", bid: oguryRequests.length === 3 ? [] : request.imp.map((imp, j) => ({
         id: "bid" + j, mtype: 1, impid: imp.id, price: 1.56 + j, adm: "<p>Test</p>",
         ...imp.banner.format[0], crid: "test" + j, adomain: ["example.org"],
       })) }],
     } });
   });
   await go("/intelligence?utm_source=test&manual");
-  assert.equal(await p.evaluate(() => anchorRequests), 0);
+  await p.waitForFunction(() => anchorRequests === 1);
+  assert.deepEqual(await p.evaluate(() => [activeAnchors, inlineSlots, adRequests]), [1, 0, 0]);
+  assert.deepEqual(oguryRequests[0].imp.map(imp => imp.ext.adUnitId), ["wm-hb-foot-therai-thera-4ae9f2ea5a67"]);
+  assert.equal(await p.evaluate(() => auctions[0].hb_pb), "1.48");
+  assert.deepEqual(await p.evaluate(() => rainbowPbjs.adUnits.map(u => u.code)), ["google-anchor"]);
+  assert(await p.evaluate(() => document.querySelector("#note").getBoundingClientRect().bottom <= innerHeight - 100));
   await p.click(".start");
   await p.waitForFunction(() => metric.starts === 1);
   await p.evaluate(() => { grant(); closeAd(); });
@@ -792,11 +797,12 @@ try {
   const bank = await p.evaluate(() => JSON.parse(document.querySelector("#quiz-copy").textContent).questions);
   const ids = new Set();
   for (let i = 0; i < bank.length; i++) {
-    await p.waitForFunction(n => anchorRequests === n && displayRequests.length === n, i + 1);
+    await p.waitForFunction(n => anchorRequests === n + 1 && displayRequests.length === n, i + 1);
     const [prompt, , index] = bank[i];
     assert.equal(await p.textContent(".prompt h1"), prompt);
-    assert.equal(oguryRequests.length, i + 1);
-    const req = oguryRequests[i];
+    assert.equal(oguryRequests.length, i + 2);
+    assert.deepEqual(await p.evaluate(() => rainbowPbjs.adUnits.map(u => u.code)), ["intelligence-inline", "google-anchor"]);
+    const req = oguryRequests[i + 1];
     assert.equal(req.site.id, "OGY-23DA3DFD891C");
     assert.deepEqual(req.imp.map(imp => [imp.tagid, imp.ext.adUnitId, imp.banner.format[0].w, imp.banner.format[0].h]), [
       ["intelligence-inline","wm-hb-iart-therai-thera-6bce397fe36a",336,280],
@@ -806,7 +812,7 @@ try {
       if (i === 1) assert(!bid.hb_bidder && !bid.hb_adid && !bid.hb_pb);
       else {
         assert.equal(bid.hb_bidder, "ogury");
-        assert.equal(bid.hb_pb, bid.id === "google-anchor" ? "2.56" : "1.56");
+        assert.equal(bid.hb_pb, bid.id === "google-anchor" ? "2.43" : "1.48");
         assert(bid.hb_adid && !ids.has(bid.hb_adid));
         ids.add(bid.hb_adid);
       }
@@ -829,9 +835,12 @@ try {
   await p.waitForSelector(".result");
   assert.match(await p.innerText(".result"), /150\/200/);
   assert.equal(await p.locator(".key section").count(), 50);
-  assert.deepEqual(await p.evaluate(() => [adRequests, anchorRequests, activeAnchors, inlineSlots]), [1, 200, 0, 0]);
+  assert.deepEqual(await p.evaluate(() => [adRequests, anchorRequests, activeAnchors, inlineSlots]), [1, 201, 0, 0]);
+  assert.equal(await p.evaluate(() => rainbowPbjs.adUnits.length), 0);
   await p.click("[data-action=restart]");
   await p.waitForSelector(".landing");
+  await p.waitForFunction(() => anchorRequests === 202);
+  assert.deepEqual(await p.evaluate(() => [activeAnchors, inlineSlots]), [1, 0]);
   console.log("English Intelligence: 200 in-page auctions, results and free review passed");
   await Promise.all(["", "/pt", "/fr", "/de", "/es", "/it"].map(async (prefix, i) => {
     const tab = await browser.newPage({ hasTouch: true });

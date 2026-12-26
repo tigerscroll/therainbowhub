@@ -324,7 +324,10 @@ exam.addEventListener("click", (event) => {
     trackedStart = false;
     resultAdsCompleted = 0;
     if (direct) question();
-    else render(landing, "landing");
+    else {
+      render(landing, "landing");
+      if (continuous) window.quizAds?.start();
+    }
   } else if (direct && action === "next" && selectedChoice !== null) {
     answers.push(selectedChoice);
     selectedChoice = null;

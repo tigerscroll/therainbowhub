@@ -61,9 +61,16 @@
   .testing .choices button { font-size: 17px; padding-block: 6px; }
 }
 
-/* Reserve space for the anchor only while answering questions. */
-#exam[data-continuous].testing {
+/* Keep the landing card centred unless the footer needs the extra room. */
+#exam[data-continuous] {
   --footer-space: calc(max(100px, var(--anchor-height, 0px)) + 48px + env(safe-area-inset-bottom));
+}
+#exam[data-continuous].landing {
+  padding-block: 0;
+  grid-template-rows: minmax(24px, 1fr) auto minmax(var(--footer-space), 1fr);
+}
+#exam[data-continuous].landing .cover { grid-row: 2; }
+#exam[data-continuous].testing {
   --edge-space: clamp(6px, 1.2svh, 14px);
 }
 #exam[data-continuous] .question {

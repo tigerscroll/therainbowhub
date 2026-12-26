@@ -6,8 +6,10 @@
   let generation = 0;
   let anchor, inline, box, slotBox, service, timer, screen;
   let resize, mutations, frame, lastHeight;
-  let auctionId = 0, displayed = false;
+  let auctionId = 0;
+  const displayed = new Set();
   let placements = [];
+  let clearUnits;
 
   function scheduleLayout() {
     if (!frame) frame = requestAnimationFrame(updateLayout);
@@ -77,7 +79,11 @@
     let target;
     try {
       target = await Promise.race([
-        import(bidderUrl).then(({ auction }) => id === auctionId && auction(placements)),
+        import(bidderUrl).then(bidder => {
+          if (id !== auctionId) return;
+          clearUnits = bidder.clearUnits;
+          return bidder.auction(placements);
+        }),
         new Promise(resolve => { deadline = setTimeout(resolve, 2500); }),
       ]);
     } catch (err) {
@@ -92,11 +98,10 @@
       if (keys.length) slot.setConfig({ targeting: Object.fromEntries(keys.map(k => [k, null])) });
     }
     try { target?.(); } catch (err) { console.warn("[Quiz] Prebid targeting failed.", err); }
-    if (displayed) service.refresh(slots);
-    else {
-      displayed = true;
-      display(slots);
-    }
+    // Reuse the landing anchor; only the inline slot is new on question one.
+    const fresh = slots.filter(slot => !displayed.has(slot));
+    display(fresh, slots.filter(slot => displayed.has(slot)));
+    for (const slot of fresh) displayed.add(slot);
   }
 
   function advance() {
@@ -109,8 +114,11 @@
   }
 
   function start() {
-    const current = root.querySelector(".question");
-    if (!current || screen) return;
+    const question = root.querySelector(".question");
+    const current = question || (bidderUrl && root.querySelector(".cover"));
+    if (!current || screen === current) return;
+    auctionId++;
+    clearTimeout(timer);
     const run = ++generation;
     screen = current;
     const gpt = window.googletag ||= { cmd: [] };
@@ -122,13 +130,16 @@
         timer = setTimeout(ready, 100);
         return;
       }
-      service = gpt.pubads();
-      service.addEventListener("slotRenderEnded", rendered);
-      anchor = gpt.defineOutOfPageSlot(path, gpt.enums.OutOfPageFormat.BOTTOM_ANCHOR);
+      if (!service) {
+        service = gpt.pubads();
+        service.addEventListener("slotRenderEnded", rendered);
+        anchor = gpt.defineOutOfPageSlot(path, gpt.enums.OutOfPageFormat.BOTTOM_ANCHOR);
+        anchor?.addService(service);
+      }
       const sizes = fishing
         ? [[336, 280], [300, 250], [300, 600]].filter(([width]) => width <= current.clientWidth)
         : current.clientWidth >= 336 ? [[336, 280]] : current.clientWidth >= 300 ? [[300, 250]] : [];
-      if (sizes.length) {
+      if (question && sizes.length) {
         const slotId = fishing ? "fish-next" : "intelligence-inline";
         inline = gpt.defineSlot(path, sizes, slotId);
         if (inline) {
@@ -153,9 +164,9 @@
           observeCreative();
         }
       }
-      const slots = [anchor, inline].filter(Boolean);
-      for (const slot of slots) slot.addService(service);
-      if (fishing) return display(slots);
+      inline?.addService(service);
+      if (fishing) return display([anchor, inline].filter(Boolean));
+      placements = [];
       if (inline) placements.push({ slot: inline, sizes });
       if (anchor) {
         const formats = (anchor.getSizes?.() || []).map(s => [s.getWidth?.(), s.getHeight?.()])
@@ -169,7 +180,8 @@
   function clear() {
     generation++;
     auctionId++;
-    displayed = false;
+    displayed.clear();
+    clearUnits?.();
     placements = [];
     root.style.removeProperty("--anchor-height");
     clearTimeout(timer);
@@ -187,5 +199,5 @@
   }
 
   window.quizAds = { start, advance, clear };
-  if (root.classList.contains("testing")) start();
+  if (!document.documentElement.classList.contains("resuming")) start();
 })();

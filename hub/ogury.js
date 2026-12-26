@@ -10,6 +10,12 @@ import "prebid.js/modules/oguryBidAdapter";
 
 pb.processQueue();
 let configured = false;
+let registered;
+
+export function clearUnits() {
+  if (registered) pb.removeAdUnit();
+  registered = undefined;
+}
 
 export async function auction(placements) {
   if (!configured) {
@@ -20,6 +26,7 @@ export async function auction(placements) {
     const consentManagement = {};
     if (window.__tcfapi) consentManagement.gdpr = { cmpApi: "iab", timeout: 800, defaultGdprScope: true };
     if (window.__gpp) consentManagement.gpp = { cmpApi: "iab", timeout: 800 };
+    pb.bidderSettings.ogury = { bidCpmAdjustment: cpm => cpm * 0.95 };
     pb.setConfig({
       bidderTimeout: 1200, useBidCache: false,
       // Match the network's USD hb_pb line items from $0.01 to $20.00.
@@ -28,17 +35,23 @@ export async function auction(placements) {
     });
     configured = true;
   }
-  const adUnits = placements.map(({ slot, sizes, footer }) => ({
-    code: slot.getSlotElementId(),
-    mediaTypes: { banner: { sizes } },
-    bids: [{
-      bidder: "ogury",
-      params: {
-        assetKey: "OGY-23DA3DFD891C",
-        adUnitId: footer ? "wm-hb-foot-therai-thera-4ae9f2ea5a67" : "wm-hb-iart-therai-thera-6bce397fe36a",
-      },
-    }],
-  }));
-  await pb.requestBids({ adUnits });
-  return () => pb.setTargetingForGPTAsync(adUnits.map(unit => unit.code));
+  // Keep the quiz namespace's visible ad units in sync with the active screen.
+  if (registered !== placements) {
+    clearUnits();
+    pb.addAdUnits(placements.map(({ slot, sizes, footer }) => ({
+      code: slot.getSlotElementId(),
+      mediaTypes: { banner: { sizes } },
+      bids: [{
+        bidder: "ogury",
+        params: {
+          assetKey: "OGY-23DA3DFD891C",
+          adUnitId: footer ? "wm-hb-foot-therai-thera-4ae9f2ea5a67" : "wm-hb-iart-therai-thera-6bce397fe36a",
+        },
+      }],
+    })));
+    registered = placements;
+  }
+  const adUnitCodes = placements.map(({ slot }) => slot.getSlotElementId());
+  await pb.requestBids({ adUnitCodes });
+  return () => pb.setTargetingForGPTAsync(adUnitCodes);
 }
