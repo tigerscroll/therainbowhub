@@ -10,6 +10,50 @@
   const displayed = new Set();
   let placements = [];
   let clearUnits;
+  let consent, resolveConsent, consentTimer, listenerId, consentRun = 0;
+
+  // Keep one live TCF listener. A provisional string while the form is open
+  // is not a decision. Only the auction, never the visitor, has a deadline.
+  function waitForConsent() {
+    if (consent) return consent;
+    const run = ++consentRun;
+    consent = new Promise(resolve => { resolveConsent = resolve; });
+    function check() {
+      const geo = window.ayManagerEnv?.geoInfo;
+      const uk = geo?.country === "GB" || geo?.country === "UK";
+      if (typeof window.__tcfapi !== "function") {
+        if (!uk && geo?.country !== "CH" && geo?.isEEAOrUK === false) {
+          resolveConsent({ ogury: true, gumgum: true });
+          resolveConsent = null;
+        } else consentTimer = setTimeout(check, 250);
+        return;
+      }
+      try {
+        window.__tcfapi("addEventListener", 2, (tc, ok) => {
+          if (run !== consentRun) return;
+          listenerId = tc?.listenerId ?? listenerId;
+          if (!resolveConsent) consent = new Promise(resolve => { resolveConsent = resolve; });
+          if (!ok) {
+            consentTimer = setTimeout(check, 1000);
+            return;
+          }
+          if (!tc || tc.cmpStatus === "error") return;
+          if (tc.gdprApplies === false) {
+            if (uk || geo?.isEEAOrUK) return;
+          } else if (tc.gdprApplies !== true || !tc.tcString ||
+            !["tcloaded", "useractioncomplete"].includes(tc.eventStatus)) return;
+          const allowed = vendor => !tc.gdprApplies || (tc.vendor?.consents?.[vendor] === true
+            && tc.purpose?.consents?.[1] === true && tc.purpose.consents[2] === true);
+          resolveConsent({ tc, ogury: allowed(31), gumgum: allowed(61) });
+          resolveConsent = null;
+        });
+      } catch {
+        consentTimer = setTimeout(check, 1000);
+      }
+    }
+    check();
+    return consent;
+  }
 
   function scheduleLayout() {
     if (!frame) frame = requestAnimationFrame(updateLayout);
@@ -75,23 +119,29 @@
     const id = ++auctionId;
     const slots = placements.map(p => p.slot);
     if (!slots.length) return;
+    const decision = waitForConsent();
+    const permissions = await decision;
+    if (id !== auctionId) return;
+    const allowed = permissions.ogury || (permissions.gumgum && anchor);
     let deadline;
     let target;
     try {
-      target = await Promise.race([
+      if (allowed) target = await Promise.race([
         import(bidderUrl).then(bidder => {
-          if (id !== auctionId) return;
+          if (id !== auctionId || decision !== consent) return;
           clearUnits = bidder.clearUnits;
-          return bidder.auction(placements);
+          return bidder.auction(placements, permissions);
         }),
         new Promise(resolve => { deadline = setTimeout(resolve, 2500); }),
       ]);
     } catch (err) {
-      console.warn("[Quiz] Ogury unavailable; using Google demand.", err);
+      console.warn("[Quiz] Prebid unavailable; using Google demand.", err);
     } finally {
       clearTimeout(deadline);
     }
     if (id !== auctionId) return;
+    if (decision !== consent) return requestQuizAds();
+    if (!allowed) clearUnits?.();
     // Never reuse a previous question's bid on a timeout or no-fill.
     for (const slot of slots) {
       const keys = Object.keys(slot.getConfig("targeting").targeting || {}).filter(k => k.startsWith("hb_"));
@@ -124,7 +174,7 @@
     const gpt = window.googletag ||= { cmd: [] };
     const deadline = Date.now() + 12000;
     gpt.cmd.push(function ready() {
-      if (run !== generation || !current.isConnected || Date.now() > deadline) return;
+      if (run !== generation || !current.isConnected || (fishing && Date.now() > deadline)) return;
       // The publisher tag owns service activation and initial loading.
       if (!gpt.pubadsReady) {
         timer = setTimeout(ready, 100);
@@ -180,6 +230,14 @@
   function clear() {
     generation++;
     auctionId++;
+    consentRun++;
+    clearTimeout(consentTimer);
+    resolveConsent?.({});
+    consent = resolveConsent = null;
+    if (listenerId != null) {
+      try { window.__tcfapi("removeEventListener", 2, () => {}, listenerId); } catch {}
+      listenerId = null;
+    }
     displayed.clear();
     clearUnits?.();
     placements = [];

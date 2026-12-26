@@ -74,7 +74,8 @@ try {
     window.displayRequests = [];
     window.anchorRequests = 0;
     window.activeAnchors = 0;
-    window.ayManagerEnv = { geoInfo: { isEEAOrUK: false, country: "AU" } };
+    window.ayManagerEnv = { geoInfo: location.search.includes("ukcmp")
+      ? { isEEAOrUK: true, country: "GB" } : { isEEAOrUK: false, country: "AU" } };
     window.pbjs = { existing: true };
     window.auctions = [];
     const slots = [];
@@ -772,6 +773,15 @@ try {
   console.log("no fill OK");
   await p.setViewportSize({ width: 375, height: 667 });
   const oguryRequests = [];
+  const gumgumRequests = [];
+  await p.route("https://g2.gumgum.com/hbid/imp**", async route => {
+    const params = new URL(route.request().url()).searchParams;
+    gumgumRequests.push(params);
+    await route.fulfill({ json: params.get("gdprApplies") === "1" ? {
+      ad: { id: 781, price: 4, width: 320, height: 50, markup: "<p>Test</p>" },
+      meta: { adomain: ["example.org"] },
+    } : {} });
+  });
   await p.route("https://mweb-hb.presage.io/**", async route => {
     const request = route.request().postDataJSON();
     oguryRequests.push(request);
@@ -787,6 +797,9 @@ try {
   await p.waitForFunction(() => anchorRequests === 1);
   assert.deepEqual(await p.evaluate(() => [activeAnchors, inlineSlots, adRequests]), [1, 0, 0]);
   assert.deepEqual(oguryRequests[0].imp.map(imp => imp.ext.adUnitId), ["wm-hb-foot-therai-thera-4ae9f2ea5a67"]);
+  assert.equal(gumgumRequests.length, 1);
+  assert.equal(gumgumRequests[0].get("t"), "r17tdxya");
+  assert.equal(gumgumRequests[0].get("pi"), "2");
   assert.equal(await p.evaluate(() => auctions[0].hb_pb), "1.48");
   assert.deepEqual(await p.evaluate(() => rainbowPbjs.adUnits.map(u => u.code)), ["google-anchor"]);
   assert(await p.evaluate(() => document.querySelector("#note").getBoundingClientRect().bottom <= innerHeight - 100));
@@ -801,6 +814,9 @@ try {
     const [prompt, , index] = bank[i];
     assert.equal(await p.textContent(".prompt h1"), prompt);
     assert.equal(oguryRequests.length, i + 2);
+    assert.equal(gumgumRequests.length, i + 2);
+    assert.deepEqual(await p.evaluate(() => rainbowPbjs.adUnits.map(u => u.bids.map(b => b.bidder))),
+      [["ogury"], ["ogury", "gumgum"]]);
     assert.deepEqual(await p.evaluate(() => rainbowPbjs.adUnits.map(u => u.code)), ["intelligence-inline", "google-anchor"]);
     const req = oguryRequests[i + 1];
     assert.equal(req.site.id, "OGY-23DA3DFD891C");
@@ -842,6 +858,72 @@ try {
   await p.waitForFunction(() => anchorRequests === 202);
   assert.deepEqual(await p.evaluate(() => [activeAnchors, inlineSlots]), [1, 0]);
   console.log("English Intelligence: 200 in-page auctions, results and free review passed");
+  // Simulate a late UK CMP, without ever contacting a live ad endpoint.
+  await p.addInitScript(() => {
+    if (!location.search.includes("ukcmp")) return;
+    window.installCMP = () => {
+      let callback;
+      window.decide = (eventStatus, allow, gumgum = allow) => callback({
+        cmpStatus: "loaded", listenerId: 1, eventStatus, gdprApplies: true,
+        tcString: allow ? "simulated-approved" : "simulated-rejected",
+        vendor: { consents: { 31: allow, 61: gumgum } },
+        purpose: { consents: { 1: true, 2: true, 3: true, 4: true, 7: true, 9: true, 10: true } },
+      }, true);
+      window.__tcfapi = (command, version, fn) => {
+        if (command === "removeEventListener") return fn(true);
+        callback = fn;
+        window.listening = true;
+        window.decide("cmpuishown", false);
+      };
+    };
+  });
+  const beforeUK = oguryRequests.length;
+  const beforeGum = gumgumRequests.length;
+  await go("/intelligence?ukcmp&manual");
+  await p.waitForFunction(() => activeAnchors === 1);
+  await p.evaluate(() => installCMP());
+  await p.waitForFunction(() => window.listening);
+  await p.waitForTimeout(12500); // Longer than both the old CMP and ad timers.
+  assert.equal(oguryRequests.length, beforeUK);
+  assert.equal(gumgumRequests.length, beforeGum);
+  assert.equal(await p.evaluate(() => anchorRequests), 0);
+  await p.evaluate(() => decide("useractioncomplete", true));
+  await p.waitForFunction(() => anchorRequests === 1);
+  assert.equal(oguryRequests.length, beforeUK + 1);
+  const firstUK = oguryRequests.at(-1);
+  assert.equal(firstUK.regs.ext.gdpr, 1);
+  assert.equal(firstUK.user.ext.consent, "simulated-approved");
+  assert.deepEqual(firstUK.imp.map(i => i.ext.adUnitId), ["wm-hb-foot-therai-thera-4ae9f2ea5a67"]);
+  assert.equal(gumgumRequests.length, beforeGum + 1);
+  assert.equal(gumgumRequests.at(-1).get("gdprConsent"), "simulated-approved");
+  assert.equal(await p.evaluate(() => auctions[0].hb_bidder), "gumgum");
+  assert.equal(await p.evaluate(() => auctions[0].hb_pb), "3.80");
+  await p.evaluate(() => decide("useractioncomplete", false));
+  await p.click(".start");
+  await p.waitForFunction(() => metric.starts === 1);
+  await p.evaluate(() => { grant(); closeAd(); });
+  await p.waitForFunction(() => anchorRequests === 2);
+  assert.equal(oguryRequests.length, beforeUK + 1);
+  assert.equal(gumgumRequests.length, beforeGum + 1);
+  assert(await p.evaluate(() => auctions.slice(-2).every(b => !b.hb_bidder && !b.hb_pb)));
+  await go("/intelligence?ukcmp&decline");
+  await p.evaluate(() => installCMP());
+  await p.waitForFunction(() => window.listening);
+  await p.evaluate(() => decide("tcloaded", false));
+  await p.waitForFunction(() => anchorRequests === 1);
+  assert.equal(oguryRequests.length, beforeUK + 1);
+  assert.equal(gumgumRequests.length, beforeGum + 1);
+  for (const oguryOnly of [true, false]) {
+    await go("/intelligence?ukcmp&oguryOnly=" + oguryOnly);
+    await p.evaluate(() => installCMP());
+    await p.waitForFunction(() => window.listening);
+    await p.evaluate(allow => decide("tcloaded", allow, !allow), oguryOnly);
+    await p.waitForFunction(() => anchorRequests === 1);
+    assert.equal(await p.evaluate(() => auctions[0].hb_bidder), oguryOnly ? "ogury" : "gumgum");
+  }
+  assert.equal(oguryRequests.length, beforeUK + 2);
+  assert.equal(gumgumRequests.length, beforeGum + 2);
+  console.log("UK consent: late CMP, delayed approval, revocation and saved refusal passed");
   await Promise.all(["", "/pt", "/fr", "/de", "/es", "/it"].map(async (prefix, i) => {
     const tab = await browser.newPage({ hasTouch: true });
     tab.on("pageerror", error => errors.push(error.message));
