@@ -1,3 +1,43 @@
+#exam[data-question-footer].testing {
+  /* Leave room for the bottom anchor, its collapse tab and the phone inset. */
+  --footer-space: calc(max(100px, var(--anchor-height, 0px)) + 48px + env(safe-area-inset-bottom));
+  margin-top: 8px;
+  scroll-margin-top: 8px;
+}
+#exam[data-question-footer] .question {
+  max-height: calc(100dvh - var(--footer-space) - 8px);
+  overflow-y: auto;
+  padding-bottom: 12px;
+  margin-bottom: var(--footer-space);
+}
+@media (max-height: 950px) {
+  #exam[data-question-footer] .progress { gap: 8px; padding: 8px 12px; margin-bottom: 10px; }
+  #exam[data-question-footer] .dots { margin-top: 0; }
+  #exam[data-question-footer] .prompt { margin-bottom: 10px; }
+  #exam[data-question-footer] .question h1 { font-size: clamp(18px, 3svh, 24px); margin: 7px 0 9px; }
+  #exam[data-question-footer] .choices button {
+    min-height: clamp(48px, 8svh, 68px);
+    padding: 6px 10px;
+    gap: 9px;
+  }
+  #exam[data-question-footer] .choices b { width: 30px; height: 30px; }
+}
+@media (max-height: 760px) {
+  #exam[data-question-footer] .progress strong { display: none; }
+  #exam[data-question-footer] .dots { width: auto; flex: 1; }
+  #exam[data-question-footer] .dots i { width: 12px; height: 12px; }
+  #exam[data-question-footer] .choices button { font-size: 16px; margin-top: 6px; }
+}
+@media (max-height: 620px) {
+  #exam[data-question-footer] .progress { padding: 5px 9px; margin-bottom: 6px; }
+  #exam[data-question-footer] .question h1 { font-size: 17px; margin: 5px 0; }
+  #exam[data-question-footer] .choices button {
+    min-height: 44px;
+    padding: 3px 8px;
+    font-size: 15px;
+    margin-top: 5px;
+  }
+}
 .fishing-progress {
   appearance: none;
   width: 100%;

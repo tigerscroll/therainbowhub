@@ -123,15 +123,19 @@ function question(translating = false) {
         `<button data-choice="${i}"><b>${"ABCD"[i]}</b>${choice}</button>`,
     )
     .join("");
-  if (direct && !translating) {
-    if (n) window.fishingAds?.advance();
-    else window.fishingAds?.start();
+  if (!translating) {
+    if (n) window.quizAds?.advance();
+    else window.quizAds?.start();
   }
   if (selectedChoice !== null) showChoice(exam.querySelector(`[data-choice="${selectedChoice}"]`));
-  else if (n) slideToQuestion();
+  else if (exam.hasAttribute("data-question-footer")) {
+    exam.querySelector(".question").scrollTop = 0;
+    exam.scrollIntoView({ block: "start", behavior: "instant" });
+  } else if (n) slideToQuestion();
 }
 
 function markPaper() {
+  window.quizAds?.clear();
   render(
     `<section class="card ready marking">
     <div class="seal">${direct ? "🎣" : `
@@ -282,7 +286,7 @@ exam.addEventListener("click", (event) => {
   const { action, choice } = button.dataset;
   if (["start", "grade", "key"].includes(action)) unlock(button);
   else if (action === "restart") {
-    if (direct) window.fishingAds?.clear();
+    window.quizAds?.clear();
     selectedChoice = null;
     answers.length = 0;
     trackedStart = false;
@@ -293,7 +297,6 @@ exam.addEventListener("click", (event) => {
     answers.push(selectedChoice);
     selectedChoice = null;
     if (answers.length === total) {
-      window.fishingAds?.clear();
       markPaper();
     } else question();
   } else if (choice !== undefined) {

@@ -86,7 +86,7 @@ const slug = (s) =>
     .replace(/-$/, "");
 const pixel = `<script>${read("meta.js")}</script>`;
 const head = read("head.html").replace("/assets/test.js", asset("test.js"));
-const fishingHead = head + `<script defer src="${asset("fishing-ads.js")}"></script>`;
+const anchoredHead = head + `<script defer src="${asset("quiz-ads.js")}"></script>`;
 const nasaHead = `<link rel="stylesheet" href="${asset("nasa.css")}">` + head;
 const gateTemplate = read("guide-gate.html");
 const questionTemplate = read("guide-question.html");
@@ -137,7 +137,7 @@ for (const lang of Object.keys(languages)) {
   ${campaignGuide === directory || galleryGuides.includes(campaignGuide) ? read("article-return.js").replace("{{adCount}}", directory.adCount) : ""}
 </script>
 <script type="module">if (document.documentElement.matches(".quiz-campaign, .portal-open")) import("${asset("beaches.js")}");</script>`
-      : key === "fishing" ? fishingHead : key === "nasa" ? nasaHead : isQuiz ? head : '<script defer src="/assets/tools.js"></script>';
+      : key === "fishing" || key === "intelligence" ? anchoredHead : key === "nasa" ? nasaHead : isQuiz ? head : '<script defer src="/assets/tools.js"></script>';
     if (key !== "404") routes.push(url);
     const body = frame({
       lang, path: key === "404" ? "/404.html" : "/" + key, content: html, mode,

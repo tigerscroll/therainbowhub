@@ -119,6 +119,7 @@ try {
         if (service.isInitialLoadDisabled() && !refreshed) return;
         if (slot.anchor) {
           window.anchorRequests++;
+          listeners.slotRenderEnded?.forEach(fn => fn({ slot, isEmpty: false, size: [320, 100] }));
           return;
         }
         if (slot.id) {
@@ -617,8 +618,9 @@ try {
   assert(!(await p.isVisible(".unlock-meter")));
   console.log("Article collection: all five cards, repeat selections, campaign fields, cancellation, reload and fresh entry passed");
   for (const quiz of ["intelligence", "nasa"]) for (const l of ["", "/pt", "/fr", "/de", "/es", "/it"]) {
-    await go(l + "/" + quiz + "?utm_source=test&delayed");
+    await go(l + "/" + quiz + "?utm_source=test&delayed" + (l === "/pt" ? "&manual" : ""));
     await p.waitForLoadState("networkidle");
+    assert.equal(await p.evaluate(() => anchorRequests), 0);
     assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, metric.meta]), [0, 0, 0]);
     assert(!(await p.isVisible("header")));
     const tap = async (sel, n) => {
@@ -664,6 +666,15 @@ try {
         await p.waitForSelector(".choices");
         assert.equal(await p.locator(".past").count(), 2);
       }
+      assert.deepEqual(await p.evaluate(() => [anchorRequests, activeAnchors, inlineSlots]),
+        quiz === "intelligence" ? [i + 1, 1, 0] : [0, 0, 0]);
+      if (quiz === "intelligence") {
+        assert(await p.evaluate(() => {
+          const question = document.querySelector(".question");
+          return question.scrollHeight <= question.clientHeight &&
+            question.querySelector(".choices button:last-child").getBoundingClientRect().bottom <= innerHeight - 148;
+        }), `Footer clearance: ${l || "en"} question ${i + 1}`);
+      }
       assert(
         await p.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -684,6 +695,7 @@ try {
     }
     assert.equal(await p.evaluate(() => adRequests), 2); // One cancelled, one completed.
     await p.waitForSelector("[data-action=grade]");
+    assert.equal(await p.evaluate(() => activeAnchors), 0);
     await checkCard("#exam .ready");
     await tap("[data-action=grade]", 3);
     await p.evaluate(() => grant());

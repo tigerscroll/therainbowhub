@@ -12,7 +12,7 @@ const quizzes = [],
 for (const file of fs.readdirSync("out/assets").filter(file => file.endsWith(".js"))) {
   const js = read("assets/" + file);
   assert(!js.includes("archersfishing.com"), file);
-  if (file.startsWith("fishing-ads.")) {
+  if (file.startsWith("quiz-ads.")) {
     assert.doesNotMatch(js, /OutOfPageFormat\.(?!BOTTOM_ANCHOR)/, file);
   } else {
     assert.doesNotMatch(js, /\/22677279144\/display|\.defineSlot\(|OutOfPageFormat\.(?!REWARDED)/, file);
@@ -27,7 +27,7 @@ for (const url of urls) {
   const page = read(url === "/" ? "index.html" : url.slice(1) + ".html");
   assert.equal((page.match(/<h1>/g) || []).length, 1, url);
   assert(!page.includes("/assets/footer-ad."), url);
-  assert.equal(page.includes("/assets/fishing-ads."), url.endsWith("/fishing"), url);
+  assert.equal(page.includes("/assets/quiz-ads."), /\/(fishing|intelligence)$/.test(url), url);
   assert.equal(page.includes('data-ad-unit="/22677279144/display"'), url.endsWith("/fishing"), url);
   assert.equal(page.includes("/assets/nasa."), url.endsWith("/nasa"), url);
   assert.equal(page.includes("/assets/portal."), url === "/article", url);
