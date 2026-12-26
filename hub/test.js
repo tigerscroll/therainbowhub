@@ -287,7 +287,7 @@ async function unlock(button) {
       if (modal) {
         const heading = modal.querySelector("h2");
         if (stages) {
-          heading.innerHTML = 'Quick ad<span class="ad-close-hint">(Close it top right)</span>';
+          heading.innerHTML = 'Quick ad first..<span class="ad-close-hint">(Close it top right)</span>';
         } else {
           heading.textContent = action === "grade" && resultAds > 1
             ? t("Loading ad %n of 2…", resultAdsCompleted + 1)

@@ -734,7 +734,8 @@ try {
   const startQuickAd = async selector => {
     await p.click(selector);
     await p.waitForFunction(() => !!window.releaseAd);
-    assert.equal(await p.innerText("dialog[open] h2"), "Quick ad\n(Close it top right)");
+    assert.equal(await p.innerText("dialog[open] h2"), "Quick ad first..\n(Close it top right)");
+    assert.equal(await p.locator("dialog[open] .ad-close-hint").evaluate(el => getComputedStyle(el).fontWeight), "700");
     await p.evaluate(() => { releaseAd(); delete window.releaseAd; });
     await p.waitForFunction(() => metric.starts > metric.destroyed);
     assert(!(await p.isVisible("dialog[open]")));
