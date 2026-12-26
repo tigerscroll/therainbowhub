@@ -676,7 +676,7 @@ try {
           const answers = [...document.querySelectorAll(".choices button")];
           return answers.length === 4 && answers.every(el => {
             const rect = el.getBoundingClientRect();
-            return rect.height >= 52 && rect.top >= 0 && rect.bottom <= innerHeight;
+            return rect.height >= 64 && rect.height <= 78 && rect.top >= 0 && rect.bottom <= innerHeight;
           });
         }), `Intelligence ${l || "en"} question ${i + 1} should fit without scrolling`);
       }
@@ -698,7 +698,19 @@ try {
     await tap("[data-action=grade]", 3);
     await p.evaluate(() => grant());
     assert(!(await p.isVisible(".halfway")));
+    assert(!(await p.isVisible(".result")));
     await p.evaluate(() => closeAd());
+    if (quiz === "intelligence") {
+      await p.waitForSelector(".result");
+      assert.equal(await p.locator(".key section .wrong").count(), 8);
+      assert.equal(await p.locator(".key section .right").count(), 8);
+      assert.equal(await p.locator(".key button, .halfway").count(), 0);
+      assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, metric.meta]), [3, 3, 1]);
+      await p.click("[data-action=restart]");
+      await p.waitForSelector(".landing");
+      console.log(quiz, l || "en", "passed");
+      continue;
+    }
     await p.waitForSelector(".halfway");
     await checkCard("#exam .ready");
     await tap("[data-action=grade]", 4);

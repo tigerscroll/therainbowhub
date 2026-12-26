@@ -4,6 +4,8 @@ let {
   questions: paper,
   labels,
   entry,
+  resultAds = 2,
+  reviewAd = false,
 } = JSON.parse(document.getElementById("quiz-copy").textContent);
 function t(key, n) {
   return (labels[key] ?? key).replace("%n", n);
@@ -165,13 +167,15 @@ function markPaper() {
 }
 
 function ready() {
+  const notice = resultAds === 1 ? t("Watch a short ad to see your results.")
+    : resultAdsCompleted ? t("Watch one more short ad") : t("Watch two short ads");
   render(
     `<section class="card ready">
     <div class="seal">✓</div>
     <small>${resultAdsCompleted ? t("50% complete") : t("All 10 answered")}</small>
     <h1>${t("Your result is ready")}</h1>
     ${resultAdsCompleted ? '<div class="meter halfway"><i></i></div>' : ""}
-    <div class="inset" id="result-note">${resultAdsCompleted ? t("Watch one more short ad") : t("Watch two short ads")} ${t("See your score for each skill.")}</div>
+    <div class="inset" id="result-note">${notice}${resultAds > 1 ? " " + t("See your score for each skill.") : ""}</div>
     <button class="primary" data-action="grade" aria-describedby="result-note">${resultAdsCompleted ? t("Watch Ad 2 of 2 →") : t("See My Results")}</button>
   </section>${restart()}`,
     "play checkpoint",
@@ -201,7 +205,7 @@ function result() {
   const grade = ["F", "F", "F", "F", "F", "E", "D", "C", "B", "A", "A+"][Math.floor(n * 10 / total)];
   const pass = n * 10 >= 7 * total;
   const missed = paper.length - n;
-  const key = missed && !direct
+  const key = missed && reviewAd
     ? `<section class="card key">
     <small>${t("Answer review")}</small>
     <h2>${missed === 1 ? t("One question to review") : t("%n questions to review", missed)}</h2>
@@ -220,7 +224,7 @@ function result() {
   ${missed ? key : `<section class="card"><h2>${t("Perfect score!")}</h2><p>${t("You got every question right.")}</p></section>`}
   <a href="${document.querySelector('header nav a[href$="/guides"]').pathname}" class="leave">${t("Explore the guides →")}</a>
   <button class="minor" data-action="restart">${t("Take the quiz again")}</button>`);
-  if (direct && missed) review(false);
+  if (!reviewAd && missed) review(false);
 }
 
 async function unlock(button) {
@@ -234,7 +238,7 @@ async function unlock(button) {
     if (!requestAds) outcome = "unavailable";
     else {
       if (modal) {
-        modal.querySelector("h2").textContent = action === "grade"
+        modal.querySelector("h2").textContent = action === "grade" && resultAds > 1
           ? t("Loading ad %n of 2…", resultAdsCompleted + 1)
           : t("Loading ad…");
         modal.showModal();
@@ -246,7 +250,7 @@ async function unlock(button) {
       outcome = await reward(
         modal,
         action === "start" || (direct && action === "grade") ? trackFirstStart : undefined,
-        { requireClose: direct || !!entry, adUnit: exam.dataset.adUnit },
+        { requireClose: true, adUnit: exam.dataset.adUnit },
       );
     }
   } catch (error) {
@@ -272,7 +276,7 @@ async function unlock(button) {
   if (outcome === "cancelled") return;
   if (action === "start") question();
   else if (action === "key") review();
-  else if (outcome === "unavailable" || ++resultAdsCompleted === 2) result();
+  else if (outcome === "unavailable" || ++resultAdsCompleted === resultAds) result();
   else ready();
 }
 
@@ -340,6 +344,6 @@ window.translateQuiz = (next, target) => {
   } else if (exam.querySelector(".result")) {
     const reviewed = !!exam.querySelector(".key section");
     result();
-    if (reviewed && !direct) review();
+    if (reviewed && reviewAd) review();
   } else ready();
 };

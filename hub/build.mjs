@@ -420,7 +420,10 @@ ${body}</body></html>`,
   const nasa = spaceQuiz[lang];
   function quizPage(key, { title, description, skills, questions, about: heading, entry, popup = title }, guide) {
     const loadingDialog = key === "nasa" ? "" : '<dialog><div class="loader"></div><h2></h2></dialog>';
-    const copy = JSON.stringify({ skills, questions, labels, entry }).replaceAll("<", "\\u003c");
+    const copy = JSON.stringify({
+      skills, questions, labels, entry,
+      resultAds: key === "intelligence" ? 1 : 2, reviewAd: key === "nasa",
+    }).replaceAll("<", "\\u003c");
     page(
       key, title, description,
       `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"><div class="card cover"><h1>${popup}</h1><p class="subtitle">${about[1]}</p><button class="primary start" data-action="start" aria-describedby="note">${ui[6]}</button><p id="note">${entry?.notice ?? about[2]}</p></div></section><noscript>${about[9]}</noscript>
