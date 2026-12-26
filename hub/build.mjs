@@ -67,6 +67,31 @@ write(
   "/*\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()\n",
 );
 const [quiz, ...questions] = rows("questions");
+// Rows are grouped by skill: prompt | answer | three alternatives | explanation.
+// Mix the skills, keeping the same answer order on every page load.
+function extendedTest(original) {
+  const groups = read("intelligence.txt").split(/^# .+$/m).slice(1);
+  // Fill each answer position equally, accounting for the original ten.
+  const positions = [0, 1, 2, 3].flatMap(index =>
+    Array(50 - original.filter(q => q[2] === index).length).fill(index));
+  let seed = 173;
+  for (let i = positions.length - 1; i > 0; i--) {
+    seed = (seed * 16807) % 2147483647;
+    const j = seed % (i + 1);
+    [positions[i], positions[j]] = [positions[j], positions[i]];
+  }
+  const bank = groups.map((group, skill) => [
+    ...original.slice(skill * 2, skill * 2 + 2),
+    ...group.trim().split("\n").map(row => {
+      const [prompt, answer, b, c, d, why] = row.split("|");
+      const choices = [b, c, d];
+      const position = positions.pop();
+      choices.splice(position, 0, answer);
+      return [prompt, choices, position, why];
+    }),
+  ]);
+  return Array.from({ length: 40 }, (_, i) => bank.map(group => group[i])).flat();
+}
 const fishing = JSON.parse(read("fishing.json"));
 const photoCredits = Object.values(JSON.parse(read("fishing-credits.json")))
   .map(({title, url, author, license, lic}) =>
@@ -86,8 +111,12 @@ const slug = (s) =>
     .replace(/-$/, "");
 const pixel = `<script>${read("meta.js")}</script>`;
 const head = read("head.html").replace("/assets/test.js", asset("test.js"));
-const fishingHead = head + `<script defer src="${asset("fishing-ads.js")}"></script>`;
-const intelligenceHead = `<link rel="stylesheet" href="${asset("intelligence.css")}">` + head;
+const anchoredHead = head + `<script defer src="${asset("quiz-ads.js")}"></script>`;
+const intelligenceStyle = `<link rel="stylesheet" href="${asset("intelligence.css")}">`;
+const resumeHead = `<script>if (typeof history.state?.intelligence === "string") {
+  history.scrollRestoration = "manual";
+  document.documentElement.classList.add("resuming");
+}</script>`;
 const nasaHead = `<link rel="stylesheet" href="${asset("nasa.css")}">` + head;
 const gateTemplate = read("guide-gate.html");
 const questionTemplate = read("guide-question.html");
@@ -109,9 +138,11 @@ for (const lang of Object.keys(languages)) {
   const [ui, names, descriptions, info, about, policy, tools] = rows(
     "copy",
   ).map((r) => r.map(translate));
-  const [, title, description, ...skills] = quiz.map((v, i) =>
+  const [, title, intro, ...skills] = quiz.map((v, i) =>
     i ? translate(v) : v,
   );
+  const extended = lang === "en";
+  const description = extended ? "Test your reasoning with patterns, logic puzzles, word challenges, spatial problems and mental maths." : intro;
   const href = (key, l = lang) =>
     (l === "en" ? "" : "/" + l) + (key ? "/" + key : "") || "/";
   const link = (key, s, cls = "") =>
@@ -138,7 +169,9 @@ for (const lang of Object.keys(languages)) {
   ${campaignGuide === directory || galleryGuides.includes(campaignGuide) ? read("article-return.js").replace("{{adCount}}", directory.adCount) : ""}
 </script>
 <script type="module">if (document.documentElement.matches(".quiz-campaign, .portal-open")) import("${asset("beaches.js")}");</script>`
-      : key === "fishing" ? fishingHead : key === "nasa" ? nasaHead : isQuiz ? intelligenceHead : '<script defer src="/assets/tools.js"></script>';
+      : key === "fishing" ? anchoredHead : key === "nasa" ? nasaHead
+      : isQuiz ? intelligenceStyle + (extended ? resumeHead + anchoredHead : head)
+      : '<script defer src="/assets/tools.js"></script>';
     if (key !== "404") routes.push(url);
     const body = frame({
       lang, path: key === "404" ? "/404.html" : "/" + key, content: html, mode,
@@ -419,19 +452,25 @@ ${body}</body></html>`,
   );
   const nasa = spaceQuiz[lang];
   function quizPage(key, { title, description, skills, questions, about: heading, entry, popup = title }, guide) {
+    const continuous = key === "intelligence" && extended;
     const loadingDialog = key === "nasa" ? "" : '<dialog><div class="loader"></div><h2></h2></dialog>';
     const copy = JSON.stringify({
-      skills, questions, labels, entry,
-      resultAds: key === "intelligence" ? 1 : 2, reviewAd: key === "nasa",
+      skills, questions, labels, entry, continuous,
+      resultAds: continuous ? 0 : key === "intelligence" ? 1 : 2, reviewAd: key === "nasa",
     }).replaceAll("<", "\\u003c");
     page(
       key, title, description,
-      `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"><div class="card cover"><h1>${popup}</h1><p class="subtitle">${about[1]}</p><button class="primary start" data-action="start" aria-describedby="note">${ui[6]}</button><p id="note">${entry?.notice ?? about[2]}</p></div></section><noscript>${about[9]}</noscript>
+      `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"><div class="card cover"><h1>${popup}</h1><p class="subtitle">${continuous ? "Quick questions · instant results" : about[1]}</p><button class="primary start" data-action="start" aria-describedby="note">${ui[6]}</button><p id="note">${entry?.notice ?? about[2]}</p></div></section><noscript>${about[9]}</noscript>
  <div class="wrap"><article id="about" class="panel reading"><h2>${heading}</h2><p>${description}</p>${guide}${next("guides", ui[1])}</article></div>${loadingDialog}`,
       "quiz",
     );
   }
-  quizPage("intelligence", { title, description, skills, questions: paper, about: about[0], popup: translate("Ready To Begin?") },
+  if (extended) {
+    about[4] = "Select one of four answers to move on. There is no timer. Each question opens on a fresh page in the same tab. You can restart below the questions. Changing languages opens a different version of the quiz.";
+    about[6] = "Each correct answer earns one point. A score of 70% or more is a pass. Your results show each skill separately. This is a practice activity, not a standardised IQ test.";
+    about[8] = "Your score, skill breakdown and explanations for any missed questions appear automatically. No additional ad is needed.";
+  }
+  quizPage("intelligence", { title, description, skills, questions: extended ? extendedTest(paper) : paper, about: about[0], popup: translate("Ready To Begin?") },
     [3, 5, 7, 10].map((i) => `<h3>${about[i]}</h3><p>${about[i + 1]}</p>`).join(""));
   quizPage("nasa", nasa, nasaGuide[lang]);
   if (lang === "en") {
@@ -477,7 +516,7 @@ ${body}</body></html>`,
       article(
         lead(policy[i], "") +
           parts.map((n) => `<p>${policy[n]}</p>`).join("") +
-          (k === "privacy" ? `<h2>${ui[28]}</h2><p>${translate("Your saved pages stay in this browser under the key rainbow-bookmarks. They do not sync between devices. To remove one, open it from Saved and select Remove. Reloading the quiz clears the current attempt.")}</p>${next("saved", ui[4])}
+          (k === "privacy" ? `<h2>${ui[28]}</h2><p>${extended ? "Saved pages stay in this browser under rainbow-bookmarks. To remove one, open Saved and select Remove. The English intelligence test keeps your choices in the current tab’s history so you can continue through page reloads. Restarting clears the attempt. A fresh link starts a new attempt." : translate("Your saved pages stay in this browser under the key rainbow-bookmarks. They do not sync between devices. To remove one, open it from Saved and select Remove. Reloading the quiz clears the current attempt.")}</p>${next("saved", ui[4])}
             <h2>Google · Assertive Yield · Meta</h2>${ads}
             ${lang === "en" ? "<p>The fishing quiz reports QuizStart when the first results ad opens. When a rewarded ad starts on the article portal or a participating guide, we use Meta Pixel to report a QuizStart event. This records the ad start, not completion of the ad or a quiz.</p>" : ""}
             <h2>${policy[1]}</h2><p>${translate("Cloudflare processes web requests to deliver the site. If you email us, we receive your address and the details you send so we can reply. Do not include passwords or other sensitive information.")}</p>` : k === "terms" ? quizTerms : "") +

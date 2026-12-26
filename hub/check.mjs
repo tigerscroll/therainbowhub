@@ -12,7 +12,7 @@ const quizzes = [],
 for (const file of fs.readdirSync("out/assets").filter(file => file.endsWith(".js"))) {
   const js = read("assets/" + file);
   assert(!js.includes("archersfishing.com"), file);
-  if (file.startsWith("fishing-ads.")) {
+  if (file.startsWith("quiz-ads.")) {
     assert.doesNotMatch(js, /OutOfPageFormat\.(?!BOTTOM_ANCHOR)/, file);
   } else {
     assert.doesNotMatch(js, /\/22677279144\/display|\.defineSlot\(|OutOfPageFormat\.(?!REWARDED)/, file);
@@ -27,7 +27,7 @@ for (const url of urls) {
   const page = read(url === "/" ? "index.html" : url.slice(1) + ".html");
   assert.equal((page.match(/<h1>/g) || []).length, 1, url);
   assert(!page.includes("/assets/footer-ad."), url);
-  assert.equal(page.includes("/assets/fishing-ads."), url.endsWith("/fishing"), url);
+  assert.equal(page.includes("/assets/quiz-ads."), url.endsWith("/fishing") || url === "/intelligence", url);
   assert.equal(page.includes("/assets/intelligence."), url.endsWith("/intelligence"), url);
   assert.equal(page.includes('data-ad-unit="/22677279144/display"'), url.endsWith("/fishing"), url);
   assert.equal(page.includes("/assets/nasa."), url.endsWith("/nasa"), url);
@@ -94,7 +94,8 @@ for (const url of urls) {
       assert(!page.includes('class="tag">1 / 3'), url);
     }
     const { questions, skills, labels } = JSON.parse(quiz[1]);
-    assert.equal(questions.length, fishing ? 30 : 10);
+    const extended = url === "/intelligence";
+    assert.equal(questions.length, extended ? 200 : fishing ? 30 : 10);
     assert.equal(skills.length, fishing ? 3 : 5);
     assert.equal(new Set(questions.map(([prompt,,,,photo,detail]) => prompt + (photo || detail || ""))).size, questions.length);
     if (fishing) {
@@ -103,7 +104,12 @@ for (const url of urls) {
       assert(questions.slice(20).every(q => q[5]));
       assert(labels["All 10 answered"].includes("30"));
     }
-    assert.deepEqual(
+    if (extended) {
+      assert.equal(JSON.parse(quiz[1]).resultAds, 0);
+      assert(!page.includes("10 questions · instant result"));
+      assert(questions.every(q => q[1].length === 4 && q[1].every(Boolean)));
+      for (let i = 0; i < 4; i++) assert.equal(questions.filter(q => q[2] === i).length, 50);
+    } else assert.deepEqual(
       questions.map((q) => q[2]),
       nasa ? [1, 3, 0, 2, 0, 2, 3, 1, 2, 1] :
         fishing ? [2, 0, 1, 1, 0, 2, 0, 2, 1, 2, 1, 2, 0, 2, 1, 0, 1, 0, 2, 1, 0, 2, 0, 1, 2, 0, 1, 1, 0, 2] : [2, 0, 3, 1, 0, 2, 1, 3, 1, 2],

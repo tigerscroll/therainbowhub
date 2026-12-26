@@ -4,6 +4,7 @@ let {
   questions: paper,
   labels,
   entry,
+  continuous = false,
   resultAds = 2,
   reviewAd = false,
 } = JSON.parse(document.getElementById("quiz-copy").textContent);
@@ -12,7 +13,7 @@ function t(key, n) {
 }
 const total = paper.length;
 const perSkill = total / skills.length;
-const skillIndex = (i) => Math.floor(i / perSkill);
+const skillIndex = (i) => continuous ? i % skills.length : Math.floor(i / perSkill);
 const answers = [];
 const skillScores = [];
 const correct = (i) => answers[i] === paper[i][2];
@@ -86,6 +87,31 @@ function illustration([, , , why, photo, detail], review = false) {
   return `<img class="catch-photo" src="/assets/art/fishing/${photo}.webp" alt="${alt}" width="560" height="280" ${review ? "loading=lazy" : ""}>`;
 }
 
+// Use the spare space in the card without moving the answers down.
+function fitPrompt() {
+  const title = exam.querySelector(".prompt h1");
+  if (!title) return;
+  title.style.removeProperty("font-size");
+  const style = getComputedStyle(title);
+  if (!style.getPropertyValue("--fit-prompt")) return;
+  const height = title.offsetHeight;
+  const base = parseFloat(style.fontSize);
+  let best = Math.floor(base);
+  let limit = Math.min(36, Math.round(title.clientWidth / 9));
+  while (best < limit) {
+    const size = Math.ceil((best + limit) / 2);
+    title.style.fontSize = size + "px";
+    if (title.offsetHeight <= height && title.scrollWidth <= title.clientWidth) best = size;
+    else limit = size - 1;
+  }
+  title.style.fontSize = best > base ? best + "px" : "";
+}
+if (continuous) {
+  exam.setAttribute("data-question-footer", "");
+  window.addEventListener("resize", fitPrompt);
+  exam.addEventListener("anchorresize", fitPrompt);
+}
+
 function question(translating = false) {
   const n = answers.length;
   exam.querySelector('[data-action="next"]')?.remove();
@@ -95,10 +121,10 @@ function question(translating = false) {
   } else if (!n || !exam.querySelector(".question")) {
     render(
       `<section class="question">
-      <div class="progress">
+      ${continuous ? "" : `<div class="progress">
         <strong>${t("Your Progress")}</strong><span><span class="counter"></span> / ${total}</span>
         ${direct ? `<progress class="fishing-progress" max="${total}"></progress>` : '<div class="dots"></div>'}
-      </div>
+      </div>`}
       <div class="card prompt"></div>
       <div class="choices"></div>
     </section>${restart()}`,
@@ -106,18 +132,19 @@ function question(translating = false) {
     );
   }
   const [prompt, choices] = paper[n];
-  exam.querySelector(".counter").textContent = t("Question %n", n + 1);
+  const number = t("Question %n", n + 1);
+  if (!continuous) exam.querySelector(".counter").textContent = number;
   if (direct) {
     const bar = exam.querySelector(".fishing-progress");
     bar.value = n + 1;
     bar.setAttribute("aria-label", t("Your Progress"));
-  } else {
+  } else if (!continuous) {
     exam.querySelector(".dots").innerHTML = paper
       .map((_, i) => `<i class="${i < n ? "past" : i === n ? "current" : ""}"></i>`)
       .join("");
   }
   exam.querySelector(".prompt").innerHTML = `
-    <span class="tag">${skills[skillIndex(n)]}</span>
+    <span class="tag">${continuous ? number + " · " : ""}${skills[skillIndex(n)]}</span>
     <h1>${prompt}</h1>${direct ? illustration(paper[n]) : ""}`;
   exam.querySelector(".choices").innerHTML = choices
     .map(
@@ -125,15 +152,20 @@ function question(translating = false) {
         `<button data-choice="${i}"><b>${"ABCD"[i]}</b>${choice}</button>`,
     )
     .join("");
+  if (continuous) {
+    fitPrompt();
+    window.quizAds?.start();
+  }
   if (direct && !translating) {
-    if (n) window.fishingAds?.advance();
-    else window.fishingAds?.start();
+    if (n) window.quizAds?.advance();
+    else window.quizAds?.start();
   }
   if (selectedChoice !== null) showChoice(exam.querySelector(`[data-choice="${selectedChoice}"]`));
   else if (n) slideToQuestion();
 }
 
 function markPaper() {
+  window.quizAds?.clear();
   render(
     `<section class="card ready marking">
     <div class="seal">${direct ? "🎣" : `
@@ -159,9 +191,9 @@ function markPaper() {
     panel.querySelector("strong").textContent = skills[skill];
     checked++;
     panel.querySelector(".meter i").style.width = (checked / total) * 100 + "%";
-    panel.querySelector(".inset span").textContent = t("Answers checked: %n/10", checked);
+    panel.querySelector(".inset span").textContent = continuous ? "" : t("Answers checked: %n/10", checked);
     if (checked < total) setTimeout(checkNext, 1800 / total);
-    else setTimeout(ready, 500);
+    else setTimeout(resultAds ? ready : result, 500);
   }
   checkNext();
 }
@@ -216,7 +248,7 @@ function result() {
   render(`<section class="card result ${pass ? "pass" : ""}">
     <div class="grade">${grade}<small>${t("Grade")}</small></div>
     <div><small>${t("Quiz score")}</small><h1>${pass ? t("Pass") : t("Not yet")}</h1>
-    <p><strong>${t("Correct answers: %n/10.", n)}</strong> ${t("Pass mark: 7/10.")}</p></div>
+    <p><strong>${continuous ? `Correct answers: ${n}/${total}.` : t("Correct answers: %n/10.", n)}</strong> ${continuous ? "Pass mark: 70%." : t("Pass mark: 7/10.")}</p></div>
   </section>
   <section class="card scores"><small>${t("Skill by skill")}</small><h2>${t("Your Scores")}</h2>
     ${skills.map((skill, i) => `<div>${skill}<b>${skillScores[i]}/${perSkill}</b></div>`).join("")}
@@ -274,7 +306,10 @@ async function unlock(button) {
     return;
   }
   if (outcome === "cancelled") return;
-  if (action === "start") question();
+  if (action === "start") {
+    if (continuous) saveAttempt();
+    question();
+  }
   else if (action === "key") review();
   else if (outcome === "unavailable" || ++resultAdsCompleted === resultAds) result();
   else ready();
@@ -286,7 +321,8 @@ exam.addEventListener("click", (event) => {
   const { action, choice } = button.dataset;
   if (["start", "grade", "key"].includes(action)) unlock(button);
   else if (action === "restart") {
-    if (direct) window.fishingAds?.clear();
+    window.quizAds?.clear();
+    if (continuous) history.replaceState({ ...history.state, intelligence: null }, "");
     selectedChoice = null;
     answers.length = 0;
     trackedStart = false;
@@ -297,7 +333,6 @@ exam.addEventListener("click", (event) => {
     answers.push(selectedChoice);
     selectedChoice = null;
     if (answers.length === total) {
-      window.fishingAds?.clear();
       markPaper();
     } else question();
   } else if (choice !== undefined) {
@@ -309,6 +344,10 @@ exam.addEventListener("click", (event) => {
     pending = true;
     answers.push(Number(choice));
     setTimeout(() => {
+      if (continuous && saveAttempt()) {
+        location.reload();
+        return;
+      }
       if (answers.length === total) markPaper();
       else question();
       pending = false;
@@ -320,6 +359,10 @@ window.translateQuiz = (next, target) => {
   if (pending || exam.querySelector(".marking")) return;
   const copy = next.querySelector("#quiz-copy");
   if (!copy) return;
+  if (JSON.parse(copy.textContent).questions.length !== total) {
+    location.assign(target);
+    return;
+  }
   ({ skills, questions: paper, labels, entry } = JSON.parse(copy.textContent));
 
   landing = next.querySelector("#exam").innerHTML;
@@ -347,3 +390,30 @@ window.translateQuiz = (next, target) => {
     if (reviewed && reviewAd) review();
   } else ready();
 };
+
+// Store only the choices in this history entry. A fresh link starts a fresh test.
+function saveAttempt() {
+  try {
+    history.scrollRestoration = "manual";
+    history.replaceState({ ...history.state, intelligence: answers.join("") }, "");
+    return true;
+  } catch {
+    return false; // Continue in place if this browser disallows history writes.
+  }
+}
+
+async function resumeAttempt() {
+  try {
+    const saved = history.state?.intelligence;
+    if (typeof saved !== "string" || saved.length > total || !/^[0-3]*$/.test(saved)) return;
+    // The inline face can still be decoding when the deferred script runs.
+    await document.fonts?.load("900 24px Fraunces").catch(() => {});
+    answers.push(...Array.from(saved, Number));
+    trackedStart = true;
+    if (answers.length === total) markPaper();
+    else question();
+  } finally {
+    document.documentElement.classList.remove("resuming");
+  }
+}
+if (continuous) resumeAttempt();

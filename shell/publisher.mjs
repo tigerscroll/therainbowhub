@@ -3,7 +3,7 @@ const notices = {
   "en": [
     "Google Publisher Tag and Assertive Yield load across this site. The quiz also loads Meta Pixel and Google Ads conversion tracking. These services may process cookies, advertising identifiers, your IP address, the page URL and activity such as ad starts. Quiz answers and scores are calculated in your browser and are not part of our ad events.",
     "Use the privacy settings shown on the site where available. You can also block or delete cookies in your browser. Clearing site data removes saved items on this device. For questions about your information, contact us and include the page address, not your quiz answers.",
-    "One short ad opens the quiz and one unlocks your results. The review of missed questions is included. %guideAccess% You never need to click on an ad or buy anything."
+    "One short ad opens the English intelligence quiz. Your results and the review of missed questions are included without further ads. %guideAccess% You never need to click on an ad or buy anything."
   ],
   "de": [
     "Auf allen Seiten laden wir Google Publisher Tag und Assertive Yield. Beim Quiz kommen Meta Pixel und das Conversion-Tracking von Google Ads hinzu. Diese Dienste können Cookies, Werbekennungen, IP-Adresse, Seitenadresse und Aktivitäten wie Anzeigenstarts verarbeiten. Antworten und Ergebnisse werden im Browser berechnet und nicht mit unseren Werbeereignissen übermittelt.",

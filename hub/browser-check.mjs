@@ -617,6 +617,7 @@ try {
   assert(!(await p.isVisible(".unlock-meter")));
   console.log("Article collection: all five cards, repeat selections, campaign fields, cancellation, reload and fresh entry passed");
   for (const quiz of ["intelligence", "nasa"]) for (const l of ["", "/pt", "/fr", "/de", "/es", "/it"]) {
+    if (quiz === "intelligence" && !l) continue;
     await go(l + "/" + quiz + "?utm_source=test&delayed");
     await p.waitForLoadState("networkidle");
     assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, metric.meta]), [0, 0, 0]);
@@ -750,6 +751,37 @@ try {
     assert.equal(await p.evaluate(() => metric.meta), 0);
   }
   console.log("no fill OK");
+  await p.setViewportSize({ width: 375, height: 667 });
+  await go("/intelligence?utm_source=test&manual");
+  assert.equal(await p.evaluate(() => anchorRequests), 0);
+  await p.click(".start");
+  await p.waitForFunction(() => metric.starts === 1);
+  await p.evaluate(() => { grant(); closeAd(); });
+  await p.waitForSelector(".choices");
+  const bank = await p.evaluate(() => JSON.parse(document.querySelector("#quiz-copy").textContent).questions);
+  for (let i = 0; i < bank.length; i++) {
+    await p.waitForSelector(".choices");
+    const [prompt, , index] = bank[i];
+    assert.equal(await p.textContent(".prompt h1"), prompt);
+    assert.deepEqual(await p.evaluate(() => [anchorRequests, activeAnchors, adRequests, scrollY]),
+      [1, 1, Number(i === 0), 0]);
+    assert.equal(await p.locator(".progress, .dots, .landing").count(), 0);
+    assert(await p.evaluate(() =>
+      document.querySelector(".choices button:last-child").getBoundingClientRect().bottom <= innerHeight - 148),
+      "Check anchor clearance on question " + (i + 1));
+    const choice = (index + Number(i % 4 === 0)) % 4;
+    await Promise.all([
+      p.waitForEvent("domcontentloaded"),
+      p.click(`[data-choice="${choice}"]`),
+    ]);
+  }
+  await p.waitForSelector(".result");
+  assert.match(await p.innerText(".result"), /150\/200/);
+  assert.equal(await p.locator(".key section").count(), 50);
+  assert.deepEqual(await p.evaluate(() => [adRequests, anchorRequests]), [0, 0]);
+  await p.click("[data-action=restart]");
+  await p.waitForSelector(".landing");
+  console.log("English Intelligence: 200 full reloads, results and free review passed");
   await Promise.all(["", "/pt", "/fr", "/de", "/es", "/it"].map(async (prefix, i) => {
     const tab = await browser.newPage({ hasTouch: true });
     tab.on("pageerror", error => errors.push(error.message));

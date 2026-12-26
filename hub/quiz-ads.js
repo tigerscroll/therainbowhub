@@ -1,5 +1,8 @@
 (() => {
-  const path = document.querySelector("#exam[data-direct]").dataset.adUnit;
+  const root = document.getElementById("exam");
+  const fishing = root.hasAttribute("data-direct");
+  const path = "/22677279144/display";
+  let generation = 0;
   let anchor, inline, box, slotBox, service, timer, screen;
   let resize, mutations, frame, lastHeight;
 
@@ -40,6 +43,12 @@
   }
 
   function rendered({ slot, isEmpty, size }) {
+    if (slot === anchor && !fishing) {
+      const height = Math.max(Number(size?.[1]) || 0, parseFloat(getComputedStyle(document.body).paddingBottom) || 0);
+      root.style.setProperty("--anchor-height", isEmpty ? "0px" : height + "px");
+      root.dispatchEvent(new Event("anchorresize"));
+      return;
+    }
     if (!inline || slot !== inline) return;
     box.hidden = isEmpty;
     if (size?.[1]) slotBox.style.minHeight = size[1] + "px";
@@ -63,13 +72,14 @@
   }
 
   function start() {
-    const current = document.querySelector("#exam[data-direct] .question");
-    if (!current) return;
+    const current = fishing ? root.querySelector(".question") : root;
+    if (!current || screen) return;
+    const run = ++generation;
     screen = current;
     const gpt = window.googletag ||= { cmd: [] };
     const deadline = Date.now() + 12000;
     gpt.cmd.push(function ready() {
-      if (screen !== current || !current.isConnected || Date.now() > deadline) return;
+      if (run !== generation || !current.isConnected || Date.now() > deadline) return;
       // The publisher tag owns service activation and initial loading.
       if (!gpt.pubadsReady) {
         timer = setTimeout(ready, 100);
@@ -79,7 +89,7 @@
       service.addEventListener("slotRenderEnded", rendered);
       anchor = gpt.defineOutOfPageSlot(path, gpt.enums.OutOfPageFormat.BOTTOM_ANCHOR);
       const sizes = [[336, 280], [300, 250], [300, 600]].filter(([width]) => width <= current.clientWidth);
-      if (sizes.length) {
+      if (fishing && sizes.length) {
         inline = gpt.defineSlot(path, sizes, "fish-next");
         if (inline) {
           box = document.createElement("div");
@@ -106,6 +116,8 @@
   }
 
   function clear() {
+    generation++;
+    root.style.removeProperty("--anchor-height");
     clearTimeout(timer);
     mutations?.disconnect();
     resize?.disconnect();
@@ -120,6 +132,6 @@
     service = anchor = inline = box = slotBox = null;
   }
 
-  window.fishingAds = { start, advance, clear };
-  start();
+  window.quizAds = { start, advance, clear };
+  if (root.classList.contains("testing")) start();
 })();
