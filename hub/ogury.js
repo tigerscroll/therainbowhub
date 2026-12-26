@@ -21,7 +21,9 @@ export async function auction(placements) {
     if (window.__tcfapi) consentManagement.gdpr = { cmpApi: "iab", timeout: 800, defaultGdprScope: true };
     if (window.__gpp) consentManagement.gpp = { cmpApi: "iab", timeout: 800 };
     pb.setConfig({
-      bidderTimeout: 1200, useBidCache: false, priceGranularity: "medium",
+      bidderTimeout: 1200, useBidCache: false,
+      // Match the network's USD hb_pb line items from $0.01 to $20.00.
+      priceGranularity: { buckets: [{ max: 20, increment: 0.01, precision: 2 }] },
       ...(Object.keys(consentManagement).length ? { consentManagement } : {}),
     });
     configured = true;

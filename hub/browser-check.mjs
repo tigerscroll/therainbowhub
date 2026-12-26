@@ -806,7 +806,7 @@ try {
       if (i === 1) assert(!bid.hb_bidder && !bid.hb_adid && !bid.hb_pb);
       else {
         assert.equal(bid.hb_bidder, "ogury");
-        assert.equal(bid.hb_pb, bid.id === "google-anchor" ? "2.50" : "1.50");
+        assert.equal(bid.hb_pb, bid.id === "google-anchor" ? "2.56" : "1.56");
         assert(bid.hb_adid && !ids.has(bid.hb_adid));
         ids.add(bid.hb_adid);
       }
@@ -817,7 +817,11 @@ try {
     assert(await p.evaluate(() => {
       const ad = document.querySelector("#intelligence-inline").getBoundingClientRect();
       const choices = document.querySelector(".choices").getBoundingClientRect();
-      return choices.top >= ad.bottom + 16 && ad.width === 336 && ad.height === 280 && document.documentElement.scrollWidth <= innerWidth;
+      const buttons = Array.from(document.querySelectorAll(".choices button"), b => b.getBoundingClientRect());
+      return choices.top >= ad.bottom + 16 && ad.width === 336 && ad.height === 280
+        && document.querySelector(".prompt").offsetHeight >= 168
+        && buttons.every((b, j) => b.width === choices.width && b.height >= 65 && (!j || b.top > buttons[j-1].bottom))
+        && document.documentElement.scrollWidth <= innerWidth;
     }), "Check answer layout on question " + (i + 1));
     const choice = (index + Number(i % 4 === 0)) % 4;
     await p.click(`[data-choice="${choice}"]`);
