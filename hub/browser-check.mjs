@@ -119,7 +119,6 @@ try {
         if (service.isInitialLoadDisabled() && !refreshed) return;
         if (slot.anchor) {
           window.anchorRequests++;
-          listeners.slotRenderEnded?.forEach(fn => fn({ slot, isEmpty: false, size: [320, 100] }));
           return;
         }
         if (slot.id) {
@@ -618,9 +617,8 @@ try {
   assert(!(await p.isVisible(".unlock-meter")));
   console.log("Article collection: all five cards, repeat selections, campaign fields, cancellation, reload and fresh entry passed");
   for (const quiz of ["intelligence", "nasa"]) for (const l of ["", "/pt", "/fr", "/de", "/es", "/it"]) {
-    await go(l + "/" + quiz + "?utm_source=test&delayed" + (l === "/pt" ? "&manual" : ""));
+    await go(l + "/" + quiz + "?utm_source=test&delayed");
     await p.waitForLoadState("networkidle");
-    assert.equal(await p.evaluate(() => anchorRequests), 0);
     assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, metric.meta]), [0, 0, 0]);
     assert(!(await p.isVisible("header")));
     const tap = async (sel, n) => {
@@ -666,21 +664,22 @@ try {
         await p.waitForSelector(".choices");
         assert.equal(await p.locator(".past").count(), 2);
       }
-      assert.deepEqual(await p.evaluate(() => [anchorRequests, activeAnchors, inlineSlots]),
-        quiz === "intelligence" ? [i + 1, 1, 0] : [0, 0, 0]);
-      if (quiz === "intelligence") {
-        assert(await p.evaluate(() => {
-          const question = document.querySelector(".question");
-          return question.scrollHeight <= question.clientHeight &&
-            question.querySelector(".choices button:last-child").getBoundingClientRect().bottom <= innerHeight - 148;
-        }), `Footer clearance: ${l || "en"} question ${i + 1}`);
-      }
       assert(
         await p.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
         ),
         l + " " + i,
       );
+      if (quiz === "intelligence") {
+        assert.deepEqual(await p.evaluate(() => [anchorRequests, activeAnchors, inlineSlots]), [0, 0, 0]);
+        assert(await p.evaluate(() => {
+          const answers = [...document.querySelectorAll(".choices button")];
+          return answers.length === 4 && answers.every(el => {
+            const rect = el.getBoundingClientRect();
+            return rect.height >= 52 && rect.top >= 0 && rect.bottom <= innerHeight;
+          });
+        }), `Intelligence ${l || "en"} question ${i + 1} should fit without scrolling`);
+      }
       if (quiz === "nasa") {
         await p.waitForFunction(() => window.scrollY === 0);
         assert(await p.evaluate(() => {
@@ -695,7 +694,6 @@ try {
     }
     assert.equal(await p.evaluate(() => adRequests), 2); // One cancelled, one completed.
     await p.waitForSelector("[data-action=grade]");
-    assert.equal(await p.evaluate(() => activeAnchors), 0);
     await checkCard("#exam .ready");
     await tap("[data-action=grade]", 3);
     await p.evaluate(() => grant());
