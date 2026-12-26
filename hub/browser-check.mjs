@@ -725,6 +725,7 @@ try {
   await p.setViewportSize({ width: 375, height: 667 });
   await go("/intelligence?utm_source=test&manual");
   assert.equal(await p.innerText(".cover .subtitle"), "QUICK QUESTIONS · INSTANT FEEDBACK");
+  const coverBox = await p.locator(".cover").boundingBox();
   const { questions: bank, stages } = await p.evaluate(() =>
     JSON.parse(document.querySelector("#quiz-copy").textContent));
   let shown = 0;
@@ -748,8 +749,20 @@ try {
     }), "Check answer layout on question " + (i + 1));
     await p.click('[data-choice="' + (index + Number(i % 5 === 0)) % 4 + '"]');
     if ((i + 1) % 10) continue;
-    await p.waitForSelector(".stage-card");
-    if (!stage) await p.reload();
+    await p.waitForSelector(".stage-loader");
+    assert.equal(await p.isVisible(".stage-score"), false);
+    assert.equal(await p.isVisible('[data-action="continue"]'), false);
+    const loadingBox = await p.locator(".stage-card").boundingBox();
+    assert.equal(loadingBox.x, coverBox.x);
+    assert.equal(loadingBox.width, coverBox.width);
+    assert(Math.abs(loadingBox.y + loadingBox.height / 2 - coverBox.y - coverBox.height / 2) < 1);
+    await p.waitForSelector(".stage-score");
+    assert.deepEqual(await p.locator(".stage-card").boundingBox(), loadingBox);
+    if (!stage) {
+      await p.reload();
+      await p.waitForSelector(".stage-card");
+      assert.equal(await p.locator(".stage-loader").count(), 0);
+    }
     assert.equal(await p.locator(".answer-map, .recap, [data-peek], .key").count(), 0);
     assert.equal(await p.textContent(".stage-score"), "8 / 10");
     assert.equal(await p.textContent(".up-next"), stage < 9 ? "Up next: " + stages[stage + 1] : "Your results are ready");

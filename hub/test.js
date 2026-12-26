@@ -158,19 +158,26 @@ function question(translating = false) {
   else if (n) slideToQuestion();
 }
 
-function checkpoint() {
+function checkpoint(animate = false) {
   const end = answers.length;
   const start = end - stageSize;
   const stage = start / stageSize;
   const next = stages[stage + 1];
   const score = answers.slice(start).filter((_, i) => correct(start + i)).length;
-  render(`<section class="card ready stage-card">
+  const loading = animate && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  render(`<div class="landing"><section class="card ready stage-card">
     <small>Round ${stage + 1} · ${stages[stage]}</small>
+    ${loading ? `<div class="stage-loader" role="status">
+      Calculating score…
+      <div class="meter"><i></i></div>
+    </div>` : ""}
     <h1 class="stage-score" aria-label="${score} out of ${stageSize} correct"><strong>${score}</strong> / ${stageSize}</h1>
     <p class="up-next">${next ? `Up next: <strong>${next}</strong>` : "Your results are ready"}</p>
     <button class="primary" data-action="continue" aria-describedby="stage-note">${next ? "Next Round" : "See My Results"} →</button>
     <p id="stage-note">Watch one short ad to ${next ? "continue" : "see your results"}.</p>
-  </section>${restart()}`, "play checkpoint");
+  </section></div>${restart()}`, "play checkpoint stage-screen");
+  const loader = exam.querySelector(".stage-loader");
+  if (loader) setTimeout(() => loader.remove(), 850);
 }
 
 function markPaper() {
@@ -356,7 +363,7 @@ exam.addEventListener("click", (event) => {
     setTimeout(() => {
       const atCheckpoint = stages && answers.length % stageSize === 0;
       if (stages) saveAttempt(atCheckpoint);
-      if (atCheckpoint) checkpoint();
+      if (atCheckpoint) checkpoint(true);
       else if (answers.length === total) markPaper();
       else question();
       pending = false;
