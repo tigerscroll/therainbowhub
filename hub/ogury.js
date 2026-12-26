@@ -4,7 +4,9 @@ import "prebid.js/modules/tcfControl";
 import "prebid.js/modules/consentManagementGpp";
 import "prebid.js/modules/gppControl_usnat";
 import "prebid.js/modules/gppControl_usstates";
+import "prebid.js/modules/gptPreAuction";
 import "prebid.js/modules/storageControl";
+import "prebid.js/metadata/prebid-core";
 import "prebid.js/metadata/oguryBidAdapter";
 import "prebid.js/modules/oguryBidAdapter";
 import "prebid.js/metadata/gumgumBidAdapter";
@@ -14,9 +16,17 @@ pb.processQueue();
 let configured;
 let registered;
 
-export function clearUnits() {
+function removeUnits() {
   if (registered) pb.removeAdUnit();
   registered = undefined;
+}
+
+export function clearUnits() {
+  removeUnits();
+  if (!configured) return;
+  pb.setConfig({ deviceAccess: false, userSync: { syncEnabled: false } });
+  for (const bidder of ["ogury", "gumgum"]) pb.bidderSettings[bidder].storageAllowed = false;
+  configured = undefined;
 }
 
 export async function auction(placements, { tc, ogury, gumgum }) {
@@ -24,16 +34,30 @@ export async function auction(placements, { tc, ogury, gumgum }) {
   if (geo?.isEEAOrUK !== false && !tc) return;
   if (geo?.country === "US" && !window.__gpp) return;
   if (!configured || configured.tc !== tc || configured.gpp !== window.__gpp) {
-    clearUnits();
+    removeUnits();
     const consentManagement = {};
     // Pass the complete CMP response to Prebid, without a second timed lookup.
-    if (tc) consentManagement.gdpr = { cmpApi: "static", consentData: tc, defaultGdprScope: true };
+    if (tc) {
+      consentManagement.gdpr = { cmpApi: "static", consentData: tc, defaultGdprScope: true };
+      consentManagement.strictStorageEnforcement = true;
+    }
     if (window.__gpp) consentManagement.gpp = { cmpApi: "iab", timeout: 800 };
-    for (const bidder of ["ogury", "gumgum"]) {
-      pb.bidderSettings[bidder] = { bidCpmAdjustment: cpm => cpm * 0.95 };
+    const bidders = Object.entries({ ogury, gumgum });
+    for (const [bidder, allowed] of bidders) {
+      pb.bidderSettings[bidder] = {
+        storageAllowed: allowed ? ["cookie"] : false,
+        bidCpmAdjustment: cpm => cpm * 0.95,
+      };
     }
     pb.setConfig({
-      bidderTimeout: 1200, useBidCache: false,
+      gptPreAuction: { enabled: true, useDefaultPreAuction: true },
+      deviceAccess: ogury || gumgum,
+      storageControl: { enforcement: "strict" },
+      userSync: {
+        syncEnabled: true, usePoliteSync: true, syncsPerBidder: 3,
+        filterSettings: { image: { filter: "include", bidders: bidders.filter(([, allowed]) => allowed).map(([name]) => name) } },
+      },
+      bidderTimeout: 1000, useBidCache: false,
       // Match the network's USD hb_pb line items from $0.01 to $20.00.
       priceGranularity: { buckets: [{ max: 20, increment: 0.01, precision: 2 }] },
       ...(Object.keys(consentManagement).length ? { consentManagement } : {}),
@@ -42,7 +66,7 @@ export async function auction(placements, { tc, ogury, gumgum }) {
   }
   // Keep the quiz namespace's visible ad units in sync with the active screen.
   if (registered !== placements) {
-    clearUnits();
+    removeUnits();
     for (const { slot, sizes, footer } of placements) {
       const bids = [];
       if (ogury) bids.push({

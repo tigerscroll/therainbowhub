@@ -802,6 +802,13 @@ try {
   assert.equal(gumgumRequests[0].get("pi"), "2");
   assert.equal(await p.evaluate(() => auctions[0].hb_pb), "1.48");
   assert.deepEqual(await p.evaluate(() => rainbowPbjs.adUnits.map(u => u.code)), ["google-anchor"]);
+  const modules = await p.evaluate(() => rainbowPbjs.installedModules);
+  for (const name of ["consentManagementGpp", "consentManagementTcf", "gppControl_usnat",
+    "gppControl_usstates", "gptPreAuction", "storageControl", "tcfControl", "gumgumBidAdapter", "oguryBidAdapter"])
+    assert(modules.includes(name), "Missing Prebid module: " + name);
+  assert.equal(oguryRequests[0].imp[0].ext.gpid, "/22677279144/display");
+  assert.equal(await p.evaluate(() => rainbowPbjs.getConfig("storageControl.enforcement")), "strict");
+  assert.equal(await p.evaluate(() => rainbowPbjs.getConfig("userSync.usePoliteSync")), true);
   assert(await p.evaluate(() => document.querySelector("#note").getBoundingClientRect().bottom <= innerHeight - 100));
   await p.click(".start");
   await p.waitForFunction(() => metric.starts === 1);
@@ -819,6 +826,9 @@ try {
       [["ogury"], ["ogury", "gumgum"]]);
     assert.deepEqual(await p.evaluate(() => rainbowPbjs.adUnits.map(u => u.code)), ["intelligence-inline", "google-anchor"]);
     const req = oguryRequests[i + 1];
+    assert.deepEqual(req.imp.map(imp => imp.ext.gpid), [
+      "/22677279144/display#intelligence-inline", "/22677279144/display#google-anchor",
+    ]);
     assert.equal(req.site.id, "OGY-23DA3DFD891C");
     assert.deepEqual(req.imp.map(imp => [imp.tagid, imp.ext.adUnitId, imp.banner.format[0].w, imp.banner.format[0].h]), [
       ["intelligence-inline","wm-hb-iart-therai-thera-6bce397fe36a",336,280],
@@ -898,7 +908,9 @@ try {
   assert.equal(gumgumRequests.at(-1).get("gdprConsent"), "simulated-approved");
   assert.equal(await p.evaluate(() => auctions[0].hb_bidder), "gumgum");
   assert.equal(await p.evaluate(() => auctions[0].hb_pb), "3.80");
+  assert.equal(await p.evaluate(() => rainbowPbjs.getConfig("consentManagement.strictStorageEnforcement")), true);
   await p.evaluate(() => decide("useractioncomplete", false));
+  assert.equal(await p.evaluate(() => rainbowPbjs.getConfig("deviceAccess")), false);
   await p.click(".start");
   await p.waitForFunction(() => metric.starts === 1);
   await p.evaluate(() => { grant(); closeAd(); });
@@ -920,10 +932,37 @@ try {
     await p.evaluate(allow => decide("tcloaded", allow, !allow), oguryOnly);
     await p.waitForFunction(() => anchorRequests === 1);
     assert.equal(await p.evaluate(() => auctions[0].hb_bidder), oguryOnly ? "ogury" : "gumgum");
+    assert.deepEqual(await p.evaluate(() => ["ogury", "gumgum"].map(name => rainbowPbjs.bidderSettings[name].storageAllowed)),
+      oguryOnly ? [["cookie"], false] : [false, ["cookie"]]);
   }
   assert.equal(oguryRequests.length, beforeUK + 2);
   assert.equal(gumgumRequests.length, beforeGum + 2);
   console.log("UK consent: late CMP, delayed approval, revocation and saved refusal passed");
+  await p.addInitScript(() => {
+    const sid = Number(new URLSearchParams(location.search).get("gppTest"));
+    if (!sid) return;
+    window.ayManagerEnv = { geoInfo: { country: "US", isEEAOrUK: false } };
+    const pingData = {
+      cmpStatus: "loaded", signalStatus: "ready", gppVersion: "1.1",
+      applicableSections: [sid], gppString: "test-gpp-" + sid,
+      parsedSections: { [sid === 7 ? "usnat" : "usca"]: [{
+        Version: 1, Gpc: 0, KnownChildSensitiveDataConsents: [0, 0], SensitiveDataProcessing: Array(12).fill(0),
+      }] },
+    };
+    window.__gpp = (cmd, callback) => {
+      if (cmd === "ping") callback(pingData, true);
+      if (cmd === "addEventListener") callback({ eventName: "listenerRegistered", pingData, listenerId: 1 }, true);
+    };
+  });
+  for (const sid of [7, 8]) {
+    await go("/intelligence?gppTest=" + sid);
+    await p.waitForFunction(() => anchorRequests === 1);
+    assert.equal(oguryRequests.at(-1).regs.gpp, "test-gpp-" + sid);
+    assert.deepEqual(oguryRequests.at(-1).regs.gpp_sid, [sid]);
+    assert.equal(gumgumRequests.at(-1).get("gppString"), "test-gpp-" + sid);
+    assert.equal(gumgumRequests.at(-1).get("gppSid"), String(sid));
+  }
+  console.log("US national and state GPP signals reached both adapters");
   await Promise.all(["", "/pt", "/fr", "/de", "/es", "/it"].map(async (prefix, i) => {
     const tab = await browser.newPage({ hasTouch: true });
     tab.on("pageerror", error => errors.push(error.message));

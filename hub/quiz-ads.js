@@ -32,7 +32,10 @@
         window.__tcfapi("addEventListener", 2, (tc, ok) => {
           if (run !== consentRun) return;
           listenerId = tc?.listenerId ?? listenerId;
-          if (!resolveConsent) consent = new Promise(resolve => { resolveConsent = resolve; });
+          if (!resolveConsent) {
+            clearUnits?.();
+            consent = new Promise(resolve => { resolveConsent = resolve; });
+          }
           if (!ok) {
             consentTimer = setTimeout(check, 1000);
             return;
