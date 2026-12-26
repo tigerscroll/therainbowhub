@@ -61,20 +61,9 @@
   .testing .choices button { font-size: 17px; padding-block: 6px; }
 }
 
-/* Keep space for the Presage footer and its controls from the first paint. */
-#exam[data-continuous] {
-  --footer-space: calc(148px + env(safe-area-inset-bottom));
-}
-#exam[data-continuous].landing {
-  padding-block: clamp(14px, 100dvh - 650px, 60px) var(--footer-space);
-}
-@media (max-height: 500px) {
-  #exam[data-continuous].landing .cover { padding-block: 10px; }
-  #exam[data-continuous].landing h1 { font-size: 26px; }
-  #exam[data-continuous].landing :is(.subtitle, .start, #note) { margin-top: 6px; }
-  #exam[data-continuous].landing .start { min-height: 54px; font-size: 22px; }
-}
+/* Reserve space for the Presage footer only while answering questions. */
 #exam[data-continuous].testing {
+  --footer-space: calc(148px + env(safe-area-inset-bottom));
   --edge-space: clamp(6px, 1.2svh, 14px);
 }
 #exam[data-continuous] .question {
