@@ -61,12 +61,32 @@
   .testing .choices button { font-size: 17px; padding-block: 6px; }
 }
 
-/* There is no progress row in the continuous English test. */
+/* Keep space for the Presage footer and its controls from the first paint. */
+#exam[data-continuous] {
+  --footer-space: calc(148px + env(safe-area-inset-bottom));
+}
+#exam[data-continuous].landing {
+  padding-block: clamp(14px, 100dvh - 650px, 60px) var(--footer-space);
+}
+@media (max-height: 500px) {
+  #exam[data-continuous].landing .cover { padding-block: 10px; }
+  #exam[data-continuous].landing h1 { font-size: 26px; }
+  #exam[data-continuous].landing :is(.subtitle, .start, #note) { margin-top: 6px; }
+  #exam[data-continuous].landing .start { min-height: 54px; font-size: 22px; }
+}
+#exam[data-continuous].testing {
+  --edge-space: clamp(6px, 1.2svh, 14px);
+}
 #exam[data-continuous] .question {
   grid-template-rows: 1fr auto;
-  min-height: min(900px, 100dvh - 2 * var(--edge-space) - 8px - env(safe-area-inset-bottom));
+  min-height: min(900px, 100dvh - var(--edge-space) - var(--footer-space));
+  margin-bottom: var(--footer-space);
 }
-#exam[data-continuous] .prompt { display: flex; flex-direction: column; }
+#exam[data-continuous] .prompt {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: clamp(14px, 2.5dvh, 24px);
+}
 #exam[data-continuous] .tag { margin-block: 0; }
 #exam[data-continuous] .question h1 {
   display: grid;
@@ -75,7 +95,32 @@
   font-size: 17px;
   text-wrap: balance;
 }
+#exam[data-continuous] .choices {
+  display: grid;
+  gap: clamp(6px, 3dvh - 13px, 15px);
+}
+#exam[data-continuous] .choices button { margin-top: 0; }
+@media (max-height: 640px) {
+  #exam[data-continuous] .choices button {
+    min-height: clamp(46px, 9.8svh, 64px);
+    padding-block: 4px;
+  }
+}
 @media (orientation: landscape) and (max-height: 560px) {
   #exam[data-continuous] .question { grid-template-rows: 1fr; }
+  #exam[data-continuous] .prompt { margin-bottom: 4px; }
   #exam[data-continuous] .choices { grid-area: 1 / 2; }
+}
+@media (orientation: landscape) and (max-height: 435px) {
+  #exam[data-continuous] .choices {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: stretch;
+  }
+  #exam[data-continuous] .choices button {
+    font-size: 16px;
+    padding-inline: 6px;
+    justify-content: center;
+    text-align: center;
+  }
+  #exam[data-continuous] .choices b { display: none; }
 }

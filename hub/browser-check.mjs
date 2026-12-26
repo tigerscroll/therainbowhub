@@ -773,7 +773,7 @@ try {
     assert.equal(await p.locator(".progress, .dots, .landing").count(), 0);
     assert(await p.evaluate(() => {
       const gap = innerHeight - document.querySelector(".choices button:last-child").getBoundingClientRect().bottom;
-      return gap >= 5 && gap <= 40;
+      return gap >= 147 && gap <= 150;
     }), "Check answer layout on question " + (i + 1));
     const choice = (index + Number(i % 4 === 0)) % 4;
     await Promise.all([
