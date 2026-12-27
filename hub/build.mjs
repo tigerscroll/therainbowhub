@@ -1,4 +1,4 @@
-import { createShell, shellAssets, versionedAsset, languages } from "../shell/index.mjs";
+import { createShell, shellAssets, versionedAsset, languages, localized } from "../shell/index.mjs";
 import fs from "node:fs";
 import { publisherInfo } from "../shell/publisher.mjs";
 import path from "node:path";
@@ -56,6 +56,10 @@ write(
   [
     ...["harvard", "oxford", "cambridge", "memory", "years-left"].map(key => `/${key} /intelligence 302\n`),
     ...["photos", "marry", "soulmate", "future", "apartments"].map(key => `/${key} /guides 302\n`),
+    ...["article", "beaches", "events", "hotels", "streaming", "mobilityscooter", "hearingaids",
+      "dentalimplants", "courses", "perfectly"].map(key => `/${key} /guides 302\n`),
+    ...Object.keys(languages).flatMap(lang => ["/nasa", "/fishing"].map(path =>
+      `${localized(lang, path)} ${localized(lang, "/intelligence")} 302\n`)),
   ].join(""),
 );
 write(

@@ -20,6 +20,11 @@ for (const prefix of ["", "de/", "fr/", "es/", "it/", "pt/"]) {
   for (const key of retired) {
     const route = prefix + key;
     assert(!urls.has("/" + route) && !fs.existsSync("out/" + route + ".html"), route);
+    const quiz = key === "nasa" || key === "fishing";
+    if (quiz || !prefix) {
+      const target = quiz ? "/" + prefix + "intelligence" : "/guides";
+      assert(urls.has(target) && read("_redirects").split("\n").includes(`/${route} ${target} 302`), route);
+    }
   }
 }
 for (const key of ["photos", "marry", "soulmate", "future", "apartments"]) {
