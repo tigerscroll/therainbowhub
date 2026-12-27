@@ -7,6 +7,8 @@ const urls = new Set(
     (m) => new URL(m[1]).pathname,
   ),
 );
+assert(!urls.has("/saved") && read("saved.html").includes('name="robots" content="noindex"'));
+urls.add("/saved");
 const quizzes = [],
   graph = new Map();
 for (const file of fs.readdirSync("out/assets").filter(file => file.endsWith(".js"))) {
@@ -47,8 +49,10 @@ for (const url of urls) {
   for (const [, href] of page.matchAll(/(?:href|src|value)="(\/[^"]*)"/g)) {
     if (href.startsWith("/assets/")) assert(fs.existsSync("out" + href), href);
     else {
-      assert(urls.has(href), url + " missing " + href);
-      links.add(href);
+      const direct = read("_redirects").split("\n").find(rule => rule.startsWith(href + " "))?.split(" ")[1];
+      const target = direct || href;
+      assert(urls.has(target), url + " missing " + href);
+      links.add(target);
     }
   }
   graph.set(url, links);
@@ -82,9 +86,15 @@ for (const url of urls) {
     for (const [k, v] of Object.entries(labels))
       if (k.includes("%n")) assert(v.includes("%n"), k + " " + v);
   } else assert(!page.includes('window.fbq("track", "PageView")'), url);
-  assertShell(page, url);
+  const lesson = /^\/(guides|examples|tools)\//.test(url);
+  if (lesson) assert(page.includes("<summary>Check your reasoning</summary>"), url);
+  if (!quiz) {
+    assert.equal(page.includes('hreflang='), false, url);
+    assert.match(page, /<html lang="en">/, url);
+  }
+  assertShell(page, url, {singleLanguage: !quiz, ads: !!quiz || lesson || url === "/" || url.startsWith("/topics/")});
 }
-assertShell(read("404.html"), "404");
+assertShell(read("404.html"), "404", {ads:false, singleLanguage:true});
 assert(!read("404.html").includes("/assets/footer-ad."));
 const found = new Set(["/"]);
 for (const url of found) for (const link of graph.get(url)) found.add(link);
@@ -101,5 +111,5 @@ assert.deepEqual(quizzes, [
   "/pt/intelligence",
 ]);
 console.log(
-  "Passed: internal links, assets, reachability, quiz content and scoring in all six languages.",
+  "Passed: English library, internal links, assets, reachability, quiz content and scoring across quiz languages.",
 );

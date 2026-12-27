@@ -2,7 +2,9 @@
 
 The [shared shell](shell/README.md) owns the base and quiz styles, header, footer, language menu and publisher tags. The site configuration is in hub/build.mjs. Each row of hub/lesson-notes.txt matches a guide to examples by English title, then supplies a follow-up in en, de, fr, es, it and pt order.
 
-Static, multilingual learning site. Node 22+; npm ci installs the browser test dependency. No network access is needed to build.
+English learning library with a multilingual quiz. Translated library paths redirect to their English equivalents. The language menu and alternates stay on the quiz only. Node 22+; npm ci installs the browser test dependency. No network access is needed to build.
+
+English lesson extensions are pipe-delimited, one record per line. Fieldwork uses the exact guide title, then a heading, scenario, method, follow-up and solution. Tool lessons use a tool ID and the same five fields plus a related example title. Variations use an example title, note, follow-up and solution. Workshops use a topic ID, heading, situation, activity and example title. The builder rejects missing or duplicate lesson keys.
 
 - npm test builds out/ and checks routes, assets and quiz data.
 - npm run preview starts the local preview on port 4280. It omits third-party tracking and ad tags. Pass a port with npm run preview -- 43818.

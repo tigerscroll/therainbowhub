@@ -41,6 +41,8 @@ function write(file, content) {
 }
 const asset = name => versionedAsset(write, "assets/" + name, fs.readFileSync("hub/" + name));
 const stylesheets = shellAssets(write, {ads: true}) + `<link rel="stylesheet" href="${asset("hub.css")}">`;
+const plainStyles = shellAssets(write) + `<link rel="stylesheet" href="${asset("hub.css")}">`;
+const sections = ["topics", "guides", "examples", "tools"];
 for (const asset of [
   "reward.js",
   "tools.js",
@@ -60,6 +62,11 @@ write(
       "dentalimplants", "courses", "perfectly"].map(key => `/${key} /guides 302\n`),
     ...Object.keys(languages).flatMap(lang => ["/nasa", "/fishing"].map(path =>
       `${localized(lang, path)} ${localized(lang, "/intelligence")} 302\n`)),
+    ...Object.keys(languages).filter(lang => lang !== "en").flatMap(lang => [
+      ...["", ...sections, "saved", "about", "contact", "terms", "privacy"].map(key =>
+        `/${lang}${key ? "/" + key : ""} /${key} 302\n`),
+      ...sections.map(section => `/${lang}/${section}/* /${section}/:splat 302\n`),
+    ]),
   ].join(""),
 );
 write(
@@ -128,6 +135,29 @@ const resumeHead = `<script>if (history.state?.intelligence?.version === 2) {
   document.documentElement.classList.add("resuming");
 }</script>` + head.replace('<script defer src=', '<script defer blocking="render" src=');
 
+// Reject malformed lesson content rather than publishing an incomplete page.
+function lessonsFor(file, count) {
+  const records = new Map();
+  for (const [key, ...fields] of rows(file)) {
+    if (!key || records.has(key) || fields.length !== count || fields.some(value => !value.trim()))
+      throw Error(`Check ${file}: ${key}`);
+    records.set(key, fields);
+  }
+  return key => {
+    const fields = records.get(key);
+    if (!fields) throw Error(`Missing ${file}: ${key}`);
+    return fields.map(value => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;"));
+  };
+}
+const fieldwork = lessonsFor("fieldwork", 5);
+const variation = lessonsFor("variations", 3);
+const toolLesson = lessonsFor("tool-lessons", 6);
+const workshop = lessonsFor("workshops", 4);
+const exercise = (question, solution) =>
+  `<section class="practice"><h3>Try a different case</h3><p>${question}</p><details><summary>Check your reasoning</summary><p>${solution}</p></details></section>`;
+const caseStudy = ([heading, context, method, question, solution]) =>
+  `<h2>${heading}</h2><p>${context}</p><p>${method}</p>${exercise(question, solution)}`;
+
 const actionKeys = [...read("test.js").matchAll(/\bt\("([^"]+)"/g)].map(
   (m) => m[1],
 );
@@ -165,14 +195,16 @@ for (const lang of Object.keys(languages)) {
   function page(key, name, desc, html, mode = "") {
     const url = href(key);
     const isQuiz = mode === "quiz";
+    const useAds = isQuiz || key === "" || sections.some(section => key.startsWith(section + "/"));
     const scripts = isQuiz ? intelligenceStyle + (extended ? resumeHead : head)
       : '<script defer src="/assets/tools.js"></script>';
     if (key !== "404") routes.push(url);
     const body = frame({
       lang, path: key === "404" ? "/404.html" : "/" + key, content: html, mode,
+      singleLanguage: !isQuiz,
       translate: s => lang === "en" ? s : data[s],
     });
-    const alt = Object.keys(languages)
+    const alt = (isQuiz ? Object.keys(languages) : [])
       .map(
         (l) =>
           `<link rel="alternate" hreflang="${l}" href="${origin + href(key, l)}">`,
@@ -182,11 +214,32 @@ for (const lang of Object.keys(languages)) {
       url === "/" ? "index.html" : url.slice(1) + ".html",
       `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name} | The Rainbow Hub</title>
 <meta name="description" content="${desc}"><link rel="canonical" href="${origin + url}">${alt}
-<link rel="icon" href="/assets/art/logo.svg">${stylesheets}
+<link rel="icon" href="/assets/art/logo.svg">${useAds ? stylesheets : plainStyles}${key === "saved" || key === "404" ? '<meta name="robots" content="noindex">' : ""}
 ${isQuiz ? pixel : ""}${scripts}</head>
 ${body}</body></html>`,
     );
   }
+  const paper = questions.map(([, prompt, a, b, c, d, index, why]) => [
+    translate(prompt),
+    [a, b, c, d].map(translate),
+    Number(index),
+    translate(why),
+  ]);
+  const labels = Object.fromEntries(actionKeys.map((k) => [k, translate(k)]));
+  const guide = extended ? read("intelligence-guide.html") : [3, 5, 7, 10]
+    .map(i => `<h3>${about[i]}</h3><p>${about[i + 1]}</p>`).join("");
+  const copy = JSON.stringify({
+    skills, questions: extended ? extendedTest(paper) : paper, labels,
+    stages: extended ? [0, 1].flatMap(round => tests.map(test => test[round])) : undefined,
+    resultAds: extended ? 0 : 1, reviewAd: false,
+  }).replaceAll("<", "\\u003c");
+  page(
+    "intelligence", title, description,
+    `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"><div class="card cover"><h1>${translate("Ready To Begin?")}</h1><p class="subtitle">${extended ? "Quick questions · instant feedback" : about[1]}</p><button class="primary start" data-action="start" aria-describedby="note">${ui[6]}</button><p id="note">${about[2]}</p></div></section><noscript>${about[9]}</noscript>
+ <div class="wrap"><article id="about" class="panel reading"><h2>${about[0]}</h2><p>${description}</p>${guide}${next("guides", ui[1])}</article></div><dialog><div class="loader"></div><h2></h2></dialog>`,
+    "quiz",
+  );
+  if (lang !== "en") continue;
   const lead = (name, desc, tag = "") =>
     `<div class="lead">${tag ? `<span class="label">${tag}</span>` : ""}<h1>${name}</h1><p>${desc}</p></div>`;
   const section = (name, more = "") =>
@@ -270,6 +323,19 @@ ${body}</body></html>`,
   const all = topics.map((_, i) => i);
   const toolsGrid = (list) =>
     `<div class="grid">${list.map(({ key, name, desc }) => link(key, `<h3>${name}</h3><p>${desc}</p><strong class="more">${tools[46]} →</strong>`, "tool panel pad")).join("")}</div>`;
+  const feature = html => `<section class="panel reading" style="margin-block:36px">${html}</section>`;
+  const libraryHelp = {
+    guides: `<h2>Choose a method to practise</h2>
+      <p>If you get stuck at the start of a problem, look for a guide about drawing a table, making a sketch or working backwards. If you get as far as a plausible answer but struggle to check it, try estimation, counterexamples or reading for exceptions.</p>
+      <p>Read the first case with a pencil in hand. On the second case, cover the solution and write down the first decision you would make. Compare that step with the explanation before checking the final answer.</p>`,
+    examples: `<h2>Find the step that changed your answer</h2>
+      <p>Try a problem before reading its solution. Write down the clue or calculation you relied on. In the follow-up problem, look for the detail that changed: a time limit, a direction, the size of a group or the meaning of a word.</p>
+      <p>If the two answers disagree, return to the first line where your working differs. A missed condition calls for a different fix from a misplaced decimal. Save the example and try it again with your own numbers.</p>`,
+    saved: `<h2>Build a short practice list</h2>
+      <p>Save a guide that explains a method and a worked example that tests it. On your next visit, open the example first. If you can explain the answer without the guide, open the example and choose Remove to take it off this list.</p>
+      <p>This list lives in this browser on this device. It won’t appear in another browser or after clearing site data. To keep a permanent copy, use your browser’s bookmarks.</p>
+      ${next("guides", "Browse guides")} ${next("examples", "Browse examples")}`,
+  };
   page(
     "",
     ui[9],
@@ -280,12 +346,21 @@ ${body}</body></html>`,
       section(ui[12], "guides") +
       entries([guides[4], guides[19], guides[15]], true) +
       section(ui[35], "tools") +
-      toolsGrid([utilities[6], utilities[2], utilities[7]]),
+      toolsGrid([utilities[6], utilities[2], utilities[7]]) +
+      feature(`<h2>Which team did better?</h2>
+        <p>One team finishes eight jobs. Another finishes fifteen. Before you name a winner, ask how many jobs each was given. The first team had ten and the second had twenty. Now you have two defensible answers: the second team finished more work by count, but the first finished a greater share.</p>
+        <p>That small distinction changes how you read a progress report. To compare speed you would also need the time spent. To compare difficulty, you would want to see the kinds of jobs each team handled.</p>
+        ${next(byExample.get("Comparing teams").key, "Try the calculation")}
+        <h2>Three ways to practise</h2>
+        <p><strong>Have a few minutes?</strong> Try ${link(byExample.get("The red light").key, "The red light")}. Find a second explanation for the same observation, then see what you can conclude when the light goes out.</p>
+        <p><strong>Preparing for a class?</strong> Use the ${link("tools/study-planner", "study planner")} to set aside time for practice and checking. Finish by writing a ${link("tools/flashcards", "flashcard")} that tests the step you found hardest.</p>
+        <p><strong>Making a decision?</strong> Start with ${link(topic(7), "everyday decisions")}. Identify the cost, time or other constraint that could change your choice. You can use every guide, example and tool without taking the quiz.</p>`),
     "home",
   );
-  page("topics", ui[0], info[0], lead(ui[0], info[0]) + cards(all) + promo);
+  page("topics", ui[0], info[0], lead(ui[0], info[0]) + cards(all) + feature(`<h2>Where should I start?</h2><p>For a calculation, start with number sense. If the calculation makes sense but the question does not, look at critical reading instead. For a diagram, decide whether the hard part is locating a place on a map or imagining how an object moves. Geography and spatial thinking give you different ways to check your picture.</p><p>For a practical project, pair two topics. Use career skills to plan a deadline and everyday decisions to test what happens if a task takes longer than expected.</p>`) + promo);
   for (const i of all) {
     const subset = (items) => items.filter((x) => x.i === i);
+    const [heading, situation, activity, sample] = workshop(topics[i]);
     const lessons = subset(guides),
       cases = subset(examples);
     const topicLead = `<section class="panel topic">${scene(i)}${lead(names[i], descriptions[i], ui[0])}</section>`;
@@ -298,6 +373,7 @@ ${body}</body></html>`,
         entries(lessons) +
         section(ui[16], "examples") +
         entries(cases) +
+        feature(`<h2>${heading}</h2><p>${situation}</p><p>${activity}</p>${next(byExample.get(sample).key, "Try it: " + sample)}`) +
         promo,
     );
     const bar = (key) =>
@@ -314,6 +390,8 @@ ${body}</body></html>`,
             scene(i, "feature") +
             `<h2>${ui[18]}</h2><p>${method}</p><h2>${ui[19]}</h2><p>${example}</p>
              <aside><h3>${ui[20]}</h3><p>${task}</p></aside><p>${check}</p>
+             ${caseStudy(fieldwork(name))}
+             ${key.endsWith("flat-map") ? '<p>Further reading: <a href="https://www.usgs.gov/faqs/how-are-different-map-projections-used">How map projections change distances and areas (USGS)</a>.</p>' : ""}
              <h2>${ui[16]}</h2>${related.map(id => practice(byExample.get(id))).join("")}
              <h2>${ui[31]}</h2>${next(lessons[(j + 1) % lessons.length].key, lessons[(j + 1) % lessons.length].name)}`,
         ),
@@ -321,6 +399,7 @@ ${body}</body></html>`,
     });
     cases.forEach(({ key, id, name, content }, j) => {
       const [prompt, answer, why] = content.slice(-3);
+      const [note, question, solution] = variation(id);
       const clue =
         i === 2
           ? `<p>${info[4]}</p><div class="tip">${content[0]}</div><details class="recall"><summary>${info[5]}</summary>`
@@ -344,7 +423,8 @@ ${body}</body></html>`,
             scene(i, "feature") +
             clue +
             `<p class="problem">${prompt}</p>${comparisons}
-      <details${i === 2 ? "" : " open"}><summary>${info[8]}</summary><h2>${answer}</h2><p>${why}</p></details>${i === 2 ? "</details>" : ""}
+      <details${i === 2 ? "" : " open"}><summary>${info[8]}</summary><h2>${answer}</h2><p>${why}</p><p>${note}</p></details>
+      ${exercise(question, solution)}${i === 2 ? "</details>" : ""}
       <h2>${ui[18]}</h2><p>${method.content[0]}</p>${next(method.key, method.name)}
       <h2>${ui[20]}</h2>${practice(again)}
       <p>${next(cases[(j + 1) % cases.length].key, ui[23])}</p>`,
@@ -361,10 +441,16 @@ ${body}</body></html>`,
       key === "saved"
         ? '<div id="saved"></div>'
         : `<div class="filters"><input type="search" id="filter" placeholder="${ui[25]}" aria-label="${ui[25]}"><select id="topic" aria-label="${ui[0]}"><option value="">${ui[32]}</option>${names.map((n) => `<option>${n}</option>`).join("")}</select></div><p id="empty" hidden>${ui[26]}</p>`;
-    page(key, label, desc, lead(label, desc) + filter + entries(items));
+    page(key, label, desc, lead(label, desc) + filter + entries(items) + feature(libraryHelp[key]));
   }
-  page("tools", ui[35], info[3], lead(ui[35], info[3]) + toolsGrid(utilities));
+  page("tools", ui[35], info[3], lead(ui[35], info[3]) + toolsGrid(utilities) +
+    feature(`<h2>Choose a calculator by the question</h2>
+      <p>Use unit price for “how much for one?” and percentage change for “how much more than before?” If you have two scores that count differently towards a final mark, use the weighted mean. Convert both scores to the same scale first.</p>
+      <p>For a reading assignment, estimate the reading time, add a block for notes, then divide the session with the study planner. The timer tracks the block you choose. It does not change the plan or save your progress.</p>
+      <p>Each tool includes a worked case. Try it with the starting values, then change one input and predict which way the answer will move. Entries are processed in this page; keep your own copy before leaving.</p>`));
   utilities.forEach(({ key, name, desc, start, id }, j) => {
+    const lesson = toolLesson(id);
+    const related = byExample.get(lesson[5]);
     const defaults = [
       [80, 100],
       [12, 5],
@@ -394,30 +480,33 @@ ${body}</body></html>`,
       article(
         link("tools", "← " + ui[35]) +
           lead(name, desc) +
-          `<form id="utility" data-id="${id}">${body}</form><output class="tip" aria-live="polite"></output><script type="application/json" id="labels">${JSON.stringify(tools)}</script>`,
+          `<form id="utility" data-id="${id}">${body}</form><output class="tip" aria-live="polite"></output><script type="application/json" id="labels">${JSON.stringify(tools)}</script>` +
+          caseStudy(lesson) + next(related.key, "Worked example: " + related.name),
       ),
     );
   });
-  const paper = questions.map(([, prompt, a, b, c, d, index, why]) => [
-    translate(prompt),
-    [a, b, c, d].map(translate),
-    Number(index),
-    translate(why),
-  ]);
-  const labels = Object.fromEntries(actionKeys.map((k) => [k, translate(k)]));
-  const guide = extended ? read("intelligence-guide.html") : [3, 5, 7, 10]
-    .map(i => `<h3>${about[i]}</h3><p>${about[i + 1]}</p>`).join("");
-  const copy = JSON.stringify({
-    skills, questions: extended ? extendedTest(paper) : paper, labels,
-    stages: extended ? [0, 1].flatMap(round => tests.map(test => test[round])) : undefined,
-    resultAds: extended ? 0 : 1, reviewAd: false,
-  }).replaceAll("<", "\\u003c");
-  page(
-    "intelligence", title, description,
-    `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"><div class="card cover"><h1>${translate("Ready To Begin?")}</h1><p class="subtitle">${extended ? "Quick questions · instant feedback" : about[1]}</p><button class="primary start" data-action="start" aria-describedby="note">${ui[6]}</button><p id="note">${about[2]}</p></div></section><noscript>${about[9]}</noscript>
- <div class="wrap"><article id="about" class="panel reading"><h2>${about[0]}</h2><p>${description}</p>${guide}${next("guides", ui[1])}</article></div><dialog><div class="loader"></div><h2></h2></dialog>`,
-    "quiz",
-  );
+  policy[9] = "Have a question or spotted a mistake? Send the page address and describe the step that needs attention. Please leave out personal or sensitive information.";
+  policy[10] = "The study tools calculate results in your browser. Saved links use local storage. The English quiz uses the current tab’s history to maintain your attempt.";
+  const information = {
+    about: `<h2>What you will find here</h2>
+      <p>Our eight topics connect skills that are often taught separately. Reading a chart involves both numbers and language. Planning a journey uses a map, a timetable and a decision about how much spare time to allow. The examples let you practise each part without a timer.</p>
+      <h2>How to check our reasoning</h2>
+      <p>Each worked example starts with the information you need. We explain a route to the answer, then change a condition so you can check whether the method still applies. There can be more than one valid approach. For open questions, compare your assumptions with ours rather than looking for a word-for-word match.</p>
+      <p>If you find a question with two possible answers, send us both interpretations and the sentence that makes them possible. We can then check the wording, calculation and related examples together.</p>`,
+    contact: `<h2>Report a correction</h2>
+      <p>Include the heading, the sentence or figure you think is wrong and your proposed correction. For a calculation, include the units and show how you arrived at the alternative result. A link to a reliable reference is helpful for a factual correction.</p>
+      <h2>Get help with the site</h2>
+      <p>For a tool or quiz problem, tell us which browser and device you used, what you selected and what appeared next. Remove tracking parameters from the page address and crop out names, notifications and other personal details from screenshots.</p>
+      <p>For a privacy question, use “Privacy” in the subject line and describe the page or feature involved. We do not need your quiz answers, passwords or account details.</p>`,
+    privacy: `<h2>What stays on the page</h2>
+      <p>Search filters, calculator entries and flashcards are handled by the page. The tools do not create a user account or send your entries to us for marking. Avoid entering private information into practice questions or flashcards.</p>
+      <p>Publisher tags are omitted from the library indexes, Saved, the information pages and our error page. Following an external link takes you to a different provider with its own privacy practices.</p>`,
+    terms: `<h2>Using examples and tools</h2>
+      <p>The examples use simplified situations. A price comparison assumes comparable quantities, a timetable assumes stated journey times and a map exercise may use straight-line distances. Check actual prices, schedules and route conditions before making arrangements.</p>
+      <p>Calculators may round the number displayed. Keep the original inputs when you need to check a calculation. Save a separate copy of any notes you want to keep; a saved link is not a backup of your work.</p>
+      <h2>Sharing a lesson</h2>
+      <p>To discuss an exercise with a class or study group, share its page address and title. If you want to reproduce material in a publication or on another website, tell us which parts you want to use and where they would appear.</p>`,
+  };
   legal.forEach((k, i) => {
     const parts = [[7, 8], [9], [10], [12, 13]][i];
     const {ads, rewards} = publisherInfo(lang);
@@ -428,7 +517,7 @@ ${body}</body></html>`,
       policy[parts[0]],
       article(
         lead(policy[i], "") +
-          parts.map((n) => `<p>${policy[n]}</p>`).join("") +
+          parts.map((n) => `<p>${policy[n]}</p>`).join("") + information[k] +
           (k === "privacy" ? `<h2>${ui[28]}</h2><p>${extended ? "Saved pages stay in this browser under rainbow-bookmarks. To remove one, open Saved and select Remove. The English intelligence test keeps your choices in the current tab’s history so you can continue through page reloads. Restarting clears the attempt. A fresh link starts a new attempt." : translate("Your saved pages stay in this browser under the key rainbow-bookmarks. They do not sync between devices. To remove one, open it from Saved and select Remove. Reloading the quiz clears the current attempt.")}</p>${next("saved", ui[4])}
             <h2>Google · Assertive Yield · Meta</h2>${ads}
             ${lang === "en" ? "<p>When the opening rewarded ad starts on the quiz, we use Meta Pixel to report a QuizStart event. This records the ad start, not completion of the ad or a quiz.</p>" : ""}
@@ -453,7 +542,7 @@ ${body}</body></html>`,
 if (new Set(routes).size !== routes.length) throw Error("Duplicate URLs");
 write(
   "sitemap.xml",
-  `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.map((u) => `<url><loc>${origin + u}</loc></url>`).join("")}</urlset>`,
+  `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${routes.filter(url => url !== "/saved").map((u) => `<url><loc>${origin + u}</loc></url>`).join("")}</urlset>`,
 );
 write(
   "robots.txt",
@@ -476,4 +565,4 @@ try {
   throw err;
 }
 if (fs.existsSync(previous)) fs.rmSync(previous, { recursive: true, maxRetries: 3 });
-console.log(`${routes.length} pages across ${Object.keys(languages).length} languages.`);
+console.log(`${routes.length} pages: English library and unchanged quiz translations.`);

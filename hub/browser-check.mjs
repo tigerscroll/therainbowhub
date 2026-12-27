@@ -15,7 +15,7 @@ try {
   const go = (key) => p.goto(base + key);
   await p.setViewportSize({ width: 360, height: 800 });
   for (const path of ["", "/it", "/pt", "/de", "/es", "/fr"]) {
-    for (const loc of [
+    for (const loc of path ? ["/intelligence"] : [
       "",
       "/topics",
       "/guides",
