@@ -1,8 +1,6 @@
 import { createShell, shellAssets, versionedAsset, languages } from "../shell/index.mjs";
-import { campaignGuides, directory, galleryGuides } from "./collection.mjs";
 import fs from "node:fs";
 import { publisherInfo } from "../shell/publisher.mjs";
-import { nasaGuide } from "./nasa-guide.mjs";
 import path from "node:path";
 
 const read = (file) => fs.readFileSync("hub/" + file, "utf8").trim();
@@ -49,8 +47,6 @@ for (const asset of [
   "art/brain.webp",
   "art/logo.svg",
   "art/photos",
-  "art/perfectly",
-  "art/fishing",
 ])
   fs.cpSync("hub/" + asset, stage + "/assets/" + asset, { recursive: true });
 write("ads.txt", read("ads.txt") + "\n");
@@ -108,12 +104,6 @@ function extendedTest(original) {
       return [prompt, choices, position, why];
     })));
 }
-const fishing = JSON.parse(read("fishing.json"));
-const photoCredits = Object.values(JSON.parse(read("fishing-credits.json")))
-  .map(({title, url, author, license, lic}) =>
-    `<li><a href="${url}">${title}</a> · ${author ? author + " · " : ""}${license ? `<a href="${license}">${lic}</a>` : lic}</li>`)
-  .join("");
-const spaceQuiz = JSON.parse(read("nasa.json"));
 // Guide title | related examples | one original follow-up per language.
 const notes = new Map(rows("lesson-notes").map(([title, names, ...copy]) => {
   if (copy.length !== Object.keys(languages).length || copy.some(s => !s)) throw Error(title);
@@ -133,9 +123,6 @@ const resumeHead = `<script>if (history.state?.intelligence?.version === 2) {
   document.fonts?.load("900 24px Fraunces").catch(() => {});
   document.documentElement.classList.add("resuming");
 }</script>` + head.replace('<script defer src=', '<script defer blocking="render" src=');
-const nasaHead = `<link rel="stylesheet" href="${asset("nasa.css")}">` + head;
-const gateTemplate = read("guide-gate.html");
-const questionTemplate = read("guide-question.html");
 
 const actionKeys = [...read("test.js").matchAll(/\bt\("([^"]+)"/g)].map(
   (m) => m[1],
@@ -172,30 +159,16 @@ for (const lang of Object.keys(languages)) {
     );
   const legal = ["about", "contact", "privacy", "terms"];
   function page(key, name, desc, html, mode = "") {
-    const url = href(key),
-      isQuiz = mode === "quiz", campaignGuide = key === directory.key ? directory : campaignGuides.find(guide => guide.key === key);
-    const scripts = campaignGuide
-      ? `<link rel="stylesheet" href="${asset("beaches.css")}">${campaignGuide === directory ? `<link rel="stylesheet" href="${asset("portal.css")}">` : ""}
-<script>
-  const hasUtm = /utm/i.test(location.search);
-  if (hasUtm) document.documentElement.classList.add("has-utm");
-  const beachPoll = ${campaignGuide.pollSubject || campaignGuide.pollPrompt ? 'new URLSearchParams(location.search).get("flow") === "2"' : "false"};
-  ${campaignGuide === directory ? "" : "if (beachPoll || hasUtm) "}document.documentElement.classList.add("quiz-campaign");
-  if (beachPoll) document.documentElement.classList.add("beach-poll");
-  ${campaignGuide === directory || galleryGuides.includes(campaignGuide) ? read("article-return.js").replace("{{adCount}}", directory.adCount) : ""}
-</script>
-<script type="module">if (document.documentElement.matches(".quiz-campaign, .portal-open")) import("${asset("beaches.js")}");</script>`
-      : key === "fishing" ? head : key === "nasa" ? nasaHead
-      : isQuiz ? intelligenceStyle + (extended ? resumeHead : head)
+    const url = href(key);
+    const isQuiz = mode === "quiz";
+    const scripts = isQuiz ? intelligenceStyle + (extended ? resumeHead : head)
       : '<script defer src="/assets/tools.js"></script>';
     if (key !== "404") routes.push(url);
     const body = frame({
       lang, path: key === "404" ? "/404.html" : "/" + key, content: html, mode,
-      singleLanguage: !!campaignGuide,
       translate: s => lang === "en" ? s : data[s],
-      showQuizButton: key !== "fishing",
     });
-    const alt = campaignGuide ? "" : Object.keys(languages)
+    const alt = Object.keys(languages)
       .map(
         (l) =>
           `<link rel="alternate" hreflang="${l}" href="${origin + href(key, l)}">`,
@@ -206,7 +179,7 @@ for (const lang of Object.keys(languages)) {
       `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${name} | The Rainbow Hub</title>
 <meta name="description" content="${desc}"><link rel="canonical" href="${origin + url}">${alt}
 <link rel="icon" href="/assets/art/logo.svg">${stylesheets}
-${isQuiz || campaignGuide ? pixel : ""}${scripts}</head>
+${isQuiz ? pixel : ""}${scripts}</head>
 ${body}</body></html>`,
     );
   }
@@ -306,7 +279,6 @@ ${body}</body></html>`,
       toolsGrid([utilities[6], utilities[2], utilities[7]]),
     "home",
   );
-  const fish = fishing[lang];
   page("topics", ui[0], info[0], lead(ui[0], info[0]) + cards(all) + promo);
   for (const i of all) {
     const subset = (items) => items.filter((x) => x.i === i);
@@ -385,12 +357,7 @@ ${body}</body></html>`,
       key === "saved"
         ? '<div id="saved"></div>'
         : `<div class="filters"><input type="search" id="filter" placeholder="${ui[25]}" aria-label="${ui[25]}"><select id="topic" aria-label="${ui[0]}"><option value="">${ui[32]}</option>${names.map((n) => `<option>${n}</option>`).join("")}</select></div><p id="empty" hidden>${ui[26]}</p>`;
-    const list = key === "guides" && lang === "en"
-      ? [...items, ...campaignGuides.map(guide => ({ ...guide, i: topics.indexOf("world") }))]
-      : items;
-    const collection = key === "guides" && lang === "en"
-      ? '<p><a class="more" href="/article">Explore the article collection →</a> · Three short ads</p>' : "";
-    page(key, label, desc, lead(label, desc) + filter + entries(list) + collection);
+    page(key, label, desc, lead(label, desc) + filter + entries(items));
   }
   page("tools", ui[35], info[3], lead(ui[35], info[3]) + toolsGrid(utilities));
   utilities.forEach(({ key, name, desc, start, id }, j) => {
@@ -434,93 +401,23 @@ ${body}</body></html>`,
     translate(why),
   ]);
   const labels = Object.fromEntries(actionKeys.map((k) => [k, translate(k)]));
-  const [firstPrompt, firstChoices, , , firstPhoto] = fish.questions[0];
-  const fishingLabels = {
-    ...labels, next: fish.next, finish: fish.finish, "Quiz score": fish.score,
-    "Checking your answers…": fish.checking, "Pass mark: 7/10.": fish.pass,
-  };
-  for (const key of ["Answers checked: %n/10", "All 10 answered", "Correct answers: %n/10."])
-    fishingLabels[key] = labels[key].replaceAll("10", String(fish.questions.length));
-  const fishingCopy = JSON.stringify({skills: fish.skills, questions: fish.questions, labels: fishingLabels}).replaceAll("<", "\\u003c");
+  const guide = extended ? read("intelligence-guide.html") : [3, 5, 7, 10]
+    .map(i => `<h3>${about[i]}</h3><p>${about[i + 1]}</p>`).join("");
+  const copy = JSON.stringify({
+    skills, questions: extended ? extendedTest(paper) : paper, labels,
+    stages: extended ? [0, 1].flatMap(round => tests.map(test => test[round])) : undefined,
+    resultAds: extended ? 0 : 1, reviewAd: false,
+  }).replaceAll("<", "\\u003c");
   page(
-    "fishing", fish.title, fish.description,
-    `<script type="application/json" id="quiz-copy">${fishingCopy}</script>
-    <section id="exam" class="play testing" data-direct data-ad-unit="/22677279144/display">
-      <section class="question">
-        <div class="progress">
-          <strong>${labels["Your Progress"]}</strong>
-          <span><span class="counter">${labels["Question %n"].replace("%n", 1)}</span> / ${fish.questions.length}</span>
-          <progress class="fishing-progress" max="${fish.questions.length}" value="1" aria-label="${labels["Your Progress"]}"></progress>
-        </div>
-        <div class="card prompt"><span class="tag">${fish.skills[0]}</span><h1>${firstPrompt}</h1><img class="catch-photo" src="/assets/art/fishing/${firstPhoto}.webp" alt="" width="560" height="280"></div>
-        <div class="choices">${firstChoices.map((choice,i) => `<button data-choice="${i}"><b>${"ABCD"[i]}</b>${choice}</button>`).join("")}</div>
-      </section>
-      <button class="minor" data-action="restart">${labels["Restart the quiz"]}</button>
-    </section><noscript>${about[9]}</noscript>
-    <div class="wrap"><article id="about" class="panel reading">
-      <h2>${fish.intro[0]}</h2><p>${fish.intro[1]}</p>
-      <h3>${fish.intro[2]}</h3><p>${fish.intro[3]}</p><p>${fish.intro[4]}</p>
-      <h3>${fish.intro[5]}</h3><p>${fish.intro[6]}</p>
-      <h3>${fish.intro[7]}</h3><p>${fish.intro[8]}</p><p>${fish.intro[9]}</p>
-      <details><summary>${fish.credits}</summary><ul>${photoCredits}</ul></details>
-    </article></div><dialog><div class="loader"></div><h2></h2></dialog>`,
+    "intelligence", title, description,
+    `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"><div class="card cover"><h1>${translate("Ready To Begin?")}</h1><p class="subtitle">${extended ? "Quick questions · instant feedback" : about[1]}</p><button class="primary start" data-action="start" aria-describedby="note">${ui[6]}</button><p id="note">${about[2]}</p></div></section><noscript>${about[9]}</noscript>
+ <div class="wrap"><article id="about" class="panel reading"><h2>${about[0]}</h2><p>${description}</p>${guide}${next("guides", ui[1])}</article></div><dialog><div class="loader"></div><h2></h2></dialog>`,
     "quiz",
   );
-  const nasa = spaceQuiz[lang];
-  function quizPage(key, { title, description, skills, questions, about: heading, entry, popup = title }, guide) {
-    const staged = key === "intelligence" && extended;
-    const loadingDialog = key === "nasa" ? "" : '<dialog><div class="loader"></div><h2></h2></dialog>';
-    const copy = JSON.stringify({
-      skills, questions, labels, entry,
-      stages: staged ? [0, 1].flatMap(round => tests.map(test => test[round])) : undefined,
-      resultAds: staged ? 0 : key === "intelligence" ? 1 : 2, reviewAd: key === "nasa",
-    }).replaceAll("<", "\\u003c");
-    page(
-      key, title, description,
-      `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"><div class="card cover"><h1>${popup}</h1><p class="subtitle">${staged ? "Quick questions · instant feedback" : about[1]}</p><button class="primary start" data-action="start" aria-describedby="note">${ui[6]}</button><p id="note">${entry?.notice ?? about[2]}</p></div></section><noscript>${about[9]}</noscript>
- <div class="wrap"><article id="about" class="panel reading"><h2>${heading}</h2><p>${description}</p>${guide}${next("guides", ui[1])}</article></div>${loadingDialog}`,
-      "quiz",
-    );
-  }
-  quizPage("intelligence", { title, description, skills, questions: extended ? extendedTest(paper) : paper, about: about[0], popup: translate("Ready To Begin?") },
-    extended ? read("intelligence-guide.html") : [3, 5, 7, 10].map((i) => `<h3>${about[i]}</h3><p>${about[i + 1]}</p>`).join(""));
-  quizPage("nasa", nasa, nasaGuide[lang]);
-  if (lang === "en") {
-    for (const guide of [directory, ...campaignGuides]) {
-      const prompt = guide.pollPrompt || (guide.pollSubject && `Do You Know What Really Happens At Adults-Only ${guide.pollSubject}?`);
-      const poll = prompt ? questionTemplate.replace("{{prompt}}", prompt.replace("Adults-Only", "<span>Adults-Only</span>")) : "";
-      const gate = gateTemplate.replace("{{key}}", guide.key)
-        .replace("{{adCount}}", guide.adCount ?? 1)
-        .replace("{{loading}}", guide.loading ?? "Loading ad…")
-        .replace("{{poll}}", poll)
-        .replace("{{arrow}}", guide.arrow ?? "")
-        .replaceAll("{{notice}}", guide.notice ?? (guide === directory ? `${guide.adCount} quick ads, then continue.` : "One short ad first, then start."))
-        .replace("{{headline}}", guide.name.replace("Adults-Only", "<span>Adults-Only</span>"));
-      if (guide === directory) {
-        const tiles = galleryGuides.map(({ key, name, desc }) =>
-          `<button type="button" class="entry" data-item="${key}" aria-describedby="pick-note" disabled><span><strong>${name}</strong><span>${desc}</span></span><b aria-hidden="true">→</b></button>`
-        ).join("");
-        const index = `<section id="beach-guide" class="article-directory">
-          <div class="portal-heading"><h1>${guide.title}</h1></div>
-          <div class="portal-grid">${tiles}</div>
-          <div class="pick-bottom"><div role="status"></div><p id="pick-note">Each time you select an article, watch one short ad to open it.</p></div>
-        </section>`;
-        page(guide.key, guide.title, guide.description, gate + index, "beaches guide-" + guide.theme + " picker");
-        continue;
-      }
-      const article = read(guide.key + ".html")
-        .replace(/<div class="lead">[\s\S]*?<\/div>/, '$&\n  <div id="guide-rest">')
-        .replace("</article>", "  </div>\n</article>");
-      const gallery = galleryGuides.includes(guide) ? " gallery-guide" : "";
-      page(guide.key, guide.title, guide.description, gate + "\n" + article, "beaches guide-" + guide.theme + gallery);
-    }
-  }
   legal.forEach((k, i) => {
     const parts = [[7, 8], [9], [10], [12, 13]][i];
-    const {ads, rewards} = publisherInfo(lang, {
-      guideAccess: `Three short ads open the directory. Each selection there starts a short ad to open the chosen article, even if you have read it before. Individual campaign links and optional question versions require one completed ad unless already unlocked in this tab. You can read the guides directly from the Guides page without watching ads.`,
-    });
-    const quizTerms = `<h3>${title}</h3>${rewards}<h3>${nasa.title}</h3><p>${nasa.adInfo}</p><h3>${fish.intro[0]}</h3><p>${fish.intro[4]}</p>`;
+    const {ads, rewards} = publisherInfo(lang);
+    const quizTerms = `<h3>${title}</h3>${rewards}`;
     page(
       k,
       policy[i],
@@ -530,10 +427,10 @@ ${body}</body></html>`,
           parts.map((n) => `<p>${policy[n]}</p>`).join("") +
           (k === "privacy" ? `<h2>${ui[28]}</h2><p>${extended ? "Saved pages stay in this browser under rainbow-bookmarks. To remove one, open Saved and select Remove. The English intelligence test keeps your choices in the current tab’s history so you can continue through page reloads. Restarting clears the attempt. A fresh link starts a new attempt." : translate("Your saved pages stay in this browser under the key rainbow-bookmarks. They do not sync between devices. To remove one, open it from Saved and select Remove. Reloading the quiz clears the current attempt.")}</p>${next("saved", ui[4])}
             <h2>Google · Assertive Yield · Meta</h2>${ads}
-            ${lang === "en" ? "<p>The fishing quiz reports QuizStart when the first results ad opens. When a rewarded ad starts on the article portal or a participating guide, we use Meta Pixel to report a QuizStart event. This records the ad start, not completion of the ad or a quiz.</p>" : ""}
+            ${lang === "en" ? "<p>When the opening rewarded ad starts on the quiz, we use Meta Pixel to report a QuizStart event. This records the ad start, not completion of the ad or a quiz.</p>" : ""}
             <h2>${policy[1]}</h2><p>${translate("Cloudflare processes web requests to deliver the site. If you email us, we receive your address and the details you send so we can reply. Do not include passwords or other sensitive information.")}</p>` : k === "terms" ? quizTerms : "") +
           (k === "about" ? `<p>${translate("The cover and guide images are AI-generated illustrations. They are not photographs of real events. To check a solution, compare each step with the question and report any missing assumptions.")}</p>` : "") +
-          (k === "about" ? `<h2>${about[0]}</h2><p>${description}</p>${rewards}${next("intelligence", ui[5])}<h2>${nasa.about}</h2><p>${nasa.description}</p><p>${nasa.adInfo}</p>${next("nasa", nasa.title)}<h2>${fish.intro[0]}</h2><p>${fish.intro[4]}</p>${next("fishing", fish.title)}<h2>${policy[1]}</h2>` : "") +
+          (k === "about" ? `<h2>${about[0]}</h2><p>${description}</p>${rewards}${next("intelligence", ui[5])}<h2>${policy[1]}</h2>` : "") +
           (k === "contact" ? `<h2>${policy[2]}</h2><p>${policy[10]}</p>${next("privacy", policy[2])}<h2>${policy[1]}</h2>` : "") +
           (i === 1
             ? '<a href="mailto:contact@therainbowhub.com">contact@therainbowhub.com</a>'
