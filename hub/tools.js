@@ -8,6 +8,8 @@ function bookmarks() {
     return new Set();
   }
 }
+if (location.pathname === "/jobs" && $("#filter"))
+  $("#filter").value = new URLSearchParams(location.search).get("q") || "";
 const bookmark = $(".bookmark");
 function refresh() {
   const saved = bookmarks();

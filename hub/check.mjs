@@ -17,14 +17,14 @@ for (const file of fs.readdirSync("out/assets").filter(file => file.endsWith(".j
   assert.doesNotMatch(file, /^(quiz-ads|ogury)\./);
   assert.doesNotMatch(js, /\.defineSlot\(|OutOfPageFormat\.(?!REWARDED)/, file);
 }
-const retired = ["article", "beaches", "events", "hotels", "streaming", "mobilityscooter", "hearingaids", "dentalimplants", "courses", "perfectly", "fishing", "nasa"];
+const retired = ["intelligence", "article", "beaches", "events", "hotels", "streaming", "mobilityscooter", "hearingaids", "dentalimplants", "courses", "perfectly", "fishing", "nasa"];
 for (const prefix of ["", "de/", "fr/", "es/", "it/", "pt/"]) {
   for (const key of retired) {
     const route = prefix + key;
     assert(!urls.has("/" + route) && !fs.existsSync("out/" + route + ".html"), route);
-    const quiz = key === "nasa" || key === "fishing";
+    const quiz = key === "intelligence" || key === "nasa" || key === "fishing";
     if (quiz || !prefix) {
-      const target = quiz ? "/" + prefix + "intelligence" : "/guides";
+      const target = quiz ? "/engineer" : "/guides";
       assert(urls.has(target) && read("_redirects").split("\n").includes(`/${route} ${target} 302`), route);
     }
   }
@@ -39,12 +39,14 @@ for (const url of urls) {
   assert(!page.includes("/assets/footer-ad."), url);
   assert.doesNotMatch(page, /quiz-ads\.|data-bidder=|intelligence-inline|fish-next/, url);
   assert(!page.includes("mwtw.presage.io/v1/tag.js"), url);
-  if (url === "/intelligence") {
+  if (url === "/engineer") {
     assert.match(page, /<script defer blocking="render" src="\/assets\/test\./);
   }
-  assert.equal(page.includes("/assets/intelligence."), url.endsWith("/intelligence"), url);
+  assert.equal(page.includes("/assets/intelligence."), url.endsWith("/engineer"), url);
   assert.doesNotMatch(page, /id="beach-gate"|data-direct|adults?-only/i, url);
   assert(!page.includes("undefined") && !page.toLowerCase().includes("archersfishing"), url);
+  const visible = page.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
+  assert.doesNotMatch(visible, /\b(?:quiz|test)/i, url);
   const links = new Set();
   for (const [, href] of page.matchAll(/(?:href|src|value)="(\/[^"]*)"/g)) {
     if (href.startsWith("/assets/")) assert(fs.existsSync("out" + href), href);
@@ -59,26 +61,27 @@ for (const url of urls) {
   const quiz = page.match(/id="quiz-copy">(.+?)<\/script>/);
   assert.equal(page.includes('window.fbq("trackCustom", "QuizStart")'), !!quiz, url);
   if (quiz) {
-    assert(page.includes('data-action="start"') && page.includes('href="#exam"'), url);
+    assert(page.includes('data-action="start"'), url);
     quizzes.push(url);
     const { questions, skills, labels } = JSON.parse(quiz[1]);
-    const extended = url === "/intelligence";
-    assert.equal(questions.length, extended ? 100 : 10);
-    assert.equal(skills.length, 5);
+    assert.equal(url, "/engineer");
+    assert.equal(questions.length, 100);
+    assert.equal(skills.length, 10);
     assert.equal(new Set(questions.map(([prompt]) => prompt)).size, questions.length);
-    if (extended) {
+    {
       const { resultAds, stages } = JSON.parse(quiz[1]);
       assert.equal(resultAds, 0); // Checkpoint 10 already unlocks results.
       assert.equal(stages.length, 10);
       assert.equal(new Set(stages).size, 10);
+      assert.deepEqual(skills, stages);
+      assert.match(page, /Would You Make The Perfect Engineer\?/);
+      assert.match(page, /<h1>Ready To Start<\/h1>/);
+      assert.match(page, />Start Now<\/button>/);
       assert.match(page, /class="subtitle">Quick questions · instant feedback<\/p>/);
       assert.match(page, /There are ten rounds of ten questions\./);
       assert(questions.every(q => q[1].length === 4 && q[1].every(Boolean)));
       for (let i = 0; i < 4; i++) assert.equal(questions.filter(q => q[2] === i).length, 25);
-    } else assert.deepEqual(
-      questions.map((q) => q[2]),
-      [2, 0, 3, 1, 0, 2, 1, 3, 1, 2],
-    );
+    }
     for (const [q, choices, index, why] of questions) {
       assert(why && q && choices[index], q);
       assert.equal(new Set(choices).size, 4, q);
@@ -88,11 +91,11 @@ for (const url of urls) {
   } else assert(!page.includes('window.fbq("track", "PageView")'), url);
   const lesson = /^\/(guides|examples|tools)\//.test(url);
   if (lesson) assert(page.includes("<summary>Check your reasoning</summary>"), url);
-  if (!quiz) {
+  {
     assert.equal(page.includes('hreflang='), false, url);
     assert.match(page, /<html lang="en">/, url);
   }
-  assertShell(page, url, {singleLanguage: !quiz, ads: !!quiz || lesson || url === "/" || url.startsWith("/topics/")});
+  assertShell(page, url, {singleLanguage: true, ads: !!quiz || url.startsWith("/jobs/") || lesson || url === "/" || url.startsWith("/topics/")});
 }
 assertShell(read("404.html"), "404", {ads:false, singleLanguage:true});
 assert(!read("404.html").includes("/assets/footer-ad."));
@@ -102,14 +105,6 @@ assert.deepEqual(
   [...urls].filter((u) => !found.has(u)),
   [],
 );
-assert.deepEqual(quizzes, [
-  "/intelligence",
-  "/de/intelligence",
-  "/fr/intelligence",
-  "/es/intelligence",
-  "/it/intelligence",
-  "/pt/intelligence",
-]);
-console.log(
-  "Passed: English library, internal links, assets, reachability, quiz content and scoring across quiz languages.",
-);
+assert.deepEqual(quizzes, ["/engineer"]);
+assert([...urls].filter(url => url.startsWith("/jobs/")).length >= 38);
+console.log("Passed: English careers, links, assets, wording, engineering content and scoring.");

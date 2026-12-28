@@ -211,3 +211,125 @@
   margin-block: 6px;
   line-height: 1.55;
 }
+
+/* Career directory and shared editorial pages */
+body.site {
+  --ink:#102340;
+  --accent:#154cb6;
+  --blue:#205bd5;
+  --cream:#fff;
+  --paper:#f5f8fc;
+  --line:#dbe3ee;
+  --edge:1px solid var(--line);
+  --serif:system-ui,-apple-system,sans-serif;
+  background:#f6f8fb;
+  font-family:system-ui,-apple-system,sans-serif;
+}
+.site :focus-visible {outline:3px solid #4584e6;outline-offset:3px}
+.site .brand {font-weight:780;letter-spacing:-.05em;font-size:clamp(20px,2.2vw,26px)}
+.site .brand img {width:39px}
+.site header nav {font-size:15px;font-weight:600;color:#334765}
+.site header .wrap {min-height:76px}
+.site header nav a[aria-current] {text-decoration:none}
+.site .panel,.site .grid .panel,.site .card,.site dialog {
+  border:var(--edge); border-radius:18px;
+  box-shadow:0 4px 13px #1c3c6410;
+}
+.site .btn,.site .primary,.site .minor,.site:not(.quiz) button,.site .choices button {
+  border:var(--edge);border-radius:11px;box-shadow:none;font-weight:680;
+}
+.site .btn,.site .yellow,.site .primary,.site .job-search button {
+  color:white;background:var(--blue);border-color:transparent;
+}
+.site .btn:hover,.site:not(.quiz) button:hover:not([disabled]),.site .primary:hover {
+  box-shadow:0 4px 12px #132f5d16;transform:none;
+}
+.site .btn:hover,.site .primary:hover,.site .job-search button:hover {background:#1447ae}
+.site header .btn {min-height:42px;font-size:14px;padding-inline:16px}
+.site:not(.quiz) :is(h1,h2,h3),.site .reading :is(h2,h3),.site .play :is(h1,h2) {font-weight:740;letter-spacing:-.035em;line-height:1.16}
+.site .hero {background:#e7efff;border:0;box-shadow:none;border-radius:22px}
+.site .hero h1 {margin:0 0 20px;font-size:clamp(42px,5.3vw,68px);line-height:1.04;letter-spacing:-.048em;text-wrap:initial}
+.site .hero em {display:block}
+.site .hero p {font-size:18px;line-height:1.56;max-width:420px}
+.site .hero .intro {padding:clamp(28px,4.3vw,54px);width:56%}
+.site .hero img {width:44%;border:none;object-position:47% 38%}
+.site .job-search {display:flex;padding:6px;background:white;border-radius:15px;box-shadow:0 4px 18px #1a365117;border:1px solid #ccd9ea}
+.site .job-search input {border:none;font-weight:450;padding:10px 14px}
+.site .job-search button {gap:9px;flex:none;white-space:nowrap}
+.site .quick-links {display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:14px;color:#455776;margin-top:18px}
+.quick-links a {color:var(--accent);font-weight:600}
+.site .heading h2,.site .mini h2 {font-size:clamp(25px,3vw,34px)}
+.site .profile h3,.site .entry h3,.site .tool h3 {font-size:22px}
+.site .profile b {color:var(--blue);font-weight:500}
+.site .profile {transition:transform .18s ease,box-shadow .18s ease}
+.site .profile:hover {box-shadow:0 10px 20px #183d6219}
+.site .profile p,.site .entry p {font-size:15px;color:#4c6078}
+.site .profile .scene {object-position:50% 38%}
+.site .mini {background:#112c51;color:white;border:none;gap:18px}
+.site .mini .btn {color:var(--accent);background:white}
+.site .entry:hover,.site .tool:hover {background:#edf4ff}
+.site .entry:not([hidden])~.entry {border-top:var(--edge)}
+.site :is(input,select,textarea),.site .reading :is(details,aside),.site .tip,.site img.feature,.site img.thumb {border:var(--edge);border-radius:12px}
+.site .reading aside,.site .tip {background:#f0f6ff}
+.site .reading details {background:#f6f8fb}
+.site .reading aside details {margin-top:16px;background:white}
+.site .reading h2 {font-size:clamp(25px,3vw,31px)}
+.site .reading h3 {font-size:22px}
+.site .reading p {font-size:17px;line-height:1.76}
+.site .reading .feature {object-position:center 38%}
+.site .related-jobs {flex-wrap:wrap;gap:10px;margin:20px 0 28px}
+.site .related-jobs a {background:#e7efff;color:#15449a;border-radius:9px;font-size:15px;padding:8px 14px;text-decoration:none}
+.site .related-jobs a:hover {text-decoration:underline}
+.site .foot-grid nav strong {font-weight:720;font-size:18px}
+.site .foot-grid nav a {font-weight:500}
+.site .bookmark[aria-pressed=true] {background:#e7efff;color:#174fb7}
+
+.site.quiz #exam .cover,.site.quiz .stage-card {box-shadow:0 14px 44px #14356212;padding:clamp(28px,7vw,42px) clamp(18px,5vw,30px)}
+.site.quiz .cover h1 {font-size:clamp(32px,9.2vw,44px);font-weight:760;line-height:1.11;letter-spacing:-.05em}
+.site.quiz .cover .subtitle {font:650 14px/1.5 var(--serif);text-transform:none;letter-spacing:0}
+.site.quiz .cover .start {font-size:24px;min-height:76px;text-transform:none;font-weight:740}
+.site.quiz .cover #note {font-size:13px}
+.site.quiz .question button {min-height:64px}
+.site.quiz .choices button b {background:#e8f0ff;color:var(--accent);border:0;border-radius:10px}
+.site.quiz .choices button.picked {background:#dceaff;border-color:var(--blue)}
+.site.quiz .choices .picked b {background:var(--blue);color:white}
+.site.quiz .question .tag {background:none;color:var(--accent);padding:10px 0 0;letter-spacing:.4px;text-transform:none;font-size:13px}
+.site.quiz .prompt h1 {font-weight:690}
+.site .grade,.site .ready .seal,.site .result h1 {box-shadow:none;border:0;transform:none}
+.site .result h1 {font-size:26px;padding:0}
+.site .grade {flex-shrink:0;color:white}
+.site .scores div b {white-space:nowrap}
+.site .ready.stage-card {margin:0}
+.site .marking .inset {background:#eef4ff;border:none}
+@media(max-width:960px){
+  .site .hero h1 {font-size:clamp(35px,5vw,50px)}
+  .site .job-search button {padding-inline:14px}
+  .site .quick-links {font-size:13px;gap:8px}
+  .site header nav {gap:clamp(12px,4vw,30px)}
+}
+@media(max-width:740px){
+  .site .brand {font-size:19px}
+  .site .brand img {width:30px}
+  .site header .btn {font-size:13px;padding:6px 11px;min-height:36px}
+  .site .hero {text-align:left}
+  .site .hero h1 {font-size:clamp(32px,8.6vw,50px);margin-bottom:12px}
+  .site .hero .intro {width:100%;padding:30px 20px 21px}
+  .site .hero p {margin:0 0 20px;font-size:16px}
+  .site .hero img {width:100%;margin:0;aspect-ratio:1.85}
+  .site .job-search input {padding:5px 7px}
+  .site .job-search button {font-size:14px;min-height:41px}
+  .site .job-search button span {display:none}
+  .site .quick-links {margin-top:13px}
+  .site .mini {flex-wrap:wrap;padding:24px}
+  .site .reading {padding:20px}
+  .site .reading p {font-size:16px}
+  .site .heading h2 {font-size:23px}
+  .site .heading {gap:6px;flex-wrap:wrap}
+  .site header nav {margin-top:4px}
+}
+@media(max-width:365px){
+  .site header .brand {font-size:17px}
+  .site header .btn {font-size:12px;padding-inline:8px}
+  .site .hero .intro {padding:24px 14px 18px}
+  .site .quick-links {font-size:12px}
+}

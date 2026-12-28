@@ -25,7 +25,7 @@ let slideFrame;
 const modal = document.querySelector("main > dialog");
 let landing = exam.innerHTML;
 const restart = () =>
-  `<button class="minor" data-action="restart">${t("Restart the quiz")}</button>`;
+  `<button class="minor" data-action="restart">${t("Start again")}</button>`;
 let pending = false,
   trackedStart = false,
   resultAdsCompleted = 0;
@@ -116,7 +116,7 @@ function question(translating = false) {
   exam.querySelector('[data-action="next"]')?.remove();
   if (translating && direct) {
     exam.querySelector(".progress strong").textContent = t("Your Progress");
-    exam.querySelector(".minor").textContent = t("Restart the quiz");
+    exam.querySelector(".minor").textContent = t("Start again");
   } else if (!n || !exam.querySelector(".question")) {
     render(
       `<section class="question">
@@ -262,15 +262,15 @@ function result() {
     : '<section class="card key"></section>';
   render(`<section class="card result ${pass ? "pass" : ""}">
     <div class="grade">${grade}<small>${t("Grade")}</small></div>
-    <div><small>${t("Quiz score")}</small><h1>${pass ? t("Pass") : t("Not yet")}</h1>
+    <div><small>${t("Overall score")}</small><h1>${pass ? t("Pass") : t("Not yet")}</h1>
     <p><strong>${stages ? `Correct answers: ${n}/${total}.` : t("Correct answers: %n/10.", n)}</strong> ${stages ? "Pass mark: 70%." : t("Pass mark: 7/10.")}</p></div>
   </section>
-  <section class="card scores"><small>${t("Skill by skill")}</small><h2>${t("Your Scores")}</h2>
+  <section class="card scores"><small>${t("Engineering fields")}</small><h2>${t("Your scores")}</h2>
     ${skills.map((skill, i) => `<div>${skill}<b>${skillScores[i]}/${perSkill}</b></div>`).join("")}
   </section>
   ${missed ? key : `<section class="card"><h2>${t("Perfect score!")}</h2><p>${t("You got every question right.")}</p></section>`}
   <a href="${document.querySelector('header nav a[href$="/guides"]').pathname}" class="leave">${t("Explore the guides →")}</a>
-  <button class="minor" data-action="restart">${t("Take the quiz again")}</button>`);
+  <button class="minor" data-action="restart">${t("Try again")}</button>`);
   if (!reviewAd && missed) review(false);
 }
 
@@ -342,7 +342,7 @@ exam.addEventListener("click", (event) => {
   const { action, choice } = button.dataset;
   if (["start", "grade", "key", "continue"].includes(action)) unlock(button);
   else if (action === "restart") {
-    if (stages) history.replaceState({ ...history.state, intelligence: null }, "");
+    if (stages) history.replaceState({ ...history.state, engineer: null }, "");
     selectedChoice = null;
     answers.length = 0;
     trackedStart = false;
@@ -416,7 +416,7 @@ window.translateQuiz = (next, target) => {
 function saveAttempt(atCheckpoint = false) {
   try {
     history.scrollRestoration = "manual";
-    history.replaceState({ ...history.state, intelligence: { version: 2, choices: answers.join(""), atCheckpoint } }, "");
+    history.replaceState({ ...history.state, engineer: { version: 2, choices: answers.join(""), atCheckpoint } }, "");
   } catch {
     // The in-page quiz still works if this browser disallows history writes.
   }
@@ -424,7 +424,7 @@ function saveAttempt(atCheckpoint = false) {
 
 async function resumeAttempt() {
   try {
-    const attempt = history.state?.intelligence;
+    const attempt = history.state?.engineer;
     if (attempt?.version !== 2) return;
     const saved = attempt.choices;
     if (typeof saved !== "string" || saved.length > total || !/^[0-3]*$/.test(saved)) return;

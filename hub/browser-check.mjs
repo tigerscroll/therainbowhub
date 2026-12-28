@@ -14,24 +14,18 @@ try {
   );
   const go = (key) => p.goto(base + key);
   await p.setViewportSize({ width: 360, height: 800 });
-  for (const path of ["", "/it", "/pt", "/de", "/es", "/fr"]) {
-    for (const loc of path ? ["/intelligence"] : [
-      "",
-      "/topics",
-      "/guides",
-      "/tools",
-      "/intelligence",
-      "/examples",
-    ]) {
-      await go(path + loc + "/".slice(0, Number(!loc && !path)));
-      assert(
-        await p.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-        path + loc,
-      );
-    }
+  for (const path of ["/", "/jobs", "/jobs/engineering", "/jobs/nurse", "/topics", "/guides", "/tools", "/engineer", "/examples"]) {
+    await go(path);
+    assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
+    assert.doesNotMatch(await p.innerText("body"), /\b(quiz|test)\b/i);
   }
+  await go("/");
+  await p.fill(".job-search input","nurse");
+  await p.click(".job-search button");
+  await p.waitForLoadState("load");
+  assert.equal(await p.locator(".entry:visible").count(), 1);
+  await p.click(".entry:visible");
+  assert.equal(await p.innerText("h1"), "Nurse");
   await go("/guides");
   await p.fill("#filter", "interview");
   assert.equal(await p.locator(".entry:visible").count(), 1);
@@ -134,83 +128,26 @@ try {
     assert.equal(await p.evaluate(() => adRequests), before, selector);
     assert(!(await p.isVisible("dialog")));
   };
-  for (const path of ["/article?utm=test", "/beaches?flow=2", "/fishing", "/de/nasa"]) {
+  for (const path of ["/article?utm=test", "/beaches?flow=2"]) {
     assert.equal((await go(path)).status(), 404);
     assert.equal(await p.locator("#exam, #beach-gate").count(), 0);
   }
-  const quiz = "intelligence";
-  for (const l of ["/pt", "/fr", "/de", "/es", "/it"]) {
-    await go(l + "/" + quiz + "?utm_source=test&delayed");
-    await p.waitForLoadState("networkidle");
-    assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, metric.meta]), [0, 0, 0]);
-    assert(!(await p.isVisible("header")));
-    const tap = async (sel, n) => {
-      await p.click(sel);
-      await p.waitForFunction((n) => adRequests === n, n);
-      assert(await p.isVisible("dialog[open]"));
-      await p.evaluate(() => releaseAd());
-      await p.waitForFunction((n) => metric.starts === n, n);
-    };
-    const finish = () =>
-      p.evaluate(() => {
-        grant();
-        closeAd();
-      });
-    await checkCard("#exam .cover");
-    const initial = await p.textContent(".start");
-    await tap(".start", 1);
-    assert.deepEqual(await p.evaluate(() => [adRequests, metric.meta]), [1, 1]);
-    await p.evaluate(() => closeAd());
-    assert(await p.isVisible(".landing"));
-    assert(await p.isEnabled(".start"));
-    assert.equal(await p.textContent(".start"), initial);
-    await tap(".start", 2);
-    await finish();
-    for (let i = 0; i < 10; i++) {
-      await p.waitForSelector("[data-choice]:not([disabled])");
-      assert(
-        await p.evaluate(
-          () => document.documentElement.scrollWidth <= innerWidth,
-        ),
-        l + " " + i,
-      );
-      assert.deepEqual(await p.evaluate(() => [anchorRequests, activeAnchors, inlineSlots]), [0, 0, 0]);
-      assert(await p.evaluate(() => {
-        const answers = [...document.querySelectorAll(".choices button")];
-        const bottomGap = innerHeight - answers.at(-1).getBoundingClientRect().bottom;
-        if (innerWidth <= 600 && (bottomGap < 5 || bottomGap > 40)) return false;
-        return answers.length === 4 && answers.every(el => {
-          const rect = el.getBoundingClientRect();
-          return rect.height >= 64 && rect.height <= 78 && rect.top >= 0 && rect.bottom <= innerHeight;
-        });
-      }), `Intelligence ${l || "en"} question ${i + 1} should fit without scrolling`);
-      await p.click('[data-choice="0"]');
-    }
-    assert.equal(await p.evaluate(() => adRequests), 2); // One cancelled, one completed.
-    await p.waitForSelector("[data-action=grade]");
-    await checkCard("#exam .ready");
-    await tap("[data-action=grade]", 3);
-    await p.evaluate(() => grant());
-    assert(!(await p.isVisible(".halfway")));
-    assert(!(await p.isVisible(".result")));
-    await p.evaluate(() => closeAd());
-    await p.waitForSelector(".result");
-    assert.equal(await p.locator(".key section .wrong").count(), 8);
-    assert.equal(await p.locator(".key section .right").count(), 8);
-    assert.equal(await p.locator(".key button, .halfway").count(), 0);
-    assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, metric.meta]), [3, 3, 1]);
-    await p.click("[data-action=restart]");
-    await p.waitForSelector(".landing");
-    console.log(quiz, l || "en", "passed");
+  for (const path of ["/intelligence", "/de/intelligence", "/fishing", "/de/nasa"]) {
+    await go(path + "?utm_source=test");
+    assert.equal(p.url(), base + "/engineer?utm_source=test");
   }
-  await go("/intelligence?no-fill");
+  await go("/engineer?utm_source=test");
+  assert(!(await p.isVisible("header")));
+  await checkCard("#exam .cover");
+  assert.equal(await p.innerText(".start"), "Start Now");
+  await go("/engineer?no-fill");
   await p.click(".start");
   await p.waitForSelector(".choices");
   assert.equal(await p.evaluate(() => metric.meta), 0);
   console.log("no fill OK");
   await p.setViewportSize({ width: 375, height: 667 });
-  await go("/intelligence?utm_source=test&manual&delayed");
-  assert.equal(await p.innerText(".cover .subtitle"), "QUICK QUESTIONS · INSTANT FEEDBACK");
+  await go("/engineer?utm_source=test&manual&delayed");
+  assert.equal(await p.innerText(".cover .subtitle"), "Quick questions · instant feedback");
   const coverBox = await p.locator(".cover").boundingBox();
   const { questions: bank, stages } = await p.evaluate(() =>
     JSON.parse(document.querySelector("#quiz-copy").textContent));
@@ -233,6 +170,7 @@ try {
     await p.waitForSelector("[data-choice]:enabled");
     const [prompt, , index] = bank[i];
     const stage = Math.floor(i / 10);
+    assert.doesNotMatch(await p.innerText("#exam"), /\b(quiz|test)\b/i);
     assert.equal(await p.textContent(".prompt h1"), prompt);
     assert.equal(await p.textContent(".tag"), stages[stage] + " · Question " + (i % 10 + 1) + " of 10");
     assert.deepEqual(await p.evaluate(() => [anchorRequests, inlineSlots]), [0, 0]);
@@ -279,12 +217,12 @@ try {
   assert.match(await p.innerText(".result"), /80\/100/);
   assert.equal(await p.locator(".key section").count(), 20);
   assert.equal(shown, 12); // 11 unlocks and one intentionally cancelled attempt.
-  assert.deepEqual(await p.locator(".scores b").allTextContents(), Array(5).fill("16/20"));
+  assert.deepEqual(await p.locator(".scores b").allTextContents(), Array(10).fill("8/10"));
   assert.deepEqual(await p.evaluate(() => [adRequests, metric.meta, anchorRequests, inlineSlots]), [9,0,0,0]);
   await p.click("[data-action=restart]");
   await p.reload();
   await p.waitForSelector(".landing");
-  console.log("Intelligence: ten checkpoints, answer review, retries, resume and restart passed");
+  console.log("Engineering: ten checkpoints, answer review, retries, resume and restart passed");
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();
