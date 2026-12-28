@@ -1,8 +1,69 @@
-@media (max-width: 374px) {
-  #exam[data-stages] .cover .subtitle {
-    font-size: clamp(11px, 3.4vw, 13px);
-    letter-spacing: .02em;
+/* The drafting grid belongs to the opening screen only. */
+#exam.landing {
+  --grid: #3870c514;
+  background:
+    radial-gradient(ellipse at center, #ffffffb8, transparent 74%),
+    linear-gradient(to top, #f6f8fb, transparent 10%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='112' height='112'%3E%3Cpath d='M51 56.5h11M56.5 51v11' fill='none' stroke='%234476bd' stroke-opacity='.24'/%3E%3C/svg%3E") center,
+    linear-gradient(var(--grid) 1px, transparent 1px) center calc(50% + 14px) / 28px 28px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) calc(50% + 14px) center / 28px 28px,
+    #ebf3ff;
+}
+#exam .cover, #exam .stage-card { width: min(100%, 504px); }
+#exam .cover {
+  padding: clamp(36px, 9vw, 52px) clamp(18px, 5vw, 36px) clamp(26px, 7vw, 36px);
+  background: white;
+  border: 1px solid #dbe7fa;
+  border-radius: clamp(22px, 6vw, 28px);
+  box-shadow: 0 22px 56px -18px #204e9136, 0 4px 12px #204e9109;
+}
+#exam .cover h1 {
+  color: #0b2145;
+  font: 780 clamp(32px, 10.2vw, 50px)/1.1 var(--serif);
+  letter-spacing: -.05em;
+}
+#exam .cover .subtitle {
+  margin-top: 12px;
+  color: #435b7d;
+  font: 550 clamp(13px, 3.9vw, 17px)/1.5 var(--serif);
+  text-transform: none;
+  letter-spacing: 0;
+}
+#exam .cover .start {
+  margin-top: clamp(28px, 7vw, 36px);
+  min-height: clamp(76px, 10svh, 88px);
+  gap: .55em;
+  border: none;
+  border-radius: 16px;
+  background: linear-gradient(115deg, #2866f3, #1747ce);
+  box-shadow: inset 0 1px 1px #ffffff45, 0 7px 16px -5px #154cd65c;
+  font-size: clamp(23px, 6.5vw, 28px);
+  font-weight: 730;
+  letter-spacing: -.025em;
+  text-transform: none;
+  transition: filter .18s;
+}
+#exam .cover .start::after {
+  content: "";
+  width: 1.1em;
+  height: 1.1em;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 12h17m-7-7 7 7-7 7' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+#exam .cover .start:hover { filter: brightness(.95); }
+#exam .cover .start:active { transform: scale(.985); }
+#exam .cover #note { margin-top: 20px; font-size: 12px; color: #62728a; }
+@media (prefers-reduced-motion: no-preference) {
+  #exam .cover .start:not(:active) { animation: start-breathe 3s ease-in-out infinite; }
+  @keyframes start-breathe {
+    0%, 78%, 100% { transform: scale(1); }
+    39% { transform: scale(1.018); }
   }
+}
+@media (max-height: 480px) {
+  #exam.landing { padding-block: 16px; }
+  #exam .cover { padding-block: 20px; }
+  #exam .cover .start { min-height: 62px; margin-top: 18px; }
+  #exam .cover #note { margin-top: 12px; }
 }
 
 /* Keep all four answers in view. Allow the document to grow for enlarged text. */

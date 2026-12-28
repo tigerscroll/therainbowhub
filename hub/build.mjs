@@ -182,7 +182,7 @@ ${body}</body></html>`,
   }).replaceAll("<", "\\u003c");
   page(
     "engineer", title, description,
-    `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"><div class="card cover"><h1>Ready To Start</h1><p class="subtitle">Quick questions · instant feedback</p><button class="primary start" data-action="start" aria-describedby="note">Start Now</button><p id="note">${about[2]}</p></div></section><noscript>${about[9]}</noscript>
+    `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"><div class="card cover"><h1>Ready To Start?</h1><p class="subtitle">Quick questions · instant feedback</p><button class="primary start" data-action="start" aria-describedby="note">Start Test</button><p id="note">${about[2]}</p></div></section><noscript>${about[9]}</noscript>
     <div class="wrap"><article id="about" class="panel reading">${read("engineer-guide.html")}${next("jobs", "Explore more careers")}</article></div><dialog><div class="loader"></div><h2></h2></dialog>`,
     "quiz",
   );

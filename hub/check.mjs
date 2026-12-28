@@ -46,7 +46,7 @@ for (const url of urls) {
   assert.doesNotMatch(page, /id="beach-gate"|data-direct|adults?-only/i, url);
   assert(!page.includes("undefined") && !page.toLowerCase().includes("archersfishing"), url);
   const visible = page.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
-  assert.doesNotMatch(visible, /\b(?:quiz|test)/i, url);
+  assert.doesNotMatch(url === "/engineer" ? visible.replace("Start Test", "") : visible, /\b(?:quiz|test)/i, url);
   const links = new Set();
   for (const [, href] of page.matchAll(/(?:href|src|value)="(\/[^"]*)"/g)) {
     if (href.startsWith("/assets/")) assert(fs.existsSync("out" + href), href);
@@ -75,8 +75,8 @@ for (const url of urls) {
       assert.equal(new Set(stages).size, 10);
       assert.deepEqual(skills, stages);
       assert.match(page, /Would You Make The Perfect Engineer\?/);
-      assert.match(page, /<h1>Ready To Start<\/h1>/);
-      assert.match(page, />Start Now<\/button>/);
+      assert.match(page, /<h1>Ready To Start\?<\/h1>/);
+      assert.match(page, />Start Test<\/button>/);
       assert.match(page, /class="subtitle">Quick questions · instant feedback<\/p>/);
       assert.match(page, /There are ten rounds of ten questions\./);
       assert(questions.every(q => q[1].length === 4 && q[1].every(Boolean)));

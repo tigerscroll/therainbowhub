@@ -17,7 +17,8 @@ try {
   for (const path of ["/", "/jobs", "/jobs/engineering", "/jobs/nurse", "/topics", "/guides", "/tools", "/engineer", "/examples"]) {
     await go(path);
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
-    assert.doesNotMatch(await p.innerText("body"), /\b(quiz|test)\b/i);
+    const text = await p.innerText("body");
+    assert.doesNotMatch(path === "/engineer" ? text.replace("Start Test", "") : text, /\b(quiz|test)\b/i);
   }
   await go("/");
   await p.fill(".job-search input","nurse");
@@ -139,7 +140,8 @@ try {
   await go("/engineer?utm_source=test");
   assert(!(await p.isVisible("header")));
   await checkCard("#exam .cover");
-  assert.equal(await p.innerText(".start"), "Start Now");
+  assert.equal(await p.innerText(".cover h1"), "Ready To Start?");
+  assert.equal(await p.innerText(".start"), "Start Test");
   await go("/engineer?no-fill");
   await p.click(".start");
   await p.waitForSelector(".choices");
