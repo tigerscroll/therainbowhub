@@ -132,6 +132,8 @@ function lessonsFor(file, count) {
     return fields.map(value => value.replaceAll("&", "&amp;").replaceAll("<", "&lt;"));
   };
 }
+const application = lessonsFor("applications", 1);
+const assignment = lessonsFor("assignments", 4);
 const fieldwork = lessonsFor("fieldwork", 5);
 const variation = lessonsFor("variations", 3);
 const toolLesson = lessonsFor("tool-lessons", 6);
@@ -216,14 +218,38 @@ ${body}</body></html>`,
       key: "guides/" + slug(parts[0]),
     };
   });
-  const careerGuides = rows("career-guides").map(([name, desc, heading, method, example, caseText, question, solution]) => {
+  // Long-form copy: one # record per page, ## headings and plain paragraphs.
+  function articlesFor(file, keys) {
+    const records = new Map();
+    for (const block of read(file + ".txt").split(/^# /m).slice(1)) {
+      const [key, ...parts] = block.trim().split(/^## /m);
+      const name = key.trim();
+      if (records.has(name) || !parts.length || !keys.includes(name)) throw Error(file + ": " + name);
+      records.set(name, parts.map(part => {
+        const [heading, ...copy] = part.trim().split(/\n+/).map(translate);
+        if (!heading || !copy.length) throw Error("Empty section: " + name);
+        return "<h2>" + heading + "</h2>" + copy.map(p => "<p>" + p + "</p>").join("");
+      }));
+    }
+    for (const key of keys) if (!records.has(key)) throw Error("Missing " + file + ": " + key);
+    return key => records.get(key);
+  }
+  const references = rows("resources");
+  function resources(name) {
+    const items = references.filter(([title]) => title === name);
+    return !items.length ? "" : "<h2>Further reading</h2><ul>" +
+      items.map(([, label, url]) => `<li><a href="${url}">${translate(label)}</a></li>`).join("") + "</ul>";
+  }
+  const planning = rows("career-guides");
+  const careerPractice = articlesFor("career-practice", planning.map(([name]) => name));
+  const careerGuides = planning.map(([name, desc, heading, method, example, caseText, question, solution]) => {
     const key = "guides/" + slug(name);
     if (!solution || guides.some(g => g.key === key)) throw Error(name);
     page(key, name, desc, article(
       `<div class="row">${link("guides", "← Career guides")}${save(key)}</div>` +
       lead(name, desc, "Career skills") + scene(6, "feature") +
       `<h2>${heading}</h2><p>${method}</p><h2>${example}</h2><p>${caseText}</p>` +
-      exercise(question, solution) + next("jobs", "Explore careers")
+      careerPractice(name).join("") + exercise(question, solution) + resources(name) + next("jobs", "Explore careers")
     ));
     return { key, i: 6, name, desc };
   });
@@ -289,6 +315,16 @@ ${body}</body></html>`,
     field.roles.push(job);
     jobs.push(job);
   }
+  for (const guide of guides) {
+    const [role, heading, question, solution] = assignment(guide.name);
+    guide.job = jobs.find(job => job.name === role);
+    if (!guide.job) throw Error("Missing career: " + role);
+    guide.assignment = `<h2>${heading}</h2><p>${question}</p><details><summary>How a professional might approach it</summary><p>${solution}</p></details>`;
+  }
+  const skillRoutes = articlesFor("skill-routes", topics);
+  const sectors = articlesFor("sectors", fields.map(field => field.photo));
+  const profiles = articlesFor("profiles", jobs.map(job => job.name));
+
   const photo = (key, cls = "scene") => `<img class="${cls}" alt="" width="1120" height="747" src="/assets/careers/${key}.webp" srcset="/assets/careers/${key}-sm.webp 560w, /assets/careers/${key}.webp 1120w" sizes="(max-width:600px) 95vw, ${cls === "scene" ? "380px" : "760px"}" ${key === "hero" ? 'fetchpriority="high"' : 'loading="lazy"'}>`;
   const fieldCards = fields.map(({key, photo: image, name, roles}) =>
     link(key, photo(image) + `<div class="pad"><h3>${name} <b>↗</b></h3><p>${roles.map(r => r.name).join(" · ")}</p></div>`, "panel profile")
@@ -309,19 +345,30 @@ ${body}</body></html>`,
     page(field.key, field.name + " careers", field.desc,
       `<section class="panel topic">${photo(field.photo)}${lead(field.name, field.desc, "Careers")}</section>` +
       section("Explore the roles", "jobs") + jobList(field.roles) +
+      article(sectors(field.photo).join("") + resources(field.name)) +
       section("What would you enjoy doing?") + article(field.roles.map(j=>`<h3>${link(j.key, j.name)}</h3><p>${j.task}</p>`).join("")) +
       (field.photo === "engineering" ? promo : ""));
     for (const job of field.roles) {
-      const { key, name, desc, day, training, task, i } = job;
-      const skill = guides.find(g => g.i === i);
+      const { key, name, desc, day, training, task } = job;
+      const skills = guides.filter(g => g.job === job);
+      if (!skills.length) throw Error("Missing practice: " + name);
+      const [role, setting, ...development] = profiles(name);
+      const jobBody = `${role}<h2>A day on the job</h2><p>${day}</p>${setting}
+        ${name === "Physiotherapist" ? development.shift() : ""}<h2>How to get started</h2><p>${training}</p>${development.join("")}`;
+      const contents = [];
+      const indexed = jobBody.replace(/<h2>(.*?)<\/h2>/g, (_, label) => {
+        const id = slug(label);
+        contents.push(`<li><a href="#${id}">${label}</a></li>`);
+        return `<h2 id="${id}">${label}</h2>`;
+      });
       page(key, name + " career guide", desc, article(
         `<div class="row">${link(field.key, "← " + field.name)}${save(key)}</div>` +
         lead(name, desc, "Job profile") + photo(field.photo, "feature") +
-        `<h2>A day on the job</h2><p>${day}</p>
-        <h2>How to get started</h2><p>${training}</p>
-        <aside><h3>Try the work</h3><p>${task}</p>${next(skill.key, "Practise: " + skill.name)}</aside>
-        <h2>Questions for a local employer</h2><p>Ask someone in this role to describe their last shift or project. What could a newcomer handle alone? What needed someone else’s approval? Compare their answer with a recent vacancy before committing to a course.</p>
+        `<details><summary>In this guide</summary><ul>${contents.join("")}</ul></details>${indexed}
+        <aside><h3>Try the work</h3><p>${task}</p>${skills.map(skill => next(skill.key, "Practise: " + skill.name)).join("<br>")}</aside>
+        ${resources(name)}
         <h2>Compare related roles</h2>` + careerLinks(field.roles.filter(other => other !== job)) +
+        `<h2>Plan your next move</h2>` + careerLinks(careerGuides) +
         (field.photo === "engineering" ? next("engineer", title) : "")
       ));
     }
@@ -358,7 +405,7 @@ ${body}</body></html>`,
       topic(i),
       names[i],
       descriptions[i],
-      topicLead + inPractice(i) +
+      topicLead + article(skillRoutes(topics[i]).join("") + inPractice(i)) +
         section(ui[1], "guides") +
         entries(lessons) +
         section(ui[16], "examples") +
@@ -368,7 +415,7 @@ ${body}</body></html>`,
     );
     const bar = (key) =>
       `<div class="row">${link(topic(i), "← " + names[i])}${save(key)}</div>`;
-    lessons.forEach(({ key, name, desc, content, related, check }, j) => {
+    lessons.forEach(({ key, name, desc, content, related, check, assignment, job }, j) => {
       const [method, example, task] = content;
       page(
         key,
@@ -380,7 +427,7 @@ ${body}</body></html>`,
             scene(i, "feature") +
             `<h2>${ui[18]}</h2><p>${method}</p><h2>${ui[19]}</h2><p>${example}</p>
              <aside><h3>${ui[20]}</h3><p>${task}</p></aside><p>${check}</p>
-             ${caseStudy(fieldwork(name))}${inPractice(i)}
+             ${caseStudy(fieldwork(name))}${assignment}${next(job.key, "Career guide: " + job.name)}
              ${key.endsWith("flat-map") ? '<p>Further reading: <a href="https://www.usgs.gov/faqs/how-are-different-map-projections-used">How map projections change distances and areas (USGS)</a>.</p>' : ""}
              <h2>${ui[16]}</h2>${related.map(id => practice(byExample.get(id))).join("")}
              <h2>${ui[31]}</h2>${next(lessons[(j + 1) % lessons.length].key, lessons[(j + 1) % lessons.length].name)}`,
@@ -415,7 +462,7 @@ ${body}</body></html>`,
             `<p class="problem">${prompt}</p>${comparisons}
       <details${i === 2 ? "" : " open"}><summary>${info[8]}</summary><h2>${answer}</h2><p>${why}</p><p>${note}</p></details>
       ${exercise(question, solution)}${i === 2 ? "</details>" : ""}
-      <h2>${ui[18]}</h2><p>${method.content[0]}</p>${next(method.key, method.name)}${inPractice(i)}
+      <h2>${ui[18]}</h2><p>${method.content[0]}</p>${next(method.key, method.name)}<h2>On the job</h2><p>${application(id)[0]}</p>${careerLinks(jobs.filter(job => job.i === i))}
       <h2>${ui[20]}</h2>${practice(again)}
       <p>${next(cases[(j + 1) % cases.length].key, ui[23])}</p>`,
         ),
@@ -438,6 +485,7 @@ ${body}</body></html>`,
       <p>Use unit price for “how much for one?” and percentage change for “how much more than before?” If you have two scores that count differently towards a final mark, use the weighted mean. Convert both scores to the same scale first.</p>
       <p>For a reading assignment, estimate the reading time, add a block for notes, then divide the session with the study planner. The timer tracks the block you choose. It does not change the plan or save your progress.</p>
       <p>Each tool includes a worked case. Try it with the starting values, then change one input and predict which way the answer will move. Entries are processed in this page; keep your own copy before leaving.</p>`));
+  const toolPractice = articlesFor("tool-practice", utilities.map(tool => tool.id));
   utilities.forEach(({ key, name, desc, start, id }, j) => {
     const lesson = toolLesson(id);
     const related = byExample.get(lesson[5]);
@@ -471,7 +519,7 @@ ${body}</body></html>`,
         link("tools", "← " + ui[35]) +
           lead(name, desc) +
           `<form id="utility" data-id="${id}">${body}</form><output class="tip" aria-live="polite"></output><script type="application/json" id="labels">${JSON.stringify(tools)}</script>` +
-          caseStudy(lesson) + next(related.key, "Worked example: " + related.name),
+          caseStudy(lesson) + toolPractice(id).join("") + next(related.key, "Worked example: " + related.name),
       ),
     );
   });

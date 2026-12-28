@@ -89,6 +89,15 @@ for (const url of urls) {
     for (const [k, v] of Object.entries(labels))
       if (k.includes("%n")) assert(v.includes("%n"), k + " " + v);
   } else assert(!page.includes('window.fbq("track", "PageView")'), url);
+  if (url.startsWith("/jobs/") && page.includes("Job profile")) {
+    const sections = [...page.matchAll(/<h2 id="([^"]+)">/g)].map(m => m[1]);
+    const toc = [...page.matchAll(/<a href="#([^"]+)">/g)].map(m => m[1]);
+    assert(sections.length >= 6, url);
+    assert.equal(new Set(sections).size, sections.length, url);
+    assert.deepEqual(toc, sections, url);
+    assert(page.includes("<h2>Further reading</h2>") && page.includes("Practise: "), url);
+  }
+  if (url.startsWith("/examples/")) assert(page.includes("<h2>On the job</h2>"), url);
   const lesson = /^\/(guides|examples|tools)\//.test(url);
   if (lesson) assert(page.includes("<summary>Check your reasoning</summary>"), url);
   {
