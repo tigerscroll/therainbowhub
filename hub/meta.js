@@ -1,4 +1,3 @@
-// The quiz records a page view. Article pages only need the pixel when an ad starts.
 function initMetaPixel() {
   if (!window.fbq) {
     const fbq = window.fbq = function () {
@@ -18,15 +17,5 @@ function initMetaPixel() {
   if (!initMetaPixel.initialised) {
     window.fbq("init", "843363384736830");
     initMetaPixel.initialised = true;
-  }
-}
-
-function trackQuizStart() {
-  try {
-    initMetaPixel();
-    window.fbq("trackCustom", "QuizStart");
-    console.log("[QuizStart] Rewarded ad started; Meta event queued.");
-  } catch (error) {
-    console.warn("[QuizStart] Meta tracking failed.", error);
   }
 }

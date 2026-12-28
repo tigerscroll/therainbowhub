@@ -1,7 +1,7 @@
 // Use only for sites with this provider list and quiz setup.
 const notices = {
   "en": [
-    "Google Publisher Tag and Assertive Yield load across this site. The engineering challenge also loads Meta Pixel and Google Ads conversion tracking. These services may process cookies, advertising identifiers, your IP address, the page URL and activity such as ad starts. Answers and scores are calculated in your browser and are not part of our ad events.",
+    "Google Publisher Tag and Assertive Yield load across this site. The engineering challenge also loads the Google Ads tag and uses Meta Pixel to record a page view. These services may process cookies, advertising identifiers, your IP address, the page URL and information about ad interactions. Answers and scores are calculated in your browser.",
     "Use the privacy settings shown on the site where available. You can also block or delete cookies in your browser. Clearing site data removes saved items on this device. For questions about your information, contact us and include the page address, not your answers.",
     "One short ad opens the engineering challenge. Each of the ten rounds ends with a checkpoint where one short ad unlocks the next round or the final results. The answer review is included. If no ad is available, you can continue. %guideAccess% You never need to click on an ad or buy anything."
   ],

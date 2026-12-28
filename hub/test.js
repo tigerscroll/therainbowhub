@@ -27,16 +27,9 @@ let landing = exam.innerHTML;
 const restart = () =>
   `<button class="minor" data-action="restart">${t("Start again")}</button>`;
 let pending = false,
-  trackedStart = false,
   resultAdsCompleted = 0;
 const canRequestAds = () =>
   !!window.googletag || /^(www\.)?therainbowhub\.com$/.test(location.hostname);
-
-function trackFirstStart() {
-  if (trackedStart) return;
-  trackedStart = true;
-  window.trackQuizStart();
-}
 
 function render(html, screen = "play") {
   exam.className = screen;
@@ -298,10 +291,9 @@ async function unlock(button) {
         button.disabled = true;
         button.textContent = t("Loading..");
       }
-      const { reward } = await import("./reward.js?v=14");
+      const { reward } = await import("./reward.js?v=15");
       outcome = await reward(
         modal,
-        action === "start" || (direct && action === "grade") ? trackFirstStart : undefined,
         { requireClose: true, adUnit: exam.dataset.adUnit },
       );
     }
@@ -345,7 +337,6 @@ exam.addEventListener("click", (event) => {
     if (stages) history.replaceState({ ...history.state, engineer: null }, "");
     selectedChoice = null;
     answers.length = 0;
-    trackedStart = false;
     resultAdsCompleted = 0;
     if (direct) question();
     else {
@@ -431,7 +422,6 @@ async function resumeAttempt() {
     // The inline face can still be decoding when the deferred script runs.
     await document.fonts?.load("900 24px Fraunces").catch(() => {});
     answers.push(...Array.from(saved, Number));
-    trackedStart = true;
     if (attempt.atCheckpoint && saved.length && !(saved.length % stageSize)) checkpoint();
     else if (answers.length === total) markPaper();
     else question();

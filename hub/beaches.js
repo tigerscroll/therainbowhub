@@ -1,4 +1,4 @@
-import { reward } from "./reward.js?v=12";
+import { reward } from "./reward.js?v=15";
 
 const gate = document.querySelector("#beach-gate");
 const buttons = gate.querySelectorAll("button");
@@ -199,7 +199,7 @@ async function watch(message) {
   let outcome;
   try {
     dialog.showModal();
-    outcome = await reward(dialog, window.trackQuizStart, { requireClose: true });
+    outcome = await reward(dialog, { requireClose: true });
   } catch (error) {
     console.warn("Guide ad unavailable", error);
   } finally {

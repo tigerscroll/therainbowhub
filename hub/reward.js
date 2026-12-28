@@ -5,7 +5,7 @@ export function preloadReward({ requireClose = false, adUnit = "/22677279144/rew
   if (active) return active;
   const gpt = (window.googletag ||= { cmd: [] });
   const handlers = {};
-  let service, slot, ready, dialog, poll, timer, resolve, onStart;
+  let service, slot, ready, dialog, poll, timer, resolve;
   let requested = false,
     granted = false,
     showing = false,
@@ -49,11 +49,10 @@ export function preloadReward({ requireClose = false, adUnit = "/22677279144/rew
   }
 
   // A tap can arrive before or after GPT reports that the ad is ready.
-  function show(target, started) {
+  function show(target) {
     if (!done && !requested) {
       requested = true;
       dialog = target;
-      onStart = started;
       dialog?.addEventListener("close", cancel);
       timeout(12000);
       showIfReady();
@@ -71,29 +70,6 @@ export function preloadReward({ requireClose = false, adUnit = "/22677279144/rew
       if (ready.makeRewardedVisible() !== true) return finish(null);
     } catch {
       return finish(null);
-    }
-    onStart?.();
-    if (typeof window.gtag !== "function") return;
-    const sendTo = "AW-18146485081/0p8ACLL9tv4cENnG9cxD";
-    try {
-      window.gtag("event", "conversion", {
-        send_to: sendTo,
-        transaction_id: "",
-        event_callback: () =>
-          console.log(
-            "[RewardedAd] Google Ads conversion callback fired.",
-            sendTo,
-          ),
-      });
-      console.log(
-        "[RewardedAd] Ad started; Google Ads conversion queued.",
-        sendTo,
-      );
-    } catch (error) {
-      console.warn(
-        "[RewardedAd] Ad started; Google Ads conversion tracking failed.",
-        error,
-      );
     }
   }
 
@@ -139,9 +115,9 @@ export function preloadReward({ requireClose = false, adUnit = "/22677279144/rew
   return request;
 }
 
-export async function reward(dialog, onStart, options) {
+export async function reward(dialog, options) {
   if (dialog && !dialog.open) return "cancelled";
-  const value = await preloadReward(options).show(dialog, onStart);
+  const value = await preloadReward(options).show(dialog);
   if (value === null) return "unavailable";
   return value ? "granted" : "cancelled";
 }

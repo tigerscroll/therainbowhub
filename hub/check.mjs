@@ -14,6 +14,7 @@ const quizzes = [],
 for (const file of fs.readdirSync("out/assets").filter(file => file.endsWith(".js"))) {
   const js = read("assets/" + file);
   assert(!js.includes("archersfishing.com"), file);
+  assert.doesNotMatch(js, /trackCustom|QuizStart|gtag\(["']event["']/i, file);
   assert.doesNotMatch(file, /^(quiz-ads|ogury)\./);
   assert.doesNotMatch(js, /\.defineSlot\(|OutOfPageFormat\.(?!REWARDED)/, file);
 }
@@ -45,7 +46,7 @@ for (const url of urls) {
   assert.equal(page.includes("/assets/intelligence."), url.endsWith("/engineer"), url);
   assert.doesNotMatch(page, /id="beach-gate"|data-direct|adults?-only/i, url);
   assert(!page.includes("undefined") && !page.toLowerCase().includes("archersfishing"), url);
-  const visible = page.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
+  const visible = page.replace("Engineering Test", "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
   assert.doesNotMatch(url === "/engineer" ? visible.replace("Start Test", "") : visible, /\b(?:quiz|test)/i, url);
   const links = new Set();
   for (const [, href] of page.matchAll(/(?:href|src|value)="(\/[^"]*)"/g)) {
@@ -59,7 +60,8 @@ for (const url of urls) {
   }
   graph.set(url, links);
   const quiz = page.match(/id="quiz-copy">(.+?)<\/script>/);
-  assert.equal(page.includes('window.fbq("trackCustom", "QuizStart")'), !!quiz, url);
+  assert.equal(page.includes('window.fbq("track", "PageView")'), !!quiz, url);
+  assert.doesNotMatch(page, /trackCustom|QuizStart|gtag\(["']event["']/i, url);
   if (quiz) {
     assert(page.includes('data-action="start"'), url);
     quizzes.push(url);
@@ -88,7 +90,7 @@ for (const url of urls) {
     }
     for (const [k, v] of Object.entries(labels))
       if (k.includes("%n")) assert(v.includes("%n"), k + " " + v);
-  } else assert(!page.includes('window.fbq("track", "PageView")'), url);
+  }
   if (url.startsWith("/jobs/") && page.includes("Job profile")) {
     const sections = [...page.matchAll(/<h2 id="([^"]+)">/g)].map(m => m[1]);
     const toc = [...page.matchAll(/<a href="#([^"]+)">/g)].map(m => m[1]);

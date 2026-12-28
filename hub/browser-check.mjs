@@ -17,10 +17,11 @@ try {
   for (const path of ["/", "/jobs", "/jobs/engineering", "/jobs/nurse", "/topics", "/guides", "/tools", "/engineer", "/examples"]) {
     await go(path);
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
-    const text = await p.innerText("body");
+    const text = (await p.innerText("body")).replace("Engineering Test", "");
     assert.doesNotMatch(path === "/engineer" ? text.replace("Start Test", "") : text, /\b(quiz|test)\b/i);
   }
   await go("/");
+  assert.equal((await p.locator('header a[href="/engineer"]').textContent()).trim(), "Engineering Test →");
   await p.fill(".job-search input","nurse");
   await p.click(".job-search button");
   await p.waitForLoadState("load");
@@ -69,7 +70,7 @@ try {
     window.anchorRequests = 0;
     window.activeAnchors = 0;
     window.fbq = (method, event) => {
-      if (method === "trackCustom" && event === "QuizStart") metric.meta++;
+      if (method === "trackCustom" || (method === "track" && event !== "PageView")) metric.meta++;
     };
     window.gtag = () => metric.google++;
     const service = {
@@ -154,7 +155,6 @@ try {
   const { questions: bank, stages } = await p.evaluate(() =>
     JSON.parse(document.querySelector("#quiz-copy").textContent));
   let shown = 0;
-  p.on("console", msg => { if (msg.text().startsWith("[RewardedAd] Ad started; Google Ads conversion queued.")) shown++; });
   const finishAd = () => p.evaluate(() => { grant(); closeAd(); });
   const startQuickAd = async selector => {
     await p.click(selector);
@@ -164,6 +164,8 @@ try {
     assert.equal(await p.locator("dialog[open] .ad-close-hint").evaluate(el => getComputedStyle(el).fontWeight), "700");
     await p.evaluate(() => { releaseAd(); delete window.releaseAd; });
     await p.waitForFunction(() => metric.starts > metric.destroyed);
+    shown++;
+    assert.deepEqual(await p.evaluate(() => [metric.meta, metric.google]), [0, 0]);
     assert(!(await p.isVisible("dialog[open]")));
   };
   assert.equal(await p.evaluate(() => adRequests), 0);

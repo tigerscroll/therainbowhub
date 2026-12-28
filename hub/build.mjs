@@ -10,7 +10,7 @@ const rows = (name) =>
     .map((line) => line.split("|"));
 const frame = createShell({
   name: "The Rainbow Hub",
-  quizLabel: "Try engineering",
+  quizLabel: "Engineering Test",
   logo: "/assets/art/logo.svg",
   quiz: ["/engineer", "Engineering challenge"],
   navigation: [["/jobs", "Careers"], ["/guides", "Guides"], ["/topics", "Skills"], ["/tools", "Tools"]],
@@ -558,7 +558,6 @@ ${body}</body></html>`,
           parts.map((n) => `<p>${policy[n]}</p>`).join("") + information[k] +
           (k === "privacy" ? `<h2>${ui[28]}</h2><p>Saved pages stay in this browser under rainbow-bookmarks. To remove one, open Saved and select Remove. The engineering challenge keeps your choices in the current tab’s history so you can continue through page reloads. Restarting clears the attempt. A fresh link starts a new attempt.</p>${next("saved", ui[4])}
             <h2>Google · Assertive Yield · Meta</h2>${ads}
-            <p>When the opening rewarded ad starts, we use Meta Pixel to record the start of the ad, not its completion or your score.</p>
             <h2>${policy[1]}</h2><p>${translate("Cloudflare processes web requests to deliver the site. If you email us, we receive your address and the details you send so we can reply. Do not include passwords or other sensitive information.")}</p>` : k === "terms" ? quizTerms : "") +
           (k === "about" ? `<p>${translate("The cover and guide images are AI-generated illustrations. They are not photographs of real events. To check a solution, compare each step with the question and report any missing assumptions.")}</p>` : "") +
           (k === "about" ? `<h2>${about[0]}</h2><p>${description}</p>${rewards}${next("engineer", ui[5])}<h2>${policy[1]}</h2>` : "") +
