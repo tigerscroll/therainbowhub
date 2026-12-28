@@ -38,7 +38,8 @@ for (const url of urls) {
   assert.equal((page.match(/<h1>/g) || []).length, 1, url);
   assert(!page.includes("/assets/footer-ad."), url);
   assert.doesNotMatch(page, /quiz-ads\.|data-bidder=|intelligence-inline|fish-next/, url);
-  assert(!page.includes("mwtw.presage.io/v1/tag.js"), url);
+  assert.equal(page.split("mwtw.presage.io/v1/tag.js").length - 1, 1, url);
+  assert(page.includes('</footer><!-- publisher tags --><script type="text/javascript" data-ccid="CC-EF4723FCDA85" src="https://mwtw.presage.io/v1/tag.js"></script><!-- /publisher tags --></body>'), url);
   if (url === "/intelligence") {
     assert.match(page, /<script defer blocking="render" src="\/assets\/test\./);
   }
@@ -96,6 +97,7 @@ for (const url of urls) {
 }
 assertShell(read("404.html"), "404", {ads:false, singleLanguage:true});
 assert(!read("404.html").includes("/assets/footer-ad."));
+assert(!read("404.html").includes("mwtw.presage.io"));
 const found = new Set(["/"]);
 for (const url of found) for (const link of graph.get(url)) found.add(link);
 assert.deepEqual(

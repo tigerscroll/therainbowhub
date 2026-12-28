@@ -32,6 +32,7 @@ function scene(i, kind = "scene") {
   return `<img class="${kind}" alt="" width="1120" height="630" src="${source}.webp" srcset="${source}-sm.webp 560w, ${source}.webp 1120w" sizes="${kind === "feature" ? "(max-width:740px) 90vw, 700px" : kind === "thumb" ? "160px" : "(max-width:740px) 94vw, 400px"}" decoding="async" loading="${kind === "feature" ? "eager" : "lazy"}">`;
 }
 const origin = "https://therainbowhub.com";
+const footerTag = '<!-- publisher tags --><script type="text/javascript" data-ccid="CC-EF4723FCDA85" src="https://mwtw.presage.io/v1/tag.js"></script><!-- /publisher tags -->';
 const routes = [];
 const stage = fs.mkdtempSync(".hub-build-");
 function write(file, content) {
@@ -216,7 +217,7 @@ for (const lang of Object.keys(languages)) {
 <meta name="description" content="${desc}"><link rel="canonical" href="${origin + url}">${alt}
 <link rel="icon" href="/assets/art/logo.svg">${useAds ? stylesheets : plainStyles}${key === "saved" || key === "404" ? '<meta name="robots" content="noindex">' : ""}
 ${isQuiz ? pixel : ""}${scripts}</head>
-${body}</body></html>`,
+${body}${key === "404" ? "" : footerTag}</body></html>`,
     );
   }
   const paper = questions.map(([, prompt, a, b, c, d, index, why]) => [
@@ -500,7 +501,7 @@ ${body}</body></html>`,
       <p>For a privacy question, use “Privacy” in the subject line and describe the page or feature involved. We do not need your quiz answers, passwords or account details.</p>`,
     privacy: `<h2>What stays on the page</h2>
       <p>Search filters, calculator entries and flashcards are handled by the page. The tools do not create a user account or send your entries to us for marking. Avoid entering private information into practice questions or flashcards.</p>
-      <p>Publisher tags are omitted from the library indexes, Saved, the information pages and our error page. Following an external link takes you to a different provider with its own privacy practices.</p>`,
+      <p>The Ogury (Presage) advertising tag loads in the footer across the site, including library indexes, Saved and information pages. Our error page has no advertising tags. Following an external link takes you to a different provider with its own privacy practices.</p>`,
     terms: `<h2>Using examples and tools</h2>
       <p>The examples use simplified situations. A price comparison assumes comparable quantities, a timetable assumes stated journey times and a map exercise may use straight-line distances. Check actual prices, schedules and route conditions before making arrangements.</p>
       <p>Calculators may round the number displayed. Keep the original inputs when you need to check a calculation. Save a separate copy of any notes you want to keep; a saved link is not a backup of your work.</p>
