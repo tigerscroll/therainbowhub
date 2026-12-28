@@ -75,7 +75,7 @@ for (const url of urls) {
       assert.equal(new Set(stages).size, 10);
       assert.deepEqual(skills, stages);
       assert.match(page, /Would You Make The Perfect Engineer\?/);
-      assert.match(page, /<h1>Ready To Start\?<\/h1>/);
+      assert.match(page, /<h1>Do You Think Like An Engineer\?<\/h1>/);
       assert.match(page, />Start Test<\/button>/);
       assert.match(page, /class="subtitle">Quick questions · instant feedback<\/p>/);
       assert.match(page, /There are ten rounds of ten questions\./);

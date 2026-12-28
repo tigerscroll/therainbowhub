@@ -140,7 +140,7 @@ try {
   await go("/engineer?utm_source=test");
   assert(!(await p.isVisible("header")));
   await checkCard("#exam .cover");
-  assert.equal(await p.innerText(".cover h1"), "Ready To Start?");
+  assert.equal(await p.innerText(".cover h1"), "Do You Think Like An Engineer?");
   assert.equal(await p.innerText(".start"), "Start Test");
   await go("/engineer?no-fill");
   await p.click(".start");
