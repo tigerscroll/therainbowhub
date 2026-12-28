@@ -1,5 +1,6 @@
 "use strict";
 let {
+  attemptKey,
   skills,
   questions: paper,
   labels,
@@ -258,7 +259,7 @@ function result() {
     <div><small>${t("Overall score")}</small><h1>${pass ? t("Pass") : t("Not yet")}</h1>
     <p><strong>${stages ? `Correct answers: ${n}/${total}.` : t("Correct answers: %n/10.", n)}</strong> ${stages ? "Pass mark: 70%." : t("Pass mark: 7/10.")}</p></div>
   </section>
-  <section class="card scores"><small>${t("Engineering fields")}</small><h2>${t("Your scores")}</h2>
+  <section class="card scores"><small>${t("Skill areas")}</small><h2>${t("Your scores")}</h2>
     ${skills.map((skill, i) => `<div>${skill}<b>${skillScores[i]}/${perSkill}</b></div>`).join("")}
   </section>
   ${missed ? key : `<section class="card"><h2>${t("Perfect score!")}</h2><p>${t("You got every question right.")}</p></section>`}
@@ -334,7 +335,7 @@ exam.addEventListener("click", (event) => {
   const { action, choice } = button.dataset;
   if (["start", "grade", "key", "continue"].includes(action)) unlock(button);
   else if (action === "restart") {
-    if (stages) history.replaceState({ ...history.state, engineer: null }, "");
+    if (stages) history.replaceState({ ...history.state, [attemptKey]: null }, "");
     selectedChoice = null;
     answers.length = 0;
     resultAdsCompleted = 0;
@@ -407,7 +408,7 @@ window.translateQuiz = (next, target) => {
 function saveAttempt(atCheckpoint = false) {
   try {
     history.scrollRestoration = "manual";
-    history.replaceState({ ...history.state, engineer: { version: 2, choices: answers.join(""), atCheckpoint } }, "");
+    history.replaceState({ ...history.state, [attemptKey]: { version: 2, choices: answers.join(""), atCheckpoint } }, "");
   } catch {
     // The in-page quiz still works if this browser disallows history writes.
   }
@@ -415,7 +416,7 @@ function saveAttempt(atCheckpoint = false) {
 
 async function resumeAttempt() {
   try {
-    const attempt = history.state?.engineer;
+    const attempt = history.state?.[attemptKey];
     if (attempt?.version !== 2) return;
     const saved = attempt.choices;
     if (typeof saved !== "string" || saved.length > total || !/^[0-3]*$/.test(saved)) return;

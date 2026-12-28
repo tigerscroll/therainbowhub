@@ -1,9 +1,9 @@
 // Use only for sites with this provider list and quiz setup.
 const notices = {
   "en": [
-    "Google Publisher Tag and Assertive Yield load across this site. The engineering challenge also loads the Google Ads tag and uses Meta Pixel to record a page view. These services may process cookies, advertising identifiers, your IP address, the page URL and information about ad interactions. Answers and scores are calculated in your browser.",
+    "Google Publisher Tag and Assertive Yield load across this site. Each career challenge also loads the Google Ads tag and uses Meta Pixel to record a page view. These services may process cookies, advertising identifiers, your IP address, the page URL and information about ad interactions. Answers and scores are calculated in your browser.",
     "Use the privacy settings shown on the site where available. You can also block or delete cookies in your browser. Clearing site data removes saved items on this device. For questions about your information, contact us and include the page address, not your answers.",
-    "One short ad opens the engineering challenge. Each of the ten rounds ends with a checkpoint where one short ad unlocks the next round or the final results. The answer review is included. If no ad is available, you can continue. %guideAccess% You never need to click on an ad or buy anything."
+    "One short ad opens each career challenge. Each of the ten rounds ends with a checkpoint where one short ad unlocks the next round or the final results. The answer review is included. If no ad is available, you can continue. %guideAccess% You never need to click on an ad or buy anything."
   ],
   "de": [
     "Auf allen Seiten laden wir Google Publisher Tag und Assertive Yield. Beim Quiz kommen Meta Pixel und das Conversion-Tracking von Google Ads hinzu. Diese Dienste können Cookies, Werbekennungen, IP-Adresse, Seitenadresse und Aktivitäten wie Anzeigenstarts verarbeiten. Antworten und Ergebnisse werden im Browser berechnet und nicht mit unseren Werbeereignissen übermittelt.",

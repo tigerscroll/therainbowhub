@@ -9,6 +9,7 @@ const urls = new Set(
 );
 assert(!urls.has("/saved") && read("saved.html").includes('name="robots" content="noindex"'));
 urls.add("/saved");
+const challenges = new Map([["/engineer", "Do You Think Like An Engineer?"], ["/plumber", "Do You Think Like A Plumber?"]]);
 const quizzes = [],
   graph = new Map();
 for (const file of fs.readdirSync("out/assets").filter(file => file.endsWith(".js"))) {
@@ -40,14 +41,14 @@ for (const url of urls) {
   assert(!page.includes("/assets/footer-ad."), url);
   assert.doesNotMatch(page, /quiz-ads\.|data-bidder=|intelligence-inline|fish-next/, url);
   assert(!page.includes("mwtw.presage.io/v1/tag.js"), url);
-  if (url === "/engineer") {
+  if (challenges.has(url)) {
     assert.match(page, /<script defer blocking="render" src="\/assets\/test\./);
   }
-  assert.equal(page.includes("/assets/intelligence."), url.endsWith("/engineer"), url);
+  assert.equal(page.includes("/assets/intelligence."), challenges.has(url), url);
   assert.doesNotMatch(page, /id="beach-gate"|data-direct|adults?-only/i, url);
   assert(!page.includes("undefined") && !page.toLowerCase().includes("archersfishing"), url);
   const visible = page.replace("Engineering Test", "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
-  assert.doesNotMatch(url === "/engineer" ? visible.replace("Start Test", "") : visible, /\b(?:quiz|test)/i, url);
+  assert.doesNotMatch(challenges.has(url) ? visible.replace("Start Test", "") : visible, /\b(?:quiz|test)/i, url);
   const links = new Set();
   for (const [, href] of page.matchAll(/(?:href|src|value)="(\/[^"]*)"/g)) {
     if (href.startsWith("/assets/")) assert(fs.existsSync("out" + href), href);
@@ -66,7 +67,7 @@ for (const url of urls) {
     assert(page.includes('data-action="start"'), url);
     quizzes.push(url);
     const { questions, skills, labels } = JSON.parse(quiz[1]);
-    assert.equal(url, "/engineer");
+    assert.equal(JSON.parse(quiz[1]).attemptKey, url.slice(1));
     assert.equal(questions.length, 100);
     assert.equal(skills.length, 10);
     assert.equal(new Set(questions.map(([prompt]) => prompt)).size, questions.length);
@@ -76,8 +77,8 @@ for (const url of urls) {
       assert.equal(stages.length, 10);
       assert.equal(new Set(stages).size, 10);
       assert.deepEqual(skills, stages);
-      assert.match(page, /Would You Make The Perfect Engineer\?/);
-      assert.match(page, /<h1>Do You Think Like An Engineer\?<\/h1>/);
+      assert(page.includes("<h1>" + challenges.get(url) + "</h1>"), url);
+      assert(page.includes(url === "/engineer" ? "Engineering fields" : "Plumbing skills"));
       assert.match(page, />Start Test<\/button>/);
       assert.match(page, /class="subtitle">Quick questions · instant feedback<\/p>/);
       assert.match(page, /There are ten rounds of ten questions\./);
@@ -116,6 +117,6 @@ assert.deepEqual(
   [...urls].filter((u) => !found.has(u)),
   [],
 );
-assert.deepEqual(quizzes, ["/engineer"]);
+assert.deepEqual(quizzes.sort(), [...challenges.keys()]);
 assert([...urls].filter(url => url.startsWith("/jobs/")).length >= 38);
-console.log("Passed: English careers, links, assets, wording, engineering content and scoring.");
+console.log("Passed: English careers, links, assets, wording, both challenge banks and scoring.");

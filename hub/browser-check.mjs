@@ -2,6 +2,9 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 const base = "http://127.0.0.1:" + (process.env.PORT || 4280);
+const challenge = process.env.CHALLENGE || "engineer";
+const plumber = challenge === "plumber";
+assert(plumber || challenge === "engineer");
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const p = await browser.newPage({ hasTouch: true });
@@ -14,11 +17,11 @@ try {
   );
   const go = (key) => p.goto(base + key);
   await p.setViewportSize({ width: 360, height: 800 });
-  for (const path of ["/", "/jobs", "/jobs/engineering", "/jobs/nurse", "/topics", "/guides", "/tools", "/engineer", "/examples"]) {
+  for (const path of ["/", "/jobs", "/jobs/engineering", "/jobs/nurse", "/topics", "/guides", "/tools", "/engineer", "/plumber", "/examples"]) {
     await go(path);
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
     const text = (await p.innerText("body")).replace("Engineering Test", "");
-    assert.doesNotMatch(path === "/engineer" ? text.replace("Start Test", "") : text, /\b(quiz|test)\b/i);
+    assert.doesNotMatch(["/engineer", "/plumber"].includes(path) ? text.replace("Start Test", "") : text, /\b(quiz|test)\b/i);
   }
   await go("/");
   assert.equal((await p.locator('header a[href="/engineer"]').textContent()).trim(), "Engineering Test →");
@@ -138,18 +141,18 @@ try {
     await go(path + "?utm_source=test");
     assert.equal(p.url(), base + "/engineer?utm_source=test");
   }
-  await go("/engineer?utm_source=test");
+  await go(`/${challenge}?utm_source=test`);
   assert(!(await p.isVisible("header")));
   await checkCard("#exam .cover");
-  assert.equal(await p.innerText(".cover h1"), "Do You Think Like An Engineer?");
+  assert.equal(await p.innerText(".cover h1"), plumber ? "Do You Think Like A Plumber?" : "Do You Think Like An Engineer?");
   assert.equal(await p.innerText(".start"), "Start Test");
-  await go("/engineer?no-fill");
+  await go(`/${challenge}?no-fill`);
   await p.click(".start");
   await p.waitForSelector(".choices");
   assert.equal(await p.evaluate(() => metric.meta), 0);
   console.log("no fill OK");
   await p.setViewportSize({ width: 375, height: 667 });
-  await go("/engineer?utm_source=test&manual&delayed");
+  await go(`/${challenge}?utm_source=test&manual&delayed`);
   assert.equal(await p.innerText(".cover .subtitle"), "Quick questions · instant feedback");
   const coverBox = await p.locator(".cover").boundingBox();
   const { questions: bank, stages } = await p.evaluate(() =>
@@ -221,13 +224,14 @@ try {
   await p.waitForSelector(".result");
   assert.match(await p.innerText(".result"), /80\/100/);
   assert.equal(await p.locator(".key section").count(), 20);
+  assert.equal(await p.innerText(".scores small").then(s => s.toLowerCase()), plumber ? "plumbing skills" : "engineering fields");
   assert.equal(shown, 12); // 11 unlocks and one intentionally cancelled attempt.
   assert.deepEqual(await p.locator(".scores b").allTextContents(), Array(10).fill("8/10"));
   assert.deepEqual(await p.evaluate(() => [adRequests, metric.meta, anchorRequests, inlineSlots]), [9,0,0,0]);
   await p.click("[data-action=restart]");
   await p.reload();
   await p.waitForSelector(".landing");
-  console.log("Engineering: ten checkpoints, answer review, retries, resume and restart passed");
+  console.log(challenge + ": ten checkpoints, answer review, retries, resume and restart passed");
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

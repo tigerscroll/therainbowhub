@@ -14,7 +14,7 @@ const frame = createShell({
   logo: "/assets/art/logo.svg",
   quiz: ["/engineer", "Engineering challenge"],
   navigation: [["/jobs", "Careers"], ["/guides", "Guides"], ["/topics", "Skills"], ["/tools", "Tools"]],
-  extra: [["/examples", "Practice"], ["/saved", "Saved"]],
+  extra: [["/plumber", "Plumbing challenge"], ["/examples", "Practice"], ["/saved", "Saved"]],
   information: [["/about", "About"], ["/contact", "Contact"], ["/privacy", "Privacy"], ["/terms", "Terms"]],
   description: "Your place for everything jobs. Explore career paths, practise workplace skills and plan your next move, wherever you live.",
 });
@@ -76,27 +76,33 @@ write(
   "/*\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Content-Type-Options: nosniff\n  X-Frame-Options: SAMEORIGIN\n  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()\n",
 );
 const title = "Would You Make The Perfect Engineer?";
-const blocks = read("engineer.txt").split(/^# /m).slice(1).map(block => block.trim().split("\n"));
-const stages = blocks.map(([name]) => name);
-function engineeringQuestions() {
+const plumberTitle = "Do You Think Like A Plumber?";
+const plumberDescription = "Follow a leak, read a pipe layout and work out how much water a building uses. Explore plumbing through practical decisions and get a score for each skill.";
+function challengeQuestions(key) {
+  const blocks = read(key + ".txt").split(/^# /m).slice(1).map(block => block.trim().split("\n"));
+  if (blocks.length !== 10) throw Error("Expected ten rounds: " + key);
+  const stages = blocks.map(([name]) => name);
   // Balanced positions with a stable order on resume.
   const positions = Array.from({length: 100}, (_, i) => i % 4);
-  let seed = 173;
+  let seed = key === "engineer" ? 173 : 347;
   for (let i = positions.length - 1; i > 0; i--) {
     seed = (seed * 16807) % 2147483647;
     const j = seed % (i + 1);
     [positions[i], positions[j]] = [positions[j], positions[i]];
   }
-  return blocks.flatMap(([name, ...rows]) => {
+  const questions = blocks.flatMap(([name, ...rows]) => {
     if (rows.length !== 10) throw Error(name);
     return rows.map(row => {
-      const [prompt, answer, b, c, d, why] = row.split("|");
+      const fields = row.split("|");
+      if (fields.length !== 6 || fields.some(s => !s.trim())) throw Error(key + ": " + row);
+      const [prompt, answer, b, c, d, why] = fields;
       const position = positions.pop();
       const choices = [b, c, d];
       choices.splice(position, 0, answer);
       return [prompt, choices, position, why];
     });
   });
+  return { questions, stages };
 }
 // Guide title | related examples | one original follow-up per language.
 const notes = new Map(rows("lesson-notes").map(([title, names, ...copy]) => {
@@ -111,8 +117,8 @@ const slug = (s) =>
     .replace(/-$/, "");
 const pixel = `<script>${read("meta.js")}</script>`;
 const head = read("head.html").replace("/assets/test.js", asset("test.js"));
-const engineerStyle = `<link rel="stylesheet" href="${asset("intelligence.css")}">`;
-const resumeHead = `<script>if (history.state?.engineer?.version === 2) {
+const challengeStyle = `<link rel="stylesheet" href="${asset("intelligence.css")}">`;
+const resumeHead = key => `<script>if (history.state?.${key}?.version === 2) {
   history.scrollRestoration = "manual";
   document.fonts?.load("900 24px Fraunces").catch(() => {});
   document.documentElement.classList.add("resuming");
@@ -163,7 +169,7 @@ const caseStudy = ([heading, context, method, question, solution]) =>
     const url = href(key);
     const isQuiz = mode === "quiz";
     const useAds = isQuiz || key === "" || sections.some(section => key.startsWith(section + "/"));
-    const scripts = isQuiz ? engineerStyle + resumeHead
+    const scripts = isQuiz ? challengeStyle + resumeHead(key)
       : '<script defer src="/assets/tools.js"></script>';
     if (key !== "404") routes.push(url);
     const body = frame({
@@ -179,15 +185,20 @@ ${isQuiz ? pixel : ""}${scripts}</head>
 ${body}</body></html>`,
     );
   }
-  const copy = JSON.stringify({
-    skills: stages, questions: engineeringQuestions(), labels: {}, stages, resultAds: 0, reviewAd: false,
-  }).replaceAll("<", "\\u003c");
-  page(
-    "engineer", title, description,
-    `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"><div class="card cover"><h1>Do You Think Like An Engineer?</h1><p class="subtitle">Quick questions · instant feedback</p><button class="primary start" data-action="start" aria-describedby="note">Start Test</button><p id="note">${about[2]}</p></div></section><noscript>${about[9]}</noscript>
-    <div class="wrap"><article id="about" class="panel reading">${read("engineer-guide.html")}${next("jobs", "Explore more careers")}</article></div><dialog><div class="loader"></div><h2></h2></dialog>`,
-    "quiz",
-  );
+  function challenge(key, pageTitle, intro, heading, scoreLabel) {
+    const { questions, stages } = challengeQuestions(key);
+    const copy = JSON.stringify({
+      skills: stages, questions, attemptKey: key, labels: { "Skill areas": scoreLabel }, stages, resultAds: 0, reviewAd: false,
+    }).replaceAll("<", "\\u003c");
+    page(
+      key, pageTitle, intro,
+      `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"><div class="card cover"><h1>${heading}</h1><p class="subtitle">Quick questions · instant feedback</p><button class="primary start" data-action="start" aria-describedby="note">Start Test</button><p id="note">${about[2]}</p></div></section><noscript>${about[9]}</noscript>
+      <div class="wrap"><article id="about" class="panel reading">${read(key + "-guide.html")}${next("jobs", "Explore more careers")}</article></div><dialog><div class="loader"></div><h2></h2></dialog>`,
+      "quiz",
+    );
+  }
+  challenge("engineer", title, description, "Do You Think Like An Engineer?", "Engineering fields");
+  challenge("plumber", plumberTitle, plumberDescription, plumberTitle, "Plumbing skills");
   const lead = (name, desc, tag = "") =>
     `<div class="lead">${tag ? `<span class="label">${tag}</span>` : ""}<h1>${name}</h1><p>${desc}</p></div>`;
   const section = (name, more = "") =>
@@ -195,6 +206,7 @@ ${body}</body></html>`,
   const article = (s) => `<article class="panel reading">${s}</article>`;
   const save = (key) =>
     `<button class="bookmark" data-key="${key}" data-save="${ui[27]}" data-remove="${ui[30]}" aria-pressed="false">${ui[27]}</button>`;
+  const plumberPromo = `<section class="mini panel"><h2>${plumberTitle}</h2>${link("plumber", "Try plumbing →", "btn yellow small")}</section>`;
   const promo = `<section class="mini panel"><h2>${title}</h2>${cta()}</section>`;
   const topic = (i) => "topics/" + topics[i];
   const cards = (indices) =>
@@ -347,7 +359,7 @@ ${body}</body></html>`,
       section("Explore the roles", "jobs") + jobList(field.roles) +
       article(sectors(field.photo).join("") + resources(field.name)) +
       section("What would you enjoy doing?") + article(field.roles.map(j=>`<h3>${link(j.key, j.name)}</h3><p>${j.task}</p>`).join("")) +
-      (field.photo === "engineering" ? promo : ""));
+      (field.photo === "engineering" ? promo : field.photo === "trades" ? plumberPromo : ""));
     for (const job of field.roles) {
       const { key, name, desc, day, training, task } = job;
       const skills = guides.filter(g => g.job === job);
@@ -524,7 +536,7 @@ ${body}</body></html>`,
     );
   });
   policy[9] = "Have a question or spotted a mistake? Send the page address and describe the step that needs attention. Please leave out personal or sensitive information.";
-  policy[10] = "The study tools calculate results in your browser. Saved links use local storage. The engineering challenge uses the current tab’s history to maintain your attempt.";
+  policy[10] = "The study tools calculate results in your browser. Saved links use local storage. Each career challenge uses the current tab’s history to maintain your attempt.";
   const information = {
     about: `<h2>What you will find here</h2>
       <p>Our job profiles explore work across nine fields. Each includes a realistic scenario, a route to investigate in your region and a task you can try without applying. Pay, qualifications and job titles vary by location. Check the current requirements with local employers and professional bodies.</p><p>Our eight skill topics connect ideas that people use on the job. Reading a chart involves both numbers and language. Planning a journey uses a map, a timetable and a decision about how much spare time to allow. The examples let you practise each part without a timer.</p>
@@ -548,7 +560,7 @@ ${body}</body></html>`,
   legal.forEach((k, i) => {
     const parts = [[7, 8], [9], [10], [12, 13]][i];
     const {ads, rewards} = publisherInfo(lang);
-    const quizTerms = `<h3>${title}</h3>${rewards}`;
+    const quizTerms = `<h3>Engineering and plumbing challenges</h3>${rewards}`;
     page(
       k,
       policy[i],
@@ -556,11 +568,11 @@ ${body}</body></html>`,
       article(
         lead(policy[i], "") +
           parts.map((n) => `<p>${policy[n]}</p>`).join("") + information[k] +
-          (k === "privacy" ? `<h2>${ui[28]}</h2><p>Saved pages stay in this browser under rainbow-bookmarks. To remove one, open Saved and select Remove. The engineering challenge keeps your choices in the current tab’s history so you can continue through page reloads. Restarting clears the attempt. A fresh link starts a new attempt.</p>${next("saved", ui[4])}
+          (k === "privacy" ? `<h2>${ui[28]}</h2><p>Saved pages stay in this browser under rainbow-bookmarks. To remove one, open Saved and select Remove. Each career challenge keeps your choices in the current tab’s history so you can continue through page reloads. Restarting clears the attempt. A fresh link starts a new attempt.</p>${next("saved", ui[4])}
             <h2>Google · Assertive Yield · Meta</h2>${ads}
             <h2>${policy[1]}</h2><p>${translate("Cloudflare processes web requests to deliver the site. If you email us, we receive your address and the details you send so we can reply. Do not include passwords or other sensitive information.")}</p>` : k === "terms" ? quizTerms : "") +
           (k === "about" ? `<p>${translate("The cover and guide images are AI-generated illustrations. They are not photographs of real events. To check a solution, compare each step with the question and report any missing assumptions.")}</p>` : "") +
-          (k === "about" ? `<h2>${about[0]}</h2><p>${description}</p>${rewards}${next("engineer", ui[5])}<h2>${policy[1]}</h2>` : "") +
+          (k === "about" ? `<h2>${about[0]}</h2><p>${description}</p>${next("engineer", "Try engineering")}<h2>${plumberTitle}</h2><p>${plumberDescription}</p>${next("plumber", "Try plumbing")}${rewards}<h2>${policy[1]}</h2>` : "") +
           (k === "contact" ? `<h2>${policy[2]}</h2><p>${policy[10]}</p>${next("privacy", policy[2])}<h2>${policy[1]}</h2>` : "") +
           (i === 1
             ? '<a href="mailto:contact@therainbowhub.com">contact@therainbowhub.com</a>'
@@ -601,4 +613,4 @@ try {
   throw err;
 }
 if (fs.existsSync(previous)) fs.rmSync(previous, { recursive: true, maxRetries: 3 });
-console.log(`${routes.length} pages: English careers and engineering challenge.`);
+console.log(`${routes.length} pages: English careers and challenges.`);
