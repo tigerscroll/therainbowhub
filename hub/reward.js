@@ -1,7 +1,7 @@
 // Only one full-page slot can be pending or visible, including during a double tap.
 let active;
 
-export function preloadReward({ requireClose = false, adUnit = "/22677279144/rewarded" } = {}) {
+export function preloadReward({ requireClose = false, adUnit = "/22677279144/rewarded", onVisible } = {}) {
   if (active) return active;
   const gpt = (window.googletag ||= { cmd: [] });
   const handlers = {};
@@ -70,6 +70,12 @@ export function preloadReward({ requireClose = false, adUnit = "/22677279144/rew
       if (ready.makeRewardedVisible() !== true) return finish(null);
     } catch {
       return finish(null);
+    }
+    // Tracking failures must not interrupt an ad or its reward.
+    try {
+      onVisible?.();
+    } catch (error) {
+      console.warn("[RewardedAd] Start tracking failed.", error);
     }
   }
 

@@ -28,6 +28,7 @@ let landing = exam.innerHTML;
 const restart = () =>
   `<button class="minor" data-action="restart">${t("Start again")}</button>`;
 let pending = false,
+  trackedStart = false,
   resultAdsCompleted = 0;
 const canRequestAds = () =>
   !!window.googletag || /^(www\.)?therainbowhub\.com$/.test(location.hostname);
@@ -268,6 +269,13 @@ function result() {
   if (!reviewAd && missed) review(false);
 }
 
+function trackQuizStart() {
+  if (trackedStart || typeof window.fbq !== "function") return;
+  trackedStart = true;
+  window.fbq("trackCustom", "QuizStart");
+  console.log("[QuizStart] Opening ad started; Meta event queued.");
+}
+
 async function unlock(button) {
   pending = true;
   exam.querySelector(".entry-status")?.remove();
@@ -292,11 +300,12 @@ async function unlock(button) {
         button.disabled = true;
         button.textContent = t("Loading..");
       }
-      const { reward } = await import("./reward.js?v=15");
-      outcome = await reward(
-        modal,
-        { requireClose: true, adUnit: exam.dataset.adUnit },
-      );
+      const { reward } = await import("./reward.js?v=16");
+      outcome = await reward(modal, {
+        requireClose: true,
+        adUnit: exam.dataset.adUnit,
+        onVisible: action === "start" ? trackQuizStart : undefined,
+      });
     }
   } catch (error) {
     console.warn("[RewardedAd] Could not load ad.", error);
@@ -338,6 +347,7 @@ exam.addEventListener("click", (event) => {
     if (stages) history.replaceState({ ...history.state, [attemptKey]: null }, "");
     selectedChoice = null;
     answers.length = 0;
+    trackedStart = false;
     resultAdsCompleted = 0;
     if (direct) question();
     else {

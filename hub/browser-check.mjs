@@ -73,7 +73,8 @@ try {
     window.anchorRequests = 0;
     window.activeAnchors = 0;
     window.fbq = (method, event) => {
-      if (method === "trackCustom" || (method === "track" && event !== "PageView")) metric.meta++;
+      if (method === "trackCustom" && event === "QuizStart") metric.meta++;
+      else if (method === "trackCustom" || (method === "track" && event !== "PageView")) metric.unexpected = event;
     };
     window.gtag = () => metric.google++;
     const service = {
@@ -151,6 +152,11 @@ try {
   await p.waitForSelector(".choices");
   assert.equal(await p.evaluate(() => metric.meta), 0);
   console.log("no fill OK");
+  await go(`/${challenge}?failed-start`);
+  await p.evaluate(() => { window.failStart = true; });
+  await p.click(".start");
+  await p.waitForSelector(".choices");
+  assert.equal(await p.evaluate(() => metric.meta), 0);
   await p.setViewportSize({ width: 375, height: 667 });
   await go(`/${challenge}?utm_source=test&manual&delayed`);
   assert.equal(await p.innerText(".cover .subtitle"), "Quick questions · instant feedback");
@@ -165,15 +171,21 @@ try {
     assert.equal(await p.innerText("dialog[open] h2"), "Quick ad first..\n(Close it top right)");
     assert.equal(await p.locator("dialog[open]").evaluate(el => getComputedStyle(el).outlineStyle), "none");
     assert.equal(await p.locator("dialog[open] .ad-close-hint").evaluate(el => getComputedStyle(el).fontWeight), "700");
+    const before = await p.evaluate(() => metric.meta);
+    if (!shown) assert.equal(before, 0);
     await p.evaluate(() => { releaseAd(); delete window.releaseAd; });
     await p.waitForFunction(() => metric.starts > metric.destroyed);
     shown++;
-    assert.deepEqual(await p.evaluate(() => [metric.meta, metric.google]), [0, 0]);
+    assert.deepEqual(await p.evaluate(() => [metric.meta, metric.google, metric.unexpected ?? null]),
+      [before + Number(shown === 1), 0, null]);
     assert(!(await p.isVisible("dialog[open]")));
   };
   assert.equal(await p.evaluate(() => adRequests), 0);
   await startQuickAd(".start");
+  await p.evaluate(() => closeAd());
+  await startQuickAd(".start");
   await finishAd();
+  assert.equal(await p.evaluate(() => metric.meta), 1);
   for (let i = 0; i < bank.length; i++) {
     await p.waitForSelector("[data-choice]:enabled");
     const [prompt, , index] = bank[i];
@@ -225,10 +237,14 @@ try {
   assert.match(await p.innerText(".result"), /80\/100/);
   assert.equal(await p.locator(".key section").count(), 20);
   assert.equal(await p.innerText(".scores small").then(s => s.toLowerCase()), plumber ? "plumbing skills" : "engineering fields");
-  assert.equal(shown, 12); // 11 unlocks and one intentionally cancelled attempt.
+  assert.equal(shown, 13); // 11 unlocks plus cancelled opening and checkpoint attempts.
   assert.deepEqual(await p.locator(".scores b").allTextContents(), Array(10).fill("8/10"));
   assert.deepEqual(await p.evaluate(() => [adRequests, metric.meta, anchorRequests, inlineSlots]), [9,0,0,0]);
   await p.click("[data-action=restart]");
+  await p.click(".start");
+  await p.waitForFunction(() => !!window.releaseAd);
+  await p.evaluate(() => { releaseAd(); closeAd(); });
+  assert.equal(await p.evaluate(() => metric.meta), 1);
   await p.reload();
   await p.waitForSelector(".landing");
   console.log(challenge + ": ten checkpoints, answer review, retries, resume and restart passed");

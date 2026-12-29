@@ -15,7 +15,9 @@ const quizzes = [],
 for (const file of fs.readdirSync("out/assets").filter(file => file.endsWith(".js"))) {
   const js = read("assets/" + file);
   assert(!js.includes("archersfishing.com"), file);
-  assert.doesNotMatch(js, /trackCustom|QuizStart|gtag\(["']event["']/i, file);
+  const startEvent = 'window.fbq("trackCustom", "QuizStart")';
+  assert.equal(js.split(startEvent).length - 1, /^test\./.test(file) ? 1 : 0, file);
+  assert.doesNotMatch(js.replace(startEvent, ""), /trackCustom|gtag\(["']event["']/i, file);
   assert.doesNotMatch(file, /^(quiz-ads|ogury)\./);
   assert.doesNotMatch(js, /\.defineSlot\(|OutOfPageFormat\.(?!REWARDED)/, file);
 }
