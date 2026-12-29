@@ -170,7 +170,7 @@ const caseStudy = ([heading, context, method, question, solution]) =>
     const isQuiz = mode === "quiz";
     const useAds = isQuiz || mode === "beach" || key === "" || sections.some(section => key.startsWith(section + "/"));
     const scripts = isQuiz ? challengeStyle + resumeHead(key)
-      : mode === "beach" ? `<script>if ([...new URLSearchParams(location.search).keys()].some(k => /^utm(?:_|$)/i.test(k))) document.documentElement.classList.add("beach-utm","beach-entry","beach-preview");</script>
+      : mode === "beach" ? `<script>if ([...new URLSearchParams(location.search).keys()].some(k => /^utm(?:_|$)/i.test(k))) document.documentElement.classList.add("beach-utm","beach-entry");</script>
       <link rel="stylesheet" href="${asset("beach.css")}">
       <script type="module" src="${asset("beach.js")}"></script>`
       : '<script defer src="/assets/tools.js"></script>';

@@ -3,43 +3,52 @@ import { reward } from "./reward.js?v=16";
 const root = document.documentElement;
 if (root.classList.contains("beach-entry")) {
   const overlay = document.querySelector("#beach-entry");
-  const more = document.querySelector("#beach-more");
+  const question = document.querySelector("#beach-question");
+  const buttons = overlay.querySelectorAll("[data-open]");
+  const note = document.querySelector("#beach-note");
+  const status = overlay.querySelector("[role=status]");
   const intro = document.querySelector("#beach-intro");
-  const rest = document.querySelector("#beach-rest");
   const behind = document.querySelectorAll("body > header, body > footer, #beach-story");
+  let step = "age";
   let busy = false;
   let trackedStart = false;
 
-  function openIntro() {
+  function openArticle() {
     root.classList.remove("beach-entry");
     for (const el of behind) el.inert = false;
     window.scrollTo(0, 0);
     intro.focus({ preventScroll: true });
   }
 
+  function followUp(next, title, secondChoice) {
+    step = next;
+    overlay.classList.add("follow-up");
+    question.textContent = title;
+    buttons[0].textContent = "YES";
+    buttons[1].textContent = secondChoice;
+    note.hidden = step === "secret";
+    for (const el of [overlay, ...buttons]) {
+      if (note.hidden) el.removeAttribute("aria-describedby");
+      else el.setAttribute("aria-describedby", note.id);
+    }
+    overlay.focus({ preventScroll: true });
+  }
+
   for (const el of behind) el.inert = true;
   overlay.focus({ preventScroll: true });
   overlay.onkeydown = event => {
-    if (event.key === "Escape" && !busy) openIntro();
+    if (event.key === "Escape" && !busy) openArticle();
   };
 
-  async function unlock(button, panel) {
-    if (busy) return;
-    busy = true;
-    const label = button.textContent;
-    const status = panel.querySelector("[role=status]");
-    status.textContent = "";
-    button.textContent = "Loading…";
-    for (const el of panel.querySelectorAll("button")) el.disabled = true;
-    let outcome;
+  async function requestAd() {
     try {
       // The local preview never requests live inventory. Both answers use the same slot.
       if (window.googletag || /^(www\.)?therainbowhub\.com$/.test(location.hostname)) {
-        outcome = await reward(null, {
+        return await reward(null, {
           requireClose: true,
           onVisible: () => {
-            panel.classList.add("ad-visible");
-            if (panel !== overlay || trackedStart) return;
+            overlay.classList.add("ad-visible");
+            if (step !== "age" || trackedStart) return;
             window.initMetaPixel();
             trackedStart = true;
             window.fbq("trackCustom", "QuizStart");
@@ -49,26 +58,43 @@ if (root.classList.contains("beach-entry")) {
       }
     } catch (error) {
       console.warn("Beach ad unavailable", error);
-      outcome = "unavailable";
+      return "unavailable";
     } finally {
-      panel.classList.remove("ad-visible");
-      for (const el of panel.querySelectorAll("button")) el.disabled = false;
-      button.textContent = label;
-      busy = false;
+      overlay.classList.remove("ad-visible");
     }
+  }
+
+  async function unlock(button) {
+    if (busy) return;
+    busy = true;
+    const label = button.textContent;
+    status.textContent = "";
+    for (const el of buttons) el.disabled = true;
+    let outcome;
+    if (step !== "secret") {
+      button.textContent = "Loading…";
+      outcome = await requestAd();
+      button.textContent = label;
+    }
+    if (outcome !== "cancelled") {
+      overlay.classList.add("next-loading");
+      status.textContent = step === "company" ? "Loading article…" : "Loading next question…";
+      await new Promise(resolve => setTimeout(resolve, 550));
+      status.textContent = "";
+      overlay.classList.remove("next-loading");
+    }
+    for (const el of buttons) el.disabled = false;
+    busy = false;
     if (outcome === "cancelled") {
       status.textContent = "Ad closed early. Try again to continue.";
       button.focus({ preventScroll: true });
-    } else if (panel === overlay) {
-      openIntro();
+    } else if (step === "age") {
+      followUp("secret", "Would You Visit A Beach With A Hidden Secret?", "I’M CURIOUS");
+    } else if (step === "secret") {
+      followUp("company", "Would You Go Here With Someone Special?", "I’D GO SOLO");
     } else {
-      root.classList.remove("beach-preview");
-      rest.focus({ preventScroll: true });
+      openArticle();
     }
   }
-  for (const button of overlay.querySelectorAll("[data-open]")) {
-    button.onclick = () => unlock(button, overlay);
-  }
-  const read = more.querySelector("button");
-  read.onclick = () => unlock(read, more);
+  for (const button of buttons) button.onclick = () => unlock(button);
 }
