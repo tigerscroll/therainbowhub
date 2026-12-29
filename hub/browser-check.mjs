@@ -154,8 +154,8 @@ try {
     }
     assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, metric.meta]), [4, 4, 1]);
   }
-  assert.equal(await p.innerText(".cover h1"), plumber ? "Do You Think Like A Plumber?" : "Are You Ready To Start?");
-  assert.equal(await p.innerText(".start"), plumber ? "Start Test" : "Start");
+  assert.equal(await p.innerText(".cover h1"), plumber ? "Do You Think Like A Plumber?" : "Are You Ready To Begin?");
+  assert.equal(await p.innerText(".start"), "Start Test");
   await go(`/${challenge}?no-fill`);
   await p.click(".start");
   await p.waitForSelector(".choices");
