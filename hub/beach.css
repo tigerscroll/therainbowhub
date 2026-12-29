@@ -1,0 +1,81 @@
+.beach #beach-entry, .beach #beach-more,
+.beach-preview #beach-rest { display: none; }
+.beach-entry { overflow: hidden; }
+.beach-entry .beach #beach-story { visibility: hidden; }
+.beach-entry .beach #beach-entry {
+  display: grid;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: auto;
+  grid-template-rows: 1fr auto 1fr;
+  padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+  background: white;
+}
+.beach-entry #beach-entry.ad-visible { visibility: hidden; }
+.beach .beach-card {
+  grid-row: 2;
+  width: min(100%, 540px);
+  margin: auto;
+  padding-block: 26px;
+  text-align: center;
+}
+.site.beach .beach-card h2 {
+  color: #1d1014;
+  font-size: clamp(44px, 14vw, 76px);
+  font-weight: 820;
+  line-height: 1.03;
+  letter-spacing: -.025em;
+  word-spacing: .045em;
+  max-width: 8em;
+  margin: auto;
+}
+.beach-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 3vw, 20px);
+  margin: clamp(32px, 5vh, 48px) 0 0;
+}
+.site.beach #beach-entry #beach-note {
+  grid-row: 3;
+  align-self: end;
+  margin: 0 auto;
+  color: #61555a;
+  font-size: 14px;
+  text-align: center;
+}
+.site.beach #beach-entry [data-open], .site.beach #beach-more button {
+  background: #da1034;
+  color: white;
+  min-height: clamp(78px, 11vh, 96px);
+  border: none;
+  border-radius: 18px;
+  letter-spacing: -.03em;
+  font-size: clamp(28px, 7vw, 36px);
+  font-weight: 760;
+  box-shadow: 0 9px 20px -7px #b609304a;
+  transition: background .16s, transform .12s;
+}
+.site.beach #beach-entry [data-open]:hover, .site.beach #beach-more button:hover { background: #bc0f2c; }
+.site.beach #beach-entry [data-open]:active, .site.beach #beach-more button:active { transform: scale(.97); }
+.site.beach #beach-entry [data-open]:disabled, .site.beach #beach-more button:disabled {
+  font-size: clamp(16px, 4vw, 21px);
+  background: #57737a;
+  cursor: wait;
+}
+.site.beach #beach-entry p, .site.beach #beach-more p {
+  font-size: 15px;
+  color: #43596c;
+  line-height: 1.5;
+  max-width: 36ch;
+  margin: auto;
+  text-wrap: balance;
+}
+.site.beach [role=status]:empty { display:none; }
+.site.beach #beach-entry [role=status], .site.beach #beach-more [role=status] { margin-top: 12px; color: #963524; }
+.beach-preview:not(.beach-entry) .beach #beach-more { display: block; text-align: center; margin-top: 28px; }
+.site.beach #beach-more button { width: min(100%, 420px); min-height: 72px; font-size: 22px; margin-bottom: 14px; }
+.beach #beach-story { --accent: #b7102b; }
+.beach #beach-story :is(#beach-intro,#beach-rest):focus { outline: none; }
+.beach #beach-story h2 { font-size: clamp(25px, 4vw, 32px); line-height: 1.15; }
+.beach #beach-story h2 a { color: inherit; text-decoration-color: #efadba; text-underline-offset: 4px; }

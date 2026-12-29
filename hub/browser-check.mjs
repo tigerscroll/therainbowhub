@@ -124,6 +124,28 @@ try {
   };
   await p.setViewportSize({ width: 375, height: 780 });
   await p.addInitScript(mockAds);
+  await go("/beach?fbclid=only");
+  assert(await p.isVisible("#beach-rest"));
+  assert(!(await p.isVisible("#beach-entry")));
+  for (const [i, param] of ["utm_source=preview", "UTM"].entries()) {
+    await go("/beach?" + param);
+    assert(await p.isVisible("#beach-entry"));
+    assert.equal(await p.evaluate(() => adRequests), 0);
+    const choice = p.locator("[data-open]").nth(i);
+    await choice.tap();
+    await p.waitForFunction(() => metric.starts === 1);
+    await p.evaluate(() => grant());
+    assert(!(await p.isVisible("#beach-more")));
+    await p.evaluate(() => closeAd());
+    await p.waitForSelector("#beach-more button");
+    assert(!(await p.isVisible("#beach-rest")));
+    await p.tap("#beach-more button");
+    await p.waitForFunction(() => metric.starts === 2);
+    await p.evaluate(() => { grant(); closeAd(); });
+    await p.waitForSelector("#beach-rest");
+    assert.equal(await p.evaluate(() => adRequests), 2);
+    assert.equal(await p.locator("#beach-rest h2").count(), 11);
+  }
   const checkCard = async (selector) => {
     const card = p.locator(selector);
     const before = await p.evaluate(() => adRequests);

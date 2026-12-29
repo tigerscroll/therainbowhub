@@ -109,7 +109,7 @@ for (const url of urls) {
     assert.equal(page.includes('hreflang='), false, url);
     assert.match(page, /<html lang="en">/, url);
   }
-  assertShell(page, url, {singleLanguage: true, ads: !!quiz || url.startsWith("/jobs/") || lesson || url === "/" || url.startsWith("/topics/")});
+  assertShell(page, url, {singleLanguage: true, ads: !!quiz || url === "/beach" || url.startsWith("/jobs/") || lesson || url === "/" || url.startsWith("/topics/")});
 }
 assertShell(read("404.html"), "404", {ads:false, singleLanguage:true});
 assert(!read("404.html").includes("/assets/footer-ad."));

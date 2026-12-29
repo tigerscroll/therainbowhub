@@ -168,8 +168,11 @@ const caseStudy = ([heading, context, method, question, solution]) =>
   function page(key, name, desc, html, mode = "") {
     const url = href(key);
     const isQuiz = mode === "quiz";
-    const useAds = isQuiz || key === "" || sections.some(section => key.startsWith(section + "/"));
+    const useAds = isQuiz || mode === "beach" || key === "" || sections.some(section => key.startsWith(section + "/"));
     const scripts = isQuiz ? challengeStyle + resumeHead(key)
+      : mode === "beach" ? `<script>if ([...new URLSearchParams(location.search).keys()].some(k => /^utm(?:_|$)/i.test(k))) document.documentElement.classList.add("beach-entry","beach-preview");</script>
+      <link rel="stylesheet" href="${asset("beach.css")}">
+      <script type="module" src="${asset("beach.js")}"></script>`
       : '<script defer src="/assets/tools.js"></script>';
     if (key !== "404") routes.push(url);
     const body = frame({
@@ -199,6 +202,9 @@ ${body}</body></html>`,
   }
   challenge("engineer", title, description, "Are You Ready To Begin?", "Engineering fields");
   challenge("plumber", plumberTitle, plumberDescription, plumberTitle, "Plumbing skills");
+  page("beach", "10 Beaches With A Unique Surprise",
+    "Discover a shipwreck revealed by the tide, a heart hidden in the cliffs and eight more coastal surprises, with tips on when and where to look.",
+    read("beach.html"), "beach");
   const lead = (name, desc, tag = "") =>
     `<div class="lead">${tag ? `<span class="label">${tag}</span>` : ""}<h1>${name}</h1><p>${desc}</p></div>`;
   const section = (name, more = "") =>
@@ -381,7 +387,8 @@ ${body}</body></html>`,
         ${resources(name)}
         <h2>Compare related roles</h2>` + careerLinks(field.roles.filter(other => other !== job)) +
         `<h2>Plan your next move</h2>` + careerLinks(careerGuides) +
-        (field.photo === "engineering" ? next("engineer", title) : "")
+        (field.photo === "engineering" ? next("engineer", title) : "") +
+        (key === "jobs/tour-guide" ? next("beach", "10 Beaches With A Unique Surprise") : "")
       ));
     }
   }
