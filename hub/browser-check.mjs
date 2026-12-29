@@ -127,13 +127,13 @@ try {
   await p.addInitScript(mockAds);
   for (const [path, interest, preference, options] of [
     ["/beach", "Would You Visit A Beach With A Hidden Secret?",
-      "Would You Prefer Somewhere Private Or Popular?", ["PRIVATE", "POPULAR"]],
+      "Would You Prefer Somewhere Private Or Popular?", ["Private", "Popular"]],
     ["/hotels", "Would You Stay In A Hotel With A Secret?",
-      "Would You Prefer A Romantic Or Adventurous Night?", ["ROMANTIC", "ADVENTUROUS"]],
+      "Would You Prefer A Romantic Or Adventurous Night?", ["Romantic", "Adventurous"]],
     ["/events", "Would You Attend A Mysterious Masked Party?",
-      "Would You Join In Or Just Watch?", ["JOIN IN", "JUST WATCH"]],
+      "Would You Join In Or Just Watch?", ["Join in", "Just watch"]],
     ["/stream", "Do You Enjoy Shows With Unexpected Twists?",
-      "Would You Rather Watch Something Dark Or Mysterious?", ["DARK", "MYSTERIOUS"]],
+      "Would You Rather Watch Something Dark Or Mysterious?", ["Dark", "Mysterious"]],
   ]) {
     await go(path + "?fbclid=only");
     assert(await p.isVisible("body > header"));
@@ -159,7 +159,7 @@ try {
       assert.equal(await p.innerText("#beach-entry [role=status]"), "Loading next question…");
       await p.waitForSelector("#beach-entry.follow-up");
       assert.equal(await p.innerText("#beach-question"), interest);
-      assert.deepEqual(await p.locator("[data-open]").allInnerTexts(), ["YES", "I’M CURIOUS"]);
+      assert.deepEqual(await p.locator("[data-open]").allInnerTexts(), ["Yes", "I’m curious"]);
       assert(!(await p.isVisible("#beach-note")));
       await choice.tap();
       await p.waitForSelector("#beach-entry.next-loading");

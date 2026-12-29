@@ -90,7 +90,7 @@ if (root.classList.contains("beach-entry")) {
       status.textContent = "Ad closed early. Try again to continue.";
       button.focus({ preventScroll: true });
     } else if (step === "age") {
-      followUp("interest", overlay.dataset.interest, "YES", "I’M CURIOUS");
+      followUp("interest", overlay.dataset.interest, "Yes", "I’m curious");
     } else if (step === "interest") {
       const { preference, first, second } = overlay.dataset;
       followUp("preference", preference, first, second);
