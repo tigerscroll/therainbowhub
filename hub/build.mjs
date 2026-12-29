@@ -60,7 +60,7 @@ write(
   [
     ...["harvard", "oxford", "cambridge", "memory", "years-left"].map(key => `/${key} /engineer 302\n`),
     ...["photos", "marry", "soulmate", "future", "apartments"].map(key => `/${key} /guides 302\n`),
-    ...["article", "beaches", "events", "hotels", "streaming", "mobilityscooter", "hearingaids",
+    ...["article", "beaches", "streaming", "mobilityscooter", "hearingaids",
       "dentalimplants", "courses", "perfectly"].map(key => `/${key} /guides 302\n`),
     ...Object.keys(languages).flatMap(lang => ["/intelligence", "/nasa", "/fishing"].map(path =>
       `${localized(lang, path)} /engineer 302\n`)),
@@ -202,9 +202,21 @@ ${body}</body></html>`,
   }
   challenge("engineer", title, description, "Are You Ready To Begin?", "Engineering fields");
   challenge("plumber", plumberTitle, plumberDescription, plumberTitle, "Plumbing skills");
-  page("beach", "10 Beaches With A Unique Surprise",
+  function travelPage(key, description, secret) {
+    const story = read(key + ".html");
+    const title = story.match(/<h1>([^<]+)<\/h1>/)[1];
+    const entry = read("travel-entry.html").replace("{{secret}}", secret);
+    page(key, title, description, entry + "\n" + story, "beach");
+  }
+  travelPage("beach",
     "Discover a shipwreck revealed by the tide, a heart hidden in the cliffs and eight more coastal surprises, with tips on when and where to look.",
-    read("beach.html"), "beach");
+    "Would You Visit A Beach With A Hidden Secret?");
+  travelPage("hotels",
+    "From breakfast with giraffes in Nairobi to a bedroom beneath a lagoon in Dubai, discover ten unusual hotels and what to check before you book.",
+    "Would You Stay At A Hotel With A Hidden Secret?");
+  travelPage("events",
+    "See balloons glow after dark, lanterns float out to sea and a ship built to burn. Find out when to catch ten unusual events around the world.",
+    "Would You Attend An Event With A Hidden Secret?");
   const lead = (name, desc, tag = "") =>
     `<div class="lead">${tag ? `<span class="label">${tag}</span>` : ""}<h1>${name}</h1><p>${desc}</p></div>`;
   const section = (name, more = "") =>
@@ -388,7 +400,8 @@ ${body}</body></html>`,
         <h2>Compare related roles</h2>` + careerLinks(field.roles.filter(other => other !== job)) +
         `<h2>Plan your next move</h2>` + careerLinks(careerGuides) +
         (field.photo === "engineering" ? next("engineer", title) : "") +
-        (key === "jobs/tour-guide" ? next("beach", "10 Beaches With A Unique Surprise") : "")
+        (key === "jobs/tour-guide" ? next("beach", "10 Beaches With A Unique Surprise") + "<br>" + next("events", "10 Events With A Unique Surprise") : "") +
+        (key === "jobs/hotel-receptionist" ? next("hotels", "10 Hotels With A Unique Surprise") : "")
       ));
     }
   }

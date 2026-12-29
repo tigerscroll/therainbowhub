@@ -57,7 +57,7 @@ if (root.classList.contains("beach-entry")) {
         });
       }
     } catch (error) {
-      console.warn("Beach ad unavailable", error);
+      console.warn("Travel guide ad unavailable", error);
       return "unavailable";
     } finally {
       overlay.classList.remove("ad-visible");
@@ -89,7 +89,7 @@ if (root.classList.contains("beach-entry")) {
       status.textContent = "Ad closed early. Try again to continue.";
       button.focus({ preventScroll: true });
     } else if (step === "age") {
-      followUp("secret", "Would You Visit A Beach With A Hidden Secret?", "I’M CURIOUS");
+      followUp("secret", overlay.dataset.secret, "I’M CURIOUS");
     } else if (step === "secret") {
       followUp("company", "Would You Go Here With Someone Special?", "I’D GO SOLO");
     } else {

@@ -21,7 +21,9 @@ for (const file of fs.readdirSync("out/assets").filter(file => file.endsWith(".j
   assert.doesNotMatch(file, /^(quiz-ads|ogury)\./);
   assert.doesNotMatch(js, /\.defineSlot\(|OutOfPageFormat\.(?!REWARDED)/, file);
 }
-const retired = ["intelligence", "article", "beaches", "events", "hotels", "streaming", "mobilityscooter", "hearingaids", "dentalimplants", "courses", "perfectly", "fishing", "nasa"];
+const retired = ["intelligence", "article", "beaches", "streaming", "mobilityscooter", "hearingaids", "dentalimplants", "courses", "perfectly", "fishing", "nasa"];
+const travelPaths = new Set(["/beach", "/hotels", "/events"]);
+for (const path of travelPaths) assert(urls.has(path) && !read("_redirects").includes(path + " "));
 for (const prefix of ["", "de/", "fr/", "es/", "it/", "pt/"]) {
   for (const key of retired) {
     const route = prefix + key;
@@ -64,7 +66,12 @@ for (const url of urls) {
   graph.set(url, links);
   const quiz = page.match(/id="quiz-copy">(.+?)<\/script>/);
   assert.equal(page.includes('window.fbq("track", "PageView")'), !!quiz, url);
-  assert.equal(page.includes("function initMetaPixel()"), !!quiz || url === "/beach", url);
+  const travel = travelPaths.has(url);
+  assert.equal(page.includes("function initMetaPixel()"), !!quiz || travel, url);
+  if (travel) {
+    assert.equal(new Set([...page.matchAll(/<img src="(\/assets\/art\/photos\/[^"]+\.jpg)"/g)].map(m => m[1])).size, 10, url);
+    assert.equal((page.match(/<figcaption>/g) || []).length, 10, url);
+  }
   assert.doesNotMatch(page, /trackCustom|QuizStart|gtag\(["']event["']/i, url);
   if (quiz) {
     assert(page.includes('data-action="start"'), url);
@@ -110,7 +117,7 @@ for (const url of urls) {
     assert.equal(page.includes('hreflang='), false, url);
     assert.match(page, /<html lang="en">/, url);
   }
-  assertShell(page, url, {singleLanguage: true, ads: !!quiz || url === "/beach" || url.startsWith("/jobs/") || lesson || url === "/" || url.startsWith("/topics/")});
+  assertShell(page, url, {singleLanguage: true, ads: !!quiz || travel || url.startsWith("/jobs/") || lesson || url === "/" || url.startsWith("/topics/")});
 }
 assertShell(read("404.html"), "404", {ads:false, singleLanguage:true});
 assert(!read("404.html").includes("/assets/footer-ad."));
