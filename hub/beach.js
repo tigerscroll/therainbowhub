@@ -91,7 +91,7 @@ if (root.classList.contains("beach-entry")) {
     } else if (step === "age") {
       followUp("secret", overlay.dataset.secret, "I’M CURIOUS");
     } else if (step === "secret") {
-      followUp("company", "Would You Go Here With Someone Special?", "I’D GO SOLO");
+      followUp("company", overlay.dataset.company, overlay.dataset.solo);
     } else {
       openArticle();
     }

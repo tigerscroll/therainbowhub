@@ -202,21 +202,26 @@ ${body}</body></html>`,
   }
   challenge("engineer", title, description, "Are You Ready To Begin?", "Engineering fields");
   challenge("plumber", plumberTitle, plumberDescription, plumberTitle, "Plumbing skills");
-  function travelPage(key, description, secret) {
+  function featurePage(key, description, secret, company = "Would You Go Here With Someone Special?", solo = "I’D GO SOLO") {
     const story = read(key + ".html");
     const title = story.match(/<h1>([^<]+)<\/h1>/)[1];
-    const entry = read("travel-entry.html").replace("{{secret}}", secret);
+    const entry = read("travel-entry.html").replace("{{secret}}", secret)
+      .replace("{{company}}", company).replace("{{solo}}", solo);
     page(key, title, description, entry + "\n" + story, "beach");
   }
-  travelPage("beach",
+  featurePage("beach",
     "Discover a shipwreck revealed by the tide, a heart hidden in the cliffs and eight more coastal surprises, with tips on when and where to look.",
     "Would You Visit A Beach With A Hidden Secret?");
-  travelPage("hotels",
+  featurePage("hotels",
     "From breakfast with giraffes in Nairobi to a bedroom beneath a lagoon in Dubai, discover ten unusual hotels and what to check before you book.",
     "Would You Stay At A Hotel With A Hidden Secret?");
-  travelPage("events",
+  featurePage("events",
     "See balloons glow after dark, lanterns float out to sea and a ship built to burn. Find out when to catch ten unusual events around the world.",
     "Would You Attend An Event With A Hidden Secret?");
+  featurePage("stream",
+    "Ten series that play with time, memory and perspective. Find your next show with spoiler-free recommendations and details to watch for.",
+    "Would You Watch A Show With A Hidden Secret?",
+    "Would You Watch It With Someone Special?", "ON MY OWN");
   const lead = (name, desc, tag = "") =>
     `<div class="lead">${tag ? `<span class="label">${tag}</span>` : ""}<h1>${name}</h1><p>${desc}</p></div>`;
   const section = (name, more = "") =>
@@ -400,6 +405,7 @@ ${body}</body></html>`,
         <h2>Compare related roles</h2>` + careerLinks(field.roles.filter(other => other !== job)) +
         `<h2>Plan your next move</h2>` + careerLinks(careerGuides) +
         (field.photo === "engineering" ? next("engineer", title) : "") +
+        (key === "jobs/video-editor" ? next("stream", "10 Streaming Shows With A Unique Surprise") : "") +
         (key === "jobs/tour-guide" ? next("beach", "10 Beaches With A Unique Surprise") + "<br>" + next("events", "10 Events With A Unique Surprise") : "") +
         (key === "jobs/hotel-receptionist" ? next("hotels", "10 Hotels With A Unique Surprise") : "")
       ));

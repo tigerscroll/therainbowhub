@@ -129,6 +129,7 @@ try {
     ["/beach", "Would You Visit A Beach With A Hidden Secret?"],
     ["/hotels", "Would You Stay At A Hotel With A Hidden Secret?"],
     ["/events", "Would You Attend An Event With A Hidden Secret?"],
+    ["/stream", "Would You Watch A Show With A Hidden Secret?"],
   ]) {
     await go(path + "?fbclid=only");
     assert(await p.isVisible("body > header"));
@@ -160,7 +161,9 @@ try {
       await p.waitForSelector("#beach-entry.next-loading");
       assert.equal(await p.innerText("#beach-entry [role=status]"), "Loading next question…");
       await p.waitForSelector("#beach-question");
-      assert.equal(await p.innerText("#beach-question"), "Would You Go Here With Someone Special?");
+      assert.equal(await p.innerText("#beach-question"), path === "/stream"
+        ? "Would You Watch It With Someone Special?" : "Would You Go Here With Someone Special?");
+      assert.equal(await p.locator("[data-open]").last().innerText(), path === "/stream" ? "ON MY OWN" : "I’D GO SOLO");
       assert.equal(await p.evaluate(() => adRequests), 1);
       assert(!(await p.isVisible("body > header")));
       assert.equal(await p.innerText("#beach-note"), "One short ad, then continue.");
