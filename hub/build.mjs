@@ -202,26 +202,29 @@ ${body}</body></html>`,
   }
   challenge("engineer", title, description, "Are You Ready To Begin?", "Engineering fields");
   challenge("plumber", plumberTitle, plumberDescription, plumberTitle, "Plumbing skills");
-  function featurePage(key, description, secret, company = "Would You Go Here With Someone Special?", solo = "I’D GO SOLO") {
+  function featurePage(key, description, interest, preference, first, second) {
     const story = read(key + ".html");
     const title = story.match(/<h1>([^<]+)<\/h1>/)[1];
-    const entry = read("travel-entry.html").replace("{{secret}}", secret)
-      .replace("{{company}}", company).replace("{{solo}}", solo);
+    const entry = read("travel-entry.html").replace("{{interest}}", interest)
+      .replace("{{preference}}", preference).replace("{{first}}", first).replace("{{second}}", second);
     page(key, title, description, entry + "\n" + story, "beach");
   }
   featurePage("beach",
     "Discover a shipwreck revealed by the tide, a heart hidden in the cliffs and eight more coastal surprises, with tips on when and where to look.",
-    "Would You Visit A Beach With A Hidden Secret?");
+    "Would You Visit A Beach With A Hidden Secret?",
+    "Would You Prefer Somewhere Private Or Popular?", "PRIVATE", "POPULAR");
   featurePage("hotels",
     "From breakfast with giraffes in Nairobi to a bedroom beneath a lagoon in Dubai, discover ten unusual hotels and what to check before you book.",
-    "Would You Stay At A Hotel With A Hidden Secret?");
+    "Would You Stay In A Hotel With A Secret?",
+    "Would You Prefer A Romantic Or Adventurous Night?", "ROMANTIC", "ADVENTUROUS");
   featurePage("events",
     "See balloons glow after dark, lanterns float out to sea and a ship built to burn. Find out when to catch ten unusual events around the world.",
-    "Would You Attend An Event With A Hidden Secret?");
+    "Would You Attend A Mysterious Masked Party?",
+    "Would You Join In Or Just Watch?", "JOIN IN", "JUST WATCH");
   featurePage("stream",
     "Ten series that play with time, memory and perspective. Find your next show with spoiler-free recommendations and details to watch for.",
-    "Would You Watch A Show With A Hidden Secret?",
-    "Would You Watch It With Someone Special?", "ON MY OWN");
+    "Do You Enjoy Shows With Unexpected Twists?",
+    "Would You Rather Watch Something Dark Or Mysterious?", "DARK", "MYSTERIOUS");
   const lead = (name, desc, tag = "") =>
     `<div class="lead">${tag ? `<span class="label">${tag}</span>` : ""}<h1>${name}</h1><p>${desc}</p></div>`;
   const section = (name, more = "") =>

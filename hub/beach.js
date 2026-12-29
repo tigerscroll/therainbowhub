@@ -20,13 +20,14 @@ if (root.classList.contains("beach-entry")) {
     intro.focus({ preventScroll: true });
   }
 
-  function followUp(next, title, secondChoice) {
+  function followUp(next, title, firstChoice, secondChoice) {
     step = next;
     overlay.classList.add("follow-up");
     question.textContent = title;
-    buttons[0].textContent = "YES";
+    buttons[0].textContent = firstChoice;
     buttons[1].textContent = secondChoice;
-    note.hidden = step === "secret";
+    overlay.classList.toggle("long-choices", Math.max(firstChoice.length, secondChoice.length) > 11);
+    note.hidden = step === "interest";
     for (const el of [overlay, ...buttons]) {
       if (note.hidden) el.removeAttribute("aria-describedby");
       else el.setAttribute("aria-describedby", note.id);
@@ -71,14 +72,14 @@ if (root.classList.contains("beach-entry")) {
     status.textContent = "";
     for (const el of buttons) el.disabled = true;
     let outcome;
-    if (step !== "secret") {
+    if (step !== "interest") {
       button.textContent = "Loading…";
       outcome = await requestAd();
       button.textContent = label;
     }
     if (outcome !== "cancelled") {
       overlay.classList.add("next-loading");
-      status.textContent = step === "company" ? "Loading article…" : "Loading next question…";
+      status.textContent = step === "preference" ? "Loading article…" : "Loading next question…";
       await new Promise(resolve => setTimeout(resolve, 550));
       status.textContent = "";
       overlay.classList.remove("next-loading");
@@ -89,9 +90,10 @@ if (root.classList.contains("beach-entry")) {
       status.textContent = "Ad closed early. Try again to continue.";
       button.focus({ preventScroll: true });
     } else if (step === "age") {
-      followUp("secret", overlay.dataset.secret, "I’M CURIOUS");
-    } else if (step === "secret") {
-      followUp("company", overlay.dataset.company, overlay.dataset.solo);
+      followUp("interest", overlay.dataset.interest, "YES", "I’M CURIOUS");
+    } else if (step === "interest") {
+      const { preference, first, second } = overlay.dataset;
+      followUp("preference", preference, first, second);
     } else {
       openArticle();
     }

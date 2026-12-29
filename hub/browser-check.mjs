@@ -125,11 +125,15 @@ try {
   };
   await p.setViewportSize({ width: 375, height: 780 });
   await p.addInitScript(mockAds);
-  for (const [path, secret] of [
-    ["/beach", "Would You Visit A Beach With A Hidden Secret?"],
-    ["/hotels", "Would You Stay At A Hotel With A Hidden Secret?"],
-    ["/events", "Would You Attend An Event With A Hidden Secret?"],
-    ["/stream", "Would You Watch A Show With A Hidden Secret?"],
+  for (const [path, interest, preference, options] of [
+    ["/beach", "Would You Visit A Beach With A Hidden Secret?",
+      "Would You Prefer Somewhere Private Or Popular?", ["PRIVATE", "POPULAR"]],
+    ["/hotels", "Would You Stay In A Hotel With A Secret?",
+      "Would You Prefer A Romantic Or Adventurous Night?", ["ROMANTIC", "ADVENTUROUS"]],
+    ["/events", "Would You Attend A Mysterious Masked Party?",
+      "Would You Join In Or Just Watch?", ["JOIN IN", "JUST WATCH"]],
+    ["/stream", "Do You Enjoy Shows With Unexpected Twists?",
+      "Would You Rather Watch Something Dark Or Mysterious?", ["DARK", "MYSTERIOUS"]],
   ]) {
     await go(path + "?fbclid=only");
     assert(await p.isVisible("body > header"));
@@ -154,16 +158,17 @@ try {
       await p.waitForSelector("#beach-entry.next-loading");
       assert.equal(await p.innerText("#beach-entry [role=status]"), "Loading next question…");
       await p.waitForSelector("#beach-entry.follow-up");
-      assert.equal(await p.innerText("#beach-question"), secret);
+      assert.equal(await p.innerText("#beach-question"), interest);
       assert.deepEqual(await p.locator("[data-open]").allInnerTexts(), ["YES", "I’M CURIOUS"]);
       assert(!(await p.isVisible("#beach-note")));
       await choice.tap();
       await p.waitForSelector("#beach-entry.next-loading");
       assert.equal(await p.innerText("#beach-entry [role=status]"), "Loading next question…");
       await p.waitForSelector("#beach-question");
-      assert.equal(await p.innerText("#beach-question"), path === "/stream"
-        ? "Would You Watch It With Someone Special?" : "Would You Go Here With Someone Special?");
-      assert.equal(await p.locator("[data-open]").last().innerText(), path === "/stream" ? "ON MY OWN" : "I’D GO SOLO");
+      assert.equal(await p.innerText("#beach-question"), preference);
+      assert.deepEqual(await p.locator("[data-open]").allInnerTexts(), options);
+      assert(await p.locator("[data-open]").evaluateAll(buttons =>
+        buttons.every(button => button.scrollWidth <= button.clientWidth)), path);
       assert.equal(await p.evaluate(() => adRequests), 1);
       assert(!(await p.isVisible("body > header")));
       assert.equal(await p.innerText("#beach-note"), "One short ad, then continue.");
