@@ -8,6 +8,7 @@ if (root.classList.contains("beach-entry")) {
   const rest = document.querySelector("#beach-rest");
   const behind = document.querySelectorAll("body > header, body > footer, #beach-story");
   let busy = false;
+  let trackedStart = false;
 
   function openIntro() {
     root.classList.remove("beach-entry");
@@ -36,7 +37,14 @@ if (root.classList.contains("beach-entry")) {
       if (window.googletag || /^(www\.)?therainbowhub\.com$/.test(location.hostname)) {
         outcome = await reward(null, {
           requireClose: true,
-          onVisible: () => panel.classList.add("ad-visible"),
+          onVisible: () => {
+            panel.classList.add("ad-visible");
+            if (panel !== overlay || trackedStart) return;
+            window.initMetaPixel();
+            trackedStart = true;
+            window.fbq("trackCustom", "QuizStart");
+            console.log("[QuizStart] Opening ad started; Meta event queued.");
+          },
         });
       }
     } catch (error) {

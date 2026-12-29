@@ -16,7 +16,7 @@ for (const file of fs.readdirSync("out/assets").filter(file => file.endsWith(".j
   const js = read("assets/" + file);
   assert(!js.includes("archersfishing.com"), file);
   const startEvent = 'window.fbq("trackCustom", "QuizStart")';
-  assert.equal(js.split(startEvent).length - 1, /^test\./.test(file) ? 1 : 0, file);
+  assert.equal(js.split(startEvent).length - 1, /^(test|beach)\./.test(file) ? 1 : 0, file);
   assert.doesNotMatch(js.replace(startEvent, ""), /trackCustom|gtag\(["']event["']/i, file);
   assert.doesNotMatch(file, /^(quiz-ads|ogury)\./);
   assert.doesNotMatch(js, /\.defineSlot\(|OutOfPageFormat\.(?!REWARDED)/, file);
@@ -64,6 +64,7 @@ for (const url of urls) {
   graph.set(url, links);
   const quiz = page.match(/id="quiz-copy">(.+?)<\/script>/);
   assert.equal(page.includes('window.fbq("track", "PageView")'), !!quiz, url);
+  assert.equal(page.includes("function initMetaPixel()"), !!quiz || url === "/beach", url);
   assert.doesNotMatch(page, /trackCustom|QuizStart|gtag\(["']event["']/i, url);
   if (quiz) {
     assert(page.includes('data-action="start"'), url);

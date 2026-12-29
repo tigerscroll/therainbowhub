@@ -73,7 +73,8 @@ try {
     window.anchorRequests = 0;
     window.activeAnchors = 0;
     window.fbq = (method, event) => {
-      if (method === "trackCustom" && event === "QuizStart") metric.meta++;
+      if (method === "init") metric.pixel = event;
+      else if (method === "trackCustom" && event === "QuizStart") metric.meta++;
       else if (method === "trackCustom" || (method === "track" && event !== "PageView")) metric.unexpected = event;
     };
     window.gtag = () => metric.google++;
@@ -125,27 +126,43 @@ try {
   await p.setViewportSize({ width: 375, height: 780 });
   await p.addInitScript(mockAds);
   await go("/beach?fbclid=only");
+  assert(await p.isVisible("body > header"));
+  assert.equal((await p.locator("#beach-story").boundingBox()).width, p.viewportSize().width);
   assert(await p.isVisible("#beach-rest"));
   assert(!(await p.isVisible("#beach-entry")));
   for (const [i, param] of ["utm_source=preview", "UTM"].entries()) {
     await go("/beach?" + param);
+    assert(!(await p.isVisible("body > header")));
+    assert.equal(await p.innerText("#beach-note"), "One short ad, then continue.");
     assert(await p.isVisible("#beach-entry"));
+    assert.equal(await p.evaluate(() => metric.meta), 0);
     assert.equal(await p.evaluate(() => adRequests), 0);
     const choice = p.locator("[data-open]").nth(i);
     await choice.tap();
     await p.waitForFunction(() => metric.starts === 1);
+    assert.deepEqual(await p.evaluate(() => [metric.pixel, metric.meta]), ["843363384736830", 1]);
     await p.evaluate(() => grant());
     assert(!(await p.isVisible("#beach-more")));
     await p.evaluate(() => closeAd());
     await p.waitForSelector("#beach-more button");
+    assert(!(await p.isVisible("body > header")));
+    assert.equal(await p.innerText("#read-note"), "One short ad, then continue.");
     assert(!(await p.isVisible("#beach-rest")));
     await p.tap("#beach-more button");
     await p.waitForFunction(() => metric.starts === 2);
     await p.evaluate(() => { grant(); closeAd(); });
     await p.waitForSelector("#beach-rest");
+    assert.equal(await p.evaluate(() => metric.meta), 1);
+    assert(!(await p.isVisible("body > header")));
+    assert(await p.isVisible("#beach-intro h1"));
     assert.equal(await p.evaluate(() => adRequests), 2);
     assert.equal(await p.locator("#beach-rest h2").count(), 11);
   }
+  await go("/beach?utm=no-fill");
+  await p.evaluate(() => window.noAd = true);
+  await p.tap("[data-open]");
+  await p.waitForSelector("#beach-more button");
+  assert.equal(await p.evaluate(() => metric.meta), 0);
   const checkCard = async (selector) => {
     const card = p.locator(selector);
     const before = await p.evaluate(() => adRequests);

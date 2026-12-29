@@ -170,7 +170,7 @@ const caseStudy = ([heading, context, method, question, solution]) =>
     const isQuiz = mode === "quiz";
     const useAds = isQuiz || mode === "beach" || key === "" || sections.some(section => key.startsWith(section + "/"));
     const scripts = isQuiz ? challengeStyle + resumeHead(key)
-      : mode === "beach" ? `<script>if ([...new URLSearchParams(location.search).keys()].some(k => /^utm(?:_|$)/i.test(k))) document.documentElement.classList.add("beach-entry","beach-preview");</script>
+      : mode === "beach" ? `<script>if ([...new URLSearchParams(location.search).keys()].some(k => /^utm(?:_|$)/i.test(k))) document.documentElement.classList.add("beach-utm","beach-entry","beach-preview");</script>
       <link rel="stylesheet" href="${asset("beach.css")}">
       <script type="module" src="${asset("beach.js")}"></script>`
       : '<script defer src="/assets/tools.js"></script>';
@@ -184,7 +184,7 @@ const caseStudy = ([heading, context, method, question, solution]) =>
       `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${key ? name + " | The Rainbow Hub" : "The Rainbow Hub - Your place for everything jobs."}</title>
 <meta name="description" content="${desc}"><link rel="canonical" href="${origin + url}">
 <link rel="icon" href="/assets/art/logo.svg">${useAds ? stylesheets : plainStyles}${key === "saved" || key === "404" ? '<meta name="robots" content="noindex">' : ""}
-${isQuiz ? pixel : ""}${scripts}</head>
+${isQuiz || mode === "beach" ? pixel : ""}${scripts}</head>
 ${body}</body></html>`,
     );
   }
