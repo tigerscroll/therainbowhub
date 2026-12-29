@@ -144,9 +144,18 @@ try {
   }
   await go(`/${challenge}?utm_source=test`);
   assert(!(await p.isVisible("header")));
-  await checkCard("#exam .cover");
-  assert.equal(await p.innerText(".cover h1"), plumber ? "Do You Think Like A Plumber?" : "Do You Think Like An Engineer?");
-  assert.equal(await p.innerText(".start"), "Start Test");
+  if (plumber) await checkCard("#exam .cover");
+  else {
+    assert.equal(await p.locator(".start").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(217, 19, 53)");
+    for (const selector of [".cover", ".cover h1", ".cover .subtitle", ".cover #note"]) {
+      await p.locator(selector).tap(selector === ".cover" ? { position: { x: 20, y: 18 } } : {});
+      await p.waitForFunction(() => metric.starts > metric.destroyed);
+      await p.evaluate(() => closeAd());
+    }
+    assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, metric.meta]), [4, 4, 1]);
+  }
+  assert.equal(await p.innerText(".cover h1"), plumber ? "Do You Think Like A Plumber?" : "Are You Ready To Start?");
+  assert.equal(await p.innerText(".start"), plumber ? "Start Test" : "Start");
   await go(`/${challenge}?no-fill`);
   await p.click(".start");
   await p.waitForSelector(".choices");

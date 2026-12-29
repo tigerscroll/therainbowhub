@@ -9,7 +9,7 @@ const urls = new Set(
 );
 assert(!urls.has("/saved") && read("saved.html").includes('name="robots" content="noindex"'));
 urls.add("/saved");
-const challenges = new Map([["/engineer", "Do You Think Like An Engineer?"], ["/plumber", "Do You Think Like A Plumber?"]]);
+const challenges = new Map([["/engineer", "Are You Ready To Start?"], ["/plumber", "Do You Think Like A Plumber?"]]);
 const quizzes = [],
   graph = new Map();
 for (const file of fs.readdirSync("out/assets").filter(file => file.endsWith(".js"))) {
@@ -81,7 +81,7 @@ for (const url of urls) {
       assert.deepEqual(skills, stages);
       assert(page.includes("<h1>" + challenges.get(url) + "</h1>"), url);
       assert(page.includes(url === "/engineer" ? "Engineering fields" : "Plumbing skills"));
-      assert.match(page, />Start Test<\/button>/);
+      assert.match(page, url === "/engineer" ? />Start<\/button>/ : />Start Test<\/button>/);
       assert.match(page, /class="subtitle">Quick questions · instant feedback<\/p>/);
       assert.match(page, /There are ten rounds of ten questions\./);
       assert(questions.every(q => q[1].length === 4 && q[1].every(Boolean)));

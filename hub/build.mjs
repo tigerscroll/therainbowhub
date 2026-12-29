@@ -192,12 +192,12 @@ ${body}</body></html>`,
     }).replaceAll("<", "\\u003c");
     page(
       key, pageTitle, intro,
-      `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"><div class="card cover"><h1>${heading}</h1><p class="subtitle">Quick questions · instant feedback</p><button class="primary start" data-action="start" aria-describedby="note">Start Test</button><p id="note">${about[2]}</p></div></section><noscript>${about[9]}</noscript>
+      `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"><div class="card cover" data-challenge="${key}"><h1>${heading}</h1><p class="subtitle">Quick questions · instant feedback</p><button class="primary start" data-action="start" aria-describedby="note">${key === "engineer" ? "Start" : "Start Test"}</button><p id="note">${about[2]}</p></div></section><noscript>${about[9]}</noscript>
       <div class="wrap"><article id="about" class="panel reading">${read(key + "-guide.html")}${next("jobs", "Explore more careers")}</article></div><dialog><div class="loader"></div><h2></h2></dialog>`,
       "quiz",
     );
   }
-  challenge("engineer", title, description, "Do You Think Like An Engineer?", "Engineering fields");
+  challenge("engineer", title, description, "Are You Ready To Start?", "Engineering fields");
   challenge("plumber", plumberTitle, plumberDescription, plumberTitle, "Plumbing skills");
   const lead = (name, desc, tag = "") =>
     `<div class="lead">${tag ? `<span class="label">${tag}</span>` : ""}<h1>${name}</h1><p>${desc}</p></div>`;
