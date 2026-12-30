@@ -41,7 +41,7 @@ for (const key of ["photos", "marry", "soulmate", "future", "apartments"]) {
 }
 for (const url of urls) {
   const page = read(url === "/" ? "index.html" : url.slice(1) + ".html");
-  assert.equal((page.match(/<h1>/g) || []).length, 1, url);
+  assert.equal((page.match(/<h1\b/g) || []).length, 1, url);
   assert(!page.includes("/assets/footer-ad."), url);
   assert.doesNotMatch(page, /quiz-ads\.|data-bidder=|intelligence-inline|fish-next/, url);
   assert(!page.includes("mwtw.presage.io/v1/tag.js"), url);
@@ -74,7 +74,7 @@ for (const url of urls) {
   }
   assert.doesNotMatch(page, /trackCustom|QuizStart|gtag\(["']event["']/i, url);
   if (quiz) {
-    assert(page.includes('data-action="start"'), url);
+    assert(page.includes(url === "/engineer" ? 'data-unlock="' : 'data-action="start"'), url);
     quizzes.push(url);
     const { questions, skills, labels } = JSON.parse(quiz[1]);
     assert.equal(JSON.parse(quiz[1]).attemptKey, url.slice(1));
@@ -87,10 +87,16 @@ for (const url of urls) {
       assert.equal(stages.length, 10);
       assert.equal(new Set(stages).size, 10);
       assert.deepEqual(skills, stages);
-      assert(page.includes("<h1>" + challenges.get(url) + "</h1>"), url);
+      assert(page.includes(">" + challenges.get(url) + "</h1>"), url);
       assert(page.includes(url === "/engineer" ? "Engineering fields" : "Plumbing skills"));
-      assert.match(page, />Start Test<\/button>/);
-      assert.match(page, /class="subtitle">Quick questions · instant feedback<\/p>/);
+      if (url === "/engineer") {
+        assert(page.includes("Watch two short ads to continue."));
+        assert(!page.includes("Are You Over 18?"));
+        assert(!page.includes('data-action="start"'));
+      } else {
+        assert.match(page, />Start Test<\/button>/);
+        assert.match(page, /class="subtitle">Quick questions · instant feedback<\/p>/);
+      }
       assert.match(page, /There are ten rounds of ten questions\./);
       assert(questions.every(q => q[1].length === 4 && q[1].every(Boolean)));
       for (let i = 0; i < 4; i++) assert.equal(questions.filter(q => q[2] === i).length, 25);

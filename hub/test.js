@@ -36,7 +36,23 @@ const canRequestAds = () =>
 function render(html, screen = "play") {
   exam.className = screen;
   exam.innerHTML = html;
+  if (screen === "landing") mountOpening();
   window.scrollTo(0, 0);
+}
+
+async function mountOpening() {
+  if (!exam.dataset.unlock) return;
+  const overlay = exam.querySelector("#beach-entry");
+  if (!overlay) return;
+  const { mountUnlock } = await import(exam.dataset.unlock);
+  if (!overlay.isConnected) return;
+  mountUnlock(overlay, () => {
+    saveAttempt();
+    question();
+  }, [
+    ["Which frame stays rigid with hinged corners?", "Triangle", "Square"],
+    ["Two gears mesh. Which spins faster?", "30 teeth", "10 teeth"],
+  ]);
 }
 
 // Keep scrolling back to the prompt when its height changes.
@@ -441,4 +457,4 @@ async function resumeAttempt() {
     document.documentElement.classList.remove("resuming");
   }
 }
-if (stages) resumeAttempt();
+if (stages) resumeAttempt().then(mountOpening);

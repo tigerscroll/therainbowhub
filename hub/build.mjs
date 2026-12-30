@@ -118,6 +118,21 @@ const slug = (s) =>
 const pixel = `<script>${read("meta.js")}</script>`;
 const head = read("head.html").replace("/assets/test.js", asset("test.js"));
 const challengeStyle = `<link rel="stylesheet" href="${asset("intelligence.css")}">`;
+const entryStyle = `<link rel="stylesheet" href="${asset("beach.css")}">`;
+const entryScript = asset("beach.js");
+function engineerOpening(heading) {
+  return `<div id="beach-entry" role="group" aria-labelledby="beach-title" aria-describedby="beach-note" tabindex="-1">
+    <div class="beach-card">
+      <h1 id="beach-title">${heading}</h1>
+      <div class="beach-options">
+        <button type="button" data-open aria-describedby="beach-note"><span>Yes</span></button>
+        <button type="button" data-open aria-describedby="beach-note" hidden><span></span></button>
+      </div>
+      <p role="status"></p>
+    </div>
+    <p id="beach-note">Watch two short ads to continue.</p>
+  </div>`;
+}
 const resumeHead = key => `<script>if (history.state?.${key}?.version === 2) {
   history.scrollRestoration = "manual";
   document.fonts?.load("900 24px Fraunces").catch(() => {});
@@ -169,10 +184,10 @@ const caseStudy = ([heading, context, method, question, solution]) =>
     const url = href(key);
     const isQuiz = mode === "quiz";
     const useAds = isQuiz || mode === "beach" || key === "" || sections.some(section => key.startsWith(section + "/"));
-    const scripts = isQuiz ? challengeStyle + resumeHead(key)
+    const scripts = isQuiz ? challengeStyle + (key === "engineer" ? entryStyle : "") + resumeHead(key)
       : mode === "beach" ? `<script>if ([...new URLSearchParams(location.search).keys()].some(k => /^utm(?:_|$)/i.test(k))) document.documentElement.classList.add("beach-utm","beach-entry");</script>
-      <link rel="stylesheet" href="${asset("beach.css")}">
-      <script type="module" src="${asset("beach.js")}"></script>`
+      ${entryStyle}
+      <script type="module" src="${entryScript}"></script>`
       : '<script defer src="/assets/tools.js"></script>';
     if (key !== "404") routes.push(url);
     const body = frame({
@@ -190,12 +205,15 @@ ${body}</body></html>`,
   }
   function challenge(key, pageTitle, intro, heading, scoreLabel) {
     const { questions, stages } = challengeQuestions(key);
+    const engineering = key === "engineer";
+    const opening = engineering ? engineerOpening(heading) :
+      `<div class="card cover" data-challenge="${key}"><h1>${heading}</h1><p class="subtitle">Quick questions · instant feedback</p><button class="primary start" data-action="start" aria-describedby="note">Start Test</button><p id="note">${about[2]}</p></div>`;
     const copy = JSON.stringify({
       skills: stages, questions, attemptKey: key, labels: { "Skill areas": scoreLabel }, stages, resultAds: 0, reviewAd: false,
     }).replaceAll("<", "\\u003c");
     page(
       key, pageTitle, intro,
-      `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"><div class="card cover" data-challenge="${key}"><h1>${heading}</h1><p class="subtitle">Quick questions · instant feedback</p><button class="primary start" data-action="start" aria-describedby="note">Start Test</button><p id="note">${about[2]}</p></div></section><noscript>${about[9]}</noscript>
+      `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"${engineering ? ` data-unlock="${entryScript}"` : ""}>${opening}</section><noscript>${about[9]}</noscript>
       <div class="wrap"><article id="about" class="panel reading">${read(key + "-guide.html")}${next("jobs", "Explore more careers")}</article></div><dialog><div class="loader"></div><h2></h2></dialog>`,
       "quiz",
     );

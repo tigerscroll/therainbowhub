@@ -3,27 +3,45 @@ import { reward } from "./reward.js?v=16";
 const root = document.documentElement;
 if (root.classList.contains("beach-entry")) {
   const overlay = document.querySelector("#beach-entry");
+  const behind = document.querySelectorAll("body > header, body > footer, #beach-story");
+  for (const el of behind) el.inert = true;
+  overlay.focus({ preventScroll: true });
+  mountUnlock(overlay, () => {
+    root.classList.remove("beach-entry");
+    for (const el of behind) el.inert = false;
+    window.scrollTo(0, 0);
+    document.querySelector("#beach-intro").focus({ preventScroll: true });
+  });
+}
+
+export function mountUnlock(overlay, complete, warmup = []) {
   const buttons = overlay.querySelectorAll("[data-open]");
   const options = overlay.querySelector(".beach-options");
+  const title = overlay.querySelector("#beach-title");
   const next = overlay.querySelector("#beach-continue");
   const progress = overlay.querySelector("#beach-progress");
   const note = document.querySelector("#beach-note");
   const status = overlay.querySelector("[role=status]");
-  const intro = document.querySelector("#beach-intro");
-  const behind = document.querySelectorAll("body > header, body > footer, #beach-story");
+  const target = warmup.length ? "challenge" : "article";
+  let promptIndex = 0;
   let halfway = false;
   let busy = false;
   let trackedStart = false;
 
-  function openArticle() {
-    root.classList.remove("beach-entry");
-    for (const el of behind) el.inert = false;
-    window.scrollTo(0, 0);
-    intro.focus({ preventScroll: true });
+  function showPrompt() {
+    const [prompt, ...choices] = warmup[promptIndex++];
+    overlay.classList.add("warmup");
+    title.textContent = prompt;
+    note.textContent = promptIndex === warmup.length
+      ? "Either answer starts the final short ad before the challenge."
+      : "Warm-up questions don’t affect your score.";
+    [...options.children].forEach((option, i) => {
+      option.hidden = false;
+      option.disabled = false;
+      option.querySelector("span").textContent = choices[i];
+    });
+    overlay.focus({ preventScroll: true });
   }
-
-  for (const el of behind) el.inert = true;
-  overlay.focus({ preventScroll: true });
 
   async function requestAd() {
     try {
@@ -33,7 +51,7 @@ if (root.classList.contains("beach-entry")) {
           requireClose: true,
           onVisible: () => {
             overlay.classList.add("ad-visible");
-            if (halfway || trackedStart) return;
+            if (halfway || promptIndex || trackedStart) return;
             window.initMetaPixel();
             trackedStart = true;
             window.fbq("trackCustom", "QuizStart");
@@ -42,7 +60,7 @@ if (root.classList.contains("beach-entry")) {
         });
       }
     } catch (error) {
-      console.warn("Travel guide ad unavailable", error);
+      console.warn("Opening ad unavailable", error);
       return "unavailable";
     } finally {
       overlay.classList.remove("ad-visible");
@@ -54,34 +72,39 @@ if (root.classList.contains("beach-entry")) {
     busy = true;
     status.textContent = "";
     for (const control of buttons) control.disabled = true;
-    const label = button.querySelector("span");
-    const original = label.textContent;
-    label.textContent = "Loading…";
-    const outcome = await requestAd();
-    label.textContent = original;
-    if (outcome !== "granted") {
-      status.textContent = outcome === "cancelled"
-        ? "Ad closed early. Try again to continue."
-        : "No ad available right now. Please try again.";
-      busy = false;
-      for (const control of buttons) control.disabled = false;
-      button.focus({ preventScroll: true });
-      return;
+    const finalStep = halfway || (warmup.length > 0 && promptIndex === warmup.length);
+    if (promptIndex === 0 || finalStep) {
+      const label = button.querySelector("span");
+      const original = label.textContent;
+      label.textContent = "Loading…";
+      const outcome = await requestAd();
+      label.textContent = original;
+      if (outcome !== "granted") {
+        status.textContent = outcome === "cancelled"
+          ? "Ad closed early. Try again to continue."
+          : "No ad available right now. Please try again.";
+        busy = false;
+        for (const control of buttons) control.disabled = false;
+        button.focus({ preventScroll: true });
+        return;
+      }
     }
     overlay.classList.add("next-loading");
-    status.textContent = halfway ? "Opening article…" : "Loading next step…";
+    status.textContent = finalStep ? `Opening ${target}…` : "Loading next step…";
     await new Promise(resolve => setTimeout(resolve, 550));
-    if (halfway) return openArticle();
-    halfway = true;
-    options.hidden = true;
-    overlay.querySelector("#beach-title").textContent = "Almost there!";
-    progress.hidden = false;
-    next.hidden = false;
-    note.textContent = "Watch one more short ad to unlock the article.";
+    if (finalStep) return complete();
     status.textContent = "";
     overlay.classList.remove("next-loading");
-    overlay.classList.add("halfway");
     busy = false;
+    if (promptIndex < warmup.length) return showPrompt();
+    halfway = true;
+    options.hidden = true;
+    title.textContent = "Almost there!";
+    progress.hidden = false;
+    next.hidden = false;
+    note.textContent = `Watch one more short ad to unlock the ${target}.`;
+    overlay.classList.remove("warmup");
+    overlay.classList.add("halfway");
     next.disabled = false;
     next.focus({ preventScroll: true });
   }
