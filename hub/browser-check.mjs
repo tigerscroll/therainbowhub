@@ -138,7 +138,7 @@ try {
       await go(path + "?" + param);
       assert(!(await p.isVisible("body > header")));
       assert.equal(await p.innerText("#beach-title"), "Are You Over 18?");
-      assert.equal(await p.innerText("#beach-note"), "Either answer starts the first of two short ads to unlock the article.");
+      assert.equal(await p.innerText("#beach-note"), "Watch two short ads to unlock the article.");
       assert.deepEqual(await answers.allInnerTexts(), ["Yes", "No"]);
       assert(!(await next.isVisible()));
       assert(!(await meter.isVisible()));
