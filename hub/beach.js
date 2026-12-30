@@ -8,7 +8,7 @@ function beachClickId() {
       !/^\/beach\/?$/.test(location.pathname)) return;
   const params = new URLSearchParams(location.search);
   if (params.getAll("utm_source").length !== 1 ||
-      params.get("utm_source").toLowerCase() !== "richads") return;
+      params.get("utm_source").toLowerCase() !== "ra") return;
   const ids = params.getAll("utm_ra_click_id");
   if (ids.length !== 1 || !/^[A-Za-z0-9._~+\/=:-]{1,512}$/.test(ids[0]) ||
       /^(click_?id|null|undefined)$/i.test(ids[0])) return;

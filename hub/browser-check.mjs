@@ -139,7 +139,7 @@ try {
     postbacks.push([req.method(), req.url(), req.headers().referer]);
     await route.fulfill({ status: 204 });
   });
-  const campaign = "?utm_source=richads&utm_campaign=123&utm_content=456&utm_ra_click_id=";
+  const campaign = "?utm_source=ra&utm_campaign=123&utm_content=456&utm_ra_click_id=";
   const first = p.locator(".beach-options button").first();
   const click = "synthetic-123%2Babc%3D";
   await p.goto(origin + "/beach" + campaign + click + "&delayed=1");
@@ -166,6 +166,7 @@ try {
   assert.equal(postbacks.length, 1);
   for (const path of [
     "/beach" + campaign + click, "/beach" + campaign, "/beach" + campaign + "[CLICK_ID]",
+    "/beach?utm_source=richads&utm_ra_click_id=old-source",
     "/beach?utm_source=meta&utm_ra_click_id=wrong", "/beach?utm_ra_click_id=alone",
     "/beach" + campaign + "one&utm_ra_click_id=two", "/hotels" + campaign + "other",
     "/engineer" + campaign + "engineer",
