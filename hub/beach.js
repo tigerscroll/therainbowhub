@@ -3,8 +3,9 @@ import { reward } from "./reward.js?v=16";
 const root = document.documentElement;
 if (root.classList.contains("beach-entry")) {
   const overlay = document.querySelector("#beach-entry");
-  const button = overlay.querySelector("[data-open]");
-  const label = button.querySelector("span");
+  const buttons = overlay.querySelectorAll("[data-open]");
+  const options = overlay.querySelector(".beach-options");
+  const next = overlay.querySelector("#beach-continue");
   const progress = overlay.querySelector("#beach-progress");
   const note = document.querySelector("#beach-note");
   const status = overlay.querySelector("[role=status]");
@@ -51,29 +52,33 @@ if (root.classList.contains("beach-entry")) {
     }
   }
 
-  button.onclick = async () => {
+  async function unlock({ currentTarget: button }) {
     if (busy) return;
     busy = true;
     status.textContent = "";
-    button.disabled = true;
+    for (const control of buttons) control.disabled = true;
+    const label = button.querySelector("span");
+    const original = label.textContent;
     label.textContent = "Loading…";
     const outcome = await requestAd();
+    label.textContent = original;
     busy = false;
-    button.disabled = false;
+    for (const control of buttons) control.disabled = false;
     if (outcome === "cancelled") {
-      label.textContent = halfway ? "Continue" : "See now";
       status.textContent = "Ad closed early. Try again to continue.";
       button.focus({ preventScroll: true });
     } else if (!halfway) {
       // As before, skip an unavailable slot rather than blocking the reader.
       halfway = true;
+      options.hidden = true;
+      overlay.querySelector("#beach-title").textContent = "Content Is Ready";
       progress.hidden = false;
-      label.textContent = "Continue";
+      next.hidden = false;
       note.textContent = "Watch one more short ad to unlock the article.";
-      button.setAttribute("aria-describedby", "beach-progress beach-note");
-      button.focus({ preventScroll: true });
+      next.focus({ preventScroll: true });
     } else {
       openArticle();
     }
-  };
+  }
+  for (const button of buttons) button.onclick = unlock;
 }

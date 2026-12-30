@@ -1,15 +1,19 @@
 <div id="beach-entry" role="dialog" aria-modal="true" aria-labelledby="beach-title" aria-describedby="beach-note" tabindex="-1">
   <div class="beach-card">
-    <h2 id="beach-title">Content Is Ready</h2>
+    <h2 id="beach-title">Are You Over 18?</h2>
+    <div class="beach-options">
+      <button type="button" data-open aria-describedby="beach-note"><span>Yes</span></button>
+      <button type="button" data-open aria-describedby="beach-note"><span>No</span></button>
+    </div>
     <div id="beach-progress" hidden>
       <label for="beach-meter">50% complete</label>
       <progress id="beach-meter" max="2" value="1"></progress>
     </div>
-    <button type="button" data-open aria-describedby="beach-note">
-      <span>See now</span>
+    <button type="button" data-open id="beach-continue" aria-describedby="beach-progress beach-note" hidden>
+      <span>Continue</span>
       <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-8-8 8 8-8 8"/></svg>
     </button>
     <p role="status"></p>
   </div>
-  <p id="beach-note">Watch two short ads to unlock the article.</p>
+  <p id="beach-note">Either answer starts the first of two short ads to unlock the article.</p>
 </div>

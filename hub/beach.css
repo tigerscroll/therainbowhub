@@ -28,6 +28,19 @@
   letter-spacing: -.045em;
   margin: 0;
 }
+.site.beach .beach-card:has(.beach-options:not([hidden])) h2 {
+  font-size: clamp(44px, 14vw, 76px);
+  line-height: 1.03;
+  letter-spacing: -.025em;
+  word-spacing: .045em;
+  max-width: 8em;
+  margin: auto;
+}
+.beach-options:not([hidden]) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 3vw, 20px);
+}
 #beach-progress {
   margin-top: 24px;
   font-size: clamp(17px, 4vw, 21px);
@@ -57,7 +70,7 @@
   font-size: 14px;
   text-align: center;
 }
-.site.beach #beach-entry [data-open] {
+.site.beach #beach-entry [data-open]:where(:not([hidden])) {
   display: flex;
   align-items: center;
   justify-content: center;

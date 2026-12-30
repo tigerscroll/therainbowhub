@@ -131,22 +131,25 @@ try {
     assert.equal((await p.locator("#beach-story").boundingBox()).width, p.viewportSize().width);
     assert(await p.isVisible("#beach-rest"));
     assert(!(await p.isVisible("#beach-entry")));
-    const start = p.locator("#beach-entry [data-open]");
+    const answers = p.locator(".beach-options [data-open]");
+    const next = p.locator("#beach-continue");
     const meter = p.locator("#beach-meter");
     for (const [retry, param] of ["utm_source=preview", "UTM"].entries()) {
       await go(path + "?" + param);
       assert(!(await p.isVisible("body > header")));
-      assert.equal(await p.innerText("#beach-title"), "Content Is Ready");
-      assert.equal(await p.innerText("#beach-note"), "Watch two short ads to unlock the article.");
-      assert.equal(await start.innerText(), "See now");
+      assert.equal(await p.innerText("#beach-title"), "Are You Over 18?");
+      assert.equal(await p.innerText("#beach-note"), "Either answer starts the first of two short ads to unlock the article.");
+      assert.deepEqual(await answers.allInnerTexts(), ["Yes", "No"]);
+      assert(!(await next.isVisible()));
       assert(!(await meter.isVisible()));
       assert.deepEqual(await p.evaluate(() => [metric.meta, adRequests]), [0, 0]);
       for (const step of [0, 1]) {
+        const start = step ? next : answers.nth(retry);
         if (retry) {
           await start.tap();
           await p.evaluate(() => closeAd());
           await p.waitForSelector("#beach-entry [role=status]:not(:empty)");
-          assert.equal(await start.innerText(), step ? "Continue" : "See now");
+          assert.equal(await start.innerText(), step ? "Continue" : "No");
           assert.equal(await meter.isVisible(), Boolean(step));
         }
         await start.tap();
@@ -160,7 +163,9 @@ try {
           await meter.waitFor();
           assert.equal(await p.innerText("#beach-progress label"), "50% complete");
           assert.equal(await meter.evaluate(el => el.position), 0.5);
-          assert.equal(await start.innerText(), "Continue");
+          assert.equal(await p.innerText("#beach-title"), "Content Is Ready");
+          assert(!(await answers.first().isVisible()));
+          assert.equal(await next.innerText(), "Continue");
           assert.equal(await p.innerText("#beach-note"), "Watch one more short ad to unlock the article.");
           assert(!(await p.isVisible("#beach-rest")));
           assert.equal(await p.evaluate(() => adRequests), 1 + retry);
@@ -176,9 +181,9 @@ try {
     }
     await go(path + "?utm=no-fill");
     await p.evaluate(() => window.noAd = true);
-    await start.tap();
+    await answers.first().tap();
     await meter.waitFor();
-    await start.tap();
+    await next.tap();
     await p.waitForSelector("#beach-rest");
     assert.equal(await p.evaluate(() => metric.meta), 0);
   }
