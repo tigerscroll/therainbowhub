@@ -586,6 +586,7 @@ ${body}</body></html>`,
       <p>For a problem with a tool or the challenge, tell us which browser and device you used, what you selected and what appeared next. Remove tracking parameters from the page address and crop out names, notifications and other personal details from screenshots.</p>
       <p>For a privacy question, use “Privacy” in the subject line and describe the page or feature involved. We do not need your answers, passwords or account details.</p>`,
     privacy: `<h2>What stays on the page</h2>
+      <p>If you follow a RichAds campaign to our beach feature, we send the ad click identifier to RichAds when the first rewarded ad starts. We do not include your answer. To avoid counting the same click twice, we use a hashed identifier in this browser for 30 days. Expired entries are cleared on a later qualifying visit. You can clear site data in your browser.</p>
       <p>Search filters, calculator entries and flashcards are handled by the page. The tools do not create a user account or send your entries to us for marking. Avoid entering private information into practice questions or flashcards.</p>
       <p>Publisher tags are omitted from the library indexes, Saved, the information pages and our error page. Following an external link takes you to a different provider with its own privacy practices.</p>`,
     terms: `<h2>Using examples and tools</h2>

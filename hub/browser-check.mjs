@@ -125,6 +125,69 @@ try {
   };
   await p.setViewportSize({ width: 375, height: 780 });
   await p.addInitScript(mockAds);
+  // Serve our local preview under the production origin. Fulfil the postback
+  // locally too; never send test conversions, ad impressions or pixel events.
+  const postbacks = [];
+  const origin = "https://therainbowhub.com";
+  await p.route(origin + "/**", async route => {
+    const url = new URL(route.request().url());
+    const response = await p.request.get(base + url.pathname + url.search);
+    await route.fulfill({ response });
+  });
+  await p.route("https://us.ahows.co/**", async route => {
+    const req = route.request();
+    postbacks.push([req.method(), req.url(), req.headers().referer]);
+    await route.fulfill({ status: 204 });
+  });
+  const campaign = "?utm_source=richads&utm_campaign=123&utm_content=456&utm_ra_click_id=";
+  const first = p.locator(".beach-options button").first();
+  const click = "synthetic-123%2Babc%3D";
+  await p.goto(origin + "/beach" + campaign + click + "&delayed=1");
+  await first.click();
+  await p.waitForFunction(() => !!window.releaseAd);
+  assert.equal(postbacks.length, 0);
+  await p.evaluate(() => { window.failStart = true; releaseAd(); });
+  await p.waitForSelector("#beach-entry [role=status]:not(:empty)");
+  assert.equal(postbacks.length, 0);
+  await p.evaluate(() => { window.failStart = false; });
+  await first.click();
+  const sent = p.waitForResponse("https://us.ahows.co/**", {timeout: 3000});
+  await p.evaluate(() => releaseAd());
+  await sent;
+  assert.equal(await p.evaluate(() => metric.meta), 1);
+  assert.deepEqual(postbacks, [["GET", "https://us.ahows.co/log?action=conversion&key=" + click, undefined]]);
+  await p.evaluate(() => closeAd());
+  await first.click();
+  await p.evaluate(() => { releaseAd(); grant(); closeAd(); });
+  await p.click("#beach-continue");
+  await p.evaluate(() => { releaseAd(); grant(); closeAd(); });
+  await p.waitForSelector("#beach-rest");
+  assert.equal(await p.evaluate(() => metric.meta), 1);
+  assert.equal(postbacks.length, 1);
+  for (const path of [
+    "/beach" + campaign + click, "/beach" + campaign, "/beach" + campaign + "[CLICK_ID]",
+    "/beach?utm_source=meta&utm_ra_click_id=wrong", "/beach?utm_ra_click_id=alone",
+    "/beach" + campaign + "one&utm_ra_click_id=two", "/hotels" + campaign + "other",
+    "/engineer" + campaign + "engineer",
+  ]) {
+    await p.goto(origin + path);
+    await first.click();
+    await p.evaluate(() => { grant(); closeAd(); });
+    await p.waitForSelector("#beach-entry.next-loading");
+    assert.equal(await p.evaluate(() => metric.meta), 1, path);
+    assert.equal(postbacks.length, 1, path);
+  }
+  await p.goto(origin + "/beach" + campaign + "second");
+  await p.evaluate(() => { window.initMetaPixel = () => { throw Error("Blocked Meta"); }; });
+  await Promise.all([p.waitForResponse("https://us.ahows.co/**", {timeout: 3000}), first.click()]);
+  assert.equal(postbacks.length, 2);
+  assert.equal(postbacks[1][1], "https://us.ahows.co/log?action=conversion&key=second");
+  console.log("RichAds: first visible beach ad only, retries, repeat clicks, source checks and independent Meta verified");
+  if (process.env.RICHADS_ONLY) {
+    assert.deepEqual(errors, []);
+    await browser.close();
+    process.exit(0);
+  }
   for (const path of ["/beach", "/hotels", "/events", "/stream"]) {
     await go(path + "?fbclid=only");
     assert(await p.isVisible("body > header"));

@@ -1,6 +1,49 @@
 import { reward } from "./reward.js?v=16";
 
 const root = document.documentElement;
+const richAdsId = beachClickId();
+
+function beachClickId() {
+  if (!/^(www\.)?therainbowhub\.com$/.test(location.hostname) ||
+      !/^\/beach\/?$/.test(location.pathname)) return;
+  const params = new URLSearchParams(location.search);
+  if (params.getAll("utm_source").length !== 1 ||
+      params.get("utm_source").toLowerCase() !== "richads") return;
+  const ids = params.getAll("utm_ra_click_id");
+  if (ids.length !== 1 || !/^[A-Za-z0-9._~+\/=:-]{1,512}$/.test(ids[0]) ||
+      /^(click_?id|null|undefined)$/i.test(ids[0])) return;
+  return ids[0];
+}
+
+// Remember only a digest, not the click ID or the visitor's answer. Serialise
+// updates across tabs so a duplicate landing can't queue a second conversion.
+async function richAdsStart(id) {
+  if (navigator.globalPrivacyControl) return;
+  const key = "beach.richads.starts";
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(id));
+  const hash = btoa(String.fromCharCode(...new Uint8Array(digest)));
+  const send = () => {
+    const now = Date.now();
+    try {
+      const recent = JSON.parse(localStorage.getItem(key) || "{}");
+      for (const k of Object.keys(recent)) if (recent[k] <= now) delete recent[k];
+      if (recent[hash] > now) return;
+      recent[hash] = now + 30 * 86400000;
+      localStorage.setItem(key, JSON.stringify(recent));
+    } catch {
+      // Private browsing may only allow the per-page trackedStart guard.
+    }
+    const url = new URL("https://us.ahows.co/log?action=conversion");
+    url.searchParams.set("key", id);
+    console.info("[QuizStart] RichAds conversion requested.");
+    return fetch(url, {
+      mode: "no-cors", credentials: "omit", referrerPolicy: "no-referrer",
+      cache: "no-store", keepalive: true,
+    });
+  };
+  return navigator.locks ? navigator.locks.request(key, send) : send();
+}
+
 if (root.classList.contains("beach-entry")) {
   const overlay = document.querySelector("#beach-entry");
   const behind = document.querySelectorAll("body > header, body > footer, #beach-story");
@@ -52,8 +95,12 @@ export function mountUnlock(overlay, complete, warmup = []) {
           onVisible: () => {
             overlay.classList.add("ad-visible");
             if (halfway || promptIndex || trackedStart) return;
-            window.initMetaPixel();
             trackedStart = true;
+            if (richAdsId) {
+              void richAdsStart(richAdsId).catch(() =>
+                console.warn("[QuizStart] RichAds request failed."));
+            }
+            window.initMetaPixel();
             window.fbq("trackCustom", "QuizStart");
             console.log("[QuizStart] Opening ad started; Meta event queued.");
           },
