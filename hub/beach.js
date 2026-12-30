@@ -3,13 +3,14 @@ import { reward } from "./reward.js?v=16";
 const root = document.documentElement;
 if (root.classList.contains("beach-entry")) {
   const overlay = document.querySelector("#beach-entry");
-  const question = document.querySelector("#beach-question");
-  const buttons = overlay.querySelectorAll("[data-open]");
+  const button = overlay.querySelector("[data-open]");
+  const label = button.querySelector("span");
+  const progress = overlay.querySelector("#beach-progress");
   const note = document.querySelector("#beach-note");
   const status = overlay.querySelector("[role=status]");
   const intro = document.querySelector("#beach-intro");
   const behind = document.querySelectorAll("body > header, body > footer, #beach-story");
-  let step = "age";
+  let halfway = false;
   let busy = false;
   let trackedStart = false;
 
@@ -20,21 +21,6 @@ if (root.classList.contains("beach-entry")) {
     intro.focus({ preventScroll: true });
   }
 
-  function followUp(next, title, firstChoice, secondChoice) {
-    step = next;
-    overlay.classList.add("follow-up");
-    question.textContent = title;
-    buttons[0].textContent = firstChoice;
-    buttons[1].textContent = secondChoice;
-    overlay.classList.toggle("long-choices", Math.max(firstChoice.length, secondChoice.length) > 11);
-    note.hidden = step === "interest";
-    for (const el of [overlay, ...buttons]) {
-      if (note.hidden) el.removeAttribute("aria-describedby");
-      else el.setAttribute("aria-describedby", note.id);
-    }
-    overlay.focus({ preventScroll: true });
-  }
-
   for (const el of behind) el.inert = true;
   overlay.focus({ preventScroll: true });
   overlay.onkeydown = event => {
@@ -43,13 +29,13 @@ if (root.classList.contains("beach-entry")) {
 
   async function requestAd() {
     try {
-      // The local preview never requests live inventory. Both answers use the same slot.
+      // Local previews only request ads when the mock is installed.
       if (window.googletag || /^(www\.)?therainbowhub\.com$/.test(location.hostname)) {
         return await reward(null, {
           requireClose: true,
           onVisible: () => {
             overlay.classList.add("ad-visible");
-            if (step !== "age" || trackedStart) return;
+            if (halfway || trackedStart) return;
             window.initMetaPixel();
             trackedStart = true;
             window.fbq("trackCustom", "QuizStart");
@@ -65,38 +51,29 @@ if (root.classList.contains("beach-entry")) {
     }
   }
 
-  async function unlock(button) {
+  button.onclick = async () => {
     if (busy) return;
     busy = true;
-    const label = button.textContent;
     status.textContent = "";
-    for (const el of buttons) el.disabled = true;
-    let outcome;
-    if (step !== "interest") {
-      button.textContent = "Loading…";
-      outcome = await requestAd();
-      button.textContent = label;
-    }
-    if (outcome !== "cancelled") {
-      overlay.classList.add("next-loading");
-      status.textContent = step === "preference" ? "Loading article…" : "Loading next question…";
-      await new Promise(resolve => setTimeout(resolve, 550));
-      status.textContent = "";
-      overlay.classList.remove("next-loading");
-    }
-    for (const el of buttons) el.disabled = false;
+    button.disabled = true;
+    label.textContent = "Loading…";
+    const outcome = await requestAd();
     busy = false;
+    button.disabled = false;
     if (outcome === "cancelled") {
+      label.textContent = halfway ? "Continue" : "See now";
       status.textContent = "Ad closed early. Try again to continue.";
       button.focus({ preventScroll: true });
-    } else if (step === "age") {
-      followUp("interest", overlay.dataset.interest, "Yes", "I’m curious");
-    } else if (step === "interest") {
-      const { preference, first, second } = overlay.dataset;
-      followUp("preference", preference, first, second);
+    } else if (!halfway) {
+      // As before, skip an unavailable slot rather than blocking the reader.
+      halfway = true;
+      progress.hidden = false;
+      label.textContent = "Continue";
+      note.textContent = "Watch one more short ad to unlock the article.";
+      button.setAttribute("aria-describedby", "beach-progress beach-note");
+      button.focus({ preventScroll: true });
     } else {
       openArticle();
     }
-  }
-  for (const button of buttons) button.onclick = () => unlock(button);
+  };
 }
