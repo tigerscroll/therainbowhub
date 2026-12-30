@@ -145,6 +145,9 @@ try {
       assert.deepEqual(await p.evaluate(() => [metric.meta, adRequests]), [0, 0]);
       for (const step of [0, 1]) {
         const start = step ? next : answers.nth(retry);
+        await p.keyboard.press("Escape");
+        assert(await start.isVisible());
+        assert(!(await p.isVisible("#beach-story, body > footer")));
         if (retry) {
           await start.tap();
           await p.evaluate(() => closeAd());
@@ -159,11 +162,15 @@ try {
         assert.equal(await meter.evaluate(el => !el.parentElement.hidden), Boolean(step));
         assert(!(await p.isVisible("#beach-rest")));
         await p.evaluate(() => closeAd());
+        await p.waitForSelector("#beach-entry.next-loading");
+        assert(!(await p.isVisible("#beach-story, body > footer")));
+        assert(!(await p.isVisible("#beach-continue")));
         if (!step) {
           await meter.waitFor();
           assert.equal(await p.innerText("#beach-progress label"), "50% complete");
           assert.equal(await meter.evaluate(el => el.position), 0.5);
-          assert.equal(await p.innerText("#beach-title"), "Content Is Ready");
+          assert.equal(await p.innerText("#beach-title"), "Almost there!");
+          assert(await p.isVisible(".beach-success"));
           assert(!(await answers.first().isVisible()));
           assert.equal(await next.innerText(), "Continue");
           assert.equal(await p.innerText("#beach-note"), "Watch one more short ad to unlock the article.");
@@ -182,10 +189,20 @@ try {
     await go(path + "?utm=no-fill");
     await p.evaluate(() => window.noAd = true);
     await answers.first().tap();
-    await meter.waitFor();
-    await next.tap();
-    await p.waitForSelector("#beach-rest");
+    await p.waitForSelector("#beach-entry [role=status]:not(:empty)");
+    assert(!(await meter.isVisible()));
+    assert(!(await p.isVisible("#beach-story")));
     assert.equal(await p.evaluate(() => metric.meta), 0);
+    await p.evaluate(() => window.noAd = false);
+    await answers.last().tap();
+    await p.evaluate(() => { grant(); closeAd(); });
+    await meter.waitFor();
+    await p.evaluate(() => window.noAd = true);
+    await next.tap();
+    await p.waitForSelector("#beach-entry [role=status]:not(:empty)");
+    assert(await meter.isVisible());
+    assert(!(await p.isVisible("#beach-story")));
+    assert.equal(await p.evaluate(() => metric.meta), 1);
   }
   const checkCard = async (selector) => {
     const card = p.locator(selector);

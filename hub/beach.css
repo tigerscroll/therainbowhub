@@ -1,7 +1,8 @@
 .beach-utm body.beach > header,
 .beach #beach-entry { display: none; }
 .beach-entry { overflow: hidden; }
-.beach-entry .beach #beach-story { display: none; }
+.beach-entry .beach #beach-story,
+.beach-entry body.beach > footer { display: none; }
 .beach-entry .beach #beach-entry {
   display: grid;
   position: fixed;
@@ -28,7 +29,7 @@
   letter-spacing: -.045em;
   margin: 0;
 }
-.site.beach .beach-card:has(.beach-options:not([hidden])) h2 {
+.site.beach #beach-entry:not(.halfway) h2 {
   font-size: clamp(44px, 14vw, 76px);
   line-height: 1.03;
   letter-spacing: -.025em;
@@ -40,6 +41,11 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(12px, 3vw, 20px);
+}
+.beach-success { display: none; }
+#beach-entry.halfway:not(.next-loading) .beach-success {
+  display: block;
+  margin: 0 auto 18px;
 }
 #beach-progress {
   margin-top: 24px;
@@ -106,6 +112,36 @@
 }
 .site.beach [role=status]:empty { display:none; }
 .site.beach #beach-entry [role=status] { margin-top: 12px; color: #963524; }
+#beach-entry.next-loading .beach-card > :not([role=status]),
+#beach-entry.next-loading #beach-note { display: none; }
+.site.beach #beach-entry.next-loading [role=status] {
+  color: #271418;
+  font-size: 18px;
+  font-weight: 650;
+  margin: auto;
+}
+#beach-entry.next-loading [role=status]::before {
+  content: "";
+  display: block;
+  margin: 0 auto 16px;
+  width: 40px;
+  height: 40px;
+  border: 4px solid #fce5e9;
+  border-top-color: #da1034;
+  border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #beach-entry.next-loading [role=status]::before { animation: beach-spin .7s linear infinite; }
+  .beach-success { animation: beach-pop .4s ease-out; }
+  #beach-meter::-webkit-progress-value { animation: beach-fill .5s ease-out; }
+  #beach-meter::-moz-progress-bar { animation: beach-fill .5s ease-out; }
+}
+@keyframes beach-spin { to { transform: rotate(1turn); } }
+@keyframes beach-pop {
+  from { opacity: 0; transform: scale(.7); }
+  70% { transform: scale(1.06); }
+}
+@keyframes beach-fill { from { transform: translateX(-100%); } }
 .site.beach { background: white; }
 .site.beach main.wrap { width: 100%; margin-block: 0; }
 .beach #beach-story {

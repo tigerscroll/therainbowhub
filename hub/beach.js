@@ -24,9 +24,6 @@ if (root.classList.contains("beach-entry")) {
 
   for (const el of behind) el.inert = true;
   overlay.focus({ preventScroll: true });
-  overlay.onkeydown = event => {
-    if (event.key === "Escape" && !busy) openArticle();
-  };
 
   async function requestAd() {
     try {
@@ -62,23 +59,31 @@ if (root.classList.contains("beach-entry")) {
     label.textContent = "Loading…";
     const outcome = await requestAd();
     label.textContent = original;
-    busy = false;
-    for (const control of buttons) control.disabled = false;
-    if (outcome === "cancelled") {
-      status.textContent = "Ad closed early. Try again to continue.";
+    if (outcome !== "granted") {
+      status.textContent = outcome === "cancelled"
+        ? "Ad closed early. Try again to continue."
+        : "No ad available right now. Please try again.";
+      busy = false;
+      for (const control of buttons) control.disabled = false;
       button.focus({ preventScroll: true });
-    } else if (!halfway) {
-      // As before, skip an unavailable slot rather than blocking the reader.
-      halfway = true;
-      options.hidden = true;
-      overlay.querySelector("#beach-title").textContent = "Content Is Ready";
-      progress.hidden = false;
-      next.hidden = false;
-      note.textContent = "Watch one more short ad to unlock the article.";
-      next.focus({ preventScroll: true });
-    } else {
-      openArticle();
+      return;
     }
+    overlay.classList.add("next-loading");
+    status.textContent = halfway ? "Opening article…" : "Loading next step…";
+    await new Promise(resolve => setTimeout(resolve, 550));
+    if (halfway) return openArticle();
+    halfway = true;
+    options.hidden = true;
+    overlay.querySelector("#beach-title").textContent = "Almost there!";
+    progress.hidden = false;
+    next.hidden = false;
+    note.textContent = "Watch one more short ad to unlock the article.";
+    status.textContent = "";
+    overlay.classList.remove("next-loading");
+    overlay.classList.add("halfway");
+    busy = false;
+    next.disabled = false;
+    next.focus({ preventScroll: true });
   }
   for (const button of buttons) button.onclick = unlock;
 }
