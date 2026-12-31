@@ -135,7 +135,7 @@ function engineerOpening([heading, answers]) {
       </div>
       <p role="status"></p>
     </div>
-    <p id="beach-note">Choose an answer to watch a short ad and continue.</p>
+    <p id="beach-note">Watch a short ad to continue.</p>
   </div>`;
 }
 const resumeHead = key => `<script>if (history.state?.${key}?.version === ${key === "engineer" ? 3 : 2}) {

@@ -93,7 +93,7 @@ for (const url of urls) {
       assert(page.includes(">" + challenges.get(url) + "</h1>"), url);
       assert(page.includes(url === "/engineer" ? "Engineering skills" : "Plumbing skills"));
       if (url === "/engineer") {
-        assert(page.includes("Choose an answer to watch a short ad and continue."));
+        assert(page.includes("Watch a short ad to continue."));
         for (const choice of questions[0][1]) assert(page.includes("<span>" + choice + "</span>"));
         assert.equal(questions.map(q => "AB"[q[2]]).join(""), "BAABBABAABBBABAABBAAABBAABABBAABABABBABAABBAABBAAB");
         assert(!page.includes("Are You Over 18?"));

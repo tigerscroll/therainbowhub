@@ -32,7 +32,7 @@ function showQuestion() {
   entry.querySelector("#question-number").textContent = "Question " + n;
   entry.querySelector("#beach-title").textContent = prompt;
   note.textContent = n === questions.length
-    ? "Choose an answer to watch a short ad and see your results."
+    ? "Watch a short ad for your results."
     : needsAd(n) ? openingNote : "";
   statusText.textContent = "";
   buttons.forEach((button, i) => {
