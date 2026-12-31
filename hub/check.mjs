@@ -9,7 +9,7 @@ const urls = new Set(
 );
 assert(!urls.has("/saved") && read("saved.html").includes('name="robots" content="noindex"'));
 urls.add("/saved");
-const challenges = new Map([["/engineer", "You're drifting away from your spacecraft. Which way should you throw your wrench to get back?"], ["/plumber", "Do You Think Like A Plumber?"]]);
+const challenges = new Map([["/engineer", "Which way should you throw your wrench to drift back to your spaceship?"], ["/plumber", "Do You Think Like A Plumber?"]]);
 const quizzes = [],
   graph = new Map();
 for (const file of fs.readdirSync("out/assets").filter(file => file.endsWith(".js"))) {

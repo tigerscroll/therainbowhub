@@ -27,6 +27,8 @@ function needsAd(n) {
 function showQuestion() {
   const n = answers.length + 1;
   const [prompt, options] = questions[n - 1];
+  entry.classList.toggle("first", n === 1);
+  entry.classList.toggle("long", prompt.length > 120);
   entry.querySelector("#question-number").textContent = "Question " + n;
   entry.querySelector("#beach-title").textContent = prompt;
   note.textContent = n === questions.length

@@ -126,7 +126,7 @@ const challengeStyle = `<link rel="stylesheet" href="${asset("intelligence.css")
 const entryStyle = `<link rel="stylesheet" href="${asset("beach.css")}">`;
 const entryScript = asset("beach.js");
 function engineerOpening([heading, answers]) {
-  return `<div id="beach-entry" class="warmup" role="group" aria-labelledby="beach-title" aria-describedby="beach-note" tabindex="-1">
+  return `<div id="beach-entry" class="warmup first" role="group" aria-labelledby="beach-title" aria-describedby="beach-note" tabindex="-1">
     <div class="beach-card">
       <div id="question-number">Question 1</div>
       <h1 id="beach-title" aria-live="polite">${heading}</h1>
