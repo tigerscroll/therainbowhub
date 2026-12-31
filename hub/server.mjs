@@ -44,7 +44,7 @@ http
           .toString()
           .replace(/<!-- publisher tags -->[\s\S]*?<!-- \/publisher tags -->/g, "")
           .replace(
-            /<!-- Meta Pixel -->[\s\S]*?(?=<script defer (?:blocking="render" )?src="\/assets\/test\.)/,
+            /<!-- Meta Pixel -->[\s\S]*?(?=<script defer (?:blocking="render" )?src="\/assets\/(?:test|engineer)\.)/,
             "",
           ),
       );

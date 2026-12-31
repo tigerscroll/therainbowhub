@@ -173,6 +173,7 @@ try {
   ]) {
     await p.goto(origin + path);
     await first.click();
+    await p.waitForFunction(() => !!window.grant);
     await p.evaluate(() => { grant(); closeAd(); });
     await p.waitForSelector("#beach-entry.next-loading");
     assert.equal(await p.evaluate(() => metric.meta), 1, path);
@@ -286,31 +287,89 @@ try {
     await go(path + "?utm_source=test");
     assert.equal(p.url(), base + "/engineer?utm_source=test");
   }
-  await go(`/${challenge}?utm_source=test`);
-  assert(!(await p.isVisible("header")));
-  const opening = plumber ? ".start" : ".beach-options button:first-child";
-  if (plumber) {
-    await checkCard("#exam .cover");
-    assert.equal(await p.innerText(".cover h1"), "Do You Think Like A Plumber?");
-    assert.equal(await p.innerText(".start"), "Start Test");
-  } else {
-    assert.equal(await p.innerText("#beach-title"), "Are You Ready To Begin?");
-    assert.deepEqual(await p.locator("#exam button:visible").allInnerTexts(), ["Yes"]);
-    assert.equal(await p.innerText("#beach-note"), "Watch two short ads to continue.");
+  if (!plumber) {
+    await go("/engineer?utm_source=test&manual&delayed");
+    assert(!(await p.isVisible("header")));
+    const choices = p.locator("#exam [data-open]");
+    const {questions} = await p.locator("#quiz-copy").evaluate(el => JSON.parse(el.textContent));
+    assert.equal(await p.evaluate(() => adRequests), 0);
     await p.tap("#beach-title");
     assert.equal(await p.evaluate(() => adRequests), 0);
-  }
+    const finish = async cancel => {
+      await p.waitForFunction(() => !!window.releaseAd);
+      await p.evaluate(() => { releaseAd(); delete window.releaseAd; });
+      assert(await p.isHidden("#beach-entry"));
+      if (!cancel) {
+        await p.evaluate(() => grant());
+        assert(await p.isHidden("#beach-entry"));
+      }
+      await p.evaluate(() => closeAd());
+    };
+    const breaks = [];
+    for (const [i, [prompt, options, answer]] of questions.entries()) {
+      const n = i + 1;
+      await p.waitForFunction(n => document.querySelector("#question-number")?.textContent === "Question " + n, n);
+      assert.equal(await p.innerText("#beach-title"), prompt);
+      assert.deepEqual(await choices.allInnerTexts(), options);
+      assert.equal(await p.innerText("#beach-note") !== "", [1,10,20,30,40,50].includes(n));
+      assert(await choices.evaluateAll(btns => btns.every(b => b.getBoundingClientRect().bottom <= innerHeight && b.scrollWidth <= b.clientWidth)
+        && document.documentElement.scrollWidth <= innerWidth), "Mobile fit: " + n);
+      const button = choices.nth(i % 5 ? answer : 1 - answer);
+      if (n === 1 || n === 30) {
+        await button.tap();
+        await finish(true);
+        await p.waitForSelector("#exam [role=status]:not(:empty)");
+        assert.equal(await p.innerText("#beach-title"), prompt);
+      }
+      const before = await p.evaluate(() => adRequests);
+      await button.tap();
+      if (n === 1 || n % 10 === 0) {
+        assert.equal(await button.innerText(), "Loading…");
+        await finish(false);
+        breaks.push(n);
+      }
+      await p.waitForFunction(n => history.state?.engineer?.choices.length === n, n);
+      assert.equal(await p.evaluate(() => adRequests), before + Number(breaks.includes(n)));
+      if (n === 20) {
+        assert.equal(await p.evaluate(() => metric.meta), 1);
+        await p.reload();
+      }
+    }
+    assert.deepEqual(breaks, [1,10,20,30,40,50]);
+    assert.match(await p.innerText(".result"), /40 \/ 50/);
+    assert.equal(await p.locator(".key section").count(), 10);
+    assert.deepEqual(await p.locator(".scores b").allTextContents(), Array(5).fill("8/10"));
+    assert.deepEqual(await p.evaluate(() => [metric.meta, anchorRequests, inlineSlots]), [0,0,0]);
+    await p.reload();
+    assert.match(await p.innerText(".result"), /40 \/ 50/);
+    await p.click("[data-action=restart]");
+    assert.equal(await p.innerText("#beach-title"), questions[0][0]);
+    for (const mode of ["no-fill","failed-start"]) {
+      await go("/engineer?" + mode);
+      if (mode === "failed-start") await p.evaluate(() => { window.failStart = true; });
+      await choices.first().tap();
+      await p.waitForFunction(() => document.querySelector("#question-number").textContent === "Question 2");
+      assert.equal(await p.evaluate(() => metric.meta), 0);
+    }
+    console.log("Engineer: 50 answers, ad positions, no-fill, retries, resume, results and restart passed.");
+  } else {
+  await go(`/${challenge}?utm_source=test`);
+  assert(!(await p.isVisible("header")));
+  const opening = ".start";
+  await checkCard("#exam .cover");
+  assert.equal(await p.innerText(".cover h1"), "Do You Think Like A Plumber?");
+  assert.equal(await p.innerText(".start"), "Start Test");
   for (const failure of ["no-fill", "failed-start"]) {
     await go(`/${challenge}?${failure}`);
     if (failure === "failed-start") await p.evaluate(() => { window.failStart = true; });
     await p.click(opening);
-    await p.waitForSelector(plumber ? ".choices" : "#beach-entry [role=status]:not(:empty)");
+    await p.waitForSelector(".choices");
     assert.equal(await p.evaluate(() => metric.meta), 0);
   }
   await p.setViewportSize({ width: 375, height: 667 });
   await go(`/${challenge}?utm_source=test&manual&delayed`);
-  if (plumber) assert.equal(await p.innerText(".cover .subtitle"), "Quick questions · instant feedback");
-  const coverBox = await p.locator(plumber ? ".cover" : ".beach-card").boundingBox();
+  assert.equal(await p.innerText(".cover .subtitle"), "Quick questions · instant feedback");
+  const coverBox = await p.locator(".cover").boundingBox();
   const { questions: bank, stages } = await p.evaluate(() =>
     JSON.parse(document.querySelector("#quiz-copy").textContent));
   let shown = 0;
@@ -318,9 +377,7 @@ try {
   const startQuickAd = async selector => {
     await p.click(selector);
     await p.waitForFunction(() => !!window.releaseAd);
-    if (!plumber && await p.isVisible("#beach-entry")) {
-      assert.equal(await p.innerText(selector), "Loading…");
-    } else {
+    {
       assert.equal(await p.innerText("dialog[open] h2"), "Quick ad first..\n(Close it top right)");
       assert.equal(await p.locator("dialog[open]").evaluate(el => getComputedStyle(el).outlineStyle), "none");
       assert.equal(await p.locator("dialog[open] .ad-close-hint").evaluate(el => getComputedStyle(el).fontWeight), "700");
@@ -339,21 +396,7 @@ try {
   await p.evaluate(() => closeAd());
   await startQuickAd(opening);
   await finishAd();
-  if (!plumber) {
-    await p.waitForSelector(".warmup");
-    assert.deepEqual(await p.locator("#exam button:visible").allInnerTexts(), ["Triangle", "Square"]);
-    await p.tap("text=Triangle");
-    await p.waitForSelector("text=10 teeth");
-    assert.deepEqual(await p.locator("#exam button:visible").allInnerTexts(), ["30 teeth", "10 teeth"]);
-    assert.equal(await p.evaluate(() => adRequests), 2);
-    assert(!(await p.isVisible("#beach-progress")));
-    await startQuickAd(".beach-options button:first-child");
-    await p.evaluate(() => closeAd());
-    await startQuickAd(".beach-options button:last-child");
-    await p.evaluate(() => grant());
-    assert.equal(await p.locator(".choices").count(), 0);
-    await p.evaluate(() => closeAd());
-  }
+
   assert.equal(await p.evaluate(() => metric.meta), 1);
   for (let i = 0; i < bank.length; i++) {
     await p.waitForSelector("[data-choice]:enabled");
@@ -404,8 +447,8 @@ try {
   await p.waitForSelector(".result");
   assert.match(await p.innerText(".result"), /80\/100/);
   assert.equal(await p.locator(".key section").count(), 20);
-  assert.equal(await p.innerText(".scores small").then(s => s.toLowerCase()), plumber ? "plumbing skills" : "engineering fields");
-  assert.equal(shown, plumber ? 13 : 15); // Includes early-close retries.
+  assert.equal(await p.innerText(".scores small").then(s => s.toLowerCase()), "plumbing skills");
+  assert.equal(shown, 13); // Includes early-close retries.
   assert.deepEqual(await p.locator(".scores b").allTextContents(), Array(10).fill("8/10"));
   assert.deepEqual(await p.evaluate(() => [adRequests, metric.meta, anchorRequests, inlineSlots]), [9,0,0,0]);
   await p.click("[data-action=restart]");
@@ -416,6 +459,7 @@ try {
   await p.reload();
   await p.waitForSelector(".landing");
   console.log(challenge + ": ten checkpoints, answer review, retries, resume and restart passed");
+  }
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();

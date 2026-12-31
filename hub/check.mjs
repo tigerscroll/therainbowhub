@@ -9,14 +9,14 @@ const urls = new Set(
 );
 assert(!urls.has("/saved") && read("saved.html").includes('name="robots" content="noindex"'));
 urls.add("/saved");
-const challenges = new Map([["/engineer", "Are You Ready To Begin?"], ["/plumber", "Do You Think Like A Plumber?"]]);
+const challenges = new Map([["/engineer", "You're drifting away from your spacecraft. Which way should you throw your wrench to get back?"], ["/plumber", "Do You Think Like A Plumber?"]]);
 const quizzes = [],
   graph = new Map();
 for (const file of fs.readdirSync("out/assets").filter(file => file.endsWith(".js"))) {
   const js = read("assets/" + file);
   assert(!js.includes("archersfishing.com"), file);
   const startEvent = 'window.fbq("trackCustom", "QuizStart")';
-  assert.equal(js.split(startEvent).length - 1, /^(test|beach)\./.test(file) ? 1 : 0, file);
+  assert.equal(js.split(startEvent).length - 1, /^(test|beach|engineer)\./.test(file) ? 1 : 0, file);
   assert.doesNotMatch(js.replace(startEvent, ""), /trackCustom|gtag\(["']event["']/i, file);
   assert.doesNotMatch(file, /^(quiz-ads|ogury)\./);
   assert.doesNotMatch(js, /\.defineSlot\(|OutOfPageFormat\.(?!REWARDED)/, file);
@@ -46,9 +46,10 @@ for (const url of urls) {
   assert.doesNotMatch(page, /quiz-ads\.|data-bidder=|intelligence-inline|fish-next/, url);
   assert(!page.includes("mwtw.presage.io/v1/tag.js"), url);
   if (challenges.has(url)) {
-    assert.match(page, /<script defer blocking="render" src="\/assets\/test\./);
+    assert.match(page, /<script defer blocking="render" src="\/assets\/(?:test|engineer)\./);
   }
-  assert.equal(page.includes("/assets/intelligence."), challenges.has(url), url);
+  assert.equal(page.includes("/assets/intelligence."), url === "/plumber", url);
+  assert.equal(page.includes("/assets/engineer."), url === "/engineer", url);
   assert.doesNotMatch(page, /id="beach-gate"|data-direct|adults?-only/i, url);
   assert(!page.includes("undefined") && !page.toLowerCase().includes("archersfishing"), url);
   const visible = page.replace("Engineering Test", "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
@@ -74,36 +75,40 @@ for (const url of urls) {
   }
   assert.doesNotMatch(page, /trackCustom|QuizStart|gtag\(["']event["']/i, url);
   if (quiz) {
-    assert(page.includes(url === "/engineer" ? 'data-unlock="' : 'data-action="start"'), url);
+    assert(page.includes(url === "/engineer" ? 'data-engineering' : 'data-action="start"'), url);
     quizzes.push(url);
     const { questions, skills, labels } = JSON.parse(quiz[1]);
     assert.equal(JSON.parse(quiz[1]).attemptKey, url.slice(1));
-    assert.equal(questions.length, 100);
-    assert.equal(skills.length, 10);
+    const engineering = url === "/engineer";
+    const choicesPerQuestion = engineering ? 2 : 4;
+    assert.equal(questions.length, engineering ? 50 : 100);
+    assert.equal(skills.length, questions.length / 10);
     assert.equal(new Set(questions.map(([prompt]) => prompt)).size, questions.length);
     {
       const { resultAds, stages } = JSON.parse(quiz[1]);
-      assert.equal(resultAds, 0); // Checkpoint 10 already unlocks results.
-      assert.equal(stages.length, 10);
-      assert.equal(new Set(stages).size, 10);
+      assert.equal(resultAds, 0);
+      assert.equal(stages.length, skills.length);
+      assert.equal(new Set(stages).size, skills.length);
       assert.deepEqual(skills, stages);
       assert(page.includes(">" + challenges.get(url) + "</h1>"), url);
-      assert(page.includes(url === "/engineer" ? "Engineering fields" : "Plumbing skills"));
+      assert(page.includes(url === "/engineer" ? "Engineering skills" : "Plumbing skills"));
       if (url === "/engineer") {
-        assert(page.includes("Watch two short ads to continue."));
+        assert(page.includes("Choose an answer to watch a short ad and continue."));
+        for (const choice of questions[0][1]) assert(page.includes("<span>" + choice + "</span>"));
+        assert.equal(questions.map(q => "AB"[q[2]]).join(""), "BAABBABAABBBABAABBAAABBAABABBAABABABBABAABBAABBAAB");
         assert(!page.includes("Are You Over 18?"));
         assert(!page.includes('data-action="start"'));
       } else {
         assert.match(page, />Start Test<\/button>/);
         assert.match(page, /class="subtitle">Quick questions · instant feedback<\/p>/);
       }
-      assert.match(page, /There are ten rounds of ten questions\./);
-      assert(questions.every(q => q[1].length === 4 && q[1].every(Boolean)));
-      for (let i = 0; i < 4; i++) assert.equal(questions.filter(q => q[2] === i).length, 25);
+      if (!engineering) assert.match(page, /There are ten rounds of ten questions\./);
+      assert(questions.every(q => q[1].length === choicesPerQuestion && q[1].every(Boolean)));
+      if (!engineering) for (let i = 0; i < 4; i++) assert.equal(questions.filter(q => q[2] === i).length, 25);
     }
     for (const [q, choices, index, why] of questions) {
       assert(why && q && choices[index], q);
-      assert.equal(new Set(choices).size, 4, q);
+      assert.equal(new Set(choices).size, choicesPerQuestion, q);
     }
     for (const [k, v] of Object.entries(labels))
       if (k.includes("%n")) assert(v.includes("%n"), k + " " + v);

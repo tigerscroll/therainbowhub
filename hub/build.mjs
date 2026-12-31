@@ -80,11 +80,11 @@ const plumberTitle = "Do You Think Like A Plumber?";
 const plumberDescription = "Follow a leak, read a pipe layout and work out how much water a building uses. Explore plumbing through practical decisions and get a score for each skill.";
 function challengeQuestions(key) {
   const blocks = read(key + ".txt").split(/^# /m).slice(1).map(block => block.trim().split("\n"));
-  if (blocks.length !== 10) throw Error("Expected ten rounds: " + key);
+  if (blocks.length !== (key === "engineer" ? 5 : 10)) throw Error("Unexpected round count: " + key);
   const stages = blocks.map(([name]) => name);
   // Balanced positions with a stable order on resume.
   const positions = Array.from({length: 100}, (_, i) => i % 4);
-  let seed = key === "engineer" ? 173 : 347;
+  let seed = 347;
   for (let i = positions.length - 1; i > 0; i--) {
     seed = (seed * 16807) % 2147483647;
     const j = seed % (i + 1);
@@ -94,6 +94,11 @@ function challengeQuestions(key) {
     if (rows.length !== 10) throw Error(name);
     return rows.map(row => {
       const fields = row.split("|");
+      if (key === "engineer") {
+        const [prompt, a, b, correct, why] = fields;
+        if (fields.length !== 5 || fields.some(s => !s.trim()) || !["A", "B"].includes(correct)) throw Error(row);
+        return [prompt, [a, b], correct === "A" ? 0 : 1, why];
+      }
       if (fields.length !== 6 || fields.some(s => !s.trim())) throw Error(key + ": " + row);
       const [prompt, answer, b, c, d, why] = fields;
       const position = positions.pop();
@@ -116,28 +121,28 @@ const slug = (s) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/-$/, "");
 const pixel = `<script>${read("meta.js")}</script>`;
-const head = read("head.html").replace("/assets/test.js", asset("test.js"));
+const head = read("head.html");
 const challengeStyle = `<link rel="stylesheet" href="${asset("intelligence.css")}">`;
 const entryStyle = `<link rel="stylesheet" href="${asset("beach.css")}">`;
 const entryScript = asset("beach.js");
-function engineerOpening(heading) {
-  return `<div id="beach-entry" role="group" aria-labelledby="beach-title" aria-describedby="beach-note" tabindex="-1">
+function engineerOpening([heading, answers]) {
+  return `<div id="beach-entry" class="warmup" role="group" aria-labelledby="beach-title" aria-describedby="beach-note" tabindex="-1">
     <div class="beach-card">
-      <h1 id="beach-title">${heading}</h1>
+      <div id="question-number">Question 1</div>
+      <h1 id="beach-title" aria-live="polite">${heading}</h1>
       <div class="beach-options">
-        <button type="button" data-open aria-describedby="beach-note"><span>Yes</span></button>
-        <button type="button" data-open aria-describedby="beach-note" hidden><span></span></button>
+        ${answers.map(answer => `<button type="button" data-open aria-describedby="beach-note"><span>${answer}</span></button>`).join("")}
       </div>
       <p role="status"></p>
     </div>
-    <p id="beach-note">Watch two short ads to continue.</p>
+    <p id="beach-note">Choose an answer to watch a short ad and continue.</p>
   </div>`;
 }
-const resumeHead = key => `<script>if (history.state?.${key}?.version === 2) {
+const resumeHead = key => `<script>if (history.state?.${key}?.version === ${key === "engineer" ? 3 : 2}) {
   history.scrollRestoration = "manual";
   document.fonts?.load("900 24px Fraunces").catch(() => {});
   document.documentElement.classList.add("resuming");
-}</script>` + head.replace('<script defer src=', '<script defer blocking="render" src=');
+}</script>` + head.replace("/assets/test.js", asset(key === "engineer" ? "engineer.js" : "test.js")).replace('<script defer src=', '<script defer blocking="render" src=');
 
 // Reject malformed lesson content rather than publishing an incomplete page.
 function lessonsFor(file, count) {
@@ -168,7 +173,7 @@ const caseStudy = ([heading, context, method, question, solution]) =>
   const lang = "en";
   const translate = s => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
   const [ui, names, descriptions, info, about, policy, tools] = rows("copy").map(r => r.map(translate));
-  const description = "Explore the choices engineers make, from designing a bridge to programming a robot. See your score in each field and learn from the answers.";
+  const description = "Predict how a spacecraft moves, why a bridge bends and what makes a rover sink. Choose between two answers and see the reasoning behind each one you miss.";
   const href = key => "/" + key;
   const link = (key, s, cls = "") =>
     `<a class="${cls}" href="${href(key)}">${s}</a>`;
@@ -184,7 +189,7 @@ const caseStudy = ([heading, context, method, question, solution]) =>
     const url = href(key);
     const isQuiz = mode === "quiz";
     const useAds = isQuiz || mode === "beach" || key === "" || sections.some(section => key.startsWith(section + "/"));
-    const scripts = isQuiz ? challengeStyle + (key === "engineer" ? entryStyle : "") + resumeHead(key)
+    const scripts = isQuiz ? (key === "engineer" ? entryStyle + `<link rel="stylesheet" href="${asset("engineer.css")}">` : challengeStyle) + resumeHead(key)
       : mode === "beach" ? `<script>if ([...new URLSearchParams(location.search).keys()].some(k => /^utm(?:_|$)/i.test(k))) document.documentElement.classList.add("beach-utm","beach-entry");</script>
       ${entryStyle}
       <script type="module" src="${entryScript}"></script>`
@@ -206,19 +211,19 @@ ${body}</body></html>`,
   function challenge(key, pageTitle, intro, heading, scoreLabel) {
     const { questions, stages } = challengeQuestions(key);
     const engineering = key === "engineer";
-    const opening = engineering ? engineerOpening(heading) :
+    const opening = engineering ? engineerOpening(questions[0]) :
       `<div class="card cover" data-challenge="${key}"><h1>${heading}</h1><p class="subtitle">Quick questions · instant feedback</p><button class="primary start" data-action="start" aria-describedby="note">Start Test</button><p id="note">${about[2]}</p></div>`;
     const copy = JSON.stringify({
       skills: stages, questions, attemptKey: key, labels: { "Skill areas": scoreLabel }, stages, resultAds: 0, reviewAd: false,
     }).replaceAll("<", "\\u003c");
     page(
       key, pageTitle, intro,
-      `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"${engineering ? ` data-unlock="${entryScript}"` : ""}>${opening}</section><noscript>${about[9]}</noscript>
+      `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"${engineering ? ` data-engineering` : ""}>${opening}</section><noscript>${about[9]}</noscript>
       <div class="wrap"><article id="about" class="panel reading">${read(key + "-guide.html")}${next("jobs", "Explore more careers")}</article></div><dialog><div class="loader"></div><h2></h2></dialog>`,
       "quiz",
     );
   }
-  challenge("engineer", title, description, "Are You Ready To Begin?", "Engineering fields");
+  challenge("engineer", title, description, null, "Engineering skills");
   challenge("plumber", plumberTitle, plumberDescription, plumberTitle, "Plumbing skills");
   function featurePage(key, description) {
     const story = read(key + ".html");

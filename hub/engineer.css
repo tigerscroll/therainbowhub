@@ -1,0 +1,133 @@
+/* Keep the space palette inside the challenge, separate from the careers guide. */
+.resuming #exam { visibility: hidden; }
+#exam[data-engineering] {
+  --paper: #223B40;
+  --ink: #FDFDFB;
+  --blue: #91D7FD;
+  --accent: var(--blue);
+  --orange: #FE5003;
+  --coral: #E96D46;
+  --centre: #000000;
+  --cream: #2C494F;
+  --line: #63848A;
+  --edge: 1px solid var(--line);
+  --serif: Georgia, Cambria, "Times New Roman", serif;
+  --target: radial-gradient(circle closest-side, var(--centre) 18%, var(--orange) 19% 46%, var(--blue) 47% 99%, transparent 100%);
+
+  color: var(--ink);
+  background-color: var(--paper);
+  overflow-anchor: none;
+}
+/* Opposite cropped rings and five-column dot fields, drawn without image requests. */
+#exam {
+  --radius: min(32vw, 26svh, 300px);
+  --pitch: clamp(10px, 2.8vw, 20px);
+  --x: calc(var(--radius) * .15);
+  --y: calc(var(--radius) * -.12);
+  --rings: transparent 41%, var(--cream) 41.5% 56%, transparent 56.5% 72%, var(--cream) 72.5% 88%, transparent 88.5%;
+  background-image:
+    radial-gradient(circle var(--radius) at var(--x) var(--y), var(--rings)),
+    radial-gradient(circle var(--radius) at calc(100% - var(--x)) calc(100% - var(--y)), var(--rings));
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  margin: 0;
+}
+#exam::before, #exam::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  width: calc(5 * var(--pitch));
+  height: calc(4 * var(--pitch));
+  background: radial-gradient(circle closest-side, var(--line) 23%, transparent 30%) 0 0 / var(--pitch) var(--pitch);
+}
+#exam::before { top: var(--pitch); right: var(--pitch); }
+#exam::after { bottom: var(--pitch); left: var(--pitch); height: calc(5 * var(--pitch)); }
+
+
+#exam[data-engineering].landing {
+  background-color: var(--paper);
+  padding: 0;
+}
+#exam #beach-entry {
+  background: transparent;
+  grid-template-rows: minmax(0,1fr) auto minmax(64px,1fr);
+  padding-inline: clamp(16px,5vw,32px);
+}
+#exam #beach-entry .beach-card {
+  width: min(100%, 660px);
+  padding: 28px 0 16px;
+}
+#question-number {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  font-weight: 740;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--blue);
+  margin-bottom: clamp(16px,3svh,28px);
+}
+#question-number::before {
+  content: "";
+  width: 23px;
+  height: 23px;
+  background: var(--target);
+}
+#exam #beach-entry.warmup .beach-card #beach-title {
+  font: 700 clamp(25px,min(7.5vw,4.35svh),44px)/1.15 var(--serif);
+  color: var(--ink);
+  letter-spacing: -.018em;
+  word-spacing: normal;
+  max-width: none;
+  overflow-wrap: anywhere;
+}
+#exam #beach-entry.warmup .beach-options [data-open] {
+  background: var(--blue);
+  color: #0b2429;
+  box-shadow: 0 5px 0 #132e33;
+  font: 750 clamp(17px,4.7vw,24px)/1.22 system-ui,sans-serif;
+  letter-spacing: -.025em;
+  min-height: clamp(76px,11svh,100px);
+  padding: 14px 10px;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+#exam #beach-entry .beach-options [data-open]:disabled:not(.chosen) { opacity: .65; }
+#exam #beach-entry.warmup .beach-options [data-open].chosen {
+  background: var(--orange);
+  color: var(--centre);
+  transform: translateY(3px);
+  box-shadow: 0 2px 0 #132e33;
+}
+@media (hover:hover) {
+  #exam #beach-entry.warmup .beach-options [data-open]:enabled:hover { background: #70c8f6; }
+}
+#exam #beach-entry #beach-note {
+  color: var(--ink);
+  max-width: min(64%,36ch);
+  line-height: 1.35;
+  font-size: 14px;
+}
+#exam #beach-entry [role=status] { color: var(--ink); }
+#exam #beach-entry.next-loading [role=status]::before {
+  border-color: var(--line);
+  border-top-color: var(--orange);
+}
+@media(max-height:550px) {
+  #exam #beach-entry { padding-block: 10px; grid-template-rows: 1fr auto 1fr; }
+  #exam #beach-entry .beach-card { padding-block: 6px 12px; }
+  #exam #beach-entry.warmup .beach-card #beach-title { font-size: 22px; }
+  #exam #beach-entry.warmup .beach-options [data-open] { margin-top: 14px; min-height: 56px; font-size: 17px; padding: 10px; }
+  #question-number { margin-bottom: 8px; }
+}
+#exam.play { padding: 54px max(16px, (100% - 560px)/2) 32px; text-align:center; }
+#exam.play .card { background:var(--cream); border:1px solid var(--line); }
+#exam.play .result { display:block; }
+#exam.play small, #exam.play .right, #exam.play .scores b { color:var(--blue); }
+#exam.play .result h1 { display:block; color:var(--ink); background:none; font:700 54px/1 var(--serif); }
+#exam.play h2 { font-family:var(--serif); }
+#exam.play .minor { background:var(--blue); color:var(--paper); width:100%; margin:0 auto 20px; min-height:56px; }
+#exam.play .key p:not(.right) { color:var(--ink); }
