@@ -209,13 +209,13 @@ try {
       assert(note.y > p.viewportSize().height - 80 && note.y + note.height <= p.viewportSize().height);
       assert.deepEqual(await answers.allInnerTexts(), ["Yes"]);
       assert.equal(await p.locator("#beach-entry button:visible").count(), 1);
-      assert.equal(await p.locator(".article-exit").getAttribute("href"), "/");
       assert.equal((await answers.boundingBox()).width, (await p.locator(".beach-card").boundingBox()).width);
       assert(!(await next.isVisible()));
       assert(!(await meter.isVisible()));
       assert.deepEqual(await p.evaluate(() => [metric.meta, adRequests]), [0, 0]);
       for (const step of [0, 1]) {
         const start = step ? next : answers;
+        assert.equal(await p.locator("#beach-entry a").count(), 0);
         await p.keyboard.press("Escape");
         assert(await start.isVisible());
         assert(!(await p.isVisible("#beach-story, body > footer")));
