@@ -4,7 +4,8 @@ import assert from "node:assert/strict";
 const base = "http://127.0.0.1:" + (process.env.PORT || 4280);
 const challenge = process.env.CHALLENGE || "engineer";
 const plumber = challenge === "plumber";
-assert(plumber || challenge === "engineer");
+const intelligence = challenge === "intelligence";
+assert(plumber || intelligence || challenge === "engineer");
 const browser = await chromium.launch({ channel: "chrome" });
 try {
   const p = await browser.newPage({ hasTouch: true });
@@ -15,7 +16,7 @@ try {
       ? route.continue()
       : route.abort(),
   );
-  const go = (key) => p.goto(base + key);
+  const go = (key) => p.goto(base + key, {waitUntil: "domcontentloaded"});
   await p.setViewportSize({ width: 360, height: 800 });
   for (const path of ["/", "/jobs", "/jobs/engineering", "/jobs/nurse", "/topics", "/guides", "/tools", "/engineer", "/plumber", "/examples"]) {
     await go(path);
@@ -283,11 +284,13 @@ try {
     assert.equal((await go(path)).status(), 404);
     assert.equal(await p.locator("#exam, #beach-gate").count(), 0);
   }
-  for (const path of ["/intelligence", "/de/intelligence", "/fishing", "/de/nasa"]) {
+  await go("/de/intelligence?utm_source=test");
+  assert.equal(p.url(), base + "/intelligence?utm_source=test");
+  for (const path of ["/fishing", "/de/nasa"]) {
     await go(path + "?utm_source=test");
     assert.equal(p.url(), base + "/engineer?utm_source=test");
   }
-  if (!plumber) {
+  if (challenge === "engineer") {
     await go("/engineer?utm_source=test&manual&delayed");
     assert(!(await p.isVisible("header")));
     const choices = p.locator("#exam [data-open]");
@@ -317,7 +320,9 @@ try {
       const button = choices.nth(i % 5 ? answer : 1 - answer);
       if (n === 1 || n === 30) {
         await button.tap();
+        if (n === 1) assert.equal(await p.evaluate(() => metric.meta), 0);
         await finish(true);
+        assert.deepEqual(await p.evaluate(() => [metric.meta, history.state.engineer.tracked]), [n === 1 ? 1 : 0, true]);
         await p.waitForSelector("#exam [role=status]:not(:empty)");
         assert.equal(await p.innerText("#beach-title"), prompt);
       }
@@ -344,6 +349,21 @@ try {
     assert.match(await p.innerText(".result"), /40 \/ 50/);
     await p.click("[data-action=restart]");
     assert.equal(await p.innerText("#beach-title"), questions[0][0]);
+    await p.evaluate(() => {
+      const pixel = window.fbq;
+      window.fbq = (...args) => {
+        window.fbq = pixel;
+        throw Error("Simulated blocked pixel");
+      };
+    });
+    await choices.first().tap();
+    await finish(true);
+    await p.waitForSelector("#exam [role=status]:not(:empty)");
+    assert.equal(await p.evaluate(() => history.state.engineer.tracked), false);
+    await choices.first().tap();
+    await finish(false);
+    await p.waitForFunction(() => history.state?.engineer?.choices.length === 1);
+    assert.deepEqual(await p.evaluate(() => [metric.meta, history.state.engineer.tracked]), [1, true]);
     for (const mode of ["no-fill","failed-start"]) {
       await go("/engineer?" + mode);
       if (mode === "failed-start") await p.evaluate(() => { window.failStart = true; });
@@ -357,8 +377,9 @@ try {
   assert(!(await p.isVisible("header")));
   const opening = ".start";
   await checkCard("#exam .cover");
-  assert.equal(await p.innerText(".cover h1"), "Do You Think Like A Plumber?");
-  assert.equal(await p.innerText(".start"), "Start Test");
+  assert.equal(await p.innerText(".cover h1"), intelligence ? "Ready To Begin?" : "Do You Think Like A Plumber?");
+  assert.equal(await p.textContent(".start"), "Start Test");
+  if (intelligence) assert.equal(await p.locator(".start").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(40, 93, 221)");
   for (const failure of ["no-fill", "failed-start"]) {
     await go(`/${challenge}?${failure}`);
     if (failure === "failed-start") await p.evaluate(() => { window.failStart = true; });
@@ -368,7 +389,7 @@ try {
   }
   await p.setViewportSize({ width: 375, height: 667 });
   await go(`/${challenge}?utm_source=test&manual&delayed`);
-  assert.equal(await p.innerText(".cover .subtitle"), "Quick questions · instant feedback");
+  assert.equal(await p.textContent(".cover .subtitle"), "Quick questions · instant feedback");
   const coverBox = await p.locator(".cover").boundingBox();
   const { questions: bank, stages } = await p.evaluate(() =>
     JSON.parse(document.querySelector("#quiz-copy").textContent));
@@ -402,7 +423,7 @@ try {
     await p.waitForSelector("[data-choice]:enabled");
     const [prompt, , index] = bank[i];
     const stage = Math.floor(i / 10);
-    assert.doesNotMatch(await p.innerText("#exam"), /\b(quiz|test)\b/i);
+    if (plumber) assert.doesNotMatch(await p.innerText("#exam"), /\b(quiz|test)\b/i);
     assert.equal(await p.textContent(".prompt h1"), prompt);
     assert.equal(await p.textContent(".tag"), stages[stage] + " · Question " + (i % 10 + 1) + " of 10");
     assert.deepEqual(await p.evaluate(() => [anchorRequests, inlineSlots]), [0, 0]);
@@ -447,9 +468,9 @@ try {
   await p.waitForSelector(".result");
   assert.match(await p.innerText(".result"), /80\/100/);
   assert.equal(await p.locator(".key section").count(), 20);
-  assert.equal(await p.innerText(".scores small").then(s => s.toLowerCase()), "plumbing skills");
+  assert.equal(await p.innerText(".scores small").then(s => s.toLowerCase()), intelligence ? "skill areas" : "plumbing skills");
   assert.equal(shown, 13); // Includes early-close retries.
-  assert.deepEqual(await p.locator(".scores b").allTextContents(), Array(10).fill("8/10"));
+  assert.deepEqual(await p.locator(".scores b").allTextContents(), intelligence ? Array(5).fill("16/20") : Array(10).fill("8/10"));
   assert.deepEqual(await p.evaluate(() => [adRequests, metric.meta, anchorRequests, inlineSlots]), [9,0,0,0]);
   await p.click("[data-action=restart]");
   await p.click(opening);

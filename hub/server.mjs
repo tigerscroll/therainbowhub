@@ -5,8 +5,8 @@ const port = Number(
   process.env.PORT || process.argv.at(-1).match(/^\d+$/)?.[0] || 4280,
 );
 const root = fs.realpathSync("out");
-const oldChallenges = new Set(fs.readFileSync(path.join(root, "_redirects"), "utf8")
-  .split("\n").filter(line => line.endsWith(" /engineer 302")).map(line => line.split(" ")[0]));
+const oldChallenges = new Map(fs.readFileSync(path.join(root, "_redirects"), "utf8")
+  .split("\n").filter(line => / \/(engineer|intelligence) 302$/.test(line)).map(line => line.split(" ")));
 const mime = {
   ".css": "text/css",
   ".js": "application/javascript",
@@ -20,7 +20,7 @@ http
     const url = new URL(req.url, "http://localhost");
     const key = url.pathname.replace(/\/$/, "");
     if (oldChallenges.has(key)) {
-      res.writeHead(302, { Location: "/engineer" + url.search });
+      res.writeHead(302, { Location: oldChallenges.get(key) + url.search });
       return res.end();
     }
     const file = path.join(

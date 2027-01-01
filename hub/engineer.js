@@ -53,10 +53,11 @@ async function requestAd() {
       onVisible() {
         entry.classList.add("ad-visible");
         if (tracked || answers.length) return;
-        tracked = true;
-        save();
         window.initMetaPixel();
         window.fbq("trackCustom", "QuizStart");
+        tracked = true;
+        save();
+        console.log("[QuizStart] Opening ad started; Meta event queued.");
       },
     });
   } catch (error) {

@@ -16,6 +16,7 @@ for (const id of Object.keys(engineerLocales)) {
 }
 const quizzes = [],
   graph = new Map();
+challenges.set("/intelligence", "Ready To Begin?");
 for (const file of fs.readdirSync("out/assets").filter(file => file.endsWith(".js"))) {
   const js = read("assets/" + file);
   assert(!js.includes("archersfishing.com"), file);
@@ -30,11 +31,15 @@ const travelPaths = new Set(["/beach", "/hotels", "/events", "/stream"]);
 for (const path of travelPaths) assert(urls.has(path) && !read("_redirects").includes(path + " "));
 for (const prefix of ["", "de/", "fr/", "es/", "it/", "pt/"]) {
   for (const key of retired) {
+    if (key === "intelligence" && !prefix) {
+      assert(!read("_redirects").includes("\n/intelligence "));
+      continue;
+    }
     const route = prefix + key;
     assert(!urls.has("/" + route) && !fs.existsSync("out/" + route + ".html"), route);
     const quiz = key === "intelligence" || key === "nasa" || key === "fishing";
     if (quiz || !prefix) {
-      const target = quiz ? "/engineer" : "/guides";
+      const target = key === "intelligence" ? "/intelligence" : quiz ? "/engineer" : "/guides";
       assert(urls.has(target) && read("_redirects").split("\n").includes(`/${route} ${target} 302`), route);
     }
   }
@@ -52,14 +57,16 @@ for (const url of urls) {
   if (challenges.has(url)) {
     assert.match(page, /<script defer blocking="render" src="\/assets\/(?:test|engineer)\./);
   }
-  assert.equal(page.includes("/assets/intelligence."), url === "/plumber", url);
-  const engineering = challenges.has(url) && url !== "/plumber";
+  const intelligence = url === "/intelligence";
+  assert.equal(page.includes("/assets/intelligence."), intelligence || url === "/plumber", url);
+  assert.equal(page.includes("/assets/plumber."), url === "/plumber", url);
+  const engineering = url.endsWith("/engineer");
   const lang = engineering && url !== "/engineer" ? url.split("/")[1] : "en";
   assert.equal(page.includes("/assets/engineer."), engineering, url);
   assert.doesNotMatch(page, /id="beach-gate"|data-direct|adults?-only/i, url);
   assert(!page.includes("undefined") && !page.toLowerCase().includes("archersfishing"), url);
   const visible = page.replace("Engineering Test", "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
-  if (lang === "en") assert.doesNotMatch(challenges.has(url) ? visible.replace("Start Test", "") : visible, /\b(?:quiz|test)/i, url);
+  if (lang === "en" && !intelligence) assert.doesNotMatch(challenges.has(url) ? visible.replace("Start Test", "") : visible, /\b(?:quiz|test)/i, url);
   const links = new Set();
   for (const [, href] of page.matchAll(/(?:href|src|value)="(\/[^"]*)"/g)) {
     if (href.startsWith("/assets/")) assert(fs.existsSync("out" + href), href);
@@ -87,14 +94,15 @@ for (const url of urls) {
     assert.equal(JSON.parse(quiz[1]).attemptKey, url.split("/").at(-1));
     const choicesPerQuestion = engineering ? 2 : 4;
     assert.equal(questions.length, engineering ? 50 : 100);
-    assert.equal(skills.length, questions.length / 10);
+    assert.equal(skills.length, intelligence ? 5 : questions.length / 10);
     assert.equal(new Set(questions.map(([prompt]) => prompt)).size, questions.length);
     {
       const { resultAds, stages } = JSON.parse(quiz[1]);
       assert.equal(resultAds, 0);
-      assert.equal(stages.length, skills.length);
-      assert.equal(new Set(stages).size, skills.length);
-      assert.deepEqual(skills, stages);
+      assert.equal(stages.length, questions.length / 10);
+      assert.equal(new Set(stages).size, stages.length);
+      if (intelligence) assert.deepEqual(skills, ["Patterns", "Logic", "Words", "Spatial thinking", "Numbers"]);
+      else assert.deepEqual(skills, stages);
       assert(page.includes(">" + challenges.get(url) + "</h1>"), url);
       if (engineering) {
         assert(page.includes(`<p id="beach-note">${labels.opening}</p>`));
@@ -150,4 +158,4 @@ assert.deepEqual(
 );
 assert.deepEqual(quizzes.sort(), [...challenges.keys()].sort());
 assert([...urls].filter(url => url.startsWith("/jobs/")).length >= 38);
-console.log("Passed: English careers, links, assets, wording, both challenge banks and scoring.");
+console.log("Passed: English careers, links, assets, wording, all challenge banks and scoring.");

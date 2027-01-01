@@ -43,7 +43,8 @@ function write(file, content) {
   fs.writeFileSync(output, content);
 }
 const asset = name => versionedAsset(write, "assets/" + name, fs.readFileSync("hub/" + name));
-const stylesheets = shellAssets(write, {ads: true}) + `<link rel="stylesheet" href="${asset("hub.css")}">`;
+const classicStyles = shellAssets(write, {ads: true});
+const stylesheets = classicStyles + `<link rel="stylesheet" href="${asset("hub.css")}">`;
 const plainStyles = shellAssets(write) + `<link rel="stylesheet" href="${asset("hub.css")}">`;
 const sections = ["jobs", "topics", "guides", "examples", "tools"];
 for (const asset of [
@@ -64,9 +65,10 @@ write(
     ...["photos", "marry", "soulmate", "future", "apartments"].map(key => `/${key} /guides 302\n`),
     ...["article", "beaches", "streaming", "mobilityscooter", "hearingaids",
       "dentalimplants", "courses", "perfectly"].map(key => `/${key} /guides 302\n`),
-    ...Object.keys(languages).flatMap(lang => ["/intelligence", "/nasa", "/fishing"].map(path =>
+    ...Object.keys(languages).flatMap(lang => ["/nasa", "/fishing"].map(path =>
       `${localized(lang, path)} /engineer 302\n`)),
     ...Object.keys(languages).filter(lang => lang !== "en").flatMap(lang => [
+      `/${lang}/intelligence /intelligence 302\n`,
       ...["", ...sections, "saved", "about", "contact", "terms", "privacy"].map(key =>
         `/${lang}${key ? "/" + key : ""} /${key} 302\n`),
       ...sections.map(section => `/${lang}/${section}/* /${section}/:splat 302\n`),
@@ -80,18 +82,61 @@ write(
 const title = "Would You Make The Perfect Engineer?";
 const plumberTitle = "Do You Think Like A Plumber?";
 const plumberDescription = "Follow a leak, read a pipe layout and work out how much water a building uses. Explore plumbing through practical decisions and get a score for each skill.";
-function challengeQuestions(key) {
-  const blocks = read(key + ".txt").split(/^# /m).slice(1).map(block => block.trim().split("\n"));
-  if (blocks.length !== (key === "engineer" ? 5 : 10)) throw Error("Unexpected round count: " + key);
-  const stages = blocks.map(([name]) => name);
+function answerPositions(seed) {
   // Balanced positions with a stable order on resume.
   const positions = Array.from({length: 100}, (_, i) => i % 4);
-  let seed = 347;
   for (let i = positions.length - 1; i > 0; i--) {
     seed = (seed * 16807) % 2147483647;
     const j = seed % (i + 1);
     [positions[i], positions[j]] = [positions[j], positions[i]];
   }
+  return positions;
+}
+// Rows are grouped by skill: prompt | answer | three alternatives | explanation.
+// Each skill has two themed rounds. Indices 0 and 1 refer to its original
+// questions; 2–39 follow the corresponding section in intelligence.txt.
+const tests = [
+  ["Number trails", "Codes & cycles",
+    [2,0,7,8,10,11,14,19,24,31], [1,3,5,9,13,20,27,30,32,37]],
+  ["Detective logic", "Puzzle lab",
+    [0,1,4,6,15,17,18,22,36,37], [2,5,12,19,23,25,29,31,34,39]],
+  ["Word links", "Close reading",
+    [0,2,3,4,9,11,15,19,29,38], [1,7,13,22,24,30,32,35,37,39]],
+  ["Mental maps", "Shape builder",
+    [0,4,8,9,12,16,21,26,34,39], [1,5,6,7,10,15,20,27,30,35]],
+  ["Everyday maths", "Number showdown",
+    [0,1,2,9,10,18,21,27,28,39], [3,8,11,15,16,19,23,32,35,38]],
+];
+function intelligenceQuestions() {
+  const [[, , , ...skills], ...rowsFromFile] = rows("questions");
+  const original = rowsFromFile.map(([, prompt, a, b, c, d, index, why]) =>
+    [prompt, [a, b, c, d], Number(index), why]);
+  const groups = read("intelligence.txt").split(/^# .+$/m).slice(1);
+  const positions = answerPositions(173);
+  const bank = groups.map((group, skill) => [
+    ...original.slice(skill * 2, skill * 2 + 2),
+    ...group.trim().split("\n").map(row => {
+      const [prompt, answer, b, c, d, why] = row.split("|");
+      return [prompt, [answer, b, c, d], 0, why];
+    }),
+  ]);
+  const questions = [2, 3].flatMap(round => tests.flatMap((test, skill) =>
+    test[round].map(index => {
+      const [prompt, options, correct, why] = bank[skill][index];
+      const position = positions.pop();
+      const choices = options.filter((_, i) => i !== correct);
+      choices.splice(position, 0, options[correct]);
+      return [prompt, choices, position, why];
+    })));
+  const stages = [0, 1].flatMap(round => tests.map(test => test[round]));
+  return { questions, stages, skills };
+}
+function challengeQuestions(key) {
+  if (key === "intelligence") return intelligenceQuestions();
+  const blocks = read(key + ".txt").split(/^# /m).slice(1).map(block => block.trim().split("\n"));
+  if (blocks.length !== (key === "engineer" ? 5 : 10)) throw Error("Unexpected round count: " + key);
+  const stages = blocks.map(([name]) => name);
+  const positions = answerPositions(347);
   const questions = blocks.flatMap(([name, ...rows]) => {
     if (rows.length !== 10) throw Error(name);
     return rows.map(row => {
@@ -194,7 +239,9 @@ const caseStudy = ([heading, context, method, question, solution]) =>
       `<link rel="alternate" hreflang="${id}" href="${origin + localized(id === "x-default" ? "en" : id, href(key))}">`).join("") : "";
     const isQuiz = mode === "quiz";
     const useAds = isQuiz || mode === "beach" || key === "" || sections.some(section => key.startsWith(section + "/"));
-    const scripts = isQuiz ? (key === "engineer" ? entryStyle + `<link rel="stylesheet" href="${asset("engineer.css")}">` : challengeStyle) + resumeHead(key)
+    const quizStyle = key === "engineer" ? entryStyle + `<link rel="stylesheet" href="${asset("engineer.css")}">`
+      : key === "plumber" ? challengeStyle + `<link rel="stylesheet" href="${asset("plumber.css")}">` : challengeStyle;
+    const scripts = isQuiz ? quizStyle + resumeHead(key)
       : mode === "beach" ? `<script>if ([...new URLSearchParams(location.search).keys()].some(k => /^utm(?:_|$)/i.test(k))) document.documentElement.classList.add("beach-utm","beach-entry");</script>
       ${entryStyle}
       <script type="module" src="${entryScript}"></script>`
@@ -209,7 +256,7 @@ const caseStudy = ([heading, context, method, question, solution]) =>
       url === "/" ? "index.html" : url.slice(1) + ".html",
       `<!doctype html><html lang="${locale}"${locale === "ar" ? ' dir="rtl"' : ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${key ? name + " | The Rainbow Hub" : "The Rainbow Hub - Your place for everything jobs."}</title>
 <meta name="description" content="${desc}"><link rel="canonical" href="${origin + url}">${alternates}
-<link rel="icon" href="/assets/art/logo.svg">${useAds ? stylesheets : plainStyles}${key === "saved" || key === "404" ? '<meta name="robots" content="noindex">' : ""}
+<link rel="icon" href="/assets/art/logo.svg">${key === "intelligence" ? classicStyles : useAds ? stylesheets : plainStyles}${key === "saved" || key === "404" ? '<meta name="robots" content="noindex">' : ""}
 ${isQuiz || mode === "beach" ? pixel : ""}${scripts}</head>
 ${body}</body></html>`,
     );
@@ -218,24 +265,25 @@ ${body}</body></html>`,
     const original = challengeQuestions(key);
     const translation = locale === "en" ? null :
       localizeEngineer(locale, JSON.parse(read("engineer/" + locale + ".json")), original, shell);
-    const { questions, stages } = translation ?? original;
+    const { questions, stages, skills = stages } = translation ?? original;
     const engineering = key === "engineer";
     const labels = translation?.labels ?? (engineering ? englishLabels : { "Skill areas": scoreLabel });
     const opening = engineering ? engineerOpening(questions[0], labels) :
       `<div class="card cover" data-challenge="${key}"><h1>${heading}</h1><p class="subtitle">Quick questions · instant feedback</p><button class="primary start" data-action="start" aria-describedby="note">Start Test</button><p id="note">${about[2]}</p></div>`;
     const copy = JSON.stringify({
-      skills: stages, questions, attemptKey: key, labels, stages, resultAds: 0, reviewAd: false,
+      skills, questions, attemptKey: key, labels, stages, resultAds: 0, reviewAd: false,
     }).replaceAll("<", "\\u003c");
     page(
       key, translation?.title ?? pageTitle, translation?.description ?? intro,
       `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"${engineering ? ` data-engineering` : ""}>${opening}</section><noscript>${translation?.noscript ?? about[9]}</noscript>
-      <div class="wrap"><article id="about" class="panel reading">${translation?.guide ?? read(key + "-guide.html")}${next("jobs", translation?.careers ?? "Explore more careers")}</article></div><dialog><div class="loader"></div><h2></h2></dialog>`,
+      <div class="wrap"><article id="about" class="panel reading">${key === "intelligence" ? `<h2>About the intelligence test</h2><p>${intro}</p>` : ""}${translation?.guide ?? read(key + "-guide.html")}${next("jobs", translation?.careers ?? "Explore more careers")}</article></div><dialog><div class="loader"></div><h2></h2></dialog>`,
       "quiz", locale, translation?.frameOptions,
     );
   }
   for (const locale of Object.keys(engineerLocales))
     challenge("engineer", title, description, null, "Engineering skills", locale);
   challenge("plumber", plumberTitle, plumberDescription, plumberTitle, "Plumbing skills");
+  challenge("intelligence", "Can You Pass This Intelligence Test?", "Test your reasoning with patterns, logic puzzles, word challenges, spatial problems and mental maths.", "Ready To Begin?", "Skill areas");
   function featurePage(key, description) {
     const story = read(key + ".html");
     const title = story.match(/<h1>([^<]+)<\/h1>/)[1];
@@ -614,7 +662,7 @@ ${body}</body></html>`,
   legal.forEach((k, i) => {
     const parts = [[7, 8], [9], [10], [12, 13]][i];
     const {ads, rewards} = publisherInfo(lang);
-    const quizTerms = `<h3>Engineering and plumbing challenges</h3>${rewards}`;
+    const quizTerms = `<h3>Engineering, plumbing and intelligence challenges</h3>${rewards}`;
     page(
       k,
       policy[i],
@@ -622,11 +670,11 @@ ${body}</body></html>`,
       article(
         lead(policy[i], "") +
           parts.map((n) => `<p>${policy[n]}</p>`).join("") + information[k] +
-          (k === "privacy" ? `<h2>${ui[28]}</h2><p>Saved pages stay in this browser under rainbow-bookmarks. To remove one, open Saved and select Remove. Each career challenge keeps your choices in the current tab’s history so you can continue through page reloads. Restarting clears the attempt. A fresh link starts a new attempt.</p>${next("saved", ui[4])}
+          (k === "privacy" ? `<h2>${ui[28]}</h2><p>Saved pages stay in this browser under rainbow-bookmarks. To remove one, open Saved and select Remove. Each challenge keeps your choices in the current tab’s history so you can continue through page reloads. Restarting clears the attempt. A fresh link starts a new attempt.</p>${next("saved", ui[4])}
             <h2>Google · Assertive Yield · Meta</h2>${ads}
             <h2>${policy[1]}</h2><p>${translate("Cloudflare processes web requests to deliver the site. If you email us, we receive your address and the details you send so we can reply. Do not include passwords or other sensitive information.")}</p>` : k === "terms" ? quizTerms : "") +
           (k === "about" ? `<p>${translate("The cover and guide images are AI-generated illustrations. They are not photographs of real events. To check a solution, compare each step with the question and report any missing assumptions.")}</p>` : "") +
-          (k === "about" ? `<h2>${about[0]}</h2><p>${description}</p>${next("engineer", "Try engineering")}<h2>${plumberTitle}</h2><p>${plumberDescription}</p>${next("plumber", "Try plumbing")}${rewards}<h2>${policy[1]}</h2>` : "") +
+          (k === "about" ? `<h2>${about[0]}</h2><p>${description}</p>${next("engineer", "Try engineering")}<h2>${plumberTitle}</h2><p>${plumberDescription}</p>${next("plumber", "Try plumbing")}<h2>Intelligence challenge</h2><p>Spot patterns, follow clues and compare five reasoning skills.</p>${next("intelligence", "Try the intelligence challenge")}${rewards}<h2>${policy[1]}</h2>` : "") +
           (k === "contact" ? `<h2>${policy[2]}</h2><p>${policy[10]}</p>${next("privacy", policy[2])}<h2>${policy[1]}</h2>` : "") +
           (i === 1
             ? '<a href="mailto:contact@therainbowhub.com">contact@therainbowhub.com</a>'
