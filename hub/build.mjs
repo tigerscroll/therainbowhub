@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { publisherInfo } from "../shell/publisher.mjs";
 import path from "node:path";
 import { engineerLocales, englishLabels, localizeEngineer } from "./engineer-locales.mjs";
+import { engineerOnly, engineeringInfo, challengeRedirects } from "./engineer-site.mjs";
 
 const read = (file) => fs.readFileSync("hub/" + file, "utf8").trim();
 const rows = (name) =>
@@ -19,7 +20,7 @@ const shell = {
   information: [["/about", "About"], ["/contact", "Contact"], ["/privacy", "Privacy"], ["/terms", "Terms"]],
   description: "Your place for everything jobs. Explore career paths, practise workplace skills and plan your next move, wherever you live.",
 };
-const frame = createShell(shell);
+const frame = createShell(engineerOnly ? { ...shell, navigation: [], extra: [] } : shell);
 const topics = [
   "logic",
   "numbers",
@@ -46,20 +47,20 @@ const asset = name => versionedAsset(write, "assets/" + name, fs.readFileSync("h
 const stylesheets = shellAssets(write, {ads: true}) + `<link rel="stylesheet" href="${asset("hub.css")}">`;
 const plainStyles = shellAssets(write) + `<link rel="stylesheet" href="${asset("hub.css")}">`;
 const sections = ["jobs", "topics", "guides", "examples", "tools"];
-for (const asset of [
+for (const asset of engineerOnly ? ["reward.js", "art/logo.svg"] : [
   "reward.js",
   "tools.js",
   "art/logo.svg",
   "art/photos",
 ])
   fs.cpSync("hub/" + asset, stage + "/assets/" + asset, { recursive: true });
-for (const file of fs.readdirSync("hub/art/careers").filter(f => f.endsWith(".webp")))
+if (!engineerOnly) for (const file of fs.readdirSync("hub/art/careers").filter(f => f.endsWith(".webp")))
   write("assets/careers/" + file, fs.readFileSync("hub/art/careers/" + file));
 write("ads.txt", read("ads.txt") + "\n");
 // Redirect retired paths even where the old HTML remains in a shared cache.
 write(
   "_redirects",
-  [
+  engineerOnly ? challengeRedirects : [
     ...["harvard", "oxford", "cambridge", "memory", "years-left"].map(key => `/${key} /engineer 302\n`),
     ...["photos", "marry", "soulmate", "future", "apartments"].map(key => `/${key} /guides 302\n`),
     ...["article", "beaches", "streaming", "mobilityscooter", "hearingaids",
@@ -124,9 +125,9 @@ const slug = (s) =>
     .replace(/-$/, "");
 const pixel = `<script>${read("meta.js")}</script>`;
 const head = read("head.html");
-const challengeStyle = `<link rel="stylesheet" href="${asset("intelligence.css")}">`;
+const challengeStyle = engineerOnly ? "" : `<link rel="stylesheet" href="${asset("intelligence.css")}">`;
 const entryStyle = `<link rel="stylesheet" href="${asset("beach.css")}">`;
-const entryScript = asset("beach.js");
+const entryScript = engineerOnly ? "" : asset("beach.js");
 function engineerOpening([heading, answers], labels) {
   return `<div id="beach-entry" class="warmup first" role="group" aria-labelledby="beach-title" aria-describedby="beach-note" tabindex="-1">
     <div class="beach-card">
@@ -198,12 +199,15 @@ const caseStudy = ([heading, context, method, question, solution]) =>
       : mode === "beach" ? `<script>if ([...new URLSearchParams(location.search).keys()].some(k => /^utm(?:_|$)/i.test(k))) document.documentElement.classList.add("beach-utm","beach-entry");</script>
       ${entryStyle}
       <script type="module" src="${entryScript}"></script>`
-      : '<script defer src="/assets/tools.js"></script>';
+      : engineerOnly ? "" : '<script defer src="/assets/tools.js"></script>';
     if (key !== "404") routes.push(url);
     const body = frame({
       lang: locale, path: key === "404" ? "/404.html" : "/" + key, content: html, mode,
       singleLanguage: !multilingual, showQuizButton: !isQuiz,
       locales: engineerLocales, navigationLang: "en", ...frameOptions,
+      ...(engineerOnly && {translate: label => label === shell.description
+        ? (isQuiz ? desc : description)
+        : frameOptions?.translate?.(label) ?? label}),
     });
     write(
       url === "/" ? "index.html" : url.slice(1) + ".html",
@@ -221,6 +225,9 @@ ${body}</body></html>`,
     const { questions, stages } = translation ?? original;
     const engineering = key === "engineer";
     const labels = translation?.labels ?? (engineering ? englishLabels : { "Skill areas": scoreLabel });
+    const guide = translation?.guide ?? read(key + "-guide.html");
+    const related = engineerOnly ? guide.replace(/<a href="\/jobs\/[^"]+">([^<]+)<\/a>/g, "$1")
+      : guide + next("jobs", translation?.careers ?? "Explore more careers");
     const opening = engineering ? engineerOpening(questions[0], labels) :
       `<div class="card cover" data-challenge="${key}"><h1>${heading}</h1><p class="subtitle">Quick questions · instant feedback</p><button class="primary start" data-action="start" aria-describedby="note">Start Test</button><p id="note">${about[2]}</p></div>`;
     const copy = JSON.stringify({
@@ -229,12 +236,16 @@ ${body}</body></html>`,
     page(
       key, translation?.title ?? pageTitle, translation?.description ?? intro,
       `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"${engineering ? ` data-engineering` : ""}>${opening}</section><noscript>${translation?.noscript ?? about[9]}</noscript>
-      <div class="wrap"><article id="about" class="panel reading">${translation?.guide ?? read(key + "-guide.html")}${next("jobs", translation?.careers ?? "Explore more careers")}</article></div><dialog><div class="loader"></div><h2></h2></dialog>`,
+      <div class="wrap"><article id="about" class="panel reading">${related}</article></div><dialog><div class="loader"></div><h2></h2></dialog>`,
       "quiz", locale, translation?.frameOptions,
     );
   }
   for (const locale of Object.keys(engineerLocales))
     challenge("engineer", title, description, null, "Engineering skills", locale);
+  if (engineerOnly) engineeringInfo(page);
+  else buildPublication();
+
+  function buildPublication() {
   challenge("plumber", plumberTitle, plumberDescription, plumberTitle, "Plumbing skills");
   function featurePage(key, description) {
     const story = read(key + ".html");
@@ -640,6 +651,7 @@ ${body}</body></html>`,
       policy[6],
       article(lead(policy[4], policy[6]) + link("", policy[5])),
     );
+  }
 }
 if (new Set(routes).size !== routes.length) throw Error("Duplicate URLs");
 write(
@@ -667,4 +679,4 @@ try {
   throw err;
 }
 if (fs.existsSync(previous)) fs.rmSync(previous, { recursive: true, maxRetries: 3 });
-console.log(`${routes.length} pages: English careers and challenges.`);
+console.log(`${routes.length} pages: ${engineerOnly ? "engineering challenge and site information" : "English careers and challenges"}.`);

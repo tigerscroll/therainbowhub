@@ -1,6 +1,8 @@
 import fs from "node:fs";
 import { assertShell } from "../shell/check.mjs";
 import { engineerLocales } from "./engineer-locales.mjs";
+import { engineerOnly, informationRoutes } from "./engineer-site.mjs";
+const footerRoutes = engineerOnly ? informationRoutes : undefined;
 import assert from "node:assert/strict";
 const read = (p) => fs.readFileSync("out/" + p, "utf8");
 const urls = new Set(
@@ -8,11 +10,24 @@ const urls = new Set(
     (m) => new URL(m[1]).pathname,
   ),
 );
-assert(!urls.has("/saved") && read("saved.html").includes('name="robots" content="noindex"'));
-urls.add("/saved");
+if (!engineerOnly) {
+  assert(!urls.has("/saved") && read("saved.html").includes('name="robots" content="noindex"'));
+  urls.add("/saved");
+}
 const challenges = new Map([["/engineer", "Which way should you throw your wrench to drift back to your spaceship?"], ["/plumber", "Do You Think Like A Plumber?"]]);
 for (const id of Object.keys(engineerLocales)) {
   if (id !== "en") challenges.set(`/${id}/engineer`, JSON.parse(fs.readFileSync(`hub/engineer/${id}.json`, "utf8")).questions[0][0]);
+}
+if (engineerOnly) {
+  challenges.delete("/plumber");
+  const expected = [...challenges.keys(), ...informationRoutes.map(k => "/" + k)];
+  assert.deepEqual(urls, new Set(expected));
+  const files = fs.readdirSync("out", {recursive:true}).filter(f => f.endsWith(".html"));
+  assert.deepEqual(new Set(files), new Set(["404.html", ...expected.map(path => path.slice(1) + ".html")]));
+  assert(read("_redirects").startsWith("/ /engineer 302\n"));
+  for (const line of read("_redirects").trim().split("\n")) assert(challenges.has(line.split(" ")[1]), line);
+  for (const file of ["assets/art/photos", "assets/careers", "assets/tools.js", "assets/test.js", "assets/beach.js"])
+    assert(!fs.existsSync("out/" + file), file);
 }
 const quizzes = [],
   graph = new Map();
@@ -27,6 +42,7 @@ for (const file of fs.readdirSync("out/assets").filter(file => file.endsWith(".j
 }
 const retired = ["intelligence", "article", "beaches", "streaming", "mobilityscooter", "hearingaids", "dentalimplants", "courses", "perfectly", "fishing", "nasa"];
 const travelPaths = new Set(["/beach", "/hotels", "/events", "/stream"]);
+if (!engineerOnly) {
 for (const path of travelPaths) assert(urls.has(path) && !read("_redirects").includes(path + " "));
 for (const prefix of ["", "de/", "fr/", "es/", "it/", "pt/"]) {
   for (const key of retired) {
@@ -42,6 +58,7 @@ for (const prefix of ["", "de/", "fr/", "es/", "it/", "pt/"]) {
 for (const key of ["photos", "marry", "soulmate", "future", "apartments"]) {
   assert(!urls.has("/" + key) && !fs.existsSync("out/" + key + ".html"), key);
   assert(read("_redirects").split("\n").includes(`/${key} /guides 302`), key);
+}
 }
 for (const url of urls) {
   const page = read(url === "/" ? "index.html" : url.slice(1) + ".html");
@@ -138,16 +155,16 @@ for (const url of urls) {
     }
     assert(page.includes(`<html lang="${lang}"${lang === "ar" ? ' dir="rtl"' : ""}>`));
   }
-  assertShell(page, url, {singleLanguage: !engineering, locales: engineerLocales, navigationLang: "en", ads: !!quiz || travel || url.startsWith("/jobs/") || lesson || url === "/" || url.startsWith("/topics/")});
+  assertShell(page, url, {footerRoutes, singleLanguage: !engineering, locales: engineerLocales, navigationLang: "en", ads: !!quiz || travel || url.startsWith("/jobs/") || lesson || url === "/" || url.startsWith("/topics/")});
 }
-assertShell(read("404.html"), "404", {ads:false, singleLanguage:true});
+assertShell(read("404.html"), "404", {footerRoutes, ads:false, singleLanguage:true});
 assert(!read("404.html").includes("/assets/footer-ad."));
-const found = new Set(["/"]);
+const found = new Set([engineerOnly ? "/engineer" : "/"]);
 for (const url of found) for (const link of graph.get(url)) found.add(link);
 assert.deepEqual(
   [...urls].filter((u) => !found.has(u)),
   [],
 );
 assert.deepEqual(quizzes.sort(), [...challenges.keys()].sort());
-assert([...urls].filter(url => url.startsWith("/jobs/")).length >= 38);
-console.log("Passed: English careers, links, assets, wording, both challenge banks and scoring.");
+if (!engineerOnly) assert([...urls].filter(url => url.startsWith("/jobs/")).length >= 38);
+console.log("Passed: published pages, links, assets, wording, challenge banks and scoring.");
