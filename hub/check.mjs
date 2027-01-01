@@ -10,13 +10,13 @@ const urls = new Set(
 );
 assert(!urls.has("/saved") && read("saved.html").includes('name="robots" content="noindex"'));
 urls.add("/saved");
-const challenges = new Map([["/engineer", "Which way should you throw your wrench to drift back to your spaceship?"], ["/plumber", "Do You Think Like A Plumber?"]]);
+const challenges = new Map([["/en/engineer", "Which way should you throw your wrench to drift back to your spaceship?"], ["/plumber", "Do You Think Like A Plumber?"]]);
 for (const id of Object.keys(engineerLocales)) {
   if (id !== "en") challenges.set(`/${id}/engineer`, JSON.parse(fs.readFileSync(`hub/engineer/${id}.json`, "utf8")).questions[0][0]);
 }
 const quizzes = [],
   graph = new Map();
-challenges.set("/intelligence", "Ready To Begin?");
+challenges.set("/engineer", "Ready To Begin?");
 for (const file of fs.readdirSync("out/assets").filter(file => file.endsWith(".js"))) {
   const js = read("assets/" + file);
   assert(!js.includes("archersfishing.com"), file);
@@ -31,15 +31,11 @@ const travelPaths = new Set(["/beach", "/hotels", "/events", "/stream"]);
 for (const path of travelPaths) assert(urls.has(path) && !read("_redirects").includes(path + " "));
 for (const prefix of ["", "de/", "fr/", "es/", "it/", "pt/"]) {
   for (const key of retired) {
-    if (key === "intelligence" && !prefix) {
-      assert(!read("_redirects").includes("\n/intelligence "));
-      continue;
-    }
     const route = prefix + key;
     assert(!urls.has("/" + route) && !fs.existsSync("out/" + route + ".html"), route);
     const quiz = key === "intelligence" || key === "nasa" || key === "fishing";
     if (quiz || !prefix) {
-      const target = key === "intelligence" ? "/intelligence" : quiz ? "/engineer" : "/guides";
+      const target = quiz ? "/engineer" : "/guides";
       assert(urls.has(target) && read("_redirects").split("\n").includes(`/${route} ${target} 302`), route);
     }
   }
@@ -57,15 +53,15 @@ for (const url of urls) {
   if (challenges.has(url)) {
     assert.match(page, /<script defer blocking="render" src="\/assets\/(?:test|engineer)\./);
   }
-  const intelligence = url === "/intelligence";
+  const intelligence = url === "/engineer";
   assert.equal(page.includes("/assets/intelligence."), intelligence || url === "/plumber", url);
   assert.equal(page.includes("/assets/plumber."), url === "/plumber", url);
-  const engineering = url.endsWith("/engineer");
-  const lang = engineering && url !== "/engineer" ? url.split("/")[1] : "en";
+  const engineering = !intelligence && url.endsWith("/engineer");
+  const lang = engineering ? url.split("/")[1] : "en";
   assert.equal(page.includes("/assets/engineer."), engineering, url);
   assert.doesNotMatch(page, /id="beach-gate"|data-direct|adults?-only/i, url);
   assert(!page.includes("undefined") && !page.toLowerCase().includes("archersfishing"), url);
-  const visible = page.replace("Engineering Test", "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
+  const visible = page.replace("Intelligence Test", "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
   if (lang === "en" && !intelligence) assert.doesNotMatch(challenges.has(url) ? visible.replace("Start Test", "") : visible, /\b(?:quiz|test)/i, url);
   const links = new Set();
   for (const [, href] of page.matchAll(/(?:href|src|value)="(\/[^"]*)"/g)) {
@@ -91,7 +87,7 @@ for (const url of urls) {
     assert(page.includes(engineering ? 'data-engineering' : 'data-action="start"'), url);
     quizzes.push(url);
     const { questions, skills, labels } = JSON.parse(quiz[1]);
-    assert.equal(JSON.parse(quiz[1]).attemptKey, url.split("/").at(-1));
+    assert.equal(JSON.parse(quiz[1]).attemptKey, intelligence ? "intelligence" : url.split("/").at(-1));
     const choicesPerQuestion = engineering ? 2 : 4;
     assert.equal(questions.length, engineering ? 50 : 100);
     assert.equal(skills.length, intelligence ? 5 : questions.length / 10);
@@ -140,7 +136,7 @@ for (const url of urls) {
   {
     assert.equal(page.includes('hreflang='), engineering, url);
     if (engineering) for (const id of Object.keys(engineerLocales)) {
-      const path = id === "en" ? "/engineer" : `/${id}/engineer`;
+      const path = `/${id}/engineer`;
       assert(page.includes(`hreflang="${id}" href="https://therainbowhub.com${path}"`));
       assert(page.includes(`<option lang="${id}" value="${path}"${id === lang ? " selected" : ""}>`));
     }

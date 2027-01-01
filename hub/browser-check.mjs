@@ -2,7 +2,7 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 const base = "http://127.0.0.1:" + (process.env.PORT || 4280);
-const challenge = process.env.CHALLENGE || "engineer";
+const challenge = process.env.CHALLENGE || "intelligence";
 const plumber = challenge === "plumber";
 const intelligence = challenge === "intelligence";
 assert(plumber || intelligence || challenge === "engineer");
@@ -21,11 +21,11 @@ try {
   for (const path of ["/", "/jobs", "/jobs/engineering", "/jobs/nurse", "/topics", "/guides", "/tools", "/engineer", "/plumber", "/examples"]) {
     await go(path);
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
-    const text = (await p.innerText("body")).replace("Engineering Test", "");
-    assert.doesNotMatch(["/engineer", "/plumber"].includes(path) ? text.replace("Start Test", "") : text, /\b(quiz|test)\b/i);
+    const text = (await p.innerText("body")).replace("Intelligence Test", "");
+    if (path !== "/engineer") assert.doesNotMatch(path === "/plumber" ? text.replace("Start Test", "") : text, /\b(quiz|test)\b/i);
   }
   await go("/");
-  assert.equal((await p.locator('header a[href="/engineer"]').textContent()).trim(), "Engineering Test →");
+  assert.equal((await p.locator('header a[href="/engineer"]').textContent()).trim(), "Intelligence Test →");
   await p.fill(".job-search input","nurse");
   await p.click(".job-search button");
   await p.waitForLoadState("load");
@@ -170,7 +170,7 @@ try {
     "/beach?utm_source=richads&utm_ra_click_id=old-source",
     "/beach?utm_source=meta&utm_ra_click_id=wrong", "/beach?utm_ra_click_id=alone",
     "/beach" + campaign + "one&utm_ra_click_id=two", "/hotels" + campaign + "other",
-    "/engineer" + campaign + "engineer",
+    "/en/engineer" + campaign + "engineer",
   ]) {
     await p.goto(origin + path);
     await first.click();
@@ -284,14 +284,12 @@ try {
     assert.equal((await go(path)).status(), 404);
     assert.equal(await p.locator("#exam, #beach-gate").count(), 0);
   }
-  await go("/de/intelligence?utm_source=test");
-  assert.equal(p.url(), base + "/intelligence?utm_source=test");
-  for (const path of ["/fishing", "/de/nasa"]) {
+  for (const path of ["/intelligence", "/de/intelligence", "/fishing", "/de/nasa"]) {
     await go(path + "?utm_source=test");
     assert.equal(p.url(), base + "/engineer?utm_source=test");
   }
   if (challenge === "engineer") {
-    await go("/engineer?utm_source=test&manual&delayed");
+    await go("/en/engineer?utm_source=test&manual&delayed");
     assert(!(await p.isVisible("header")));
     const choices = p.locator("#exam [data-open]");
     const {questions} = await p.locator("#quiz-copy").evaluate(el => JSON.parse(el.textContent));
@@ -365,7 +363,7 @@ try {
     await p.waitForFunction(() => history.state?.engineer?.choices.length === 1);
     assert.deepEqual(await p.evaluate(() => [metric.meta, history.state.engineer.tracked]), [1, true]);
     for (const mode of ["no-fill","failed-start"]) {
-      await go("/engineer?" + mode);
+      await go("/en/engineer?" + mode);
       if (mode === "failed-start") await p.evaluate(() => { window.failStart = true; });
       await choices.first().tap();
       await p.waitForFunction(() => document.querySelector("#question-number").textContent === "Question 2");
@@ -373,7 +371,8 @@ try {
     }
     console.log("Engineer: 50 answers, ad positions, no-fill, retries, resume, results and restart passed.");
   } else {
-  await go(`/${challenge}?utm_source=test`);
+  const route = intelligence ? "/engineer" : "/plumber";
+  await go(`${route}?utm_source=test`);
   assert(!(await p.isVisible("header")));
   const opening = ".start";
   await checkCard("#exam .cover");
@@ -381,14 +380,14 @@ try {
   assert.equal(await p.textContent(".start"), "Start Test");
   if (intelligence) assert.equal(await p.locator(".start").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(40, 93, 221)");
   for (const failure of ["no-fill", "failed-start"]) {
-    await go(`/${challenge}?${failure}`);
+    await go(`${route}?${failure}`);
     if (failure === "failed-start") await p.evaluate(() => { window.failStart = true; });
     await p.click(opening);
     await p.waitForSelector(".choices");
     assert.equal(await p.evaluate(() => metric.meta), 0);
   }
   await p.setViewportSize({ width: 375, height: 667 });
-  await go(`/${challenge}?utm_source=test&manual&delayed`);
+  await go(`${route}?utm_source=test&manual&delayed`);
   assert.equal(await p.textContent(".cover .subtitle"), "Quick questions · instant feedback");
   const coverBox = await p.locator(".cover").boundingBox();
   const { questions: bank, stages } = await p.evaluate(() =>

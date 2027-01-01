@@ -287,8 +287,9 @@ function result() {
 
 function trackQuizStart() {
   if (trackedStart || typeof window.fbq !== "function") return;
-  trackedStart = true;
+  // Only mark the start after Meta accepts the call.
   window.fbq("trackCustom", "QuizStart");
+  trackedStart = true;
   console.log("[QuizStart] Opening ad started; Meta event queued.");
 }
 

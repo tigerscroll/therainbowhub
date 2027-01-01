@@ -11,15 +11,16 @@ const rows = (name) =>
     .map((line) => line.split("|"));
 const shell = {
   name: "The Rainbow Hub",
-  quizLabel: "Engineering Test",
+  quizLabel: "Intelligence Test",
   logo: "/assets/art/logo.svg",
-  quiz: ["/engineer", "Engineering challenge"],
+  quiz: ["/engineer", "Intelligence challenge"],
   navigation: [["/jobs", "Careers"], ["/guides", "Guides"], ["/topics", "Skills"], ["/tools", "Tools"]],
   extra: [["/plumber", "Plumbing challenge"], ["/examples", "Practice"], ["/saved", "Saved"]],
   information: [["/about", "About"], ["/contact", "Contact"], ["/privacy", "Privacy"], ["/terms", "Terms"]],
   description: "Your place for everything jobs. Explore career paths, practise workplace skills and plan your next move, wherever you live.",
 };
 const frame = createShell(shell);
+const spaceFrame = createShell({ ...shell, quiz: ["/engineer", "Engineering challenge"] });
 const topics = [
   "logic",
   "numbers",
@@ -65,10 +66,10 @@ write(
     ...["photos", "marry", "soulmate", "future", "apartments"].map(key => `/${key} /guides 302\n`),
     ...["article", "beaches", "streaming", "mobilityscooter", "hearingaids",
       "dentalimplants", "courses", "perfectly"].map(key => `/${key} /guides 302\n`),
-    ...Object.keys(languages).flatMap(lang => ["/nasa", "/fishing"].map(path =>
+    ...Object.keys(languages).flatMap(lang => ["/intelligence", "/nasa", "/fishing"].map(path =>
       `${localized(lang, path)} /engineer 302\n`)),
     ...Object.keys(languages).filter(lang => lang !== "en").flatMap(lang => [
-      `/${lang}/intelligence /intelligence 302\n`,
+      // Legacy language links for non-challenge pages use the English library.
       ...["", ...sections, "saved", "about", "contact", "terms", "privacy"].map(key =>
         `/${lang}${key ? "/" + key : ""} /${key} 302\n`),
       ...sections.map(section => `/${lang}/${section}/* /${section}/:splat 302\n`),
@@ -232,11 +233,15 @@ const caseStudy = ([heading, context, method, question, solution]) =>
       big ? "btn big" : "btn yellow small",
     );
   const legal = ["about", "contact", "privacy", "terms"];
+  // Keep the multilingual space challenge under explicit locale prefixes.
+  const spacePath = (id, path) => `/${id}${path}`;
   function page(key, name, desc, html, mode = "", locale = lang, frameOptions = {}) {
-    const url = localized(locale, href(key));
+    const route = key === "intelligence" ? "/engineer" : href(key);
+    const localizePath = key === "engineer" ? spacePath : localized;
+    const url = localizePath(locale, route);
     const multilingual = key === "engineer";
     const alternates = multilingual ? [...Object.keys(engineerLocales), "x-default"].map(id =>
-      `<link rel="alternate" hreflang="${id}" href="${origin + localized(id === "x-default" ? "en" : id, href(key))}">`).join("") : "";
+      `<link rel="alternate" hreflang="${id}" href="${origin + localizePath(id === "x-default" ? "en" : id, route)}">`).join("") : "";
     const isQuiz = mode === "quiz";
     const useAds = isQuiz || mode === "beach" || key === "" || sections.some(section => key.startsWith(section + "/"));
     const quizStyle = key === "engineer" ? entryStyle + `<link rel="stylesheet" href="${asset("engineer.css")}">`
@@ -247,8 +252,9 @@ const caseStudy = ([heading, context, method, question, solution]) =>
       <script type="module" src="${entryScript}"></script>`
       : '<script defer src="/assets/tools.js"></script>';
     if (key !== "404") routes.push(url);
-    const body = frame({
-      lang: locale, path: key === "404" ? "/404.html" : "/" + key, content: html, mode,
+    const renderFrame = multilingual && locale === "en" ? spaceFrame : frame;
+    const body = renderFrame({
+      lang: locale, path: key === "404" ? "/404.html" : route, localizePath, content: html, mode,
       singleLanguage: !multilingual, showQuizButton: !isQuiz,
       locales: engineerLocales, navigationLang: "en", ...frameOptions,
     });
@@ -305,7 +311,7 @@ ${body}</body></html>`,
   const save = (key) =>
     `<button class="bookmark" data-key="${key}" data-save="${ui[27]}" data-remove="${ui[30]}" aria-pressed="false">${ui[27]}</button>`;
   const plumberPromo = `<section class="mini panel"><h2>${plumberTitle}</h2>${link("plumber", "Try plumbing →", "btn yellow small")}</section>`;
-  const promo = `<section class="mini panel"><h2>${title}</h2>${cta()}</section>`;
+  const promo = `<section class="mini panel"><h2>Can You Solve These Reasoning Challenges?</h2>${cta()}</section>`;
   const topic = (i) => "topics/" + topics[i];
   const cards = (indices) =>
     `<div class="grid">${indices.map((i) => link(topic(i), scene(i) + `<div class="pad"><h3>${names[i]} →</h3><p>${descriptions[i]}</p></div>`, "panel profile")).join("")}</div>`;
@@ -479,7 +485,7 @@ ${body}</body></html>`,
         ${resources(name)}
         <h2>Compare related roles</h2>` + careerLinks(field.roles.filter(other => other !== job)) +
         `<h2>Plan your next move</h2>` + careerLinks(careerGuides) +
-        (field.photo === "engineering" ? next("engineer", title) : "") +
+        (field.photo === "engineering" ? next("en/engineer", title) : "") +
         (key === "jobs/video-editor" ? next("stream", "10 Streaming Shows With A Unique Surprise") : "") +
         (key === "jobs/tour-guide" ? next("beach", "10 Beaches With A Unique Surprise") + "<br>" + next("events", "10 Events With A Unique Surprise") : "") +
         (key === "jobs/hotel-receptionist" ? next("hotels", "10 Hotels With A Unique Surprise") : "")
@@ -674,7 +680,7 @@ ${body}</body></html>`,
             <h2>Google · Assertive Yield · Meta</h2>${ads}
             <h2>${policy[1]}</h2><p>${translate("Cloudflare processes web requests to deliver the site. If you email us, we receive your address and the details you send so we can reply. Do not include passwords or other sensitive information.")}</p>` : k === "terms" ? quizTerms : "") +
           (k === "about" ? `<p>${translate("The cover and guide images are AI-generated illustrations. They are not photographs of real events. To check a solution, compare each step with the question and report any missing assumptions.")}</p>` : "") +
-          (k === "about" ? `<h2>${about[0]}</h2><p>${description}</p>${next("engineer", "Try engineering")}<h2>${plumberTitle}</h2><p>${plumberDescription}</p>${next("plumber", "Try plumbing")}<h2>Intelligence challenge</h2><p>Spot patterns, follow clues and compare five reasoning skills.</p>${next("intelligence", "Try the intelligence challenge")}${rewards}<h2>${policy[1]}</h2>` : "") +
+          (k === "about" ? `<h2>${about[0]}</h2><p>${description}</p>${next("en/engineer", "Try engineering")}<h2>${plumberTitle}</h2><p>${plumberDescription}</p>${next("plumber", "Try plumbing")}<h2>Intelligence challenge</h2><p>Spot patterns, follow clues and compare five reasoning skills.</p>${next("engineer", "Try the intelligence challenge")}${rewards}<h2>${policy[1]}</h2>` : "") +
           (k === "contact" ? `<h2>${policy[2]}</h2><p>${policy[10]}</p>${next("privacy", policy[2])}<h2>${policy[1]}</h2>` : "") +
           (i === 1
             ? '<a href="mailto:contact@therainbowhub.com">contact@therainbowhub.com</a>'
