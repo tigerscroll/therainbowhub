@@ -5,11 +5,8 @@ const port = Number(
   process.env.PORT || process.argv.at(-1).match(/^\d+$/)?.[0] || 4280,
 );
 const root = fs.realpathSync("out");
-const redirects = new Map(fs.readFileSync(path.join(root, "_redirects"), "utf8")
-  .split("\n").filter(line => line.endsWith(" 302") && !line.includes("*")).map(line => line.split(" ")));
-const retiredSections = fs.readFileSync(path.join(root, "_redirects"), "utf8").split("\n")
-  .filter(line => line.endsWith("/* /engineer 302") && !line.includes(":"))
-  .map(line => line.split("*")[0]);
+const oldChallenges = new Set(fs.readFileSync(path.join(root, "_redirects"), "utf8")
+  .split("\n").filter(line => line.endsWith(" /engineer 302")).map(line => line.split(" ")[0]));
 const mime = {
   ".css": "text/css",
   ".js": "application/javascript",
@@ -22,10 +19,8 @@ http
   .createServer((req, res) => {
     const url = new URL(req.url, "http://localhost");
     const key = url.pathname.replace(/\/$/, "");
-    const to = redirects.get(key || "/") || (retiredSections.some(prefix =>
-      key.startsWith(prefix) || key.replace(/^\/[^/]+\//, "/").startsWith(prefix)) && "/engineer");
-    if (to) {
-      res.writeHead(302, { Location: to + url.search });
+    if (oldChallenges.has(key)) {
+      res.writeHead(302, { Location: "/engineer" + url.search });
       return res.end();
     }
     const file = path.join(

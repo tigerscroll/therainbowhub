@@ -59,7 +59,7 @@ export function createShell({ name, logo, quiz, quizLabel, navigation, informati
       `<option lang="${id}" value="${localized(id, path === "/404.html" ? "/" : path)}"${lang === id ? " selected" : ""}>${label}</option>`).join("");
     const footerNav = (title, items) => `<nav aria-label="${title}"><strong>${title}</strong>${items.map(item => link(item)).join("")}</nav>`;
     return `<body class="site ${mode}">
-<header><div class="wrap">${brand}${navigation.length ? `<nav aria-label="${main}">${navigation.map(item => link(item, true)).join("")}</nav>` : ""}
+<header><div class="wrap">${brand}<nav aria-label="${main}">${navigation.map(item => link(item, true)).join("")}</nav>
 ${showQuizButton ? `<a class="btn yellow small" href="${mode === "quiz" || path === quiz[0] ? "#exam" : url(quiz[0])}">${quizLabel ? text(quizLabel) : start} <span aria-hidden="true">→</span></a>` : ""}</div></header>
 <main class="wrap">${content}</main>
 <footer class="site-foot"><div class="wrap">
