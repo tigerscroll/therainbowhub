@@ -50,13 +50,11 @@ for (const asset of [
   "reward.js",
   "tools.js",
   "art/logo.svg",
+  "art/photos",
 ])
   fs.cpSync("hub/" + asset, stage + "/assets/" + asset, { recursive: true });
-for (const folder of ["art/photos", "art/careers"]) {
-  const dest = folder === "art/photos" ? folder : "careers";
-  for (const file of fs.readdirSync("hub/" + folder).filter(f => f.endsWith(".webp")))
-    write(`assets/${dest}/${file}`, fs.readFileSync(`hub/${folder}/${file}`));
-}
+for (const file of fs.readdirSync("hub/art/careers").filter(f => f.endsWith(".webp")))
+  write("assets/careers/" + file, fs.readFileSync("hub/art/careers/" + file));
 write("ads.txt", read("ads.txt") + "\n");
 // Redirect retired paths even where the old HTML remains in a shared cache.
 write(
@@ -64,9 +62,8 @@ write(
   [
     ...["harvard", "oxford", "cambridge", "memory", "years-left"].map(key => `/${key} /engineer 302\n`),
     ...["photos", "marry", "soulmate", "future", "apartments"].map(key => `/${key} /guides 302\n`),
-    ...["beach", "hotels", "events", "stream", "article", "beaches", "streaming"].flatMap(key =>
-      [`/${key} /engineer 302\n`, `/${key}/ /engineer 302\n`, `/${key}.html /engineer 302\n`]),
-    ...["mobilityscooter", "hearingaids", "dentalimplants", "courses", "perfectly"].map(key => `/${key} /guides 302\n`),
+    ...["article", "beaches", "streaming", "mobilityscooter", "hearingaids",
+      "dentalimplants", "courses", "perfectly"].map(key => `/${key} /guides 302\n`),
     ...Object.keys(languages).flatMap(lang => ["/intelligence", "/nasa", "/fishing"].map(path =>
       `${localized(lang, path)} /engineer 302\n`)),
     ...Object.keys(languages).filter(lang => lang !== "en").flatMap(lang => [
@@ -129,6 +126,7 @@ const pixel = `<script>${read("meta.js")}</script>`;
 const head = read("head.html");
 const challengeStyle = `<link rel="stylesheet" href="${asset("intelligence.css")}">`;
 const entryStyle = `<link rel="stylesheet" href="${asset("beach.css")}">`;
+const entryScript = asset("beach.js");
 function engineerOpening([heading, answers], labels) {
   return `<div id="beach-entry" class="warmup first" role="group" aria-labelledby="beach-title" aria-describedby="beach-note" tabindex="-1">
     <div class="beach-card">
@@ -195,8 +193,11 @@ const caseStudy = ([heading, context, method, question, solution]) =>
     const alternates = multilingual ? [...Object.keys(engineerLocales), "x-default"].map(id =>
       `<link rel="alternate" hreflang="${id}" href="${origin + localized(id === "x-default" ? "en" : id, href(key))}">`).join("") : "";
     const isQuiz = mode === "quiz";
-    const useAds = isQuiz || key === "" || sections.some(section => key.startsWith(section + "/"));
+    const useAds = isQuiz || mode === "beach" || key === "" || sections.some(section => key.startsWith(section + "/"));
     const scripts = isQuiz ? (key === "engineer" ? entryStyle + `<link rel="stylesheet" href="${asset("engineer.css")}">` : challengeStyle) + resumeHead(key)
+      : mode === "beach" ? `<script>if ([...new URLSearchParams(location.search).keys()].some(k => /^utm(?:_|$)/i.test(k))) document.documentElement.classList.add("beach-utm","beach-entry");</script>
+      ${entryStyle}
+      <script type="module" src="${entryScript}"></script>`
       : '<script defer src="/assets/tools.js"></script>';
     if (key !== "404") routes.push(url);
     const body = frame({
@@ -209,7 +210,7 @@ const caseStudy = ([heading, context, method, question, solution]) =>
       `<!doctype html><html lang="${locale}"${locale === "ar" ? ' dir="rtl"' : ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${key ? name + " | The Rainbow Hub" : "The Rainbow Hub - Your place for everything jobs."}</title>
 <meta name="description" content="${desc}"><link rel="canonical" href="${origin + url}">${alternates}
 <link rel="icon" href="/assets/art/logo.svg">${useAds ? stylesheets : plainStyles}${key === "saved" || key === "404" ? '<meta name="robots" content="noindex">' : ""}
-${isQuiz ? pixel : ""}${scripts}</head>
+${isQuiz || mode === "beach" ? pixel : ""}${scripts}</head>
 ${body}</body></html>`,
     );
   }
@@ -235,6 +236,19 @@ ${body}</body></html>`,
   for (const locale of Object.keys(engineerLocales))
     challenge("engineer", title, description, null, "Engineering skills", locale);
   challenge("plumber", plumberTitle, plumberDescription, plumberTitle, "Plumbing skills");
+  function featurePage(key, description) {
+    const story = read(key + ".html");
+    const title = story.match(/<h1>([^<]+)<\/h1>/)[1];
+    page(key, title, description, read("travel-entry.html") + "\n" + story, "beach");
+  }
+  featurePage("beach",
+    "Discover a shipwreck revealed by the tide, a heart hidden in the cliffs and eight more coastal surprises, with tips on when and where to look.");
+  featurePage("hotels",
+    "From breakfast with giraffes in Nairobi to a bedroom beneath a lagoon in Dubai, discover ten unusual hotels and what to check before you book.");
+  featurePage("events",
+    "See balloons glow after dark, lanterns float out to sea and a ship built to burn. Find out when to catch ten unusual events around the world.");
+  featurePage("stream",
+    "Ten series that play with time, memory and perspective. Find your next show with spoiler-free recommendations and details to watch for.");
   const lead = (name, desc, tag = "") =>
     `<div class="lead">${tag ? `<span class="label">${tag}</span>` : ""}<h1>${name}</h1><p>${desc}</p></div>`;
   const section = (name, more = "") =>
@@ -417,7 +431,10 @@ ${body}</body></html>`,
         ${resources(name)}
         <h2>Compare related roles</h2>` + careerLinks(field.roles.filter(other => other !== job)) +
         `<h2>Plan your next move</h2>` + careerLinks(careerGuides) +
-        (field.photo === "engineering" ? next("engineer", title) : "")
+        (field.photo === "engineering" ? next("engineer", title) : "") +
+        (key === "jobs/video-editor" ? next("stream", "10 Streaming Shows With A Unique Surprise") : "") +
+        (key === "jobs/tour-guide" ? next("beach", "10 Beaches With A Unique Surprise") + "<br>" + next("events", "10 Events With A Unique Surprise") : "") +
+        (key === "jobs/hotel-receptionist" ? next("hotels", "10 Hotels With A Unique Surprise") : "")
       ));
     }
   }
@@ -585,6 +602,7 @@ ${body}</body></html>`,
       <p>For a problem with a tool or the challenge, tell us which browser and device you used, what you selected and what appeared next. Remove tracking parameters from the page address and crop out names, notifications and other personal details from screenshots.</p>
       <p>For a privacy question, use “Privacy” in the subject line and describe the page or feature involved. We do not need your answers, passwords or account details.</p>`,
     privacy: `<h2>What stays on the page</h2>
+      <p>If you follow a RichAds campaign to our beach feature, we send the ad click identifier to RichAds when the first rewarded ad starts. We do not include your answer. To avoid counting the same click twice, we use a hashed identifier in this browser for 30 days. Expired entries are cleared on a later qualifying visit. You can clear site data in your browser.</p>
       <p>Search filters, calculator entries and flashcards are handled by the page. The tools do not create a user account or send your entries to us for marking. Avoid entering private information into practice questions or flashcards.</p>
       <p>Publisher tags are omitted from the library indexes, Saved, the information pages and our error page. Following an external link takes you to a different provider with its own privacy practices.</p>`,
     terms: `<h2>Using examples and tools</h2>

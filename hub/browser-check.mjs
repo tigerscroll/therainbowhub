@@ -125,12 +125,149 @@ try {
   };
   await p.setViewportSize({ width: 375, height: 780 });
   await p.addInitScript(mockAds);
-  for (const key of ["beach", "events", "hotels", "stream", "beaches", "streaming", "article"]) {
-    const params = "?utm_source=preview&fbclid=sample";
-    await go("/" + key + params);
-    assert.equal(p.url(), base + "/engineer" + params);
-    assert.equal(await p.locator("#exam[data-engineering]").count(), 1);
-    assert.equal(await p.evaluate(() => adRequests), 0);
+  // Serve our local preview under the production origin. Fulfil the postback
+  // locally too; never send test conversions, ad impressions or pixel events.
+  const postbacks = [];
+  const origin = "https://therainbowhub.com";
+  await p.route(origin + "/**", async route => {
+    const url = new URL(route.request().url());
+    const response = await p.request.get(base + url.pathname + url.search);
+    await route.fulfill({ response });
+  });
+  await p.route("https://us.ahows.co/**", async route => {
+    const req = route.request();
+    postbacks.push([req.method(), req.url(), req.headers().referer]);
+    await route.fulfill({ status: 204 });
+  });
+  const campaign = "?utm_source=ra&utm_campaign=123&utm_content=456&utm_ra_click_id=";
+  const first = p.locator(".beach-options button").first();
+  const click = "synthetic-123%2Babc%3D";
+  await p.goto(origin + "/beach" + campaign + click + "&delayed=1");
+  await first.click();
+  await p.waitForFunction(() => !!window.releaseAd);
+  assert.equal(postbacks.length, 0);
+  await p.evaluate(() => { window.failStart = true; releaseAd(); });
+  await p.waitForSelector("#beach-entry [role=status]:not(:empty)");
+  assert.equal(postbacks.length, 0);
+  await p.evaluate(() => { window.failStart = false; });
+  await first.click();
+  const sent = p.waitForResponse("https://us.ahows.co/**", {timeout: 3000});
+  await p.evaluate(() => releaseAd());
+  await sent;
+  assert.equal(await p.evaluate(() => metric.meta), 1);
+  assert.deepEqual(postbacks, [["GET", "https://us.ahows.co/log?action=conversion&key=" + click, undefined]]);
+  await p.evaluate(() => closeAd());
+  await first.click();
+  await p.evaluate(() => { releaseAd(); grant(); closeAd(); });
+  await p.click("#beach-continue");
+  await p.evaluate(() => { releaseAd(); grant(); closeAd(); });
+  await p.waitForSelector("#beach-rest");
+  assert.equal(await p.evaluate(() => metric.meta), 1);
+  assert.equal(postbacks.length, 1);
+  for (const path of [
+    "/beach" + campaign + click, "/beach" + campaign, "/beach" + campaign + "[CLICK_ID]",
+    "/beach?utm_source=richads&utm_ra_click_id=old-source",
+    "/beach?utm_source=meta&utm_ra_click_id=wrong", "/beach?utm_ra_click_id=alone",
+    "/beach" + campaign + "one&utm_ra_click_id=two", "/hotels" + campaign + "other",
+    "/engineer" + campaign + "engineer",
+  ]) {
+    await p.goto(origin + path);
+    await first.click();
+    await p.waitForFunction(() => !!window.grant);
+    await p.evaluate(() => { grant(); closeAd(); });
+    await p.waitForSelector("#beach-entry.next-loading");
+    assert.equal(await p.evaluate(() => metric.meta), 1, path);
+    assert.equal(postbacks.length, 1, path);
+  }
+  await p.goto(origin + "/beach" + campaign + "second");
+  await p.evaluate(() => { window.initMetaPixel = () => { throw Error("Blocked Meta"); }; });
+  await Promise.all([p.waitForResponse("https://us.ahows.co/**", {timeout: 3000}), first.click()]);
+  assert.equal(postbacks.length, 2);
+  assert.equal(postbacks[1][1], "https://us.ahows.co/log?action=conversion&key=second");
+  console.log("RichAds: first visible beach ad only, retries, repeat clicks, source checks and independent Meta verified");
+  if (process.env.RICHADS_ONLY) {
+    assert.deepEqual(errors, []);
+    await browser.close();
+    process.exit(0);
+  }
+  for (const path of ["/beach", "/hotels", "/events", "/stream"]) {
+    await go(path + "?fbclid=only");
+    assert(await p.isVisible("body > header"));
+    assert.equal((await p.locator("#beach-story").boundingBox()).width, p.viewportSize().width);
+    assert(await p.isVisible("#beach-rest"));
+    assert(!(await p.isVisible("#beach-entry")));
+    const answers = p.locator(".beach-options [data-open]");
+    const next = p.locator("#beach-continue");
+    const meter = p.locator("#beach-meter");
+    for (const [retry, param] of ["utm_source=preview", "UTM"].entries()) {
+      await go(path + "?" + param);
+      assert(!(await p.isVisible("body > header")));
+      assert.equal(await p.innerText("#beach-title"), "Are You Over 18?");
+      assert.equal(await p.innerText("#beach-note"), "Watch two short ads to continue.");
+      assert.deepEqual(await answers.allInnerTexts(), ["Yes", "No"]);
+      assert(!(await next.isVisible()));
+      assert(!(await meter.isVisible()));
+      assert.deepEqual(await p.evaluate(() => [metric.meta, adRequests]), [0, 0]);
+      for (const step of [0, 1]) {
+        const start = step ? next : answers.nth(retry);
+        await p.keyboard.press("Escape");
+        assert(await start.isVisible());
+        assert(!(await p.isVisible("#beach-story, body > footer")));
+        if (retry) {
+          await start.tap();
+          await p.evaluate(() => closeAd());
+          await p.waitForSelector("#beach-entry [role=status]:not(:empty)");
+          assert.equal(await start.innerText(), step ? "Continue" : "No");
+          assert.equal(await meter.isVisible(), Boolean(step));
+        }
+        await start.tap();
+        assert(await start.isDisabled());
+        assert.deepEqual(await p.evaluate(() => [metric.pixel, metric.meta]), ["843363384736830", 1]);
+        await p.evaluate(() => grant());
+        assert.equal(await meter.evaluate(el => !el.parentElement.hidden), Boolean(step));
+        assert(!(await p.isVisible("#beach-rest")));
+        await p.evaluate(() => closeAd());
+        await p.waitForSelector("#beach-entry.next-loading");
+        assert(!(await p.isVisible("#beach-story, body > footer")));
+        assert(!(await p.isVisible("#beach-continue")));
+        if (!step) {
+          await meter.waitFor();
+          assert.equal(await p.innerText("#beach-progress label"), "50% complete");
+          assert.equal(await meter.evaluate(el => el.position), 0.5);
+          assert.equal(await p.innerText("#beach-title"), "Almost there!");
+          assert(await p.isVisible(".beach-success"));
+          assert(!(await answers.first().isVisible()));
+          assert.equal(await next.innerText(), "Continue");
+          assert.equal(await p.innerText("#beach-note"), "Watch one more short ad to unlock the article.");
+          assert(!(await p.isVisible("#beach-rest")));
+          assert.equal(await p.evaluate(() => adRequests), 1 + retry);
+        }
+      }
+      await p.waitForSelector("#beach-rest");
+      assert.equal(await p.evaluate(() => metric.meta), 1);
+      assert(!(await p.isVisible("body > header")));
+      assert(await p.isVisible("#beach-intro h1"));
+      assert.equal(await p.evaluate(() => adRequests), 2 + 2 * retry);
+      assert.equal(await p.locator("#beach-rest h2").count(), 11);
+      assert.equal(await p.locator("#beach-rest figure img[alt]").count(), 10);
+    }
+    await go(path + "?utm=no-fill");
+    await p.evaluate(() => window.noAd = true);
+    await answers.first().tap();
+    await p.waitForSelector("#beach-entry [role=status]:not(:empty)");
+    assert(!(await meter.isVisible()));
+    assert(!(await p.isVisible("#beach-story")));
+    assert.equal(await p.evaluate(() => metric.meta), 0);
+    await p.evaluate(() => window.noAd = false);
+    await answers.last().tap();
+    await p.evaluate(() => { grant(); closeAd(); });
+    await meter.waitFor();
+    await p.evaluate(() => window.noAd = true);
+    await next.tap();
+    await p.waitForSelector("#beach-entry [role=status]:not(:empty)");
+    assert(await meter.isVisible());
+    assert(!(await p.isVisible("#beach-story")));
+    assert.equal(await p.evaluate(() => metric.meta), 1);
   }
   const checkCard = async (selector) => {
     const card = p.locator(selector);
@@ -142,6 +279,10 @@ try {
     assert.equal(await p.evaluate(() => adRequests), before, selector);
     assert(!(await p.isVisible("dialog")));
   };
+  for (const path of ["/article?utm=test", "/beaches?flow=2"]) {
+    assert.equal((await go(path)).status(), 404);
+    assert.equal(await p.locator("#exam, #beach-gate").count(), 0);
+  }
   for (const path of ["/intelligence", "/de/intelligence", "/fishing", "/de/nasa"]) {
     await go(path + "?utm_source=test");
     assert.equal(p.url(), base + "/engineer?utm_source=test");
