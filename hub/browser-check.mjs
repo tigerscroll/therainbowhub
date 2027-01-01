@@ -375,7 +375,21 @@ try {
   await go(`${route}?utm_source=test`);
   assert(!(await p.isVisible("header")));
   const opening = ".start";
-  await checkCard("#exam .cover");
+  if (intelligence) {
+    for (const target of [".cover", ".cover h1", ".cover .subtitle", ".cover #note", ".cover .start"]) {
+      await go(route + "?utm_source=test&delayed");
+      await p.tap(target, target === ".cover" ? { position: { x: 12, y: 18 } } : {});
+      await p.waitForFunction(() => !!window.releaseAd);
+      await p.evaluate(() => {
+        document.querySelector(".cover h1").click();
+        releaseAd();
+        document.querySelector(".start").click();
+      });
+      assert.deepEqual(await p.evaluate(() => [adRequests, metric.starts, metric.meta]), [1, 1, 1], target);
+      await p.evaluate(() => closeAd());
+      await p.waitForSelector(".cover");
+    }
+  } else await checkCard("#exam .cover");
   assert.equal(await p.innerText(".cover h1"), intelligence ? "Ready To Begin?" : "Do You Think Like A Plumber?");
   assert.equal(await p.textContent(".start"), "Start Test");
   if (intelligence) assert.equal(await p.locator(".start").evaluate(el => getComputedStyle(el).backgroundColor), "rgb(40, 93, 221)");
