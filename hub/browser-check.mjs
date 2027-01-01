@@ -203,8 +203,10 @@ try {
     for (const [retry, param] of ["utm_source=preview", "UTM"].entries()) {
       await go(path + "?" + param);
       assert(!(await p.isVisible("body > header")));
-      assert.equal(await p.innerText("#beach-title"), "Are You Ready To Proceed?");
-      assert.equal(await p.innerText("#beach-note"), "Watch two short ads to unlock the article. Select Yes to start the first ad.");
+      assert.equal(await p.innerText("#beach-title"), "Ready To Proceed?");
+      assert.equal(await p.innerText("#beach-note"), "Watch two short ads to continue.");
+      const note = await p.locator("#beach-entry > #beach-note").boundingBox();
+      assert(note.y > p.viewportSize().height - 80 && note.y + note.height <= p.viewportSize().height);
       assert.deepEqual(await answers.allInnerTexts(), ["Yes"]);
       assert.equal(await p.locator("#beach-entry button:visible").count(), 1);
       assert.equal(await p.locator(".article-exit").getAttribute("href"), "/");
