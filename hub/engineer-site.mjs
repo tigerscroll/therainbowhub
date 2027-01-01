@@ -3,16 +3,23 @@ import { engineerLocales } from "./engineer-locales.mjs";
 // Keep the full publication in source while only exporting the challenge.
 export const engineerOnly = true;
 export const informationRoutes = ["about", "contact", "privacy", "terms"];
+// Old paths can still return cached HTML for a week after the files disappear.
+const retiredSections = ["jobs", "guides", "tools", "examples", "topics"];
+const retiredArticles = ["beach", "hotels", "events", "stream", "article", "beaches",
+  "photos", "marry", "soulmate", "future", "apartments", "streaming", "mobilityscooter",
+  "hearingaids", "dentalimplants", "courses", "perfectly"];
 export const challengeRedirects = [
-  ...["", "plumber", "harvard", "oxford", "cambridge", "memory", "years-left"]
+  ...["", "plumber", "harvard", "oxford", "cambridge", "memory", "years-left", ...retiredArticles]
     .map(key => `/${key} /engineer 302`),
   ...Object.keys(engineerLocales).flatMap(lang => {
     const prefix = lang === "en" ? "" : "/" + lang;
     return [
       ...(prefix ? [`${prefix} ${prefix}/engineer 302`] : []),
-      ...["intelligence", "nasa", "fishing"].map(key => `${prefix}/${key} ${prefix}/engineer 302`),
+      ...["intelligence", "nasa", "fishing", "saved", ...retiredSections]
+        .map(key => `${prefix}/${key} ${prefix}/engineer 302`),
     ];
   }),
+  ...retiredSections.flatMap(key => [`/${key}/* /engineer 302`, `/:lang/${key}/* /engineer 302`]),
 ].join("\n") + "\n";
 
 const contact = '<a href="mailto:contact@therainbowhub.com">contact@therainbowhub.com</a>';

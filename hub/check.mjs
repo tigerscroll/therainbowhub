@@ -25,6 +25,8 @@ if (engineerOnly) {
   const files = fs.readdirSync("out", {recursive:true}).filter(f => f.endsWith(".html"));
   assert.deepEqual(new Set(files), new Set(["404.html", ...expected.map(path => path.slice(1) + ".html")]));
   assert(read("_redirects").startsWith("/ /engineer 302\n"));
+  for (const key of ["beach", "hotels", "stream", "events", "article", "jobs", "plumber", "tools", "examples", "guides", "topics", "saved"])
+    assert(read("_redirects").split("\n").includes(`/${key} /engineer 302`), key);
   for (const line of read("_redirects").trim().split("\n")) assert(challenges.has(line.split(" ")[1]), line);
   for (const file of ["assets/art/photos", "assets/careers", "assets/tools.js", "assets/test.js", "assets/beach.js"])
     assert(!fs.existsSync("out/" + file), file);

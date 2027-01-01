@@ -7,6 +7,9 @@ const port = Number(
 const root = fs.realpathSync("out");
 const redirects = new Map(fs.readFileSync(path.join(root, "_redirects"), "utf8")
   .split("\n").filter(line => line.endsWith(" 302") && !line.includes("*")).map(line => line.split(" ")));
+const retiredSections = fs.readFileSync(path.join(root, "_redirects"), "utf8").split("\n")
+  .filter(line => line.endsWith("/* /engineer 302") && !line.includes(":"))
+  .map(line => line.split("*")[0]);
 const mime = {
   ".css": "text/css",
   ".js": "application/javascript",
@@ -19,8 +22,10 @@ http
   .createServer((req, res) => {
     const url = new URL(req.url, "http://localhost");
     const key = url.pathname.replace(/\/$/, "");
-    if (redirects.has(key || "/")) {
-      res.writeHead(302, { Location: redirects.get(key || "/") + url.search });
+    const to = redirects.get(key || "/") || (retiredSections.some(prefix =>
+      key.startsWith(prefix) || key.replace(/^\/[^/]+\//, "/").startsWith(prefix)) && "/engineer");
+    if (to) {
+      res.writeHead(302, { Location: to + url.search });
       return res.end();
     }
     const file = path.join(
