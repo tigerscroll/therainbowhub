@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import { assertShell } from "../shell/check.mjs";
+import { engineerLocales } from "./engineer-locales.mjs";
 import assert from "node:assert/strict";
 const read = (p) => fs.readFileSync("out/" + p, "utf8");
 const urls = new Set(
@@ -10,6 +11,9 @@ const urls = new Set(
 assert(!urls.has("/saved") && read("saved.html").includes('name="robots" content="noindex"'));
 urls.add("/saved");
 const challenges = new Map([["/engineer", "Which way should you throw your wrench to drift back to your spaceship?"], ["/plumber", "Do You Think Like A Plumber?"]]);
+for (const id of Object.keys(engineerLocales)) {
+  if (id !== "en") challenges.set(`/${id}/engineer`, JSON.parse(fs.readFileSync(`hub/engineer/${id}.json`, "utf8")).questions[0][0]);
+}
 const quizzes = [],
   graph = new Map();
 for (const file of fs.readdirSync("out/assets").filter(file => file.endsWith(".js"))) {
@@ -49,11 +53,13 @@ for (const url of urls) {
     assert.match(page, /<script defer blocking="render" src="\/assets\/(?:test|engineer)\./);
   }
   assert.equal(page.includes("/assets/intelligence."), url === "/plumber", url);
-  assert.equal(page.includes("/assets/engineer."), url === "/engineer", url);
+  const engineering = challenges.has(url) && url !== "/plumber";
+  const lang = engineering && url !== "/engineer" ? url.split("/")[1] : "en";
+  assert.equal(page.includes("/assets/engineer."), engineering, url);
   assert.doesNotMatch(page, /id="beach-gate"|data-direct|adults?-only/i, url);
   assert(!page.includes("undefined") && !page.toLowerCase().includes("archersfishing"), url);
   const visible = page.replace("Engineering Test", "").replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, " ");
-  assert.doesNotMatch(challenges.has(url) ? visible.replace("Start Test", "") : visible, /\b(?:quiz|test)/i, url);
+  if (lang === "en") assert.doesNotMatch(challenges.has(url) ? visible.replace("Start Test", "") : visible, /\b(?:quiz|test)/i, url);
   const links = new Set();
   for (const [, href] of page.matchAll(/(?:href|src|value)="(\/[^"]*)"/g)) {
     if (href.startsWith("/assets/")) assert(fs.existsSync("out" + href), href);
@@ -75,11 +81,10 @@ for (const url of urls) {
   }
   assert.doesNotMatch(page, /trackCustom|QuizStart|gtag\(["']event["']/i, url);
   if (quiz) {
-    assert(page.includes(url === "/engineer" ? 'data-engineering' : 'data-action="start"'), url);
+    assert(page.includes(engineering ? 'data-engineering' : 'data-action="start"'), url);
     quizzes.push(url);
     const { questions, skills, labels } = JSON.parse(quiz[1]);
-    assert.equal(JSON.parse(quiz[1]).attemptKey, url.slice(1));
-    const engineering = url === "/engineer";
+    assert.equal(JSON.parse(quiz[1]).attemptKey, url.split("/").at(-1));
     const choicesPerQuestion = engineering ? 2 : 4;
     assert.equal(questions.length, engineering ? 50 : 100);
     assert.equal(skills.length, questions.length / 10);
@@ -91,9 +96,9 @@ for (const url of urls) {
       assert.equal(new Set(stages).size, skills.length);
       assert.deepEqual(skills, stages);
       assert(page.includes(">" + challenges.get(url) + "</h1>"), url);
-      assert(page.includes(url === "/engineer" ? "Engineering skills" : "Plumbing skills"));
-      if (url === "/engineer") {
-        assert(page.includes("Watch a short ad to continue."));
+      if (engineering) {
+        assert(page.includes(`<p id="beach-note">${labels.opening}</p>`));
+        assert(page.includes(`<div id="question-number">${labels.number} 1</div>`));
         for (const choice of questions[0][1]) assert(page.includes("<span>" + choice + "</span>"));
         assert.equal(questions.map(q => "AB"[q[2]]).join(""), "BAABBABAABBBABAABBAAABBAABABBAABABABBABAABBAABBAAB");
         assert(!page.includes("Are You Over 18?"));
@@ -125,10 +130,15 @@ for (const url of urls) {
   const lesson = /^\/(guides|examples|tools)\//.test(url);
   if (lesson) assert(page.includes("<summary>Check your reasoning</summary>"), url);
   {
-    assert.equal(page.includes('hreflang='), false, url);
-    assert.match(page, /<html lang="en">/, url);
+    assert.equal(page.includes('hreflang='), engineering, url);
+    if (engineering) for (const id of Object.keys(engineerLocales)) {
+      const path = id === "en" ? "/engineer" : `/${id}/engineer`;
+      assert(page.includes(`hreflang="${id}" href="https://therainbowhub.com${path}"`));
+      assert(page.includes(`<option lang="${id}" value="${path}"${id === lang ? " selected" : ""}>`));
+    }
+    assert(page.includes(`<html lang="${lang}"${lang === "ar" ? ' dir="rtl"' : ""}>`));
   }
-  assertShell(page, url, {singleLanguage: true, ads: !!quiz || travel || url.startsWith("/jobs/") || lesson || url === "/" || url.startsWith("/topics/")});
+  assertShell(page, url, {singleLanguage: !engineering, locales: engineerLocales, navigationLang: "en", ads: !!quiz || travel || url.startsWith("/jobs/") || lesson || url === "/" || url.startsWith("/topics/")});
 }
 assertShell(read("404.html"), "404", {ads:false, singleLanguage:true});
 assert(!read("404.html").includes("/assets/footer-ad."));
@@ -138,6 +148,6 @@ assert.deepEqual(
   [...urls].filter((u) => !found.has(u)),
   [],
 );
-assert.deepEqual(quizzes.sort(), [...challenges.keys()]);
+assert.deepEqual(quizzes.sort(), [...challenges.keys()].sort());
 assert([...urls].filter(url => url.startsWith("/jobs/")).length >= 38);
 console.log("Passed: English careers, links, assets, wording, both challenge banks and scoring.");

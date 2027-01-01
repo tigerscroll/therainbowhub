@@ -2,13 +2,14 @@ import { createShell, shellAssets, versionedAsset, languages, localized } from "
 import fs from "node:fs";
 import { publisherInfo } from "../shell/publisher.mjs";
 import path from "node:path";
+import { engineerLocales, englishLabels, localizeEngineer } from "./engineer-locales.mjs";
 
 const read = (file) => fs.readFileSync("hub/" + file, "utf8").trim();
 const rows = (name) =>
   read(name + ".txt")
     .split("\n")
     .map((line) => line.split("|"));
-const frame = createShell({
+const shell = {
   name: "The Rainbow Hub",
   quizLabel: "Engineering Test",
   logo: "/assets/art/logo.svg",
@@ -17,7 +18,8 @@ const frame = createShell({
   extra: [["/plumber", "Plumbing challenge"], ["/examples", "Practice"], ["/saved", "Saved"]],
   information: [["/about", "About"], ["/contact", "Contact"], ["/privacy", "Privacy"], ["/terms", "Terms"]],
   description: "Your place for everything jobs. Explore career paths, practise workplace skills and plan your next move, wherever you live.",
-});
+};
+const frame = createShell(shell);
 const topics = [
   "logic",
   "numbers",
@@ -125,17 +127,17 @@ const head = read("head.html");
 const challengeStyle = `<link rel="stylesheet" href="${asset("intelligence.css")}">`;
 const entryStyle = `<link rel="stylesheet" href="${asset("beach.css")}">`;
 const entryScript = asset("beach.js");
-function engineerOpening([heading, answers]) {
+function engineerOpening([heading, answers], labels) {
   return `<div id="beach-entry" class="warmup first" role="group" aria-labelledby="beach-title" aria-describedby="beach-note" tabindex="-1">
     <div class="beach-card">
-      <div id="question-number">Question 1</div>
+      <div id="question-number">${labels.number} 1</div>
       <h1 id="beach-title" aria-live="polite">${heading}</h1>
       <div class="beach-options">
         ${answers.map(answer => `<button type="button" data-open aria-describedby="beach-note"><span>${answer}</span></button>`).join("")}
       </div>
       <p role="status"></p>
     </div>
-    <p id="beach-note">Watch a short ad to continue.</p>
+    <p id="beach-note">${labels.opening}</p>
   </div>`;
 }
 const resumeHead = key => `<script>if (history.state?.${key}?.version === ${key === "engineer" ? 3 : 2}) {
@@ -185,8 +187,11 @@ const caseStudy = ([heading, context, method, question, solution]) =>
       big ? "btn big" : "btn yellow small",
     );
   const legal = ["about", "contact", "privacy", "terms"];
-  function page(key, name, desc, html, mode = "") {
-    const url = href(key);
+  function page(key, name, desc, html, mode = "", locale = lang, frameOptions = {}) {
+    const url = localized(locale, href(key));
+    const multilingual = key === "engineer";
+    const alternates = multilingual ? [...Object.keys(engineerLocales), "x-default"].map(id =>
+      `<link rel="alternate" hreflang="${id}" href="${origin + localized(id === "x-default" ? "en" : id, href(key))}">`).join("") : "";
     const isQuiz = mode === "quiz";
     const useAds = isQuiz || mode === "beach" || key === "" || sections.some(section => key.startsWith(section + "/"));
     const scripts = isQuiz ? (key === "engineer" ? entryStyle + `<link rel="stylesheet" href="${asset("engineer.css")}">` : challengeStyle) + resumeHead(key)
@@ -196,34 +201,40 @@ const caseStudy = ([heading, context, method, question, solution]) =>
       : '<script defer src="/assets/tools.js"></script>';
     if (key !== "404") routes.push(url);
     const body = frame({
-      lang, path: key === "404" ? "/404.html" : "/" + key, content: html, mode,
-      singleLanguage: true, showQuizButton: !isQuiz,
+      lang: locale, path: key === "404" ? "/404.html" : "/" + key, content: html, mode,
+      singleLanguage: !multilingual, showQuizButton: !isQuiz,
+      locales: engineerLocales, navigationLang: "en", ...frameOptions,
     });
     write(
       url === "/" ? "index.html" : url.slice(1) + ".html",
-      `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${key ? name + " | The Rainbow Hub" : "The Rainbow Hub - Your place for everything jobs."}</title>
-<meta name="description" content="${desc}"><link rel="canonical" href="${origin + url}">
+      `<!doctype html><html lang="${locale}"${locale === "ar" ? ' dir="rtl"' : ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${key ? name + " | The Rainbow Hub" : "The Rainbow Hub - Your place for everything jobs."}</title>
+<meta name="description" content="${desc}"><link rel="canonical" href="${origin + url}">${alternates}
 <link rel="icon" href="/assets/art/logo.svg">${useAds ? stylesheets : plainStyles}${key === "saved" || key === "404" ? '<meta name="robots" content="noindex">' : ""}
 ${isQuiz || mode === "beach" ? pixel : ""}${scripts}</head>
 ${body}</body></html>`,
     );
   }
-  function challenge(key, pageTitle, intro, heading, scoreLabel) {
-    const { questions, stages } = challengeQuestions(key);
+  function challenge(key, pageTitle, intro, heading, scoreLabel, locale = "en") {
+    const original = challengeQuestions(key);
+    const translation = locale === "en" ? null :
+      localizeEngineer(locale, JSON.parse(read("engineer/" + locale + ".json")), original, shell);
+    const { questions, stages } = translation ?? original;
     const engineering = key === "engineer";
-    const opening = engineering ? engineerOpening(questions[0]) :
+    const labels = translation?.labels ?? (engineering ? englishLabels : { "Skill areas": scoreLabel });
+    const opening = engineering ? engineerOpening(questions[0], labels) :
       `<div class="card cover" data-challenge="${key}"><h1>${heading}</h1><p class="subtitle">Quick questions · instant feedback</p><button class="primary start" data-action="start" aria-describedby="note">Start Test</button><p id="note">${about[2]}</p></div>`;
     const copy = JSON.stringify({
-      skills: stages, questions, attemptKey: key, labels: { "Skill areas": scoreLabel }, stages, resultAds: 0, reviewAd: false,
+      skills: stages, questions, attemptKey: key, labels, stages, resultAds: 0, reviewAd: false,
     }).replaceAll("<", "\\u003c");
     page(
-      key, pageTitle, intro,
-      `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"${engineering ? ` data-engineering` : ""}>${opening}</section><noscript>${about[9]}</noscript>
-      <div class="wrap"><article id="about" class="panel reading">${read(key + "-guide.html")}${next("jobs", "Explore more careers")}</article></div><dialog><div class="loader"></div><h2></h2></dialog>`,
-      "quiz",
+      key, translation?.title ?? pageTitle, translation?.description ?? intro,
+      `<script type="application/json" id="quiz-copy">${copy}</script><section id="exam" class="landing"${engineering ? ` data-engineering` : ""}>${opening}</section><noscript>${translation?.noscript ?? about[9]}</noscript>
+      <div class="wrap"><article id="about" class="panel reading">${translation?.guide ?? read(key + "-guide.html")}${next("jobs", translation?.careers ?? "Explore more careers")}</article></div><dialog><div class="loader"></div><h2></h2></dialog>`,
+      "quiz", locale, translation?.frameOptions,
     );
   }
-  challenge("engineer", title, description, null, "Engineering skills");
+  for (const locale of Object.keys(engineerLocales))
+    challenge("engineer", title, description, null, "Engineering skills", locale);
   challenge("plumber", plumberTitle, plumberDescription, plumberTitle, "Plumbing skills");
   function featurePage(key, description) {
     const story = read(key + ".html");

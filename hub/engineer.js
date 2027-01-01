@@ -1,5 +1,5 @@
 "use strict";
-const { questions, skills } = JSON.parse(document.querySelector("#quiz-copy").textContent);
+const { questions, skills, labels } = JSON.parse(document.querySelector("#quiz-copy").textContent);
 const exam = document.querySelector("#exam");
 const entry = exam.querySelector("#beach-entry");
 const buttons = [...entry.querySelectorAll("[data-open]")];
@@ -29,10 +29,10 @@ function showQuestion() {
   const [prompt, options] = questions[n - 1];
   entry.classList.toggle("first", n === 1);
   entry.classList.toggle("long", prompt.length > 120);
-  entry.querySelector("#question-number").textContent = "Question " + n;
+  entry.querySelector("#question-number").textContent = labels.number + " " + n;
   entry.querySelector("#beach-title").textContent = prompt;
   note.textContent = n === questions.length
-    ? "Watch a short ad for your results."
+    ? labels.final
     : needsAd(n) ? openingNote : "";
   statusText.textContent = "";
   buttons.forEach((button, i) => {
@@ -77,15 +77,15 @@ async function selectAnswer(index) {
   const button = buttons[index];
   button.classList.add("chosen");
   if (needsAd(n)) {
-    button.querySelector("span").textContent = "Loading…";
+    button.querySelector("span").textContent = labels.loading;
     const outcome = await requestAd();
     if (outcome === "cancelled") {
       showQuestion();
-      statusText.textContent = "Ad closed early. Choose an answer to try again.";
+      statusText.textContent = labels.cancelled;
       return;
     }
     entry.classList.add("next-loading");
-    statusText.textContent = n === questions.length ? "Calculating your results…" : "Next question…";
+    statusText.textContent = n === questions.length ? labels.calculating : labels.next;
     await pause(280);
   } else {
     await pause(180);
@@ -104,22 +104,22 @@ function showResults() {
   questions.forEach(([prompt, options, correct, why], i) => {
     if (answers[i] === correct) scores[Math.floor(i / groupSize)]++;
     else missed.push(`<section>
-      <small>Question ${i + 1}</small><h3>${prompt}</h3>
-      <p>Your answer: ${options[answers[i]]}</p>
-      <p class="right">Correct answer: ${options[correct]}</p><p>${why}</p>
+      <small>${labels.number} ${i + 1}</small><h3>${prompt}</h3>
+      <p>${labels.answer}: ${options[answers[i]]}</p>
+      <p class="right">${labels.correct}: ${options[correct]}</p><p>${why}</p>
     </section>`);
   });
   const score = questions.length - missed.length;
   exam.className = "play";
   exam.innerHTML = `<section class="card result">
-    <small>${score >= questions.length * .7 ? "Pass" : "Not yet"} · Pass mark 70%</small>
-    <h1>${score} / ${questions.length}</h1>
+    <small>${score >= questions.length * .7 ? labels.pass : labels.retry} · ${labels.threshold}</small>
+    <h1 dir="ltr">${score} / ${questions.length}</h1>
   </section>
-  <section class="card scores"><h2>Your scores</h2>
-    ${skills.map((name, i) => `<div>${name}<b>${scores[i]}/${groupSize}</b></div>`).join("")}
+  <section class="card scores"><h2>${labels.scores}</h2>
+    ${skills.map((name, i) => `<div>${name}<b dir="ltr">${scores[i]}/${groupSize}</b></div>`).join("")}
   </section>
-  <button class="minor" data-action="restart">Try again</button>
-  <section class="card key"><h2>${missed.length ? "Answers to review" : "Perfect score!"}</h2>
+  <button class="minor" data-action="restart">${labels.again}</button>
+  <section class="card key"><h2>${missed.length ? labels.review : labels.perfect}</h2>
     ${missed.join("")}
   </section>`;
   exam.querySelector("[data-action=restart]").onclick = () => {
@@ -133,6 +133,13 @@ function showResults() {
   };
 }
 
+// Same-origin language routes share the question order and attempt state.
+window.translateQuiz = (next, target) => {
+  if (busy || !next.querySelector("[data-engineering]")) return;
+  save();
+  history.replaceState(history.state, "", target);
+  location.reload();
+};
 buttons.forEach((button, i) => button.onclick = () => selectAnswer(i));
 if (answers.length === questions.length) showResults();
 else if (answers.length) showQuestion();

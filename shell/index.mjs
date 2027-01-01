@@ -45,16 +45,17 @@ export function shellAssets(write, { base = "assets/style.css", site = "assets/s
 // All labels are plain text; paths are root-relative and omit the locale.
 // Only the page body is trusted HTML, produced by the site's own renderer.
 export function createShell({ name, logo, quiz, quizLabel, navigation, information, extra = [], description }) {
-  return ({ lang, path, content, mode = "", translate = s => s, singleLanguage = false, showQuizButton = true }) => {
-    const [explore, info, language, start, main] = labels[lang];
-    const url = target => localized(lang, target);
+  return ({ lang, path, content, mode = "", translate = s => s, singleLanguage = false, showQuizButton = true,
+    locales = languages, shellLabels = labels[lang], navigationLang = lang }) => {
+    const [explore, info, language, start, main] = shellLabels;
+    const url = target => localized(target === path ? lang : navigationLang, target);
     const text = key => escape(translate(key));
     const link = ([target, label], active = false) => {
       const current = active && (path === target || path.startsWith(target + "/"));
       return `<a href="${url(target)}"${current ? ' aria-current="page"' : ""}>${text(label)}</a>`;
     };
     const brand = `<a class="brand" href="${url("/")}"><img src="${logo}" width="47" height="43" alt="">${escape(name)}</a>`;
-    const options = Object.entries(languages).map(([id, label]) =>
+    const options = Object.entries(locales).map(([id, label]) =>
       `<option lang="${id}" value="${localized(id, path === "/404.html" ? "/" : path)}"${lang === id ? " selected" : ""}>${label}</option>`).join("");
     const footerNav = (title, items) => `<nav aria-label="${title}"><strong>${title}</strong>${items.map(item => link(item)).join("")}</nav>`;
     return `<body class="site ${mode}">
@@ -66,7 +67,7 @@ ${showQuizButton ? `<a class="btn yellow small" href="${mode === "quiz" || path 
 ${footerNav(explore, [...navigation, ...extra, quiz])}
 ${footerNav(info, information)}</div>
 <div class="foot-base"><small>© ${new Date().getUTCFullYear()} ${escape(name)}</small>
-${singleLanguage ? "" : `<label class="locale"><span aria-hidden="true">${languages[lang]} ⌄</span><select aria-label="${language}">${options}</select></label>`}</div>
+${singleLanguage ? "" : `<label class="locale"><span aria-hidden="true">${locales[lang]} ⌄</span><select aria-label="${language}">${options}</select></label>`}</div>
 </div></footer>`;
   };
 }

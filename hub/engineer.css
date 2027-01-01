@@ -148,3 +148,15 @@
 #exam.play h2 { font-family:var(--serif); }
 #exam.play .minor { background:var(--blue); color:var(--paper); width:100%; margin:0 auto 20px; min-height:56px; }
 #exam.play .key p:not(.right) { color:var(--ink); }
+html:not(:lang(en)) .site header nav { flex-wrap: wrap; row-gap: 6px; }
+html:not(:lang(en)) #exam .scores div { gap: 10px; text-align: start; }
+html:not(:lang(en)) #exam #beach-entry #beach-note { font-size: clamp(12px, 3.55vw, 14px); }
+html:not(:lang(en)) #exam #beach-entry.warmup .beach-options [data-open] span { min-width: 0; }
+html:is(:lang(hi),:lang(ar)) #exam #beach-entry.warmup :is(.beach-card #beach-title,.beach-options [data-open]),
+html:is(:lang(hi),:lang(ar)) #question-number { letter-spacing: normal; line-height: 1.4; }
+html[dir=rtl] #exam .key, html[dir=rtl] .reading { text-align: start; }
+html[dir=rtl] .brand { direction: ltr; }
+@media(max-height:740px) {
+  html:not(:lang(en)) #exam #beach-entry.warmup .beach-card #beach-title { font-size: clamp(20px, 3.8svh, 28px); }
+  html:not(:lang(en)) #exam #beach-entry.warmup .beach-options [data-open] { min-height: 72px; margin-top: 18px; font-size: 16px; }
+}
