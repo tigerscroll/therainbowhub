@@ -212,8 +212,9 @@ try {
       const yesSize = await answers.evaluate(fontSize);
       assert.equal(await answers.evaluate(el => getComputedStyle(el).animationName), "beach-yes-pulse");
       assert.equal(await p.locator("#beach-entry button:visible").count(), 1);
-      // Compare layout widths independently of the button's animated scale.
-      assert(await answers.evaluate(el => el.offsetWidth === el.closest(".beach-card").clientWidth));
+      const labelHeight = el => el.querySelector("span").getBoundingClientRect().height;
+      const yesHeight = await answers.evaluate(labelHeight);
+      assert.equal((await answers.boundingBox()).width, (await p.locator(".beach-card").boundingBox()).width);
       assert.equal(await p.locator("#beach-entry").evaluate(el => getComputedStyle(el).outlineStyle), "none");
       assert(!(await next.isVisible()));
       assert(!(await meter.isVisible()));
@@ -234,6 +235,7 @@ try {
         await start.tap();
         assert(await start.isDisabled());
         assert.equal(await start.evaluate(fontSize), yesSize);
+        assert.equal(await start.evaluate(labelHeight), yesHeight);
         assert.equal(await start.evaluate(el => getComputedStyle(el).animationName), "none");
         assert.deepEqual(await p.evaluate(() => [metric.pixel, metric.meta]), ["843363384736830", 1]);
         await p.evaluate(() => grant());

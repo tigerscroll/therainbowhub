@@ -125,6 +125,8 @@
 #beach-entry [data-open]:disabled svg { display: none; }
 .site #beach-entry [data-open]:hover { background: #bc0f2c; }
 .site #beach-entry [data-open]:active { transform: scale(.97); }
+/* Keep the label at its natural size through the pulse, press and loading states. */
+.site.beach #beach-entry [data-open] { transform: none; }
 .site #beach-entry [data-open]:disabled {
   font-size: var(--beach-loading-size, clamp(16px, 4vw, 21px));
   background: #57737a;
@@ -168,8 +170,8 @@
   #beach-meter::-moz-progress-bar { animation: beach-fill .5s ease-out; }
 }
 @keyframes beach-yes-pulse {
-  32% { transform: scale(1.018); box-shadow: 0 11px 26px -6px #b6093066; }
-  64%, 100% { transform: scale(1); box-shadow: 0 9px 20px -7px #b609304a; }
+  0%, 64%, 100% { box-shadow: 0 9px 20px -7px #b609304a, 0 0 0 0 #da103400; }
+  32% { box-shadow: 0 11px 26px -6px #b6093066, 0 0 0 4px #da103421; }
 }
 @keyframes beach-spin { to { transform: rotate(1turn); } }
 @keyframes beach-pop {
