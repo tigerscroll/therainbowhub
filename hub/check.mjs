@@ -27,7 +27,7 @@ for (const file of fs.readdirSync("out/assets").filter(file => file.endsWith(".j
   assert.doesNotMatch(js, /\.defineSlot\(|OutOfPageFormat\.(?!REWARDED)/, file);
 }
 const retired = ["intelligence", "article", "beaches", "streaming", "mobilityscooter", "hearingaids", "dentalimplants", "courses", "perfectly", "fishing", "nasa"];
-const travelPaths = new Set(["/beach", "/hotels", "/events", "/stream", "/pt"]);
+const travelPaths = new Set(["/beach", "/hotels", "/events", "/stream", "/pt", "/allinclusive"]);
 for (const path of travelPaths) assert(urls.has(path) && !read("_redirects").includes(path + " "));
 for (const prefix of ["", "de/", "fr/", "es/", "it/", "pt/"]) {
   for (const key of retired) {

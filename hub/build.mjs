@@ -302,6 +302,8 @@ ${body}</body></html>`,
     "Discover a shipwreck revealed by the tide, a heart hidden in the cliffs and eight more coastal surprises, with tips on when and where to look.");
   featurePage("hotels",
     "From breakfast with giraffes in Nairobi to a bedroom beneath a lagoon in Dubai, discover ten unusual hotels and what to check before you book.");
+  featurePage("allinclusive",
+    "Take a picnic by boat, try a flying trapeze or skate above a mountain lake. Discover ten all-inclusive stays and what to ask before you book.");
   featurePage("events",
     "See balloons glow after dark, lanterns float out to sea and a ship built to burn. Find out when to catch ten unusual events around the world.");
   featurePage("stream",
@@ -494,7 +496,7 @@ ${body}</body></html>`,
         (key === "jobs/video-editor" ? next("stream", "10 Streaming Shows With A Unique Surprise") : "") +
         (key === "jobs/graphic-designer" ? next("pt", "10 Perfectly Timed Photos With A Unique Surprise") : "") +
         (key === "jobs/tour-guide" ? next("beach", "10 Beaches With A Unique Surprise") + "<br>" + next("events", "10 Events With A Unique Surprise") : "") +
-        (key === "jobs/hotel-receptionist" ? next("hotels", "10 Hotels With A Unique Surprise") : "")
+        (key === "jobs/hotel-receptionist" ? next("hotels", "10 Hotels With A Unique Surprise") + "<br>" + next("allinclusive", "10 All-Inclusive Hotels With A Unique Surprise") : "")
       ));
     }
   }

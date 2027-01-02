@@ -191,7 +191,7 @@ try {
     await browser.close();
     process.exit(0);
   }
-  for (const path of ["/beach", "/hotels", "/events", "/stream", "/pt"]) {
+  for (const path of ["/beach", "/hotels", "/events", "/stream", "/pt", "/allinclusive"]) {
     await go(path + "?fbclid=only");
     assert(await p.isVisible("body > header"));
     assert.equal((await p.locator("#beach-story").boundingBox()).width, p.viewportSize().width);
@@ -277,7 +277,7 @@ try {
   }
   if (process.env.ARTICLES_ONLY) {
     assert.deepEqual(errors, []);
-    console.log("Five articles: direct entry, campaign landing, both rewards, retries and no-fill passed");
+    console.log("Six articles: direct entry, campaign landing, both rewards, retries and no-fill passed");
     await browser.close();
     process.exit(0);
   }
