@@ -1,5 +1,16 @@
 .beach-utm body.beach > header,
-.beach #beach-entry { display: none; }
+.beach #beach-entry {
+  display: none;
+  --beach-loading-size: var(--beach-action-size);
+  -webkit-tap-highlight-color: transparent;
+}
+.beach #beach-entry:focus,
+.beach #beach-entry [data-open]:focus { outline: none; }
+.beach #beach-entry [data-open] {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+}
 .beach-entry { overflow: hidden; }
 .beach-entry .beach #beach-story,
 .beach-entry body.beach > footer { display: none; }
@@ -13,6 +24,7 @@
 }
 .beach-entry .beach #beach-entry { position: fixed; inset: 0; z-index: 100; }
 #exam.landing[data-unlock] { background: white; padding: 0; }
+#beach-entry { --beach-action-size: clamp(26px, 7vw, 34px); }
 #exam #beach-entry { width: 100%; min-height: inherit; }
 #exam .beach-options:has([hidden]) { grid-template-columns: 1fr; }
 #exam #beach-entry .beach-card #beach-title { font-family: inherit; text-wrap: balance; }
@@ -105,7 +117,7 @@
   border: none;
   border-radius: 18px;
   letter-spacing: -.03em;
-  font-size: clamp(26px, 7vw, 34px);
+  font-size: var(--beach-action-size);
   font-weight: 760;
   box-shadow: 0 9px 20px -7px #b609304a;
   transition: background .16s, transform .12s;
@@ -114,7 +126,7 @@
 .site #beach-entry [data-open]:hover { background: #bc0f2c; }
 .site #beach-entry [data-open]:active { transform: scale(.97); }
 .site #beach-entry [data-open]:disabled {
-  font-size: clamp(16px, 4vw, 21px);
+  font-size: var(--beach-loading-size, clamp(16px, 4vw, 21px));
   background: #57737a;
   cursor: wait;
 }
@@ -132,7 +144,7 @@
 #beach-entry.next-loading #beach-note { display: none; }
 .site #beach-entry.next-loading [role=status] {
   color: #271418;
-  font-size: 18px;
+  font-size: var(--beach-loading-size, 18px);
   font-weight: 650;
   margin: auto;
 }
@@ -147,10 +159,17 @@
   border-radius: 50%;
 }
 @media (prefers-reduced-motion: no-preference) {
+  .beach .beach-options [data-open]:enabled:not(:active) {
+    animation: beach-yes-pulse 2.4s ease-in-out infinite;
+  }
   #beach-entry.next-loading [role=status]::before { animation: beach-spin .7s linear infinite; }
   .beach-success { animation: beach-pop .4s ease-out; }
   #beach-meter::-webkit-progress-value { animation: beach-fill .5s ease-out; }
   #beach-meter::-moz-progress-bar { animation: beach-fill .5s ease-out; }
+}
+@keyframes beach-yes-pulse {
+  32% { transform: scale(1.018); box-shadow: 0 11px 26px -6px #b6093066; }
+  64%, 100% { transform: scale(1); box-shadow: 0 9px 20px -7px #b609304a; }
 }
 @keyframes beach-spin { to { transform: rotate(1turn); } }
 @keyframes beach-pop {

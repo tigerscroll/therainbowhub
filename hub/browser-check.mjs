@@ -208,8 +208,13 @@ try {
       const note = await p.locator("#beach-entry > #beach-note").boundingBox();
       assert(note.y > p.viewportSize().height - 80 && note.y + note.height <= p.viewportSize().height);
       assert.deepEqual(await answers.allInnerTexts(), ["Yes"]);
+      const fontSize = el => getComputedStyle(el).fontSize;
+      const yesSize = await answers.evaluate(fontSize);
+      assert.equal(await answers.evaluate(el => getComputedStyle(el).animationName), "beach-yes-pulse");
       assert.equal(await p.locator("#beach-entry button:visible").count(), 1);
-      assert.equal((await answers.boundingBox()).width, (await p.locator(".beach-card").boundingBox()).width);
+      // Compare layout widths independently of the button's animated scale.
+      assert(await answers.evaluate(el => el.offsetWidth === el.closest(".beach-card").clientWidth));
+      assert.equal(await p.locator("#beach-entry").evaluate(el => getComputedStyle(el).outlineStyle), "none");
       assert(!(await next.isVisible()));
       assert(!(await meter.isVisible()));
       assert.deepEqual(await p.evaluate(() => [metric.meta, adRequests]), [0, 0]);
@@ -228,12 +233,15 @@ try {
         }
         await start.tap();
         assert(await start.isDisabled());
+        assert.equal(await start.evaluate(fontSize), yesSize);
+        assert.equal(await start.evaluate(el => getComputedStyle(el).animationName), "none");
         assert.deepEqual(await p.evaluate(() => [metric.pixel, metric.meta]), ["843363384736830", 1]);
         await p.evaluate(() => grant());
         assert.equal(await meter.evaluate(el => !el.parentElement.hidden), Boolean(step));
         assert(!(await p.isVisible("#beach-rest")));
         await p.evaluate(() => closeAd());
         await p.waitForSelector("#beach-entry.next-loading");
+        assert.equal(await p.locator("#beach-entry [role=status]").evaluate(fontSize), yesSize);
         assert(!(await p.isVisible("#beach-story, body > footer")));
         assert(!(await p.isVisible("#beach-continue")));
         if (!step) {
@@ -244,6 +252,7 @@ try {
           assert(await p.isVisible(".beach-success"));
           assert(!(await answers.first().isVisible()));
           assert.equal(await next.innerText(), "Continue");
+          assert.equal(await next.evaluate(el => getComputedStyle(el).outlineStyle), "none");
           assert.equal(await p.innerText("#beach-note"), "Watch one more short ad to unlock the article.");
           assert(!(await p.isVisible("#beach-rest")));
           assert.equal(await p.evaluate(() => adRequests), 1 + retry);
