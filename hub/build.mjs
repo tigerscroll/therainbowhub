@@ -70,7 +70,7 @@ write(
       `${localized(lang, path)} /engineer 302\n`)),
     ...Object.keys(languages).filter(lang => lang !== "en").flatMap(lang => [
       // Legacy language links for non-challenge pages use the English library.
-      ...["", ...sections, "saved", "about", "contact", "terms", "privacy"].map(key =>
+      ...["", ...sections, "saved", "about", "contact", "terms", "privacy"].filter(key => lang !== "pt" || key !== "").map(key =>
         `/${lang}${key ? "/" + key : ""} /${key} 302\n`),
       ...sections.map(section => `/${lang}/${section}/* /${section}/:splat 302\n`),
     ]),
@@ -292,6 +292,9 @@ ${body}</body></html>`,
   challenge("intelligence", "Can You Pass This Intelligence Test?", "Test your reasoning with patterns, logic puzzles, word challenges, spatial problems and mental maths.", "Ready To Begin?", "Skill areas");
   function featurePage(key, description) {
     const story = read(key + ".html");
+    // Publish only the selected archive photos and their responsive variants.
+    for (const file of new Set([...story.matchAll(/\/assets\/(art\/perfectly\/[\w-]+\.webp)/g)].map(m => m[1])))
+      write("assets/" + file, fs.readFileSync("hub/" + file));
     const title = story.match(/<h1>([^<]+)<\/h1>/)[1];
     page(key, title, description, read("travel-entry.html") + "\n" + story, "beach");
   }
@@ -303,6 +306,8 @@ ${body}</body></html>`,
     "See balloons glow after dark, lanterns float out to sea and a ship built to burn. Find out when to catch ten unusual events around the world.");
   featurePage("stream",
     "Ten series that play with time, memory and perspective. Find your next show with spoiler-free recommendations and details to watch for.");
+  featurePage("pt",
+    "Look twice at ten real photographs, from a wedding cake ambush to a very short flight over snow. Spot the details that make a split second worth keeping.");
   const lead = (name, desc, tag = "") =>
     `<div class="lead">${tag ? `<span class="label">${tag}</span>` : ""}<h1>${name}</h1><p>${desc}</p></div>`;
   const section = (name, more = "") =>
@@ -487,6 +492,7 @@ ${body}</body></html>`,
         `<h2>Plan your next move</h2>` + careerLinks(careerGuides) +
         (field.photo === "engineering" ? next("en/engineer", title) : "") +
         (key === "jobs/video-editor" ? next("stream", "10 Streaming Shows With A Unique Surprise") : "") +
+        (key === "jobs/graphic-designer" ? next("pt", "10 Perfectly Timed Photos With A Unique Surprise") : "") +
         (key === "jobs/tour-guide" ? next("beach", "10 Beaches With A Unique Surprise") + "<br>" + next("events", "10 Events With A Unique Surprise") : "") +
         (key === "jobs/hotel-receptionist" ? next("hotels", "10 Hotels With A Unique Surprise") : "")
       ));

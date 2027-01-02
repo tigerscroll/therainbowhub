@@ -27,7 +27,7 @@ for (const file of fs.readdirSync("out/assets").filter(file => file.endsWith(".j
   assert.doesNotMatch(js, /\.defineSlot\(|OutOfPageFormat\.(?!REWARDED)/, file);
 }
 const retired = ["intelligence", "article", "beaches", "streaming", "mobilityscooter", "hearingaids", "dentalimplants", "courses", "perfectly", "fishing", "nasa"];
-const travelPaths = new Set(["/beach", "/hotels", "/events", "/stream"]);
+const travelPaths = new Set(["/beach", "/hotels", "/events", "/stream", "/pt"]);
 for (const path of travelPaths) assert(urls.has(path) && !read("_redirects").includes(path + " "));
 for (const prefix of ["", "de/", "fr/", "es/", "it/", "pt/"]) {
   for (const key of retired) {
@@ -79,7 +79,7 @@ for (const url of urls) {
   const travel = travelPaths.has(url);
   assert.equal(page.includes("function initMetaPixel()"), !!quiz || travel, url);
   if (travel) {
-    assert.equal(new Set([...page.matchAll(/<img src="(\/assets\/art\/photos\/[^"]+\.jpg)"/g)].map(m => m[1])).size, 10, url);
+    assert.equal(new Set([...page.matchAll(/<img src="(\/assets\/art\/(?:photos|perfectly)\/[^"]+\.(?:jpg|webp))"/g)].map(m => m[1])).size, 10, url);
     assert.equal((page.match(/<figcaption>/g) || []).length, 10, url);
   }
   assert.doesNotMatch(page, /trackCustom|QuizStart|gtag\(["']event["']/i, url);
