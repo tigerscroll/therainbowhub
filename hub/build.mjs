@@ -310,6 +310,10 @@ ${body}</body></html>`,
     "Ten series that play with time, memory and perspective. Find your next show with spoiler-free recommendations and details to watch for.");
   featurePage("pt",
     "Look twice at ten real photographs, from a wedding cake ambush to a very short flight over snow. Spot the details that make a split second worth keeping.");
+  featurePage("nursing",
+    "A guide for families to ten changes nurses may notice near the end of life, how to offer comfort and when to call the care team.");
+  featurePage("surgeries",
+    "From heart bypass surgery to a lung transplant, explore ten demanding recoveries, what daily life can look like and how to plan for help at home.");
   const lead = (name, desc, tag = "") =>
     `<div class="lead">${tag ? `<span class="label">${tag}</span>` : ""}<h1>${name}</h1><p>${desc}</p></div>`;
   const section = (name, more = "") =>
@@ -493,6 +497,8 @@ ${body}</body></html>`,
         <h2>Compare related roles</h2>` + careerLinks(field.roles.filter(other => other !== job)) +
         `<h2>Plan your next move</h2>` + careerLinks(careerGuides) +
         (field.photo === "engineering" ? next("en/engineer", title) : "") +
+        (key === "jobs/nurse" ? next("nursing", "10 Signs Nurses See At The End Of Life") : "") +
+        (key === "jobs/physiotherapist" ? next("surgeries", "The Surgeries With the Toughest Recovery") : "") +
         (key === "jobs/video-editor" ? next("stream", "10 Streaming Shows With A Unique Surprise") : "") +
         (key === "jobs/graphic-designer" ? next("pt", "10 Perfectly Timed Photos With A Unique Surprise") : "") +
         (key === "jobs/tour-guide" ? next("beach", "10 Beaches With A Unique Surprise") + "<br>" + next("events", "10 Events With A Unique Surprise") : "") +

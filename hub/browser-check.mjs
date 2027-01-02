@@ -193,7 +193,7 @@ try {
     await browser.close();
     process.exit(0);
   }
-  for (const path of ["/beach", "/hotels", "/events", "/stream", "/pt", "/allinclusive"]) {
+  for (const path of ["/nursing", "/surgeries", "/beach", "/hotels", "/events", "/stream", "/pt", "/allinclusive"]) {
     await go(path + "?fbclid=only");
     assert(await p.isVisible("body > header"));
     assert.equal((await p.locator("#beach-story").boundingBox()).width, p.viewportSize().width);
@@ -271,7 +271,13 @@ try {
       assert(await p.isVisible("#beach-intro h1"));
       assert.equal(await p.evaluate(() => adRequests), 3 * (1 + retry));
       assert.equal(await p.locator("#beach-rest h2").count(), 11);
-      assert.equal(await p.locator("#beach-rest figure img[alt]").count(), 10);
+      const medical = path === "/nursing" || path === "/surgeries";
+      const images = p.locator("#beach-rest figure img[alt]");
+      assert.equal(await images.count(), medical ? 1 : 10);
+      if (medical) {
+        await images.first().evaluate(img => img.decode());
+        assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
+      }
     }
     await go(path + "?utm=no-fill");
     await p.evaluate(() => window.noAd = true);
@@ -293,7 +299,7 @@ try {
   }
   if (process.env.ARTICLES_ONLY) {
     assert.deepEqual(errors, []);
-    console.log("Six articles: direct entry, campaign landing, three rewards, retries and no-fill passed");
+    console.log("All articles: direct entry, campaign landing, three rewards, retries and no-fill passed");
     await browser.close();
     process.exit(0);
   }

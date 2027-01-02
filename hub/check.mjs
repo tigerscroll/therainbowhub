@@ -27,8 +27,9 @@ for (const file of fs.readdirSync("out/assets").filter(file => file.endsWith(".j
   assert.doesNotMatch(js, /\.defineSlot\(|OutOfPageFormat\.(?!REWARDED)/, file);
 }
 const retired = ["intelligence", "article", "beaches", "streaming", "mobilityscooter", "hearingaids", "dentalimplants", "courses", "perfectly", "fishing", "nasa"];
-const travelPaths = new Set(["/beach", "/hotels", "/events", "/stream", "/pt", "/allinclusive"]);
-for (const path of travelPaths) assert(urls.has(path) && !read("_redirects").includes(path + " "));
+const healthPaths = new Set(["/nursing", "/surgeries"]);
+const featurePaths = new Set(["/beach", "/hotels", "/events", "/stream", "/pt", "/allinclusive", ...healthPaths]);
+for (const path of featurePaths) assert(urls.has(path) && !read("_redirects").includes(path + " "));
 for (const prefix of ["", "de/", "fr/", "es/", "it/", "pt/"]) {
   for (const key of retired) {
     const route = prefix + key;
@@ -76,9 +77,14 @@ for (const url of urls) {
   graph.set(url, links);
   const quiz = page.match(/id="quiz-copy">(.+?)<\/script>/);
   assert.equal(page.includes('window.fbq("track", "PageView")'), !!quiz, url);
-  const travel = travelPaths.has(url);
-  assert.equal(page.includes("function initMetaPixel()"), !!quiz || travel, url);
-  if (travel) {
+  const feature = featurePaths.has(url);
+  assert.equal(page.includes("function initMetaPixel()"), !!quiz || feature, url);
+  if (healthPaths.has(url)) {
+    const story = page.split('id="beach-rest">')[1].split('</article>')[0];
+    assert.deepEqual([...story.matchAll(/<h2>(\d+)\. /g)].map(m => Number(m[1])), [1,2,3,4,5,6,7,8,9,10]);
+    assert.equal((story.match(/<figcaption>/g) || []).length, 1, url);
+    assert((story.match(/href="https:\/\//g) || []).length >= 3, url);
+  } else if (feature) {
     assert.equal(new Set([...page.matchAll(/<img src="(\/assets\/art\/(?:photos|perfectly)\/[^"]+\.(?:jpg|webp))"/g)].map(m => m[1])).size, 10, url);
     assert.equal((page.match(/<figcaption>/g) || []).length, 10, url);
   }
@@ -142,7 +148,7 @@ for (const url of urls) {
     }
     assert(page.includes(`<html lang="${lang}"${lang === "ar" ? ' dir="rtl"' : ""}>`));
   }
-  assertShell(page, url, {singleLanguage: !engineering, locales: engineerLocales, navigationLang: "en", ads: !!quiz || travel || url.startsWith("/jobs/") || lesson || url === "/" || url.startsWith("/topics/")});
+  assertShell(page, url, {singleLanguage: !engineering, locales: engineerLocales, navigationLang: "en", ads: !!quiz || feature || url.startsWith("/jobs/") || lesson || url === "/" || url.startsWith("/topics/")});
 }
 assertShell(read("404.html"), "404", {ads:false, singleLanguage:true});
 assert(!read("404.html").includes("/assets/footer-ad."));
