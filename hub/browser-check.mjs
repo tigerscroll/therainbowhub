@@ -160,8 +160,10 @@ try {
   await p.evaluate(() => closeAd());
   await first.click();
   await p.evaluate(() => { releaseAd(); grant(); closeAd(); });
-  await p.click("#beach-continue");
-  await p.evaluate(() => { releaseAd(); grant(); closeAd(); });
+  for (let i = 0; i < 2; i++) {
+    await p.click("#beach-continue");
+    await p.evaluate(() => { releaseAd(); grant(); closeAd(); });
+  }
   await p.waitForSelector("#beach-rest");
   assert.equal(await p.evaluate(() => metric.meta), 1);
   assert.equal(postbacks.length, 1);
@@ -204,7 +206,7 @@ try {
       await go(path + "?" + param);
       assert(!(await p.isVisible("body > header")));
       assert.equal(await p.innerText("#beach-title"), "Are You Over 18?");
-      assert.equal(await p.innerText("#beach-note"), "Watch two short ads to continue.");
+      assert.equal(await p.innerText("#beach-note"), "Watch three short ads to continue.");
       const note = await p.locator("#beach-entry > #beach-note").boundingBox();
       assert(note.y > p.viewportSize().height - 80 && note.y + note.height <= p.viewportSize().height);
       assert.deepEqual(await answers.allInnerTexts(), ["Yes"]);
@@ -219,7 +221,7 @@ try {
       assert(!(await next.isVisible()));
       assert(!(await meter.isVisible()));
       assert.deepEqual(await p.evaluate(() => [metric.meta, adRequests]), [0, 0]);
-      for (const step of [0, 1]) {
+      for (const step of [0, 1, 2]) {
         const start = step ? next : answers;
         assert.equal(await p.locator("#beach-entry a").count(), 0);
         await p.keyboard.press("Escape");
@@ -239,6 +241,7 @@ try {
         assert.equal(await start.evaluate(el => getComputedStyle(el).animationName), "none");
         assert.deepEqual(await p.evaluate(() => [metric.pixel, metric.meta]), ["843363384736830", 1]);
         await p.evaluate(() => grant());
+        assert.equal(await meter.evaluate(el => el.value), step);
         assert.equal(await meter.evaluate(el => !el.parentElement.hidden), Boolean(step));
         assert(!(await p.isVisible("#beach-rest")));
         await p.evaluate(() => closeAd());
@@ -246,25 +249,27 @@ try {
         assert.equal(await p.locator("#beach-entry [role=status]").evaluate(fontSize), yesSize);
         assert(!(await p.isVisible("#beach-story, body > footer")));
         assert(!(await p.isVisible("#beach-continue")));
-        if (!step) {
+        if (step < 2) {
           await meter.waitFor();
-          assert.equal(await p.innerText("#beach-progress label"), "50% complete");
-          assert.equal(await meter.evaluate(el => el.position), 0.5);
-          assert.equal(await p.innerText("#beach-title"), "Almost there!");
+          assert.equal(await p.innerText("#beach-progress label"), step ? "67% complete" : "33% complete");
+          assert.equal(await meter.evaluate(el => el.position), (step + 1) / 3);
+          assert.equal(await p.innerText("#beach-title"), step ? "Almost there!" : "Great start!");
           assert(await p.isVisible(".beach-success"));
           assert(!(await answers.first().isVisible()));
           assert.equal(await next.innerText(), "Continue");
           assert.equal(await next.evaluate(el => getComputedStyle(el).outlineStyle), "none");
-          assert.equal(await p.innerText("#beach-note"), "Watch one more short ad to unlock the article.");
+          assert.equal(await p.innerText("#beach-note"), step
+            ? "Watch one more short ad to unlock the article."
+            : "Watch 2 more short ads to unlock the article.");
           assert(!(await p.isVisible("#beach-rest")));
-          assert.equal(await p.evaluate(() => adRequests), 1 + retry);
+          assert.equal(await p.evaluate(() => adRequests), (step + 1) * (1 + retry));
         }
       }
       await p.waitForSelector("#beach-rest");
       assert.equal(await p.evaluate(() => metric.meta), 1);
       assert(!(await p.isVisible("body > header")));
       assert(await p.isVisible("#beach-intro h1"));
-      assert.equal(await p.evaluate(() => adRequests), 2 + 2 * retry);
+      assert.equal(await p.evaluate(() => adRequests), 3 * (1 + retry));
       assert.equal(await p.locator("#beach-rest h2").count(), 11);
       assert.equal(await p.locator("#beach-rest figure img[alt]").count(), 10);
     }
@@ -288,7 +293,7 @@ try {
   }
   if (process.env.ARTICLES_ONLY) {
     assert.deepEqual(errors, []);
-    console.log("Six articles: direct entry, campaign landing, both rewards, retries and no-fill passed");
+    console.log("Six articles: direct entry, campaign landing, three rewards, retries and no-fill passed");
     await browser.close();
     process.exit(0);
   }

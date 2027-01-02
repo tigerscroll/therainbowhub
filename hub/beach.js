@@ -63,11 +63,12 @@ export function mountUnlock(overlay, complete, warmup = []) {
   const title = overlay.querySelector("#beach-title");
   const next = overlay.querySelector("#beach-continue");
   const progress = overlay.querySelector("#beach-progress");
+  const meter = overlay.querySelector("#beach-meter");
   const note = document.querySelector("#beach-note");
   const status = overlay.querySelector("[role=status]");
   const target = warmup.length ? "challenge" : "article";
   let promptIndex = 0;
-  let halfway = false;
+  let completedAds = 0;
   let busy = false;
   let trackedStart = false;
 
@@ -94,7 +95,7 @@ export function mountUnlock(overlay, complete, warmup = []) {
           requireClose: true,
           onVisible: () => {
             overlay.classList.add("ad-visible");
-            if (halfway || promptIndex || trackedStart) return;
+            if (completedAds || promptIndex || trackedStart) return;
             trackedStart = true;
             if (richAdsId) {
               void richAdsStart(richAdsId).catch(() =>
@@ -119,7 +120,9 @@ export function mountUnlock(overlay, complete, warmup = []) {
     busy = true;
     status.textContent = "";
     for (const control of buttons) control.disabled = true;
-    const finalStep = halfway || (warmup.length > 0 && promptIndex === warmup.length);
+    const finalStep = warmup.length
+      ? promptIndex === warmup.length
+      : completedAds + 1 === meter.max;
     if (promptIndex === 0 || finalStep) {
       const label = button.querySelector("span");
       const original = label.textContent;
@@ -135,6 +138,7 @@ export function mountUnlock(overlay, complete, warmup = []) {
         button.focus({ preventScroll: true });
         return;
       }
+      completedAds++;
     }
     overlay.classList.add("next-loading");
     status.textContent = finalStep ? `Opening ${target}…` : "Loading next step…";
@@ -144,14 +148,18 @@ export function mountUnlock(overlay, complete, warmup = []) {
     overlay.classList.remove("next-loading");
     busy = false;
     if (promptIndex < warmup.length) return showPrompt();
-    halfway = true;
     options.hidden = true;
-    title.textContent = "Almost there!";
+    const remaining = meter.max - completedAds;
+    title.textContent = remaining === 1 ? "Almost there!" : "Great start!";
+    meter.value = completedAds;
+    progress.querySelector("label").textContent = `${Math.round(meter.position * 100)}% complete`;
     progress.hidden = false;
     next.hidden = false;
-    note.textContent = `Watch one more short ad to unlock the ${target}.`;
+    note.textContent = remaining === 1
+      ? "Watch one more short ad to unlock the article."
+      : `Watch ${remaining} more short ads to unlock the article.`;
     overlay.classList.remove("warmup");
-    overlay.classList.add("halfway");
+    overlay.classList.add("has-progress");
     next.disabled = false;
     next.focus({ preventScroll: true });
   }

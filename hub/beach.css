@@ -28,7 +28,7 @@
 #exam #beach-entry { width: 100%; min-height: inherit; }
 #exam .beach-options:has([hidden]) { grid-template-columns: 1fr; }
 #exam #beach-entry .beach-card #beach-title { font-family: inherit; text-wrap: balance; }
-#exam #beach-entry:not(.warmup):not(.halfway) #beach-title {
+#exam #beach-entry:not(.warmup):not(.has-progress) #beach-title {
   font-size: clamp(34px, 11.3vw, 66px);
 }
 #exam #beach-entry.warmup #beach-title {
@@ -56,7 +56,7 @@
   letter-spacing: -.045em;
   margin: 0;
 }
-.site #beach-entry:not(.halfway) #beach-title {
+.site #beach-entry:not(.has-progress) #beach-title {
   font-size: clamp(44px, 14vw, 76px);
   line-height: 1.03;
   letter-spacing: -.025em;
@@ -71,7 +71,7 @@
 }
 .beach .beach-options:not([hidden]) { grid-template-columns: 1fr; }
 .beach-success { display: none; }
-#beach-entry.halfway:not(.next-loading) .beach-success {
+#beach-entry.has-progress:not(.next-loading) .beach-success {
   display: block;
   margin: 0 auto 18px;
 }
